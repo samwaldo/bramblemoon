@@ -1104,12 +1104,14 @@ const ROOMS = {
   throne: { name: 'Throne Room', icon: 'crown', label: V3(0, 3.6, -7.0) },
   kitchen: { name: 'Kitchen', icon: 'pot', label: V3(12.5, 3.2, -6.5) },
   gallery: { name: 'Long Gallery', icon: 'frame', label: V3(-2.6, 3.0, -1.0) },
-  bedroom: { name: "Isla's Bedroom", icon: 'bed', label: V3(-12, 3.0, 6.5) },
+  bedroom: { name: "Tindra's Bedroom", icon: 'bed', label: V3(-12, 3.0, 6.5) },
   court: { name: 'Courtyard', icon: 'fountain', label: V3(0, 3.4, 5.2) },
   stable: { name: 'Unicorn Stable', icon: 'horseshoe', label: V3(12, 3.0, 6.0) },
   meadow: { name: 'Meadow', icon: 'flower', label: V3(0, 2.4, 20.5) },
 };
 const ROOM_IDS = Object.keys(ROOMS);
+// how friends say a room's name ("Off to the kitchen!"); tools/export_lines.cjs uses this too
+const roomWord = (id) => ROOMS[id].name.replace("Tindra's ", '').replace('Unicorn ', '').toLowerCase();
 const REGION_ROOM = { tower: 'tower', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow' };
 function roomAt(x, z, y = 0) {
   if (y > 2.2 && Math.hypot(x - TW.x, z - TW.z) < TW.rout + 0.2) return 'tower';
@@ -2357,7 +2359,7 @@ const CTEX = {
 };
 CTEX.horn.wrapS = CTEX.horn.wrapT = THREE.RepeatWrapping;
 
-// ---------- Princess Isla (ice) ----------
+// ---------- Princess Tindra (ice; her id is still 'isla') ----------
 function buildIsla() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const skin = tm(0xffe2d6), dressM = toon(0xffffff, { map: CTEX.isla }), bodice = tm(0x7f9cff), fur = tm(0xffffff), hair = tm(0xb8cbff);
@@ -2933,7 +2935,20 @@ const AudioSys = {
     }
     return p;
   },
-  playClip(buf, onEnd) { const s = this.ctx.createBufferSource(); s.buffer = buf; s.connect(this.voice); s.onended = onEnd; s.start(); return s; },
+  // even out loudness between voices: scale each clip toward the same speaking level (measured once)
+  clipGain(buf) {
+    if (buf.levelGain) return buf.levelGain;
+    const d = buf.getChannelData(0); let sum = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { const v = d[i]; if (v > 0.01 || v < -0.01) { sum += v * v; n++; } }
+    return (buf.levelGain = clamp(0.14 / (n ? Math.sqrt(sum / n) : 0.14), 0.4, 2.0));
+  },
+  playClip(buf, onEnd, tone = {}) {
+    const ctx = this.ctx, s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf;
+    g.gain.value = this.clipGain(buf) * (tone.gain ?? 1);
+    let node = s;
+    if (tone.lowpass) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = tone.lowpass; f.Q.value = 0.5; s.connect(f); node = f; }
+    node.connect(g); g.connect(this.voice); s.onended = onEnd; s.start(); return s;
+  },
   bell(f, at = 0, gain = 0.12, dur = 1.6) { for (const [m, g] of [[1, 1], [2.76, 0.35], [5.4, 0.15]]) this.tone({ f: f * m, at, dur: dur / (m > 1 ? 1.8 : 1), gain: gain * g, rev: 0.4 }); },
   // ---- effects ----
   select() { this.tone({ f: 880, f2: 1320, dur: 0.14, gain: 0.08, rev: 0.2 }); this.tone({ f: 1760, at: 0.06, dur: 0.2, gain: 0.05, rev: 0.4 }); },
@@ -3012,10 +3027,13 @@ const Voices = {
   url(role, text) { const f = this.map[role] && this.map[role][text]; return f ? 'assets/voices/' + f : null; },
   has(role, text) { return !!(this.map[role] && this.map[role][text]); },
 };
-// prefer lines that have a recording, so a friend doesn't switch between their recorded and robot voice
-function pickLine(id, pool) {
-  const rec = pool.filter((t) => Voices.has(id, t));
-  return pick(rec.length ? rec : pool);
+// per-voice touch-ups on top of the loudness levelling: Clementine's voice is bright, so it's a little softer
+const VOICE_TONE = { clementine: { gain: 0.85, lowpass: 6500 } };
+// pick a line (filled in by `fill`), preferring ones that have a recording so a friend doesn't switch
+// between their recorded and robot voice
+function pickLine(id, pool, fill = (t) => t) {
+  const all = pool.map(fill), rec = all.filter((t) => Voices.has(id, t));
+  return pick(rec.length ? rec : all);
 }
 
 // ---------- speech: one voice per character, a queue, speech bubbles ----------
@@ -3078,7 +3096,7 @@ const Speech = {
       AudioSys.loadClip(clip).then((buf) => {
         if (this.cur !== it) return;
         clearTimeout(it.timer); it.timer = setTimeout(done, (buf.duration + 3) * 1000);
-        it.src = AudioSys.playClip(buf, done);
+        it.src = AudioSys.playClip(buf, done, VOICE_TONE[key]);
       }).catch(() => { if (this.cur === it) this.speakTTS(it, speakText, key, done, est); });
       return;
     }
@@ -3101,7 +3119,7 @@ const Speech = {
 //  AGENTS: cast, schedules, dialogue, movement, activities, greetings
 // =====================================================================
 const DEFS = [
-  { id: 'isla', name: 'Princess Isla', short: 'Isla', species: 'h', color: '#8fc6ff', c2: '#3f63c9', speed: 2.4,
+  { id: 'isla', name: 'Princess Tindra', short: 'Tindra', species: 'h', color: '#8fc6ff', c2: '#3f63c9', speed: 2.4,
     voice: { prefer: ['Samantha', 'Flo', 'Shelley', 'Karen', 'Google US English', 'Victoria', 'Allison', 'Ava'], pitch: 1.35, rate: 1.0 },
     schedule: [['kitchen', 'eat'], ['throne', 'sit'], ['court', 'magic'], ['bedroom', 'sleep']] },
   { id: 'nocturna', name: 'Nocturna', short: 'Nocturna', species: 'h', color: '#c49bff', c2: '#4a2382', speed: 2.2,
@@ -3127,7 +3145,7 @@ const SLOT_WORD = ['morning', 'afternoon', 'evening', 'night'];
 const LINES = {
   isla: {
     chat: ['{name}, isn\'t this fun?', 'I love the castle in the {tod}, {name}.', '{name}, shall we have a tea party later?'],
-    hello: ["Hello! I'm Princess Isla!", 'I can make snowflakes!', "Brrr! Isn't the castle lovely?", 'Hello, friend!', 'Would you like to see some magic?'],
+    hello: ["Hello! I'm Princess Tindra!", 'I can make snowflakes!', "Brrr! Isn't the castle lovely?", 'Hello, friend!', 'Would you like to see some magic?'],
     sleepy: ['Mmm... five more minutes...', 'Zzz...'],
     go: ['Off to the {room}!', 'To the {room} I go!', 'Coming!', 'The {room}? Lovely!'],
     here: ["I'm already here!", "I'm right here!"],
@@ -3201,7 +3219,7 @@ const PAIRS = {
   'clementine>julia': ['Mommy! Look at my dress!', 'Gorgeous, sweetie. Just like me.'],
   'julia>nocturna': ['Nocturna. Love the horns.', 'And I adore the red dress, darling.'],
   'nocturna>julia': ['Julia! Such drama. I approve.', 'Drama is my middle name, darling.'],
-  'julia>isla': ['Isla, darling, that tiara is perfect.', 'Thank you, Julia!'],
+  'julia>isla': ['Tindra, darling, that tiara is perfect.', 'Thank you, Julia!'],
   'isla>julia': ['Julia! Will you sit with me?', 'Of course, darling. Scoot over.'],
   'julia>mochi': ['Mochi, sweetie, are you napping again?', 'Mmm. Yes.'],
   'mochi>julia': ['Hello, fancy lady.', 'Hello, Mochi. Love the hat.'],
@@ -3215,7 +3233,7 @@ const PAIRS = {
   'clementine>mochi': ['Mochi! Can I wear your hat?', 'Mmm... no.'],
   'clementine>stardust': ['Stardust! Can I ride you?', 'Neigh! Hop on!'],
   'stardust>clementine': ['Clementine! Race you!', "You're on!"],
-  'clementine>isla': ['Isla! Let us have a princess party!', 'Oh yes! With snow cake!'],
+  'clementine>isla': ['Tindra! Let us have a princess party!', 'Oh yes! With snow cake!'],
   'isla>clementine': ['Clementine! I love your gown!', 'Thanks! I have four!'],
   'iris>clementine': ['Clementine! Sparkle hug!', 'Sparkle hug!'],
   'clementine>iris': ['Iris! Can I have wings too?', 'Maybe! Sparkle wishes!'],
@@ -3240,8 +3258,10 @@ const PAIRS = {
   'iris>mochi': ['Mochi! Can I sit on your head?', 'Mmm. Okay. Next to the clementine.'],
   'mochi>iris': ['Hello, tiny friend.', 'Hi hi, Mochi!'],
 };
+// anyone may say these about a friend who is asleep
+const SLEEPING_LINES = ['Shh... {name} is sleeping.', 'Night night, {name}.', 'Sweet dreams, {name}.'];
 const PORTRAIT_LINES = {
-  isla: ["That's me! Princess Isla!", "My portrait! Isn't it pretty?"],
+  isla: ["That's me! Princess Tindra!", "My portrait! Isn't it pretty?"],
   nocturna: ['Ah. My most dramatic side.', 'Nocturna, the Night Witch. Mwa-ha-ha!'],
   mochi: ['That is me. And my clementine.', 'Mochi. Very handsome.'],
   stardust: ["That's me! Stardust! Neigh!", 'Look how shiny my horn is!'],
@@ -3261,7 +3281,7 @@ const VERB_MAP = {
 };
 const resolveVerb = (sp, v) => (v && VERB_MAP[sp][v]) || v;
 const AGENTS = [];
-const fillLine = (s, other, room) => s.replace('{name}', other ? other.def.short : '').replace('{tod}', SLOT_WORD[Day.slot]).replace('{room}', room ? ROOMS[room].name.replace("Isla's ", '').replace('Unicorn ', '').toLowerCase() : 'castle');
+const fillLine = (s, other, room) => s.replace('{name}', other ? other.def.short : '').replace('{tod}', SLOT_WORD[Day.slot]).replace('{room}', room ? roomWord(room) : 'castle');
 function sayLine(a, text, pri = 1, opts = {}) {
   const who = opts.at ? { id: a.id, def: a.def, anchor: opts.at } : a;
   return Speech.say(who, text, pri, opts.onEnd);
@@ -3618,9 +3638,9 @@ function greet(a, b, chat = false) {
   const asleep = b.verb === 'sleep' || b.verb === 'nap';
   const pair = PAIRS[a.id + '>' + b.id];
   let l1, l2;
-  if (asleep) { l1 = fillLine(pick(['Shh... {name} is sleeping.', 'Night night, {name}.', 'Sweet dreams, {name}.']), b); l2 = 'Zzz...'; }
+  if (asleep) { l1 = pickLine(a.id, SLEEPING_LINES, (t) => fillLine(t, b)); l2 = 'Zzz...'; }
   else if (pair && Math.random() < (chat ? 0.45 : 0.7)) [l1, l2] = pair;
-  else { l1 = fillLine(pickLine(a.id, LINES[a.id][chat ? 'chat' : 'greet']), b); l2 = fillLine(pickLine(b.id, LINES[b.id].reply), a); }
+  else { l1 = pickLine(a.id, LINES[a.id][chat ? 'chat' : 'greet'], (t) => fillLine(t, b)); l2 = pickLine(b.id, LINES[b.id].reply, (t) => fillLine(t, a)); }
   a.lookAtAgent(b); a.doGreet();
   const ok = sayLine(a, l1, 1, {
     onEnd: () => {
@@ -3645,7 +3665,7 @@ function commandTo(a, room) {
   const res = a.goTo(room, { verb: sched ? sched[1] : null });
   AudioSys.go();
   if (res === 'same' || (wasHere && res === true && a.path.length < 3)) sayLine(a, pickLine(a.id, LINES[a.id].here), 3);
-  else if (res) { sayLine(a, fillLine(pickLine(a.id, LINES[a.id].go), null, room), 3); a.announceArrival = true; previewPath(a); }
+  else if (res) { sayLine(a, pickLine(a.id, LINES[a.id].go, (t) => fillLine(t, null, room)), 3); a.announceArrival = true; previewPath(a); }
 }
 function previewPath(a) {
   let prev = a.pos.clone(), k = 0;
@@ -4112,7 +4132,7 @@ const UI = {
       for (const a of AGENTS) {
         const el = this.friendEls[a.id].querySelector('.doing');
         let txt, ic;
-        if (a.mode === 'walk' && a.dest) { txt = 'To ' + ROOMS[a.dest.room].name.replace("Isla's ", '').replace('Unicorn ', '').replace("Witch's ", ''); ic = ICON.feet; }
+        if (a.mode === 'walk' && a.dest) { txt = 'To ' + ROOMS[a.dest.room].name.replace("Tindra's ", '').replace('Unicorn ', '').replace("Witch's ", ''); ic = ICON.feet; }
         else if (a.mode === 'wait') { txt = 'Waiting'; ic = ICON.feet; }
         else { txt = VERB_LABEL[a.verb] || 'Hanging out'; ic = a.room && ROOMS[a.room] ? ICON[ROOMS[a.room].icon] : ''; }
         const html = ic + `<span>${txt}</span>`;

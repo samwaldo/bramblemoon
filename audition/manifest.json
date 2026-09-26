@@ -27,7 +27,8 @@
     "library": true,
     "voice_id": "rhS7yjXTU4uIlRxXhNW7"
    }
-  ]
+  ],
+  "chosen": "Charlotte"
  },
  "clementine": {
   "text": "",
@@ -57,7 +58,8 @@
     "library": true,
     "voice_id": "VOGEEZj2Kly5dP9LrQy8"
    }
-  ]
+  ],
+  "chosen": "Candy"
  },
  "isla": {
   "text": "[cheerfully] Hello! I'm Princess Isla! [giggles] Would you like to see some magic?",

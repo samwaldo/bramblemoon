@@ -1,6 +1,6 @@
 # Starbramble Castle
 
-An isometric 3D dollhouse castle. Five friends (Princess Isla, Nocturna, Mochi, Stardust and Iris) follow a daily routine, and you can send any of them to any room. There is no score and no way to lose.
+An isometric 3D dollhouse castle. Seven friends (Princess Tindra, Nocturna, Mochi, Stardust, Iris, Queen Julia and Princess Clementine) follow a daily routine, and you can send any of them to any room. There is no score and no way to lose.
 
 ## Play it
 

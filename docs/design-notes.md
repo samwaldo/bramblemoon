@@ -1,6 +1,6 @@
 # Starbramble Castle: design notes
 
-The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 5 ("Painted textures"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
+The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 6 ("Every line voiced"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
 
 ## What it is
 An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seven friends follow a four-part daily schedule. You can pick any friend and send them to any room, and the day runs on its own or can be scrubbed along the sky ribbon. There is no score, no fail state and no inventory.
@@ -8,9 +8,9 @@ An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seve
 ## Cast and schedule
 | Friend | Morning | Midday | Evening | Midnight |
 |---|---|---|---|---|
-| Princess Isla (ice) | Kitchen, breakfast | Throne Room, on the throne | Courtyard, snow magic | Her bedroom, asleep |
+| Princess Tindra (ice; renamed from Isla in version 6, her code id is still `isla`) | Kitchen, breakfast | Throne Room, on the throne | Courtyard, snow magic | Her bedroom, asleep |
 | Nocturna (night witch) | Witch's Tower, napping in her armchair | Kitchen, baking moon cookies | Courtyard, star magic | Witch's Tower, brewing |
-| Mochi (capybara, wears a clementine) | Stable, munching hay | Courtyard fountain, warm bath | Kitchen, supper | Isla's rug, asleep |
+| Mochi (capybara, wears a clementine) | Stable, munching hay | Courtyard fountain, warm bath | Kitchen, supper | Tindra's rug, asleep |
 | Stardust (unicorn) | Stable, eating | Meadow over the drawbridge, prancing | Kitchen, carrots | Stable, asleep |
 | Iris (rainbow fairy) | Courtyard, watering flowers | Throne Room, making rainbows | Courtyard, sparkles | Witch's Tower, stargazing |
 | Queen Julia (queen bee, stand-in for Sam's wife) | Kitchen, coffee and a croissant | Long Gallery, admiring portraits | Throne Room, on the throne holding court | Courtyard, singing to the moon with a golden microphone |
@@ -21,7 +21,7 @@ Julia wears a red sequined mermaid gown with a gold queen-bee brooch, hoop earri
 Friends greet each other when they arrive in an occupied room. They also chat every 20 to 40 seconds, using pair-specific lines such as Nocturna asking Mochi about his hat ("A clementine. It is my hat."). A manual order holds until the next time-of-day change, or the one after if fewer than 20 seconds remain.
 
 ## Castle
-- Rooms: Throne Room, Kitchen, Witch's Tower (spiral stair up to the top room), Isla's Bedroom, Courtyard with fountain and cloisters, Unicorn Stable, Long Gallery (portraits on easels, suits of armour), and the Meadow outside the drawbridge.
+- Rooms: Throne Room, Kitchen, Witch's Tower (spiral stair up to the top room), Tindra's Bedroom, Courtyard with fountain and cloisters, Unicorn Stable, Long Gallery (portraits on easels, suits of armour), and the Meadow outside the drawbridge.
 - The drawbridge lowers in the morning, rises at midnight, and lowers on demand when someone needs to cross.
 - Clickable details: drawbridge, fountain, torches, oven (cookies), treasure chest, cauldron, crystal ball, telescope (shooting star), music box (lullaby), suits of armour (wave), gallery portraits, hay pile, signpost, ducks in the moat, and the tower roof (bats).
 - Camera: isometric with 90-degree rotation. Front walls, the gatehouse and the nearest corner tower lower out of the way. The witch's tower turns see-through when someone is inside or the pointer is over it.
@@ -40,6 +40,7 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 - Version 3: lighting pass. Contact shadows, glow on flames and windows, a colour grade for each time of day, light haze, sharper sun shadows and soft reflections on metal. First step of the graphics roadmap below.
 - Version 4: Julia and Clementine join the cast, with their own schedules, lines and pair chats; Clementine changes gown with the time of day. Recorded voices for Isla (Alice), Nocturna (Lily), Mochi (Bill), Stardust (Laura), Iris (Jessica) and the storyteller (George) for every line that doesn't drop in a name, room or time of day.
 - Version 5: hand-painted textures for walls, floors, cobbles, wood, tiles, brick, roofs, grass and the island cliff. Julia and Clementine are now Queen Julia and Princess Clementine.
+- Version 6: Princess Isla is renamed Princess Tindra (Swedish for "to twinkle"). Every line is recorded, including each filled-in variant of the lines that name a friend, room or time of day: Queen Julia (Charlotte) and Princess Clementine (Candy, softened) join the voiced cast. Voices are levelled to the same loudness as they play.
 
 ## Ideas for the next pass
 - Clementine's feedback first: favourite friend, favourite room, any confusion.
@@ -59,7 +60,7 @@ The goal is a stylized, hand-painted look in the spirit of World of Warcraft: ca
 
 ## Audio roadmap
 Clementine can't read yet, so the spoken lines carry the story. Speech bubbles stay, and every line should be heard.
-1. Voices (in progress): the six original voices are picked and their fixed lines recorded. Still to do: Julia (a sultry British voice) and Clementine (an American little girl) from the library voices on the audition page (Sam is on the Starter plan from 26 September 2026, so library voices work), and the lines that drop in a name, room or time of day (about 17,000 characters if every variant is recorded). Record every line once with ElevenLabs (free plan: about 10,000 characters a month, non-commercial, credit ElevenLabs in the help panel), plus a signature sound for each friend. An audition page at `/audition` lets Clementine pick each friend's voice. Browser speech stays as the fallback for any line without a recording. The API key lives in the cloud environment's credentials, never in the repo.
+1. Voices (done in version 6): Tindra (Alice), Nocturna (Lily), Mochi (Bill), Stardust (Laura), Iris (Jessica), Queen Julia (Charlotte), Princess Clementine (Candy, with a softer delivery, a gentle low-pass and a little less gain) and the storyteller (George). Every line is recorded, including all filled-in variants. New or changed lines need `tools/voice_lines.py` run again. Sam is on the ElevenLabs Starter plan (about 30,000 characters a month). Still to do: a signature sound for each friend. Originally planned as: record every line once with ElevenLabs (free plan: about 10,000 characters a month, non-commercial, credit ElevenLabs in the help panel), plus a signature sound for each friend. An audition page at `/audition` lets Clementine pick each friend's voice. Browser speech stays as the fallback for any line without a recording. The API key lives in the cloud environment's credentials, never in the repo.
 2. Ambience that follows the camera (birds, fountain, oven, crickets, owl) and recorded sound effects in place of the synthesized ones.
 3. Music on real sampled instruments, with a composed castle theme per time of day and a short motif for each friend.
 4. Polish: stereo panning by screen position, warmer indoor reverb.
