@@ -4,7 +4,7 @@ An isometric 3D dollhouse castle. Five friends (Princess Isla, Nocturna, Mochi, 
 
 ## Play it
 
-- **Online:** the Netlify site, which updates automatically whenever `main` changes. There is also a private artifact at https://claude.ai/artifact/X6ZfeJECj5qifAM4rCsNGi
+- **Online:** https://starbramble.netlify.app/ updates automatically whenever `main` changes. There is also a private artifact at https://claude.ai/artifact/X6ZfeJECj5qifAM4rCsNGi
 - **On your computer:** download `index.html` and double-click it. It needs an internet connection, because it loads Three.js and the fonts from the web.
 
 ## What's in here

@@ -5,7 +5,7 @@ Sam directs and Claude executes. Sam is new to git, so explain version-control s
 ## Source of truth
 - `index.html` in this repo is the game. Edit it here, not in the artifact.
 - `docs/design-notes.md` holds the cast, schedule, rooms, controls, change log and ideas list. Read it before making design changes, and keep it in sync with the code.
-- `main` is the good copy. Netlify deploys `main` automatically, so anything merged there goes live. `netlify.toml` copies only `index.html` into `dist/` for publishing, which keeps the notes off the public site. Work on a session branch, and ask Sam before merging into `main`.
+- `main` is the good copy. Netlify deploys `main` automatically to https://starbramble.netlify.app/, so anything merged there goes live. `netlify.toml` copies only `index.html` into `dist/` for publishing, which keeps the notes off the public site. Work on a session branch, and ask Sam before merging into `main`.
 - There is also a private artifact copy at https://claude.ai/artifact/X6ZfeJECj5qifAM4rCsNGi. After committing a change, republish `index.html` to that URL, since the artifact is not updated automatically. Read the artifact first; if it has changed since the last publish, compare it with `index.html` and ask Sam before overwriting it.
 
 ## Each change
