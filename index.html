@@ -177,6 +177,29 @@ button { font-family: inherit; }
 #banner.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- help ---------- */
+/* ---------- portrait card: a storybook portrait of the selected friend ---------- */
+#portrait {
+  position: fixed; left: 16px; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); z-index: 6; width: 250px;
+  padding: 12px 12px 14px; border-radius: 20px; pointer-events: none;
+  background: linear-gradient(#fbf1dc, #f1e0bd); color: #3a2410;
+  border: 3px solid var(--gilt); box-shadow: 0 0 0 2px #7a4f1d, 0 14px 34px rgba(8, 4, 30, .5);
+  opacity: 0; transform: translateX(-24px) rotate(-1.5deg); transition: opacity .35s, transform .35s;
+}
+#portrait.on { opacity: 1; transform: none; }
+#portrait .frame {
+  position: relative; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 38%, var(--p1, #ffe39a) 0%, var(--p2, #9b6a22) 95%);
+  box-shadow: inset 0 0 0 3px rgba(122, 79, 29, .55), inset 0 0 40px rgba(40, 20, 10, .35);
+}
+#portrait .frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(40, 20, 10, .35)); }
+#portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#portrait img.painted { object-position: 50% 30%; }
+#portrait .pn { margin: 10px 2px 0; font-family: var(--display); font-size: 22px; line-height: 1.05; text-align: center; color: #5a2e0c; }
+#portrait .pt { margin: 3px 2px 0; font-size: 13.5px; text-align: center; color: #7a5230; font-weight: 700; }
+@media (max-width: 900px) { #portrait { width: 170px; bottom: calc(126px + env(safe-area-inset-bottom, 0px)); } #portrait .pn { font-size: 18px; } #portrait .pt { display: none; } }
+@media (max-width: 560px) { #portrait { width: 120px; left: 8px; top: 84px; bottom: auto; padding: 7px 7px 9px; } #portrait .pn { font-size: 14px; margin-top: 6px; } }
+@media (prefers-reduced-motion: reduce) { #portrait { transition: none; } }
+
 #help {
   position: fixed; right: 16px; top: calc(76px + env(safe-area-inset-top, 0px)); z-index: 7; width: 290px;
   padding: 14px 16px; border-radius: 16px; background: var(--panel-hi); border: 1.5px solid var(--line);
@@ -271,6 +294,8 @@ button { font-family: inherit; }
 <footer id="tray" aria-label="Friends"></footer>
 <div id="banner"></div>
 <div id="ghost"><img alt=""></div>
+
+<aside id="portrait" aria-live="polite"><div class="frame"><img alt=""></div><p class="pn"></p><p class="pt"></p></aside>
 
 <div id="help" hidden>
   <h2>How to play</h2>
@@ -2773,6 +2798,12 @@ function renderPortraits() {
       cam.position.copy(target).add(f.off); cam.lookAt(target);
       r.render(sc, cam);
       out[id] = r.domElement.toDataURL('image/png');
+      // a larger head-and-shoulders render for the portrait card (used until a painted portrait exists)
+      r.setSize(400, 500); cam.aspect = 0.8; cam.fov = 24; cam.updateProjectionMatrix();
+      const big = target.clone().add(V3(0, -0.02 * (rig.bodyScale || 1), 0));
+      cam.position.copy(big).add(f.off.clone().multiplyScalar(1.35)); cam.lookAt(big); r.render(sc, cam);
+      out['big:' + id] = r.domElement.toDataURL('image/png');
+      r.setSize(size, size); cam.aspect = 1; cam.fov = 26; cam.updateProjectionMatrix();
       sc.remove(rig.root);
     }
     r.dispose(); r.forceContextLoss && r.forceContextLoss();
@@ -3193,25 +3224,25 @@ const Speech = {
 //  AGENTS: cast, schedules, dialogue, movement, activities, greetings
 // =====================================================================
 const DEFS = [
-  { id: 'isla', name: 'Princess Tindra', short: 'Tindra', species: 'h', color: '#8fc6ff', c2: '#3f63c9', speed: 2.4,
+  { id: 'isla', title: 'The Ice Princess', name: 'Princess Tindra', short: 'Tindra', species: 'h', color: '#8fc6ff', c2: '#3f63c9', speed: 2.4,
     voice: { prefer: ['Samantha', 'Flo', 'Shelley', 'Karen', 'Google US English', 'Victoria', 'Allison', 'Ava'], pitch: 1.35, rate: 1.0 },
     schedule: [['kitchen', 'eat'], ['throne', 'sit'], ['court', 'magic'], ['bedroom', 'sleep']] },
-  { id: 'nocturna', name: 'Nocturna', short: 'Nocturna', species: 'h', color: '#c49bff', c2: '#4a2382', speed: 2.2,
+  { id: 'nocturna', title: 'The Night Witch', name: 'Nocturna', short: 'Nocturna', species: 'h', color: '#c49bff', c2: '#4a2382', speed: 2.2,
     voice: { prefer: ['Moira', 'Tessa', 'Kate', 'Serena', 'Martha', 'Google UK English Female', 'Fiona', 'Karen'], pitch: 0.72, rate: 0.9 },
     schedule: [['tower', 'nap'], ['kitchen', 'bake'], ['court', 'magic'], ['tower', 'brew']] },
-  { id: 'mochi', name: 'Mochi', short: 'Mochi', species: 'q', color: '#ffac5a', c2: '#9a5a22', speed: 1.9,
+  { id: 'mochi', title: 'The Capybara in a Clementine Hat', name: 'Mochi', short: 'Mochi', species: 'q', color: '#ffac5a', c2: '#9a5a22', speed: 1.9,
     voice: { prefer: ['Grandpa', 'Rocko', 'Ralph', 'Fred', 'Reed', 'Daniel', 'Google UK English Male', 'Alex'], pitch: 0.55, rate: 0.72 },
     schedule: [['stable', 'eat'], ['court', 'bathe'], ['kitchen', 'eat'], ['bedroom', 'sleep']] },
-  { id: 'stardust', name: 'Stardust', short: 'Stardust', species: 'q', color: '#ffa6d6', c2: '#b0457e', speed: 3.0,
+  { id: 'stardust', title: 'The Rainbow Unicorn', name: 'Stardust', short: 'Stardust', species: 'q', color: '#ffa6d6', c2: '#b0457e', speed: 3.0,
     voice: { prefer: ['Sandy', 'Karen', 'Tessa', 'Samantha', 'Google US English', 'Kathy', 'Victoria'], pitch: 1.25, rate: 1.08 },
     schedule: [['stable', 'eat'], ['meadow', 'prance'], ['kitchen', 'eat'], ['stable', 'sleep']] },
-  { id: 'iris', name: 'Iris', short: 'Iris', species: 'f', color: '#ffd35c', c2: '#e2557a', speed: 2.7,
+  { id: 'iris', title: 'The Rainbow Fairy', name: 'Iris', short: 'Iris', species: 'f', color: '#ffd35c', c2: '#e2557a', speed: 2.7,
     voice: { prefer: ['Junior', 'Kathy', 'Flo', 'Shelley', 'Samantha', 'Google US English', 'Karen'], pitch: 1.9, rate: 1.12 },
     schedule: [['court', 'water'], ['throne', 'rainbow'], ['court', 'magic'], ['tower', 'stargaze']] },
-  { id: 'julia', name: 'Queen Julia', short: 'Julia', species: 'h', color: '#ff6b7a', c2: '#9e1230', speed: 2.3,
+  { id: 'julia', title: 'Queen of Starbramble', name: 'Queen Julia', short: 'Julia', species: 'h', color: '#ff6b7a', c2: '#9e1230', speed: 2.3,
     voice: { prefer: ['Serena', 'Kate', 'Martha', 'Fiona', 'Google UK English Female', 'Moira', 'Tessa'], pitch: 0.95, rate: 0.95 },
     schedule: [['kitchen', 'eat'], ['gallery', 'look'], ['throne', 'sit'], ['court', 'sing']] },
-  { id: 'clementine', name: 'Princess Clementine', short: 'Clementine', species: 'h', color: '#ffcf5a', c2: '#6a2a8a', speed: 2.6,
+  { id: 'clementine', title: 'The Little Princess with a Spooky Side', name: 'Princess Clementine', short: 'Clementine', species: 'h', color: '#ffcf5a', c2: '#6a2a8a', speed: 2.6,
     voice: { prefer: ['Samantha', 'Karen', 'Allison', 'Ava', 'Google US English', 'Victoria'], pitch: 1.6, rate: 1.05 },
     schedule: [['kitchen', 'eat'], ['meadow', 'dance'], ['throne', 'dance'], ['tower', 'magic']] },
 ];
@@ -4068,6 +4099,30 @@ const overlay = document.getElementById('overlay');
 const _sp = new THREE.Vector3();
 function toScreen(v) { _sp.copy(v).project(Cam.cam); return [(_sp.x + 1) / 2 * innerWidth, (1 - _sp.y) / 2 * innerHeight, _sp.z]; }
 
+// ---------- portrait card ----------
+// Painted portraits are listed in assets/portraits/index.json ({ "mochi": "mochi.webp", "clementine-2": ... },
+// made by tools/portraits.py); until one exists the card shows a large render of the 3D model.
+const Portrait = {
+  el: null, painted: {}, cur: null,
+  init() {
+    this.el = document.getElementById('portrait');
+    if (location.protocol === 'file:') return;
+    fetch('assets/portraits/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => {
+      for (const [key, file] of Object.entries(m || {})) { const img = new Image(); img.src = 'assets/portraits/' + file; this.painted[key] = img.src; }
+      if (this.cur) this.show(this.cur);
+    }).catch(() => { /* no painted portraits yet */ });
+  },
+  show(a) {
+    this.cur = a; const el = this.el; if (!el) return;
+    const art = (a.rig.setOutfit && this.painted[`${a.id}-${a.rig.outfit}`]) || this.painted[a.id];
+    const img = el.querySelector('img'); img.src = art || UI.portraits['big:' + a.id] || UI.portraits[a.id] || ''; img.classList.toggle('painted', !!art);
+    el.style.setProperty('--p1', a.def.color); el.style.setProperty('--p2', a.def.c2);
+    el.querySelector('.pn').textContent = a.def.name; el.querySelector('.pt').textContent = a.def.title || '';
+    el.classList.add('on');
+  },
+  hide() { this.cur = null; if (this.el) this.el.classList.remove('on'); },
+};
+
 const UI = {
   hoverRoom: null, selected: null, dragging: null, hoverAgent: null, labels: {}, bubbles: new Map(), friendEls: {}, statusT: 0, portraits: {},
   build(portraits) {
@@ -4135,7 +4190,7 @@ const UI = {
     this.selected = a;
     for (const id in this.friendEls) this.friendEls[id].classList.toggle('sel', a && a.id === id);
     overlay.classList.toggle('show-rooms', !!a);
-    if (a) AudioSys.select();
+    if (a) { AudioSys.select(); Portrait.show(a); } else Portrait.hide();
   },
   deselect() { this.select(null); },
   banner(slot) {
@@ -4341,7 +4396,7 @@ const Game = {
 };
 function onSlotChange(slot, { scrub = false } = {}) {
   UI.banner(slot); AudioSys.slotCue(slot);
-  for (const a of AGENTS) if (a.rig.setOutfit && a.rig.outfit !== slot) { a.rig.setOutfit(slot); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
+  for (const a of AGENTS) if (a.rig.setOutfit && a.rig.outfit !== slot) { a.rig.setOutfit(slot); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
   Speech.narrate(pick(NARRATION[slot]), 2);
   applySchedule(slot, { stagger: !scrub, force: scrub });
   const outside = () => AGENTS.some((a) => ['bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'));
@@ -4417,7 +4472,7 @@ function start(data = {}) {
     placeAtSchedule(3);
     for (const a of AGENTS) if (a.rig.setOutfit) a.rig.setOutfit(3);
     const portraits = renderPortraits();
-    UI.build(portraits); paintPortraitTextures(portraits);
+    UI.build(portraits); paintPortraitTextures(portraits); Portrait.init();
     initInput();
     Cam.home(); Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal);
     if (data && typeof data.az === 'number') { Cam.az = Cam.azT = data.az; }

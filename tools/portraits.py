@@ -1,0 +1,89 @@
+# Paints the storybook portraits shown on the portrait card (assets/portraits/) with an image model, and keeps
+# assets/portraits/index.json ({ key: file }) in sync. Keys are friend ids, plus clementine-0..3 for her four gowns.
+# Needs an API credential in the cloud environment settings (the key is never written in this repo):
+#   --provider openai  (default) api.openai.com, header "Authorization: Bearer ..." , model gpt-image-1
+#   --provider gemini  generativelanguage.googleapis.com, header "x-goog-api-key", model gemini-2.5-flash-image
+# Usage: python3 tools/portraits.py [key ...] [--provider gemini] [--redo]
+#   Existing portraits are skipped unless --redo. Look at every result before shipping it.
+import base64, json, os, sys, urllib.error, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'assets', 'portraits')
+
+STYLE = ("A hand-painted storybook character portrait in the style of a 1950s animated fairy-tale film crossed with soft, "
+         "painterly Japanese watercolour animation: rich gouache and watercolour texture, gentle ink linework, warm golden "
+         "rim light, expressive large eyes with bright catchlights, lush painted hair, soft painted fantasy-castle background "
+         "with a gentle bokeh glow. Head-and-shoulders bust, three-quarter view, looking at the viewer with a warm expression. "
+         "Vertical 4:5 composition, the face in the upper third. Wholesome and charming, for a young child's game. "
+         "No text, no border, no signature.")
+
+CAST = {
+    'isla': "Princess Tindra, a kind ice princess of about eight, pale lavender-white fluffy bob hair, rosy cheeks, big blue eyes, "
+            "a delicate ice-crystal tiara, a periwinkle gown with white fur trim and little snowflake patterns, holding a snowflake wand; "
+            "snowflakes drifting in cool blue light.",
+    'nocturna': "Nocturna, a dramatic but warm-hearted night witch, pale lilac skin, violet eyeshadow and a sly smile, a dark wrapped "
+                "headdress with two long curling black horns tipped with glowing violet stars, a spiky high collar and a starry purple "
+                "robe, a crescent-moon staff with a glowing orb; moonlit tower with stars.",
+    'mochi': "Mochi, a round, sleepy, very gentle capybara with warm brown fur, a blunt dark muzzle, little ears and half-closed contented "
+             "eyes, wearing a small clementine orange with a green leaf balanced on his head like a hat; cosy stable with golden hay.",
+    'stardust': "Stardust, a bouncy young white unicorn with a sparkling golden spiral horn, a flowing rainbow mane, big violet eyes with "
+                "long lashes and pink cheeks, gold hooves, tiny gold stars on her flank; a flowery meadow with a rainbow.",
+    'iris': "Iris, a tiny rainbow fairy of about six, pink hair in two round buns, big green eyes, a crown of rainbow beads, a striped "
+            "rainbow dress, shimmering iridescent butterfly wings, holding a glowing wand; sparkles and flowers.",
+    'julia': "Queen Julia, a glamorous, confident, beautiful East Asian woman with long straight glossy black hair and a side-swept fringe, "
+             "red lipstick and a playful knowing smile, gold hoop earrings, a fitted red sequined mermaid gown with a small gold "
+             "queen-bee brooch, poised like a queen bee who runs the castle; red velvet and gold throne room glow.",
+}
+CLEM = ("Princess Clementine, a spirited little girl of about four with long curly brown ringlets, big warm brown eyes, rosy cheeks and a "
+        "mischievous grin, a little princess with a spooky side, wearing ")
+OUTFITS = [
+    "a huge golden ball gown with black lace trim, puff sleeves and a pink-jewelled gold tiara; soft sunrise light.",
+    "a crimson ball gown wound with black thorny vines and a single red rose at the waist, puff sleeves, a gold tiara; bright midday light.",
+    "a violet twilight ball gown scattered with gold star sequins, a gold tiara with a small crescent moon; dusky evening light.",
+    "a black dark-fairy gown with a high spiky collar, glowing green trim and two small curling dark horns; moonlit midnight with green sparkles.",
+]
+for k, o in enumerate(OUTFITS): CAST[f'clementine-{k}'] = CLEM + o
+CAST['clementine'] = CAST['clementine-0']
+
+def openai(prompt):
+    body = json.dumps({'model': 'gpt-image-1', 'prompt': prompt, 'size': '1024x1536', 'quality': 'high', 'n': 1}).encode()
+    req = urllib.request.Request('https://api.openai.com/v1/images/generations', data=body, headers={'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=300) as r: return base64.b64decode(json.load(r)['data'][0]['b64_json']), 'png'
+
+def gemini(prompt):
+    body = json.dumps({'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '4:5'}}}).encode()
+    req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent', data=body, headers={'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=300) as r: d = json.load(r)
+    for part in d['candidates'][0]['content']['parts']:
+        if 'inlineData' in part: return base64.b64decode(part['inlineData']['data']), part['inlineData'].get('mimeType', 'image/png').split('/')[-1]
+    raise RuntimeError('no image in response')
+
+def to_webp(data):
+    try:
+        from PIL import Image
+        import io
+        im = Image.open(io.BytesIO(data)).convert('RGB'); im.thumbnail((800, 1000))
+        buf = io.BytesIO(); im.save(buf, 'WEBP', quality=86); return buf.getvalue(), 'webp'
+    except ImportError:
+        return None
+
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+provider = sys.argv[sys.argv.index('--provider') + 1] if '--provider' in sys.argv else 'openai'
+if provider in args: args.remove(provider)
+paint = {'openai': openai, 'gemini': gemini}[provider]
+os.makedirs(OUT, exist_ok=True)
+idx_path = os.path.join(OUT, 'index.json')
+index = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
+for key in args or [k for k in CAST if k != 'clementine']:
+    if key in index and '--redo' not in sys.argv: continue
+    try:
+        data, ext = paint(f'{STYLE}\n\nCharacter: {CAST[key]}')
+    except urllib.error.HTTPError as e:
+        print(key, 'HTTP', e.code, e.read()[:300]); continue
+    small = to_webp(data)
+    if small: data, ext = small
+    fn = f'{key}.{ext}'; open(os.path.join(OUT, fn), 'wb').write(data)
+    index[key] = fn
+    if key == 'clementine-0': index['clementine'] = fn
+    json.dump(index, open(idx_path, 'w'), indent=1)
+    print('painted', key, '->', fn, len(data) // 1024, 'KB', flush=True)
