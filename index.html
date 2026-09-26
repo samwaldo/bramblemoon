@@ -811,8 +811,9 @@ function boxGeo(w, h, d, uvScale = 0.5) {
 }
 function cylGeo(rt, rb, h, seg = 16, uvScale = 0.5, open = false) {
   const g = new THREE.CylinderGeometry(rt, rb, h, seg, 1, open);
-  const uv = g.attributes.uv; const circ = TAU * Math.max(rt, rb);
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * circ * uvScale, uv.getY(i) * h * uvScale);
+  const uv = g.attributes.uv; const circ = TAU * Math.max(rt, rb), side = (seg + 1) * 2;
+  for (let i = 0; i < side; i++) uv.setXY(i, uv.getX(i) * circ * uvScale, uv.getY(i) * h * uvScale);
+  for (let i = side; i < uv.count; i++) { const r = rt > 0 && rb > 0 ? (i < side + (uv.count - side) / 2 ? rt : rb) : rt || rb; uv.setXY(i, uv.getX(i) * 2 * r * uvScale, uv.getY(i) * 2 * r * uvScale); }   // round caps keep the texture square
   return g;
 }
 // flat shape defined by world (x,z) points, lying on y=0, extruded upward by depth
@@ -1603,6 +1604,26 @@ function roofGeo(R, H, uRep = 8) {
   const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * uRep, uv.getY(i) * 2);
   return g;
 }
+// When a wall or tower sinks it is squashed vertically, which would squash its stone texture into thin stripes that
+// shimmer as the camera moves. Give each sinking group its own copies of its textured materials that stretch the
+// texture back on upright faces, so the stone keeps its size and the lowered wall just looks shorter.
+function keepTexScale(root, skip = []) {
+  const u = { value: 1 }, copies = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh || Array.isArray(o.material)) return;
+    const m = o.material;
+    if (!m.map || m.isShaderMaterial || skip.includes(m)) return;
+    let c = copies.get(m);
+    if (!c) {
+      c = m.clone(); c.userData = { ...m.userData };
+      c.onBeforeCompile = (sh) => { sh.uniforms.uVScale = u; sh.vertexShader = 'uniform float uVScale;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n if (abs(normal.y) < 0.5) vMapUv.y *= uVScale;'); };
+      c.customProgramCacheKey = () => 'keepTexScale';
+      copies.set(m, c);
+    }
+    o.material = c;
+  });
+  return u;
+}
 function registerFader(root, kind, dir) {
   const mats = new Set(), meshes = [];
   root.traverse((o) => { if (o.isMesh && o.material && o.material.transparent && !o.material.isShaderMaterial) { mats.add(o.material); meshes.push(o); } });
@@ -2339,6 +2360,8 @@ function buildWorld() {
   for (const pr of PROPS) if (pr.root.isGroup) flattenInto(pr.root);
   for (const c of CLOUDS) flattenInto(c.c);
   flattenInto(world);
+  for (const k in SIDES) SIDES[k].texK = keepTexScale(SIDES[k].group);
+  for (const f of FADERS) f.texK = keepTexScale(f.root, f.roofMats || []);
 }
 
 // =====================================================================
@@ -4153,12 +4176,12 @@ function towerFocus() {
 function updateWalls(dt) {
   const d = V3(Math.sin(Cam.azT), 0, Math.cos(Cam.azT));
   for (const k in SIDES) {
-    const s = SIDES[k]; s.target = s.n.dot(d) > 0.1 ? CUR.low / CUR.H : 1; s.k = damp(s.k, s.target, 4, dt); s.group.scale.y = s.k;
+    const s = SIDES[k]; s.target = s.n.dot(d) > 0.1 ? CUR.low / CUR.H : 1; s.k = damp(s.k, s.target, 4, dt); s.group.scale.y = s.k; s.texK.value = s.k;
     s.deco.scale.y = s.k; s.deco.visible = s.k > 0.6;
   }
   for (const f of FADERS) {
     const low = f.kind === 'corner' ? f.dir.dot(d) > 0.9 : f.dir.dot(d) > 0.1;
-    f.cur = damp(f.cur, low ? 0.18 : 1, 4, dt); f.root.scale.y = f.cur;
+    f.cur = damp(f.cur, low ? 0.18 : 1, 4, dt); f.root.scale.y = f.cur; f.texK.value = f.cur;
     if (f.roofMats) { const vis = f.cur > 0.6; f.root.traverse((o) => { if ((o.isMesh || o.isSprite) && f.roofMats.includes(o.material)) o.visible = vis; }); }
   }
   if (BRIDGE.gateFader) for (const tp of BRIDGE.tops) tp.y = 3.9 * BRIDGE.gateFader.cur;
