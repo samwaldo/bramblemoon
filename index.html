@@ -4237,7 +4237,7 @@ function toScreen(v) { _sp.copy(v).project(Cam.cam); return [(_sp.x + 1) / 2 * i
 // Painted portraits are listed in assets/portraits/index.json ({ "mochi": "mochi.webp", "clementine-2": ... },
 // made by tools/portraits.py); until one exists the card shows a large render of the 3D model.
 const Portrait = {
-  el: null, painted: {}, cur: null,
+  el: null, painted: {}, faces: {}, cur: null,
   init() {
     this.el = document.getElementById('portrait');
     if (location.protocol === 'file:') return;
@@ -4245,6 +4245,18 @@ const Portrait = {
       for (const [key, file] of Object.entries(m || {})) { const img = new Image(); img.src = 'assets/portraits/' + file; this.painted[key] = img.src; }
       if (this.cur) this.show(this.cur);
     }).catch(() => { /* no painted portraits yet */ });
+    // round crops of the painted portraits for the friends tray (made by tools/avatars.py)
+    fetch('assets/portraits/faces/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => {
+      for (const [key, file] of Object.entries(m || {})) this.faces[key] = 'assets/portraits/' + file;
+      for (const a of AGENTS) this.trayFace(a);
+    }).catch(() => { /* keep the 3D renders */ });
+  },
+  trayFace(a) {   // the tray shows the painted face (Clementine's follows her gown), else the 3D render
+    const art = (a.rig.setOutfit && this.faces[`${a.id}-${a.rig.outfit}`]) || this.faces[a.id], b = UI.friendEls[a.id];
+    if (!art || !b) return;
+    let img = b.querySelector('.medal img');
+    if (!img) { img = document.createElement('img'); img.alt = ''; b.querySelector('.medal').appendChild(img); }
+    if (img.getAttribute('src') !== art) img.src = art;
   },
   show(a) {
     this.cur = a; const el = this.el; if (!el) return;
@@ -4530,7 +4542,7 @@ const Game = {
 };
 function onSlotChange(slot, { scrub = false } = {}) {
   UI.banner(slot); AudioSys.slotCue(slot);
-  for (const a of AGENTS) if (a.rig.setOutfit && a.rig.outfit !== slot) { a.rig.setOutfit(slot); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
+  for (const a of AGENTS) if (a.rig.setOutfit && a.rig.outfit !== slot) { a.rig.setOutfit(slot); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
   Speech.narrate(pick(NARRATION[slot]), 2);
   applySchedule(slot, { stagger: !scrub, force: scrub });
   const outside = () => AGENTS.some((a) => ['bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'));

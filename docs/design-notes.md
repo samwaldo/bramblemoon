@@ -1,6 +1,6 @@
 # Bramblemoon Castle: design notes
 
-The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 12 ("Bramblemoon"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
+The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 13 ("Painted faces"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
 
 ## What it is
 An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seven friends follow a four-part daily schedule. You can pick any friend and send them to any room, and the day runs on its own or can be scrubbed along the sky ribbon. There is no score, no fail state and no inventory.
@@ -48,6 +48,7 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 - Version 9: Queen Julia is rebuilt in Blender in the Nintendo style, inspired by Pauline: tall and slim, a slightly larger head, long glossy black hair with a side-swept fringe and a shine band, painted almond eyes with winged liner, a red smile, gold hoops, a gold crown with red gems, a deep red sequinned mermaid gown with the gold queen-bee brooch, gold bangles, and a golden microphone that appears only while she sings. She sinks into the throne when she sits.
 - Version 11: the front walls and towers that sink out of the way no longer shimmer. Sinking used to squash their stone texture into thin stripes that flickered as the camera moved (worst on a phone); now the stone keeps its size and the wall just gets shorter. The round tops of towers and other cylinders show square stone blocks instead of stretched stripes.
 - Version 12: the game is renamed from Starbramble Castle to Bramblemoon Castle. Bramblemoon is the whole kingdom, so later games or places can be Bramblemoon Forest and so on. The title card (with a new subtitle: "A castle full of royals, magic and one very sleepy capybara, in the kingdom of Bramblemoon."), page title, crest, the sign by the moat, Queen Julia's title (Queen of Bramblemoon) and the storyteller's good-morning line are updated; the web address, repo name and saved voice picks keep the old name for now.
+- Version 13: the friends tray at the bottom shows round crops of the painted portraits instead of the 3D renders (cut by `tools/avatars.py` into `assets/portraits/faces/`); Clementine's follows her gown.
 - Version 8 also adds portrait mode: picking a friend slides in a framed storybook card with a large portrait, their name and title. Painted portraits (listed in `assets/portraits/index.json`, made by `tools/portraits.py` with OpenAI's gpt-image-2 in a 1950s fairy-tale film meets watercolour animation style) replace the 3D renders; all seven friends have one, and Clementine has one per gown that follows what she's wearing.
 
 ## Ideas for the next pass
