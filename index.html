@@ -315,6 +315,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
 // =====================================================================
 //  CORE: utilities, renderer, procedural textures, materials, helpers
@@ -754,6 +756,22 @@ const MAT = {
   trunk: std({ color: 0x7a5238, roughness: 1 }),
 };
 const glowMat = (color, opacity = 1) => new THREE.SpriteMaterial({ map: TEX.glow, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+
+// ---------- models made in Blender (assets/models/*.glb, built by tools/models/) ----------
+// Loaded before the world is built. Anything that fails to load (or a page opened from disk) falls back
+// to the shapes built in code, so the game always runs.
+const Models = {
+  gltf: {},
+  async load(names) {
+    if (location.protocol === 'file:') return;
+    const loader = new GLTFLoader();
+    await Promise.all(names.map((n) => loader.loadAsync(`assets/models/${n}.glb`)
+      .then((g) => { this.gltf[n] = g; })
+      .catch((e) => console.warn('Using the built-in shapes for', n, e))));
+  },
+  has(n) { return !!this.gltf[n]; },
+  clone(n) { return cloneSkinned(this.gltf[n].scene); },
+};
 
 // ---------- geometry helpers ----------
 // box whose UVs are scaled to world units (uvs = size * uvScale), so tiled textures stay consistent
@@ -2043,17 +2061,24 @@ function buildBedroom() {
 
 function buildCourtyard() {
   const b = SB;
-  // fountain
-  b.add(new THREE.LatheGeometry([[1.88, 0.0], [1.88, 0.52], [1.5, 0.52], [1.5, 0.02]].map(([x, y]) => new THREE.Vector2(x, y)), 8), MAT.stoneCap, 0, 0, 6.0);
-  b.add(cylGeo(1.52, 1.52, 0.06, 8), MAT.plain(0x6aa8c8), 0, 0.05, 6.0);
-  b.add(cylGeo(0.26, 0.34, 1.1, 12), MAT.stoneCap, 0, 0.55, 6.0);
-  b.add(new THREE.LatheGeometry([[0.1, 0], [0.62, 0.12], [0.8, 0.3], [0.72, 0.32], [0.5, 0.2], [0.1, 0.18]].map(([x, y]) => new THREE.Vector2(x, y)), 16), MAT.stoneCap, 0, 1.08, 6.0);
-  b.add(cylGeo(0.09, 0.12, 0.4, 8), MAT.stoneCap, 0, 1.45, 6.0);
+  // fountain: the Blender model (dressed in the painted stone) or the old shapes
+  const fModel = Models.has('fountain');
+  if (fModel) {
+    const f = Models.clone('fountain'); f.position.set(0, 0, 6.0);
+    f.traverse((o) => { if (o.isMesh) { o.material = o.material.name === 'pool' ? MAT.plain(0x6aa8c8) : MAT.stoneCap; o.castShadow = o.receiveShadow = true; } });
+    world.add(f);
+  } else {
+    b.add(new THREE.LatheGeometry([[1.88, 0.0], [1.88, 0.52], [1.5, 0.52], [1.5, 0.02]].map(([x, y]) => new THREE.Vector2(x, y)), 8), MAT.stoneCap, 0, 0, 6.0);
+    b.add(cylGeo(1.52, 1.52, 0.06, 8), MAT.plain(0x6aa8c8), 0, 0.05, 6.0);
+    b.add(cylGeo(0.26, 0.34, 1.1, 12), MAT.stoneCap, 0, 0.55, 6.0);
+    b.add(new THREE.LatheGeometry([[0.1, 0], [0.62, 0.12], [0.8, 0.3], [0.72, 0.32], [0.5, 0.2], [0.1, 0.18]].map(([x, y]) => new THREE.Vector2(x, y)), 16), MAT.stoneCap, 0, 1.08, 6.0);
+    b.add(cylGeo(0.09, 0.12, 0.4, 8), MAT.stoneCap, 0, 1.45, 6.0);
+  }
   const fStar = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.1 : 0.24; if (i) fStar.lineTo(Math.cos(a) * r, Math.sin(a) * r); else fStar.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
   const fs = mesh(new THREE.ExtrudeGeometry(fStar, { depth: 0.06, bevelEnabled: false }), MAT.gold, 0, 1.85, 6.0, world); fs.userData.keep = true;
   onTick((t) => { fs.rotation.y = t * 0.6; });
   const fw = flatCircle(1.5, 0.38, MAT.water, 0, 6.0); fw.renderOrder = 1;
-  const fwb = flatCircle(0.7, 1.24, MAT.water, 0, 6.0); fwb.renderOrder = 1;
+  const fwb = fModel ? flatCircle(0.8, 1.33, MAT.water, 0, 6.0) : flatCircle(0.7, 1.24, MAT.water, 0, 6.0); fwb.renderOrder = 1;
   const fHit = mesh(new THREE.CylinderGeometry(1.9, 1.9, 1.9, 10), HIT_MAT, 0, 0.95, 6.0, world, { cast: false, receive: false });
   addProp(fHit, 'fountain', () => { FX.burst('splash', V3(0, 0.6, 6.0), 40); FX.burst('sparkle', V3(0, 1.6, 6.0), 14, { color: 0xbfefff }); AudioSys.splash(); });
   onTick((t, dt) => { if (Math.random() < dt * 14) { const a = rand(0, TAU); FX.emit('drop', V3(Math.cos(a) * 0.5, 1.5, 6.0 + Math.sin(a) * 0.5), { vel: V3(Math.cos(a) * rand(0.7, 1.1), rand(1.2, 1.8), Math.sin(a) * rand(0.7, 1.1)) }); } });
@@ -2439,7 +2464,30 @@ function buildNocturna() {
 }
 
 // ---------- Mochi the capybara (wears a clementine) ----------
-function buildMochi() {
+function buildMochi() { return Models.has('mochi') ? buildMochiModel() : buildMochiShapes(); }
+// an outline shell for a mesh from a model file (skinned meshes share the skeleton so the shell bends too)
+function addOutline(m, th) {
+  const o = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, outlineMat(th)) : new THREE.Mesh(m.geometry, outlineMat(th));
+  if (m.isSkinnedMesh) { o.bind(m.skeleton, m.bindMatrix); o.bindMode = m.bindMode; }
+  o.castShadow = false; o.frustumCulled = false; m.add(o); return o;
+}
+let MOCHI_MATS = null;
+function buildMochiModel() {
+  // one smooth skinned body; its bones are named to match the rig the animation code drives
+  MOCHI_MATS = MOCHI_MATS || { fur: toon(0xffffff, { vertexColors: true }), eye: tm(0x1c120e), eye_shine: tm(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.4 }), nose: tm(0x3a2418), hat_orange: tm(0xff8a1f), leaf: tm(0x4fae4a), stem: tm(0x5a7a2a) };
+  const OUTLINE = { mochi_body: 0.018, hat_peel: 0.012 };
+  const root = new THREE.Group(), model = Models.clone('mochi'); root.add(model);
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = MOCHI_MATS[o.material.name] || o.material;
+    o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
+    if (OUTLINE[o.name]) addOutline(o, OUTLINE[o.name]);
+  });
+  const get = (n) => model.getObjectByName(n);
+  return { root, body: get('body'), head: get('head'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'), legs: [0, 1, 2, 3].map((i) => get('leg_' + i)),
+    height: 1.0, species: 'q', props: { hat: get('hat') }, sleepyEyes: true, noOptimize: true };
+}
+function buildMochiShapes() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const fur = tm(0xa9754c), furLight = tm(0xc79467), furDark = tm(0x7a5236), nose = tm(0x5a3a28);
   part(G.sph, fur, body, 0, 0.42, -0.02, { ol: 0.02 }).scale.set(0.37, 0.33, 0.5);
@@ -3336,6 +3384,7 @@ function performedVerb(agent, spot, verb) {
 
 // ---------- the agent ----------
 function optimizeRig(R) {
+  if (R.noOptimize) return;   // model-file rigs are already one skinned mesh
   const P = R.props || {};
   const nodes = [R.body, R.head, R.armL, R.armR, R.tail, R.cape, R.mouth, P.hat, ...(R.keep || []), ...(R.legs || []), ...(R.wings || []), ...(R.eyes || []), ...(R.feet || [])].filter(Boolean);
   const set = new Set(nodes);
@@ -4351,7 +4400,7 @@ function start(data = {}) {
     window.addEventListener('resize', onResize);
     Speech.init();
     try { window.claude?.hot?.snapshot?.(() => ({ az: Cam.azT })); } catch (e) { /* optional */ }
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models };
     requestAnimationFrame((t) => { last = t; frame(t); });
   } catch (err) {
     console.error(err);
@@ -4360,6 +4409,7 @@ function start(data = {}) {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
+  try { await Promise.race([Models.load(['mochi', 'fountain']), new Promise((r) => setTimeout(r, 10000))]); } catch (e) { /* built-in shapes */ }
   const hot = window.claude?.hot;
   if (hot && hot.ready) { try { hot.ready(start); } catch (e) { /* fall through */ } setTimeout(() => start(hot.data ?? {}), 1500); }
   else start(hot?.data ?? {});

@@ -1,6 +1,6 @@
 # Starbramble Castle: design notes
 
-The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 6 ("Every line voiced"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
+The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 7 ("Blender pilot"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
 
 ## What it is
 An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seven friends follow a four-part daily schedule. You can pick any friend and send them to any room, and the day runs on its own or can be scrubbed along the sky ribbon. There is no score, no fail state and no inventory.
@@ -41,6 +41,7 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 - Version 4: Julia and Clementine join the cast, with their own schedules, lines and pair chats; Clementine changes gown with the time of day. Recorded voices for Isla (Alice), Nocturna (Lily), Mochi (Bill), Stardust (Laura), Iris (Jessica) and the storyteller (George) for every line that doesn't drop in a name, room or time of day.
 - Version 5: hand-painted textures for walls, floors, cobbles, wood, tiles, brick, roofs, grass and the island cliff. Julia and Clementine are now Queen Julia and Princess Clementine.
 - Version 6: Princess Isla is renamed Princess Tindra (Swedish for "to twinkle"). Every line is recorded, including each filled-in variant of the lines that name a friend, room or time of day: Queen Julia (Charlotte) and Princess Clementine (Candy, softened) join the voiced cast. Voices are levelled to the same loudness as they play.
+- Version 7: Blender pilot. Mochi is rebuilt in Blender as one smooth, seamless skinned body (blunt muzzle, little ears, sleepy eyelids, painted pale belly and dark muzzle, a dimpled clementine) driven by the existing animation code, and the courtyard fountain is a carved octagonal basin with panels, a rounded rim, a ringed pedestal and a scalloped bowl in the painted stone.
 
 ## Ideas for the next pass
 - Clementine's feedback first: favourite friend, favourite room, any confusion.
@@ -54,8 +55,8 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 The goal is a stylized, hand-painted look in the spirit of World of Warcraft: cartoonish but not babyish. Sam wants free tools only, is happy to use AI-generated assets, and the target is a Mac browser.
 1. Lighting and post-processing (done in version 3).
 2. Hand-painted texture set for stone, wood, roof tiles, grass and cobbles (first pass done in version 5, painted in code), plus a softer custom shading model. An AI image generator could later replace the hero textures with true hand-painted art.
-3. Real 3D models (glTF) for props and scenery, from one consistent free stylized kit or generated with AI tools.
-4. New rigged, animated characters. The cast is too specific for off-the-shelf packs, so these are likely AI-generated and auto-rigged.
+3. Real 3D models (glTF) for props and scenery. Blender runs in the cloud sandbox and is driven by Python scripts (`tools/models/`); the fountain was the first (version 7).
+4. New rigged, animated characters, built the same way (Mochi was the pilot in version 7). The humans (dresses, hair, faces) should gain the most. An AI 3D generator (Meshy, Tripo) could supply more detailed base meshes to clean up and rig in Blender if scripted models hit their limit.
 5. Polish: magic effects, wind on grass and flags, a better water shader.
 
 ## Audio roadmap

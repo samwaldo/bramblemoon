@@ -10,7 +10,7 @@ Sam directs and Claude executes. Sam is new to git, so explain version-control s
 
 ## Each change
 1. Make the edit in `index.html`.
-2. Test it in headless Chromium with `tools/shoot.mjs`, which captures all four times of day plus a close-up and reports console errors (setup notes are at the top of the file). The cloud sandbox can't reach the CDN, so the script serves three and its addons from a local `npm i three@0.169.0`. Rendering is in software there and runs well under 1 fps with post effects, so start the game with `gateBtn.click()` inside `page.evaluate` rather than `page.click`, and drive time with `__castle.sim()`. Compare before and after screenshots for any visual change.
+2. Test it in headless Chromium with `tools/shoot.mjs` against `python3 -m http.server` (models and voices don't load from a file path), which captures all four times of day plus a close-up and reports console errors (setup notes are at the top of the file). The cloud sandbox can't reach the CDN, so the script serves three and its addons from a local `npm i three@0.169.0`. Rendering is in software there and runs well under 1 fps with post effects, so start the game with `gateBtn.click()` inside `page.evaluate` rather than `page.click`, and drive time with `__castle.sim()`. Compare before and after screenshots for any visual change.
 3. Add a line to the change log in `docs/design-notes.md` and bump the version number there.
 4. Commit with a short message saying what changed for the player, then push the session branch.
 5. When Sam approves, merge into `main`, which deploys to Netlify.
@@ -18,7 +18,9 @@ Sam directs and Claude executes. Sam is new to git, so explain version-control s
 ## Code notes
 - A single file with no build step. Three.js r169 and its addons are loaded from jsdelivr through an import map.
 - Rendering goes through `Post` (EffectComposer: RenderPass, a GTAO ambient-occlusion pass, UnrealBloom, OutputPass, and a colour grade). Per-time-of-day lighting, bloom and grade values live in the `SKY` table. Things that shouldn't cast contact shadows (transparent, backside or shader materials, or `userData.noAO`) are hidden from the AO pass. `watchPerf` lowers resolution first, then calls `Post.shed()` to drop AO and then bloom.
-- All models and textures are procedural. Static geometry is merged into batches (see `Batch`) to keep draw calls near 400; keep new static scenery in batches.
+- Most models are built from shapes in code, and textures are painted in code. Static geometry is merged into batches (see `Batch`) to keep draw calls near 400; keep new static scenery in batches.
+- Some models come from Blender: `assets/models/*.glb`, built by the scripts in `tools/models/` (`build_mochi.py`, `build_fountain.py`, helpers in `common.py`). `Models.load` fetches them before the world is built; if one is missing (or the page is opened from disk) the game uses the old code-built version (`buildMochiShapes`, the old fountain shapes). Mochi is one skinned mesh whose bones are named after the rig parts the animation code drives (`body`, `head`, `leg_0`–`leg_3`, plus `eye_l`/`eye_r`, `mouth`, `hat` on the head bone). Every bone points straight up in Blender so its rest rotation is identity in three.js, and the existing `animQuad` code can set rotations directly. Model materials are swapped for the game's own by material name.
+- To rebuild models: `python3 -m venv <scratch>/bvenv && <scratch>/bvenv/bin/pip install bpy==4.2.0 scikit-image` (about 600 MB, needs Python 3.11), then `<scratch>/bvenv/bin/python tools/models/build_mochi.py --preview out.png`. The preview renders with Cycles on the CPU so you can look at the model before it goes in the game.
 - Audio is Web Audio. Spoken lines play recorded clips from `assets/voices/` (see `Voices` and `Speech.next`) and fall back to the browser's speech synthesis.
 
 ## ElevenLabs
