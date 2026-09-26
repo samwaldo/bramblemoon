@@ -19,4 +19,9 @@ Sam directs and Claude executes. Sam is new to git, so explain version-control s
 - A single file with no build step. Three.js r169 and its addons are loaded from jsdelivr through an import map.
 - Rendering goes through `Post` (EffectComposer: RenderPass, a GTAO ambient-occlusion pass, UnrealBloom, OutputPass, and a colour grade). Per-time-of-day lighting, bloom and grade values live in the `SKY` table. Things that shouldn't cast contact shadows (transparent, backside or shader materials, or `userData.noAO`) are hidden from the AO pass. `watchPerf` lowers resolution first, then calls `Post.shed()` to drop AO and then bloom.
 - All models and textures are procedural. Static geometry is merged into batches (see `Batch`) to keep draw calls near 400; keep new static scenery in batches.
-- Voices use the browser's speech synthesis, and audio is Web Audio.
+- Voices use the browser's speech synthesis, and audio is Web Audio. Recorded voices are being added (see the audio roadmap in the design notes).
+
+## ElevenLabs
+- The environment has an "ElevenLabs" API credential that adds the `xi-api-key` header to requests for api.elevenlabs.io. Call the API without a key; never ask Sam to paste one or write one into a file.
+- Free plan: 10,000 characters a month (check `GET /v1/user/subscription`). Voice design through the API needs a paid plan; voices Sam designs on the ElevenLabs website can be used by ID.
+- `tools/voice_audition.py` records the audition clips with model `eleven_v3`, which understands cues like [giggles] and [yawns].

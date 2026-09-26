@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Audition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Uncial+Antiqua&display=swap">
+<style>
+:root {
+  --ink: #17132f; --panel: #221a45; --panel-hi: #2c2258; --line: rgba(240, 195, 90, 0.45);
+  --gilt: #f0c35a; --gilt-hi: #ffe39a; --text: #fbf7ff; --muted: #cfc6f0; --plum: #2a1d3e;
+  --display: 'Uncial Antiqua', Georgia, serif; --ui: 'Andika', 'Trebuchet MS', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text); font-family: var(--ui); font-size: 17px;
+  background: radial-gradient(ellipse at 50% -10%, #3a2f7a 0%, var(--ink) 60%) fixed, var(--ink);
+}
+main { max-width: 980px; margin: 0 auto; padding: 28px 16px 48px; }
+header { text-align: center; margin-bottom: 26px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 7vw, 56px); margin: 0; color: #fff3d4; text-shadow: 0 3px 0 #7a4f1d; }
+.sub { margin: 10px auto 0; color: var(--muted); max-width: 44ch; line-height: 1.45; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.card {
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: 22px; padding: 16px;
+  box-shadow: 0 10px 28px rgba(8, 4, 30, 0.45);
+}
+.who { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.badge {
+  width: 54px; height: 54px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-family: var(--display); font-size: 26px; color: #fff;
+  background: radial-gradient(circle at 50% 35%, var(--c1), var(--c2)); border: 3px solid rgba(255, 255, 255, 0.3);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+.who h2 { margin: 0; font-size: 21px; line-height: 1.15; }
+.who p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.line { margin: 0 0 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); font-size: 15px; color: #efe9ff; font-style: italic; }
+.opts { display: grid; gap: 8px; }
+.opt { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.play {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border-radius: 16px; cursor: pointer;
+  background: var(--panel-hi); color: var(--text); border: 1.5px solid rgba(255, 255, 255, 0.14); font: inherit; text-align: left;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.play:hover { background: #372b6c; }
+.play:active { transform: scale(0.98); }
+.play .ic { width: 34px; height: 34px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--c1); color: var(--plum); }
+.play .ic svg { width: 16px; height: 16px; }
+.play .nm { font-weight: 700; font-size: 18px; }
+.play .vn { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.play.on { border-color: var(--c1); background: #3b2e74; }
+.bars { display: none; gap: 3px; align-items: end; height: 16px; }
+.play.on .bars { display: flex; }
+.play.on .tri { display: none; }
+.bars i { width: 3px; background: var(--plum); border-radius: 2px; animation: b 0.7s ease-in-out infinite; }
+.bars i:nth-child(2) { animation-delay: -0.25s; } .bars i:nth-child(3) { animation-delay: -0.5s; }
+@keyframes b { 0%, 100% { height: 4px; } 50% { height: 15px; } }
+.star {
+  width: 56px; border-radius: 16px; cursor: pointer; display: grid; place-items: center;
+  background: transparent; border: 1.5px solid rgba(255, 255, 255, 0.14); color: rgba(255, 255, 255, 0.45);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.star svg { width: 28px; height: 28px; }
+.star:hover { color: var(--gilt-hi); }
+.star[aria-pressed="true"] { background: var(--gilt); color: var(--plum); border-color: #fff3c9; }
+.play:focus-visible, .star:focus-visible, .copy:focus-visible { outline: 3px solid var(--gilt-hi); outline-offset: 2px; }
+.warn { margin: 10px 0 0; font-size: 13.5px; color: #ffd0a8; min-height: 0; }
+.warn:empty { display: none; }
+.picks {
+  margin-top: 26px; padding: 18px; border-radius: 22px; background: var(--panel); border: 1.5px solid var(--line);
+  display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; justify-content: space-between;
+}
+.picks h2 { margin: 0 0 4px; font-family: var(--display); font-weight: 400; font-size: 24px; color: #fff1cf; }
+.picks p { margin: 0; color: var(--muted); line-height: 1.5; }
+.copy {
+  font: 700 17px var(--ui); padding: 12px 20px; border-radius: 999px; cursor: pointer; border: 2px solid #fff3c9;
+  background: linear-gradient(#ffe8a8, #eab54a); color: #3a2410; box-shadow: 0 4px 0 #9b6a22;
+}
+.copy:active { transform: translateY(3px); box-shadow: 0 1px 0 #9b6a22; }
+footer { margin-top: 22px; text-align: center; color: var(--muted); font-size: 13px; }
+footer a { color: var(--gilt-hi); }
+.err { text-align: center; color: #ffd0a8; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Voice Audition</h1>
+    <p class="sub">Tap a voice to hear it. Tap the star next to the one you like best for each friend.</p>
+  </header>
+  <div class="grid" id="grid"></div>
+  <section class="picks" aria-live="polite">
+    <div>
+      <h2>Our picks</h2>
+      <p id="summary">No stars yet.</p>
+    </div>
+    <button class="copy" id="copy" type="button">Copy picks for Claude</button>
+  </section>
+  <footer>Voices made with <a href="https://elevenlabs.io">ElevenLabs</a>. <a href="../">Back to the castle</a></footer>
+</main>
+<script>
+const CAST = {
+  isla: { name: 'Princess Isla', about: 'The ice princess', c1: '#8fc6ff', c2: '#3f63c9' },
+  nocturna: { name: 'Nocturna', about: 'The dramatic but kind night witch', c1: '#c49bff', c2: '#4a2382' },
+  mochi: { name: 'Mochi', about: 'The sleepy capybara in a clementine hat', c1: '#ffac5a', c2: '#9a5a22' },
+  stardust: { name: 'Stardust', about: 'The bouncy unicorn', c1: '#ffa6d6', c2: '#b0457e' },
+  iris: { name: 'Iris', about: 'The tiny rainbow fairy', c1: '#ffd35c', c2: '#e2557a' },
+  narrator: { name: 'Storyteller', about: 'Announces morning, midday, evening and midnight', c1: '#f0c35a', c2: '#9b6a22' },
+};
+const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+const TRI = '<svg class="tri" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+const KEY = 'starbramble-voice-picks';
+let picks = {};
+try { picks = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { picks = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch (e) { /* storage optional */ } };
+const audio = new Audio();
+let playingBtn = null;
+function stopAll() { audio.pause(); if (playingBtn) playingBtn.classList.remove('on'); playingBtn = null; }
+audio.addEventListener('ended', stopAll);
+let DATA = {};
+
+function render() {
+  const grid = document.getElementById('grid'); grid.innerHTML = '';
+  for (const [id, role] of Object.entries(DATA)) {
+    const c = CAST[id] || { name: id, about: '', c1: '#ccc', c2: '#666' };
+    const card = document.createElement('section'); card.className = 'card';
+    card.style.setProperty('--c1', c.c1); card.style.setProperty('--c2', c.c2);
+    const line = role.text.replace(/\[[^\]]*\]\s*/g, '');
+    card.innerHTML = `<div class="who"><div class="badge" aria-hidden="true">${c.name.replace('Princess ', '')[0]}</div><div><h2>${c.name}</h2><p>${c.about}</p></div></div>
+      <p class="line">“${line}”</p><div class="opts"></div><p class="warn"></p>`;
+    const opts = card.querySelector('.opts');
+    role.voices.forEach((v, i) => {
+      const row = document.createElement('div'); row.className = 'opt';
+      row.innerHTML = `<button class="play" type="button"><span class="ic">${TRI}<span class="bars"><i></i><i></i><i></i></span></span><span><span class="nm">Voice ${i + 1}</span><span class="vn">${v.name}</span></span></button>
+        <button class="star" type="button" aria-label="Pick voice ${i + 1} for ${c.name}" aria-pressed="${picks[id] === v.name}">${STAR}</button>`;
+      const play = row.querySelector('.play');
+      play.onclick = () => {
+        const was = playingBtn === play; stopAll(); if (was) return;
+        audio.src = v.file; audio.play().catch(() => {}); play.classList.add('on'); playingBtn = play;
+      };
+      row.querySelector('.star').onclick = () => { picks[id] = picks[id] === v.name ? undefined : v.name; if (!picks[id]) delete picks[id]; save(); render(); };
+      opts.appendChild(row);
+    });
+    grid.appendChild(card);
+  }
+  // one voice per friend: flag a voice starred for more than one character
+  const byVoice = {};
+  for (const [id, v] of Object.entries(picks)) (byVoice[v] = byVoice[v] || []).push(id);
+  document.querySelectorAll('.card').forEach((card, k) => {
+    const id = Object.keys(DATA)[k], v = picks[id], others = v ? byVoice[v].filter((o) => o !== id) : [];
+    card.querySelector('.warn').textContent = others.length ? `${v} is also starred for ${others.map((o) => (CAST[o] || {}).name || o).join(' and ')}. Each friend needs their own voice.` : '';
+  });
+  const done = Object.keys(DATA).filter((id) => picks[id]);
+  document.getElementById('summary').textContent = done.length
+    ? done.map((id) => `${(CAST[id] || {}).name || id}: ${picks[id]}`).join(' · ') + (done.length < Object.keys(DATA).length ? ` (${Object.keys(DATA).length - done.length} still to pick)` : '')
+    : 'No stars yet.';
+}
+document.getElementById('copy').onclick = async () => {
+  const text = 'Voice picks: ' + Object.keys(DATA).map((id) => `${id}=${picks[id] || '?'}`).join(', ');
+  const b = document.getElementById('copy');
+  try { await navigator.clipboard.writeText(text); b.textContent = 'Copied!'; } catch (e) { prompt('Copy this and paste it to Claude:', text); }
+  setTimeout(() => { b.textContent = 'Copy picks for Claude'; }, 1800);
+};
+fetch('manifest.json').then((r) => r.json()).then((d) => { DATA = d; render(); })
+  .catch(() => { document.getElementById('grid').innerHTML = '<p class="err">The voice list could not be loaded.</p>'; });
+</script>
+</body>
+</html>

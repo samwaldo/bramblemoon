@@ -14,7 +14,9 @@ An isometric 3D dollhouse castle. Five friends (Princess Isla, Nocturna, Mochi, 
 | `index.html` | The whole game: HTML, CSS and JavaScript in one file |
 | `docs/design-notes.md` | Cast, schedule, rooms, controls, change log and ideas for next time |
 | `CLAUDE.md` | Working notes that Claude reads at the start of each session |
-| `netlify.toml` | Netlify settings: publish only the game, not the notes |
+| `audition/` | Voice audition page (https://starbramble.netlify.app/audition/) for picking each friend's voice |
+| `tools/` | Helper scripts: screenshots and voice generation |
+| `netlify.toml` | Netlify settings: publish only the game and the audition page, not the notes |
 
 ## How changes happen
 

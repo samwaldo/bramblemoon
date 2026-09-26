@@ -1,5 +1,5 @@
-# Netlify settings. Only the game goes on the public site; the notes
-# in docs/, README.md and CLAUDE.md stay in the repo.
+# Netlify settings. Only the game and the voice audition page go on the
+# public site; the notes in docs/, README.md and CLAUDE.md stay in the repo.
 [build]
-  command = "mkdir -p dist && cp index.html dist/"
+  command = "mkdir -p dist && cp index.html dist/ && cp -r audition dist/"
   publish = "dist"

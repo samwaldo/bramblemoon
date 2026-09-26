@@ -1,0 +1,128 @@
+{
+ "isla": {
+  "text": "[cheerfully] Hello! I'm Princess Isla! [giggles] Would you like to see some magic?",
+  "voices": [
+   {
+    "name": "Jessica",
+    "file": "voices/isla-jessica.mp3"
+   },
+   {
+    "name": "Sarah",
+    "file": "voices/isla-sarah.mp3"
+   },
+   {
+    "name": "Laura",
+    "file": "voices/isla-laura.mp3"
+   },
+   {
+    "name": "Alice",
+    "file": "voices/isla-alice.mp3"
+   }
+  ]
+ },
+ "nocturna": {
+  "text": "[dramatically] I am Nocturna, the Night Witch! [evil laugh] Mwa-ha-ha! [softly] Oh... hello, dear.",
+  "voices": [
+   {
+    "name": "Lily",
+    "file": "voices/nocturna-lily.mp3"
+   },
+   {
+    "name": "Alice",
+    "file": "voices/nocturna-alice.mp3"
+   },
+   {
+    "name": "Bella",
+    "file": "voices/nocturna-bella.mp3"
+   },
+   {
+    "name": "Laura",
+    "file": "voices/nocturna-laura.mp3"
+   }
+  ]
+ },
+ "mochi": {
+  "text": "[sleepily] Hello. I am Mochi. [yawns] Mmm... do you have a snack?",
+  "voices": [
+   {
+    "name": "Bill",
+    "file": "voices/mochi-bill.mp3"
+   },
+   {
+    "name": "Will",
+    "file": "voices/mochi-will.mp3"
+   },
+   {
+    "name": "River",
+    "file": "voices/mochi-river.mp3"
+   },
+   {
+    "name": "George",
+    "file": "voices/mochi-george.mp3"
+   }
+  ]
+ },
+ "stardust": {
+  "text": "[excited] Neigh! I'm Stardust! [laughs] Let's go galloping!",
+  "voices": [
+   {
+    "name": "Laura",
+    "file": "voices/stardust-laura.mp3"
+   },
+   {
+    "name": "Jessica",
+    "file": "voices/stardust-jessica.mp3"
+   },
+   {
+    "name": "Matilda",
+    "file": "voices/stardust-matilda.mp3"
+   },
+   {
+    "name": "Sarah",
+    "file": "voices/stardust-sarah.mp3"
+   }
+  ]
+ },
+ "iris": {
+  "text": "[excitedly] Hi hi hi! I'm Iris! [giggles] I make rainbows! Sparkle, sparkle!",
+  "voices": [
+   {
+    "name": "Jessica",
+    "file": "voices/iris-jessica.mp3"
+   },
+   {
+    "name": "Laura",
+    "file": "voices/iris-laura.mp3"
+   },
+   {
+    "name": "Sarah",
+    "file": "voices/iris-sarah.mp3"
+   },
+   {
+    "name": "Matilda",
+    "file": "voices/iris-matilda.mp3"
+   }
+  ]
+ },
+ "narrator": {
+  "text": "[warmly] The sun is up. Good morning, castle!",
+  "voices": [
+   {
+    "name": "George",
+    "file": "voices/narrator-george.mp3"
+   },
+   {
+    "name": "Daniel",
+    "file": "voices/narrator-daniel.mp3"
+   },
+   {
+    "name": "Alice",
+    "file": "voices/narrator-alice.mp3"
+   },
+   {
+    "name": "Lily",
+    "file": "voices/narrator-lily.mp3"
+   }
+  ]
+ }
+}
