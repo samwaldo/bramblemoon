@@ -1,0 +1,5 @@
+# Netlify settings. Only the game goes on the public site; the notes
+# in docs/, README.md and CLAUDE.md stay in the repo.
+[build]
+  command = "mkdir -p dist && cp index.html dist/"
+  publish = "dist"

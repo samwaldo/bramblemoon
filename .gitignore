@@ -10,3 +10,7 @@ Thumbs.db
 screenshots/
 *.log
 node_modules/
+
+# Netlify build output
+dist/
+.netlify/
