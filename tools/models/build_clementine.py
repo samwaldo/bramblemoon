@@ -12,8 +12,9 @@ from common import *
 
 reset()
 PAINT, GLOW, SHINE = material('paint', (0.8, 0.8, 0.8), vcol=True), material('glow', (0.4, 1, 0.6), vcol=True), material('shine', (1, 1, 1))
-SKIN, SKIN_SH, BLUSH = hexc('fcd6bf'), hexc('eab49b'), hexc('ff8f9c')
-HAIR, HAIR_HI, HAIR_LO = hexc('5b3219'), hexc('93603a'), hexc('3a1e0f')
+PAINT.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.45   # soft Nintendo-style sheen
+SKIN, SKIN_SH, BLUSH = hexc('ffdcc8'), hexc('f3bfa6'), hexc('ff9aa6')
+HAIR, HAIR_HI, HAIR_LO = hexc('6a3a1c'), hexc('a26a3e'), hexc('3f2010')
 def ss(a, b, x):
     t = max(0.0, min(1.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
 def mix(a, b, t): return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
@@ -25,111 +26,115 @@ head = pivot('head', (0, HEAD_Y, 0), body)
 arm_l, arm_r = pivot('arm_l', (0.15, 0.82, 0.0), body), pivot('arm_r', (-0.15, 0.82, 0.0), body)
 HC = np.array([0, 1.18, -0.01])   # head centre
 
-# ================= head and face: a big rounded skull, soft cheeks tapering to a small chin =================
-EYE_R = 0.06
-def base_head(P):
-    d = sd_ellipsoid(P, (0, 1.215, -0.03), (0.245, 0.25, 0.245))                                  # cranium
-    for sx in (-1, 1): d = smin(d, sd_ellipsoid(P, (sx * 0.088, 1.085, 0.085), (0.118, 0.1, 0.115)), 0.07)   # round cheeks
-    d = smin(d, sd_ellipsoid(P, (0, 1.03, 0.07), (0.088, 0.072, 0.1)), 0.06)                       # jaw
-    d = smin(d, sd_ellipsoid(P, (0, 0.995, 0.105), (0.042, 0.035, 0.045)), 0.04)                   # small soft chin
-    d = smin(d, sd_capsule(P, (0, 0.84, -0.02), (0, 1.0, -0.03), 0.045), 0.05)                     # neck
-    for sx in (-1, 1): d = smin(d, sd_ellipsoid(P, (sx * 0.232, 1.13, -0.03), (0.028, 0.048, 0.03)), 0.025)   # ears
-    return d
-
-EYE_Y, EYE_X = 1.122, 0.09
-EYES = []
-for sx in (-1, 1):
-    p, n = sdf_surface(base_head, (sx * EYE_X * 0.5, EYE_Y, 0.0), (sx * EYE_X, 0.0, 0.3), 0.6)
-    c = p - n * EYE_R * 0.6                                                     # eyeball sits in a socket, 40% showing
-    ang = math.radians(10) * sx                                                 # looking slightly outward
-    fwd = Vector((math.sin(ang), 0.02, math.cos(ang))).normalized()
-    EYES.append((sx, Vector(c), fwd))
-
-def nose_at():
-    p, n = sdf_surface(base_head, (0, 1.075, 0.0), (0, -0.05, 1), 0.6); return p
-NOSE = nose_at()
+# ================= head and face, Nintendo style =================
+# A smooth, round doll-like face (Baby Peach proportions) with the eyes PAINTED on as a texture decal,
+# the way Nintendo faces work, rather than sculpted eyeballs and lids.
 def head_sdf(P):
-    d = base_head(P)
-    d = smin(d, sd_ellipsoid(P, tuple(NOSE + Vector((0, 0.004, -0.008))), (0.02, 0.016, 0.022)), 0.02)    # button nose
-    for sx, c, f in EYES: d = smin(d, sd_ellipsoid(P, tuple(c + Vector((0, 0.038, 0.012))), (0.058, 0.02, 0.04)), 0.03)   # soft brow ridge
-    for sx, c, f in EYES: d = -smin(-d, sd_ellipsoid(P, tuple(c), (EYE_R + 0.004,) * 3), 0.012)          # eye sockets
+    d = sd_ellipsoid(P, (0, 1.2, -0.02), (0.25, 0.245, 0.24))                                   # big round cranium
+    for sx in (-1, 1): d = smin(d, sd_ellipsoid(P, (sx * 0.085, 1.075, 0.07), (0.125, 0.105, 0.125)), 0.09)   # full baby cheeks
+    d = smin(d, sd_ellipsoid(P, (0, 1.035, 0.06), (0.1, 0.075, 0.11)), 0.08)                     # soft jaw
+    d = smin(d, sd_capsule(P, (0, 0.84, -0.02), (0, 1.0, -0.03), 0.045), 0.05)                   # neck
+    for sx in (-1, 1): d = smin(d, sd_ellipsoid(P, (sx * 0.24, 1.12, -0.03), (0.026, 0.045, 0.03)), 0.025)   # ears
     return d
-v, f = sdf_mesh(head_sdf, (-0.3, 0.8, -0.3), (0.3, 1.49, 0.3), 0.005)
-face = mesh_from('head_skin', v, f, PAINT); relax(face, 3, 0.5); decimate(face, 0.25); relax(face, 2, 0.35); smooth(face)
+def surf(x, y):
+    p, n = sdf_surface(head_sdf, (x * 0.5, y, 0.0), (x, 0.0, 0.35), 0.6); return Vector(p), Vector(n)
+NOSE_P, NOSE_N = surf(0, 1.075)
+def head_sdf2(P): return smin(head_sdf(P), sd_ellipsoid(P, tuple(NOSE_P - NOSE_N * 0.004), (0.017, 0.013, 0.014)), 0.018)   # tiny button nose
+v, f = sdf_mesh(head_sdf2, (-0.3, 0.8, -0.3), (0.3, 1.47, 0.3), 0.005)
+face = mesh_from('head_skin', v, f, PAINT); relax(face, 4, 0.5); decimate(face, 0.35); relax(face, 2, 0.35); smooth(face)
+EYE_Y, EYE_X = 1.118, 0.088
+EYES = [(sx, *surf(sx * EYE_X, EYE_Y)) for sx in (-1, 1)]
 def skin_paint(p, n):
-    c = mix(SKIN, SKIN_SH, ss(0.2, -0.6, n.y) * 0.5 + ss(1.0, 0.86, p.y) * 0.35)
-    for sx, e, fw in EYES:                                                                               # blush below each eye
-        d = math.dist((p.x, p.y, p.z), (e.x * 1.25, e.y - 0.065, e.z + 0.02)); c = mix(c, BLUSH, ss(0.06, 0.0, d) * 0.5)
-        d = math.dist((p.x, p.y, p.z), tuple(e)); c = mix(c, SKIN_SH, ss(EYE_R + 0.03, EYE_R, d) * 0.5)  # soft socket shade
+    c = mix(SKIN, SKIN_SH, ss(0.3, -0.7, n.y) * 0.4)
+    for sx, e, en in EYES:   # rosy round cheeks
+        d = math.dist((p.x, p.y, p.z), (e.x * 1.22, e.y - 0.07, e.z + 0.01)); c = mix(c, BLUSH, ss(0.065, 0.01, d) * 0.55)
     return c
-vertex_colors(face, skin_paint); ol(face, 0.01)
+vertex_colors(face, skin_paint)
 
-def on_face(x, y, lift=0.0):
-    p, n = sdf_surface(head_sdf, (x * 0.6, y, 0.0), (x, 0.0, 0.5), 0.6)
-    return p + n * lift, n
+# ---- the painted eyes: a texture drawn here, on a thin decal shell cut from the face around each eye ----
+EW, EB, ET = 0.082, 0.075, 0.13          # decal half-width, extent below and above the eye centre
+TW, TH = 256, int(256 * (EB + ET) / (2 * EW))
+def eye_texture(name):
+    ss_ = 3; W, H = TW * ss_, TH * ss_
+    X = ((np.arange(W) + 0.5) / W * 2 * EW - EW)[None, :].repeat(H, 0)       # outer corner is +X
+    Y = ((np.arange(H) + 0.5) / H * (EB + ET) - EB)[:, None].repeat(W, 1)     # row 0 is the bottom
+    img = np.zeros((H, W, 4))
+    def put(mask, rgb, a=1.0):
+        m = np.clip(mask, 0, 1)[..., None] * a
+        img[..., :3] = img[..., :3] * (1 - m) + np.array(rgb) * m; img[..., 3:] = np.maximum(img[..., 3:], m)
+    def ell(cx, cy, rx, ry, soft=0.0015):
+        d = np.sqrt(((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2); return np.clip((1 - d) * min(rx, ry) / soft, 0, 1)
+    RX, RY, CY = 0.045, 0.061, 0.0
+    white = ell(0, CY, RX, RY)
+    put(white, hexc('fffdf8'))
+    put(white * np.clip((Y - (CY + RY * 0.35)) / (RY * 0.6), 0, 1), hexc('e2dcea'), 0.8)          # soft shade under the lid
+    iris = ell(0.002, CY - 0.005, 0.035, 0.048) * white
+    t = np.clip((Y - (CY - 0.045)) / 0.09, 0, 1)                                                 # dark top, warm amber bottom
+    col = np.stack([np.interp(t, [0, 0.5, 1], [c1, c2, c3]) for c1, c2, c3 in zip(hexc('d9974a'), hexc('8a4a1c'), hexc('3a1a0a'))], -1)
+    img[..., :3] = img[..., :3] * (1 - iris[..., None]) + col * iris[..., None]
+    put(iris - ell(0.002, CY - 0.005, 0.031, 0.044), hexc('2a1208'), 0.85)                      # iris rim
+    put(ell(0.002, CY - 0.003, 0.016, 0.023) * white, hexc('140904'))                             # pupil
+    put(ell(-0.012, CY + 0.019, 0.011, 0.014) * white, (1, 1, 1))                               # big catchlight
+    put(ell(0.012, CY - 0.021, 0.0055, 0.0055) * white, (1, 1, 1), 0.9)                          # little catchlight
+    # thick upper lash line hugging the top of the eye, heavier toward the outer corner, with two flicks
+    ang = np.arctan2((Y - CY) / RY, X / RX); rr = np.sqrt((X / RX) ** 2 + ((Y - CY) / RY) ** 2)
+    thick = 0.1 + 0.16 * np.clip((np.cos(ang) + 0.2), 0, 1)
+    lash = np.clip((rr - 0.97) / 0.03, 0, 1) * np.clip((1.0 + thick - rr) / 0.03, 0, 1) * np.clip((np.sin(ang) + 0.05) / 0.12, 0, 1)
+    put(lash, hexc('2a140a'))
+    for k, (a0, L, tilt) in enumerate(((0.35, 0.028, 0.5), (0.72, 0.022, 0.95))):
+        bx, by = RX * math.cos(a0) * 1.05, CY + RY * math.sin(a0) * 1.05; dx, dy = math.cos(tilt), math.sin(tilt)
+        s_ = np.clip(((X - bx) * dx + (Y - by) * dy) / L, 0, 1); px, py = bx + dx * L * s_, by + dy * L * s_ + 0.004 * s_ * s_
+        w = 0.0045 * (1 - s_) + 0.0006
+        put(np.clip((w - np.sqrt((X - px) ** 2 + (Y - py) ** 2)) / 0.0012, 0, 1) * (((X - bx) * dx + (Y - by) * dy) > -0.002), hexc('2a140a'))
+    put(np.clip((0.0022 - np.abs(np.sqrt((X / RX) ** 2 + ((Y - CY) / RY) ** 2) - 1.01) * RY) / 0.001, 0, 1) * (Y < CY - RY * 0.4), hexc('c89080'), 0.5)   # faint lower lid
+    # a soft arched brow
+    bt = np.clip((X + 0.035) / 0.075, 0, 1); by = CY + 0.092 + 0.011 * np.sin(bt * math.pi) - 0.006 * bt
+    bw = 0.0048 * np.sin(np.clip(bt, 0.05, 0.95) * math.pi) + 0.001
+    put(np.clip((bw - np.abs(Y - by)) / 0.0012, 0, 1) * (X > -0.036) * (X < 0.041), hexc('5a321a'))
+    img = img.reshape(TH, ss_, TW, ss_, 4).mean((1, 3))
+    im = bpy.data.images.new(name, TW, TH, alpha=True); im.pixels = img.astype(np.float32).ravel(); im.pack()
+    return im
 
-IRIS_OUT, IRIS_IN = hexc('3a1a0a'), hexc('b9773c')
-for sx, c, fw in EYES:
+def decal_material(name, image):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = image; tex.interpolation = 'Linear'
+    nt.links.new(tex.outputs['Color'], b.inputs['Base Color']); nt.links.new(tex.outputs['Alpha'], b.inputs['Alpha'])
+    b.inputs['Roughness'].default_value = 0.35; m.blend_method = 'CLIP'
+    return m
+
+def decal(name, src, center, normal, sx, mat):
+    """Cut the patch of src around `center`, lift it off the skin a hair, and UV it into the eye texture."""
+    r_, u_, n_ = frame_from_normal(normal.lerp(Vector((0, 0, 1)), 0.5))
+    bm = bmesh.new(); bm.from_mesh(src.data); uv = bm.loops.layers.uv.verify()
+    def loc(co):
+        p = Vector((co.x, co.z, -co.y)) - center; return p.dot(r_) * sx, p.dot(u_)
+    keep = []
+    for fc in bm.faces:
+        ok = all(-EW - 0.01 < loc(v.co)[0] < EW + 0.01 and -EB - 0.01 < loc(v.co)[1] < ET + 0.01 for v in fc.verts) and fc.normal.dot(g2b(n_)) > 0.2
+        if ok: keep.append(fc)
+    bmesh.ops.delete(bm, geom=[fc for fc in bm.faces if fc not in keep], context='FACES')
+    for v in bm.verts: v.co += v.normal * 0.0012
+    for fc in bm.faces:
+        for l in fc.loops:
+            x, y = loc(l.vert.co); l[uv].uv = ((x + EW) / (2 * EW), (y + EB) / (EB + ET))
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    for a in list(me.color_attributes): me.color_attributes.remove(a)
+    ob = link(bpy.data.objects.new(name, me)); ob.data.materials.append(mat); smooth(ob); return ob
+
+EYE_IMG = eye_texture('clementine_eye')
+EYE_MAT = decal_material('eye_decal', EYE_IMG)
+for sx, c, n in EYES:
     side = 'l' if sx > 0 else 'r'
     eye = pivot(f'eye_{side}', tuple(c), head)
-    # the eyeball, with iris, pupil and limbal ring painted by angle from where it looks
-    ball = ellipsoid(f'eyeball_{side}', tuple(c), (EYE_R,) * 3, PAINT, 48)
-    def paint_ball(p, n, c=c, fw=fw):
-        k = (Vector(p) - c).normalized().dot(fw)                     # 1 at the centre of the iris
-        a = math.degrees(math.acos(max(-1, min(1, k))))
-        up = (Vector(p) - c).normalized().y
-        if a > 50: return mix(hexc('fbf6f0'), hexc('d8cfd8'), ss(0.0, 0.8, up) * 0.4)   # white, shaded under the lid
-        if a > 46: return hexc('2a1208')                                                  # dark limbal ring
-        if a > 17:
-            t = ss(46, 17, a); col = mix(IRIS_OUT, IRIS_IN, t * 0.9 + 0.1)
-            col = mix(col, hexc('2a1208'), ss(0.1, 0.7, up) * 0.45)                        # lid shadow on the iris
-            spoke = 0.9 + 0.12 * math.sin(math.atan2((Vector(p) - c).x, (Vector(p) - c).y) * 28)
-            return tuple(min(1, ch * spoke) for ch in col)
-        return hexc('140904')                                                               # pupil
-    vertex_colors(ball, paint_ball)
-    r_, u_, _ = frame_from_normal(fw)
-    shine = join([ellipsoid(f'shine_{side}', tuple(c + fw * EYE_R * 0.98 + u_ * 0.018 - r_ * 0.012 * sx), (0.011, 0.013, 0.004), SHINE, 12, frame_from_normal(fw)),
-                  ellipsoid(f'shine2_{side}', tuple(c + fw * EYE_R * 0.99 - u_ * 0.018 + r_ * 0.014 * sx), (0.005, 0.005, 0.003), SHINE, 10, frame_from_normal(fw))], f'eyeshine_{side}')
-    # upper eyelid: a skin shell over the top of the eyeball, tilted up at the outer corner
-    tilt = math.radians(-10) * sx
-    lid_axis_up = (u_ * math.cos(tilt) + r_ * math.sin(tilt)).normalized()
-    def lid_pt(uu, vv, c=c, fw=fw, up=lid_axis_up):
-        side_ax = up.cross(fw).normalized()
-        th = math.pi * (0.05 + 0.9 * uu)                     # across the eye
-        ph = math.radians(46 + 70 * vv)                      # from the lid edge (just above the iris) back over the top
-        dir_ = (side_ax * math.cos(th) + up * math.sin(th) * math.sin(ph) + fw * math.sin(th) * math.cos(ph) * 0.0)
-        dir_ = (side_ax * math.cos(th) * math.sin(math.pi / 2) + (up * math.sin(ph) + fw * math.cos(ph)) * math.sin(th)).normalized()
-        return c + dir_ * (EYE_R + 0.0035)
-    bm = bmesh.new(); NU, NV = 20, 8
-    rows = [[bm.verts.new(g2b(lid_pt(i / NU, j / NV))) for i in range(NU + 1)] for j in range(NV + 1)]
-    for j in range(NV):
-        for i in range(NU): bm.faces.new((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]))
-    lid = obj_from_bm(f'lid_{side}', bm, PAINT); solidify(lid, 0.004); smooth(lid); flat_color(lid, SKIN)
-    # lash line along the lid edge, thicker at the outer corner, with three flicks
-    edge = [lid_pt(i / 16, 0.0) for i in range(17)]
-    outer = 16 if sx > 0 else 0
-    rad = [0.0035 + 0.005 * ss(0, 1, (i / 16) if sx > 0 else (1 - i / 16)) for i in range(17)]
-    lash = tube(f'lash_{side}', edge, rad, PAINT, 6)
-    flicks = []
-    for kk in range(3):
-        i0 = outer - (kk * 2 if sx > 0 else -kk * 2); base = edge[i0]
-        tip = base + (r_ * sx * 0.024 + lid_axis_up * (0.012 + 0.006 * kk)) * (1 - 0.15 * kk)
-        flicks.append(tube(f'flick_{side}{kk}', [base, base.lerp(tip, 0.5) + lid_axis_up * 0.004, tip], [0.004, 0.0025, 0.0006], PAINT, 5))
-    for o in [lash] + flicks: flat_color(o, hexc('24110a'))
-    keep_parent(join([ball, lid, lash] + flicks, f'eyeparts_{side}'), eye); keep_parent(shine, eye)
-    # an arched brow
-    bc = c + Vector((0, 0.083, 0.02))
-    brow = tube(f'brow_{side}', [bc + Vector((sx * 0.052 * t, 0.016 * (1 - t * t) - 0.004 * t, -0.012 * abs(t))) for t in np.linspace(-0.9, 1.0, 9)],
-                [0.003, 0.0045, 0.0055, 0.006, 0.006, 0.0055, 0.0045, 0.0035, 0.002], PAINT, 5)
-    flat_color(brow, hexc('4a2814')); keep_parent(brow, head)
+    keep_parent(decal(f'eyedecal_{side}', face, c, n, sx, EYE_MAT), eye)
 
-mouth_p, mouth_n = on_face(0, 1.036)
+# mouth: a small painted-looking smile with a hint of lower lip
+mouth_p, mouth_n = surf(0, 1.03)
 mouth = pivot('mouth', tuple(mouth_p), head)
 r_, u_, n_ = frame_from_normal(mouth_n)
-smile = tube('smile', [mouth_p + r_ * (x * 0.03) + u_ * (0.012 * x * x - 0.004 - 0.004 * (1 - x * x)) + n_ * 0.002 for x in np.linspace(-1, 1, 13)],
-             [0.003, 0.004, 0.005, 0.0055, 0.006, 0.006, 0.006, 0.006, 0.006, 0.0055, 0.005, 0.004, 0.003], PAINT, 6)
-lip = ellipsoid('lower_lip', tuple(mouth_p + u_ * -0.012 + n_ * 0.0), (0.014, 0.006, 0.006), PAINT, 12, (r_, u_, n_))
-flat_color(smile, hexc('8a2438')); flat_color(lip, hexc('f09aa6')); keep_parent(join([smile, lip], 'smile'), mouth)
+smile = tube('smile', [mouth_p + r_ * (x * 0.026) + u_ * (0.009 * x * x - 0.003) + n_ * 0.0015 for x in np.linspace(-1, 1, 13)],
+             [0.0022, 0.003, 0.0038, 0.0044, 0.0048, 0.005, 0.005, 0.005, 0.0048, 0.0044, 0.0038, 0.003, 0.0022], PAINT, 6)
+flat_color(smile, hexc('c0485a')); keep_parent(smile, mouth)
 keep_parent(face, head)
 
 # ================= hair: a big soft volume with a middle parting, sweeping bangs, and spiral curls =================
@@ -141,17 +146,16 @@ def hair_sdf(P):
     d = sd_ellipsoid(P, (0, 1.215, -0.03), (0.245, 0.25, 0.245)) - thick
     d = smin(d, sd_ellipsoid(P, (0, 1.12, -0.1), (0.265, 0.22, 0.225)), 0.08)                # fuller at the back
     d = np.maximum(d, -sd_ellipsoid(P, (0, 1.095, 0.215), (0.198, 0.215, 0.2)))              # the face opening
-    for sx in (-1, 1):                                                                        # soft curtain bangs framing the face
-        d = smin(d, sd_capsule(P, (sx * 0.02, 1.42, 0.16), (sx * 0.15, 1.34, 0.18), 0.016), 0.025)
-        d = smin(d, sd_capsule(P, (sx * 0.15, 1.34, 0.18), (sx * 0.21, 1.2, 0.12), 0.015), 0.025)
     return np.maximum(d, -(y - 1.0))
 v, f = sdf_mesh(hair_sdf, (-0.36, 0.95, -0.36), (0.36, 1.54, 0.32), 0.006)
 cap = mesh_from('hair_cap', v, f, PAINT); relax(cap, 8, 0.5); decimate(cap, 0.3); relax(cap, 3, 0.4); smooth(cap)
 def hair_paint(p, n):
     rel = Vector(p) - PART
     strand = math.atan2(rel.x, rel.z + 0.3) * 34 + rel.length * 25                      # strands flowing from the parting
-    c = mix(HAIR, HAIR_HI, ss(0.2, 0.95, n.y) * 0.65 + 0.13 * (0.5 + 0.5 * math.sin(strand)))
-    return mix(c, HAIR_LO, ss(-0.1, -0.8, n.y) * 0.55)
+    c = mix(HAIR, HAIR_HI, ss(0.2, 0.95, n.y) * 0.45 + 0.08 * (0.5 + 0.5 * math.sin(strand)))
+    band = ss(0.07, 0.0, abs(p.y - (1.37 + 0.03 * math.cos(math.atan2(p.x, p.z) * 2))))   # the classic glossy hair ring
+    c = mix(c, hexc('c89366'), band * 0.7)
+    return mix(c, HAIR_LO, ss(-0.1, -0.8, n.y) * 0.5)
 vertex_colors(cap, hair_paint)
 
 def curl(name, top, length, turn_r=0.034, tube_r=0.03, turns=None, drift=(0, 0, 0), phase=0.0):

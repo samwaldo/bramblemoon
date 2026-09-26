@@ -43,7 +43,7 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 - Version 6: Princess Isla is renamed Princess Tindra (Swedish for "to twinkle"). Every line is recorded, including each filled-in variant of the lines that name a friend, room or time of day: Queen Julia (Charlotte) and Princess Clementine (Candy, softened) join the voiced cast. Voices are levelled to the same loudness as they play.
 - Version 7: Blender pilot. Mochi is rebuilt in Blender as one smooth, seamless skinned body (blunt muzzle, little ears, sleepy eyelids, painted pale belly and dark muzzle, a dimpled clementine) driven by the existing animation code, and the courtyard fountain is a carved octagonal basin with panels, a rounded rim, a ringed pedestal and a scalloped bowl in the painted stone.
 - Version 8: Princess Clementine is rebuilt in Blender: a sculpted head with big painted brown eyes (catchlights, lashes, brows), blush, a button nose and smile; long spiral curls and a curly fringe; puff sleeves, a bodice with a sash and bow, and a tiered ball gown with folds, shaped overskirt and trim. Her four gowns are now sculpted too (gold sunrise with black lace, crimson with black thorn vines and a rose, violet twilight with gold star sequins and a crescent moon, and the dark-fairy gown with a spiky collar, glowing green trim and curling horns).
-- Version 8 also gives Clementine a Disney-style head after Sam found the first face too blocky: a large rounded skull tapering through soft cheeks to a small chin, eyeballs set in sockets with painted irises, skin eyelids and winged lashes, arched brows, a button nose and a curved smile, and smooth hair that hugs the head with soft bangs and extra ringlets.
+- Version 8 then rebases Clementine to the Nintendo style (see Art direction) after Sam found the sculpted-eye face nightmarish. Earlier in version 8 she had a Disney-style head after Sam found the first face too blocky: a large rounded skull tapering through soft cheeks to a small chin, eyeballs set in sockets with painted irises, skin eyelids and winged lashes, arched brows, a button nose and a curved smile, and smooth hair that hugs the head with soft bangs and extra ringlets.
 - Version 8 also adds portrait mode: picking a friend slides in a framed storybook card with a large portrait, their name and title. Painted portraits (listed in `assets/portraits/index.json`, made by `tools/portraits.py`) replace the 3D renders as soon as they exist; Clementine's follows her gown.
 
 ## Ideas for the next pass
@@ -53,6 +53,15 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 - A wardrobe for Clementine: pick her dress instead of it changing with the time of day. Other friends may get outfits later.
 - A Talk button for Claude-written lines between two friends, with canned fallbacks.
 - Replacing procedural models with sculpted ones if these start to feel thin.
+
+## Art direction (chosen in version 8)
+Mario Kart / Princess Peach: characters look like glossy toy figurines.
+- Faces are smooth and round (Baby Peach proportions for the children), with the eyes, brows and lashes PAINTED on as a texture decal, never sculpted eyeballs or lids.
+- Tiny button nose, simple painted-looking smile, rosy round cheeks.
+- Glossy, softly lit materials with a warm rim light (`glossMat` in the game, roughness about 0.45 in Blender); no black ink outlines on these models.
+- Hair is a smooth glossy volume with a lighter shine band, plus big simple curls where needed.
+- Bright, saturated colours.
+Clementine is the first model in this style; the rest of the cast still uses the older cel shading and outlines until they're rebuilt.
 
 ## Graphics roadmap
 The goal is a stylized, hand-painted look in the spirit of World of Warcraft: cartoonish but not babyish. Sam wants free tools only, is happy to use AI-generated assets, and the target is a Mac browser.

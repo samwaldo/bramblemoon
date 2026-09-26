@@ -125,6 +125,8 @@ def preview(path, target=(0, 0.5, 0), dist=3.2, size=640, yaw=35, pitch=22, lens
         world.node_tree.nodes['Background'].inputs['Color'].default_value = (0.62, 0.72, 0.9, 1); world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.9
         sun = bpy.data.objects.new('preview_sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 3.2; sun.rotation_euler = (math.radians(50), math.radians(10), math.radians(35)); sc.collection.objects.link(sun)
         cam = bpy.data.objects.new('preview_cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
+        rim = bpy.data.objects.new('preview_rim', bpy.data.lights.new('rim', 'SUN')); rim.data.energy = 2.5; rim.data.color = (1.0, 0.93, 0.85)
+        rim.rotation_euler = (math.radians(-60), math.radians(0), math.radians(200)); sc.collection.objects.link(rim)
     cam = bpy.data.objects['preview_cam']; cam.data.lens = lens
     t = g2b(target); yr, pr = math.radians(yaw), math.radians(pitch)
     eye = g2b((target[0] + math.sin(yr) * math.cos(pr) * dist, target[1] + math.sin(pr) * dist, target[2] + math.cos(yr) * math.cos(pr) * dist))

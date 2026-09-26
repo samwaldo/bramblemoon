@@ -2689,10 +2689,22 @@ CTEX.clem = [
 function buildClementine() { return Models.has('clementine') ? buildClementineModel() : buildClementineShapes(); }
 // Princess Clementine from Blender: painted vertex colours, four gowns as node groups (outfit_k, sleeve_l_k,
 // sleeve_r_k, crown_k) and pivots named after the human rig the animation code drives
+// Nintendo-style character shading: smooth light with a soft sheen and a warm rim light round the edges, no ink outlines
+function glossMat(o = {}) {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, ...o });
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { vec3 vd = isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition);
+        float rim = pow(1.0 - clamp(dot(normal, vd), 0.0, 1.0), 3.0);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.94, 0.86) * rim * 0.55 + diffuseColor.rgb * 0.06; }`);
+  };
+  m.customProgramCacheKey = () => 'gloss';
+  return m;
+}
 let CLEM_MATS = null;
 function buildClementineModel() {
   CLEM_MATS = CLEM_MATS || {
-    paint: toon(0xffffff, { vertexColors: true }),
+    paint: glossMat({ vertexColors: true, roughness: 0.48 }),
     glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.8, 1.8), vertexColors: true, toneMapped: false }),
     shine: new THREE.MeshBasicMaterial({ color: 0xffffff }),
   };
@@ -2702,8 +2714,10 @@ function buildClementineModel() {
     const m = /^(outfit|crown|sleeve_[lr])_(\d)$/.exec(o.name); if (m) groups.push([o, +m[2]]);
     if (!o.isMesh) return;
     o.material = CLEM_MATS[o.material.name] || o.material;
-    o.castShadow = o.material !== CLEM_MATS.shine; o.receiveShadow = false;
-    if (o.userData.ol) addOutline(o, o.userData.ol);
+    if (o.material.name === 'eye_decal' && !o.material.userData.done) {   // painted eyes: cut out by the texture's alpha
+      Object.assign(o.material, { alphaTest: 0.5, transparent: false, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: 0.3 }); o.material.userData.done = true; o.material.needsUpdate = true;
+    }
+    o.castShadow = o.material !== CLEM_MATS.shine && o.material.name !== 'eye_decal'; o.receiveShadow = false;
   });
   const get = (n) => model.getObjectByName(n);
   const rig = { root, body: get('body'), head: get('head'), armL: get('arm_l'), armR: get('arm_r'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'),
