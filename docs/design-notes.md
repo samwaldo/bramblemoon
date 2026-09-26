@@ -53,6 +53,7 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 
 ## Ideas for the next pass
 - Clementine's feedback first: favourite friend, favourite room, any confusion.
+- Hang the painted portraits in the gallery's picture frames too (they still show the 3D renders).
 - Arrange mode: drag furniture onto snap points.
 - More of the cast (the original plan had about 20), plus renaming friends.
 - A wardrobe for Clementine: pick her dress instead of it changing with the time of day. Other friends may get outfits later.
