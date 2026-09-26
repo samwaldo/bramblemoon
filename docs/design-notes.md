@@ -49,3 +49,13 @@ The goal is a stylized, hand-painted look in the spirit of World of Warcraft: ca
 3. Real 3D models (glTF) for props and scenery, from one consistent free stylized kit or generated with AI tools.
 4. New rigged, animated characters. The cast is too specific for off-the-shelf packs, so these are likely AI-generated and auto-rigged.
 5. Polish: magic effects, wind on grass and flags, a better water shader.
+
+## Audio roadmap
+Clementine can't read yet, so the spoken lines carry the story. Speech bubbles stay, and every line should be heard.
+1. Voices: record every line once with ElevenLabs (free plan: about 10,000 characters a month, non-commercial, credit ElevenLabs in the help panel), plus a signature sound for each friend. An audition page at `/audition` lets Clementine pick each friend's voice. Browser speech stays as the fallback for any line without a recording. The API key lives in the cloud environment's credentials, never in the repo.
+2. Ambience that follows the camera (birds, fountain, oven, crickets, owl) and recorded sound effects in place of the synthesized ones.
+3. Music on real sampled instruments, with a composed castle theme per time of day and a short motif for each friend.
+4. Polish: stereo panning by screen position, warmer indoor reverb.
+
+## Future direction: letter learning
+Once the game grows past "send a friend to a room", turn it toward learning letters. Clementine can't read yet but follows the speech, so letters should always be spoken as well as shown. To design later.
