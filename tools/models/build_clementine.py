@@ -97,7 +97,7 @@ def eye_texture(name):
 
 def decal_material(name, image):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
-    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = image; tex.interpolation = 'Linear'
+    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = image; tex.interpolation = 'Linear'; tex.extension = 'EXTEND'
     nt.links.new(tex.outputs['Color'], b.inputs['Base Color']); nt.links.new(tex.outputs['Alpha'], b.inputs['Alpha'])
     b.inputs['Roughness'].default_value = 0.35; m.blend_method = 'CLIP'
     return m

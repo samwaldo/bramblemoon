@@ -2628,7 +2628,15 @@ CTEX.julia = dressTex((g, w, h) => {
   const r = mulberry32(41); for (let i = 0; i < 420; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,215,215,0.55)' : 'rgba(255,120,130,0.5)'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 1.6, 0, TAU); g.fill(); }
   g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 6; for (let x = -40; x < w; x += 46) { g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 30, h * 0.5, x + 8, h); g.stroke(); }
 });
-function buildJulia() {
+function buildJulia() { return Models.has('julia') ? buildJuliaModel() : buildJuliaShapes(); }
+// Queen Julia from Blender (tools/models/build_julia.py); her golden microphone shows while she sings
+function buildJuliaModel() {
+  const root = new THREE.Group(), model = ninModel('julia', 1.0); root.add(model);
+  const get = (n) => model.getObjectByName(n), mic = get('mic'); mic.visible = false;
+  return { root, body: get('body'), head: get('head'), armL: get('arm_l'), armR: get('arm_r'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'),
+    feet: [get('foot_l'), get('foot_r')], height: 2.0, species: 'h', props: { mic }, headC: V3(0, 0.18, 0), noOptimize: true, sitSink: 0.62 };   // her long gown sinks into the seat
+}
+function buildJuliaShapes() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const skin = tm(0xf1cdb0), gown = toon(0xffffff, { map: CTEX.julia }), red = tm(0xd8172f), redDark = tm(0x8e0c22), hair = tm(0x17121c), gold = tm(0xf2c14e, { emissive: 0x5a3a00, emissiveIntensity: 0.35 });
   // mermaid gown: fitted through the hips, flaring at the hem
@@ -2701,24 +2709,31 @@ function glossMat(o = {}) {
   m.customProgramCacheKey = () => 'gloss';
   return m;
 }
-let CLEM_MATS = null;
-function buildClementineModel() {
-  CLEM_MATS = CLEM_MATS || {
+// shared by every Nintendo-style model file: swaps in the game's materials by name and returns the model
+let NIN_MATS = null;
+function ninModel(name, scale, onNode) {
+  NIN_MATS = NIN_MATS || {
     paint: glossMat({ vertexColors: true, roughness: 0.48 }),
+    gold: glossMat({ color: 0xf2c14e, metalness: 0.6, roughness: 0.3, emissive: 0x3a2400, emissiveIntensity: 0.3 }),
     glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.8, 1.8), vertexColors: true, toneMapped: false }),
     shine: new THREE.MeshBasicMaterial({ color: 0xffffff }),
   };
-  const root = new THREE.Group(), model = Models.clone('clementine'); model.scale.setScalar(0.9); root.add(model);
-  const groups = [];
+  const model = Models.clone(name); model.scale.setScalar(scale);
   model.traverse((o) => {
-    const m = /^(outfit|crown|sleeve_[lr])_(\d)$/.exec(o.name); if (m) groups.push([o, +m[2]]);
+    if (onNode) onNode(o);
     if (!o.isMesh) return;
-    o.material = CLEM_MATS[o.material.name] || o.material;
+    o.material = NIN_MATS[o.material.name] || o.material;
     if (o.material.name === 'eye_decal' && !o.material.userData.done) {   // painted eyes: cut out by the texture's alpha
       Object.assign(o.material, { alphaTest: 0.5, transparent: false, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: 0.3 }); o.material.userData.done = true; o.material.needsUpdate = true;
     }
-    o.castShadow = o.material !== CLEM_MATS.shine && o.material.name !== 'eye_decal'; o.receiveShadow = false;
+    o.castShadow = o.material !== NIN_MATS.shine && o.material.name !== 'eye_decal'; o.receiveShadow = false;
   });
+  return model;
+}
+function buildClementineModel() {
+  const groups = [], root = new THREE.Group();
+  const model = ninModel('clementine', 0.9, (o) => { const m = /^(outfit|crown|sleeve_[lr])_(\d)$/.exec(o.name); if (m) groups.push([o, +m[2]]); });
+  root.add(model);
   const get = (n) => model.getObjectByName(n);
   const rig = { root, body: get('body'), head: get('head'), armL: get('arm_l'), armR: get('arm_r'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'),
     feet: [get('foot_l'), get('foot_r')], height: 1.42, species: 'h', props: {}, headC: V3(0, 0.26, 0), bodyScale: 0.9, outfit: 0, noOptimize: true };
@@ -3608,7 +3623,7 @@ class Agent {
     switch (v) {
       case 'walk': { const p = this.walkPh; T.by = Math.abs(Math.sin(p)) * 0.05; T.aLx = Math.sin(p) * 0.55; T.aRx = -Math.sin(p) * 0.55; T.brz = Math.sin(p) * 0.035; if (fairy) { T.brx = 0.3; T.aLx = -0.4; T.aRx = -0.4; T.aLz = 0.6; T.aRz = -0.6; T.by = 0; } break; }
       case 'wait': case 'idle': case 'look': T.by = w * 0.01; T.hy = Math.sin(t * 0.45 + this.seed) * 0.35; if (v === 'look') { T.hx = -0.12; T.aLx = -0.25; T.aRx = -0.25; } break;
-      case 'sit': T.sink = 0.3; T.aLx = -0.7; T.aRx = -0.7; T.aLz = 0.35; T.aRz = -0.35; T.hy = Math.sin(t * 0.4) * 0.25; break;
+      case 'sit': T.sink = R.sitSink ?? 0.3; T.brx = R.sitSink ? -0.12 : 0; T.aLx = -0.7; T.aRx = -0.7; T.aLz = 0.35; T.aRz = -0.35; T.hy = Math.sin(t * 0.4) * 0.25; break;
       case 'nap': T.sink = 0.3; T.aLx = -0.7; T.aRx = -0.7; T.aLz = 0.3; T.aRz = -0.3; T.hz = 0.35; T.hx = 0.2; T.by = Math.sin(t * 1.2) * 0.01; break;
       case 'sleep': T.lie = fairy ? 0.6 : 1; T.aLz = 0.25; T.aRz = -0.25; break;
       case 'eat': { const k = (Math.sin(t * 3.2 + this.seed) + 1) / 2; T.sink = this.spot && this.spot.pose === 'stool' ? 0.27 : 0; T.aRx = -1.7 - k * 0.7; T.aRz = -0.25; T.aLx = -0.7; T.hx = 0.05 + k * 0.1; break; }
@@ -4504,7 +4519,7 @@ function start(data = {}) {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  try { await Promise.race([Models.load(['mochi', 'fountain', 'clementine']), new Promise((r) => setTimeout(r, 10000))]); } catch (e) { /* built-in shapes */ }
+  try { await Promise.race([Models.load(['mochi', 'fountain', 'clementine', 'julia']), new Promise((r) => setTimeout(r, 10000))]); } catch (e) { /* built-in shapes */ }
   const hot = window.claude?.hot;
   if (hot && hot.ready) { try { hot.ready(start); } catch (e) { /* fall through */ } setTimeout(() => start(hot.data ?? {}), 1500); }
   else start(hot?.data ?? {});
