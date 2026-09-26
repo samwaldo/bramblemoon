@@ -137,64 +137,70 @@ smile = tube('smile', [mouth_p + r_ * (x * 0.026) + u_ * (0.009 * x * x - 0.003)
 flat_color(smile, hexc('c0485a')); keep_parent(smile, mouth)
 keep_parent(face, head)
 
-# ================= hair: a big soft volume with a middle parting, sweeping bangs, and spiral curls =================
+# ================= hair: one soft blended mass of curls (no separate springs) =================
 PART = Vector((0, 1.47, 0.02))
+def lock_path(a, top_y, length, spread, back):
+    """Points and radii for a lock of hair falling from the scalp at angle a (0 = forward), bulging into curls."""
+    pts, rad = [], []
+    for t in np.linspace(0, 1, 9):
+        r = 0.25 + spread * t
+        y = top_y - length * t
+        wob = 0.025 * math.sin(t * 9 + a * 3) * t
+        pts.append((math.sin(a) * r + math.cos(a) * wob, y, math.cos(a) * r - back * t))
+        rad.append((0.058 - 0.016 * t) * (1 + 0.12 * math.sin(t * 9 + a * 5) ** 2))   # a soft wave down the lock
+    return pts, rad
+LOCKS = []
+for i, deg in enumerate(np.linspace(62, 298, 17)):
+    a = math.radians(deg); side = abs(deg - 180) > 85
+    LOCKS.append(lock_path(a, 1.12 - 0.02 * (i % 2), 0.36 if side else 0.5 + 0.06 * math.sin(i * 2.1), 0.05 if side else 0.08, 0.0 if side else 0.05))
+for i, deg in enumerate(np.linspace(115, 245, 7)):   # an inner layer so the back is full
+    a = math.radians(deg); LOCKS.append(lock_path(a, 1.2, 0.42 + 0.05 * (i % 2), 0.04, 0.03))
+for sx in (-1, 1):                                    # face-framing locks from the temples
+    LOCKS.append(([(sx * 0.225, 1.22, 0.08), (sx * 0.25, 1.12, 0.08), (sx * 0.265, 1.02, 0.06), (sx * 0.27, 0.93, 0.05)], [0.042, 0.048, 0.044, 0.036]))
+
 def hair_sdf(P):
-    # hair hugs the skull: thin at the hairline, fuller on top and at the back
     y, z = P[..., 1], P[..., 2]
-    thick = 0.014 + 0.035 * np.clip((0.12 - z) / 0.35, 0, 1) + 0.018 * np.clip((y - 1.3) / 0.15, 0, 1)
-    d = sd_ellipsoid(P, (0, 1.215, -0.03), (0.245, 0.25, 0.245)) - thick
-    d = smin(d, sd_ellipsoid(P, (0, 1.12, -0.1), (0.265, 0.22, 0.225)), 0.08)                # fuller at the back
-    d = np.maximum(d, -sd_ellipsoid(P, (0, 1.095, 0.215), (0.198, 0.215, 0.2)))              # the face opening
-    return np.maximum(d, -(y - 1.0))
-v, f = sdf_mesh(hair_sdf, (-0.36, 0.95, -0.36), (0.36, 1.54, 0.32), 0.006)
-cap = mesh_from('hair_cap', v, f, PAINT); relax(cap, 8, 0.5); decimate(cap, 0.3); relax(cap, 3, 0.4); smooth(cap)
+    thick = 0.02 + 0.03 * np.clip((0.12 - z) / 0.35, 0, 1) + 0.02 * np.clip((y - 1.3) / 0.15, 0, 1)
+    d = sd_ellipsoid(P, (0, 1.215, -0.03), (0.245, 0.25, 0.245)) - thick                         # soft cap hugging the head
+    d = np.maximum(d, -sd_ellipsoid(P, (0, 1.095, 0.215), (0.198, 0.215, 0.2)))                   # face opening
+    d = np.maximum(d, -(y - 1.02))
+    for pts, rad in LOCKS:
+        lock = None
+        for i in range(len(pts) - 1):
+            s = sd_capsule(P, pts[i], pts[i + 1], (rad[i] + rad[i + 1]) / 2)
+            lock = s if lock is None else smin(lock, s, 0.03)
+        d = smin(d, lock, 0.05)
+    for pts, rad in LOCKS[:17]:   # a row of big, round, bouncy curls at the tips, like a Nintendo princess's hair
+        tx, ty, tz = pts[-1]; out = np.array([tx, 0, tz]); out = out / (np.linalg.norm(out) + 1e-6)
+        c = np.array([tx, ty - 0.005, tz]) + out * 0.02
+        d = smin(d, sd_ellipsoid(P, tuple(c), (0.066, 0.058, 0.066)), 0.025)
+        d = np.maximum(d, -sd_ellipsoid(P, tuple(c - out * 0.012 + np.array([0, -0.035, 0])), (0.03, 0.028, 0.03)))   # the hollow of the curl
+    return d
+v, f = sdf_mesh(hair_sdf, (-0.44, 0.45, -0.52), (0.44, 1.54, 0.38), 0.0065)
+hair = mesh_from('hair', v, f, PAINT); relax(hair, 5, 0.5); decimate(hair, 0.3); relax(hair, 2, 0.4); smooth(hair)
 def hair_paint(p, n):
     rel = Vector(p) - PART
-    strand = math.atan2(rel.x, rel.z + 0.3) * 34 + rel.length * 25                      # strands flowing from the parting
-    c = mix(HAIR, HAIR_HI, ss(0.2, 0.95, n.y) * 0.45 + 0.08 * (0.5 + 0.5 * math.sin(strand)))
-    band = ss(0.07, 0.0, abs(p.y - (1.37 + 0.03 * math.cos(math.atan2(p.x, p.z) * 2))))   # the classic glossy hair ring
+    strand = math.atan2(rel.x, rel.z + 0.3) * 30 + rel.length * 22
+    c = mix(HAIR, HAIR_HI, ss(0.2, 0.95, n.y) * 0.5 + 0.08 * (0.5 + 0.5 * math.sin(strand)))
+    band = ss(0.05, 0.0, abs(p.y - (1.39 + 0.03 * math.cos(math.atan2(p.x, p.z) * 2)))) * ss(1.3, 1.36, p.y)   # glossy ring
     c = mix(c, hexc('c89366'), band * 0.7)
-    return mix(c, HAIR_LO, ss(-0.1, -0.8, n.y) * 0.5)
-vertex_colors(cap, hair_paint)
-
-def curl(name, top, length, turn_r=0.034, tube_r=0.03, turns=None, drift=(0, 0, 0), phase=0.0):
-    """A spiral ringlet hanging from `top`."""
-    turns = turns or length / 0.075; n = int(turns * 14) + 2; pts, rad = [], []
-    for i in range(n):
-        t = i / (n - 1); a = phase + t * turns * math.tau
-        axis = Vector(top) + Vector(drift) * t + Vector((0, -length * t, 0))
-        pts.append(axis + Vector((math.cos(a), 0, math.sin(a))) * turn_r * (0.5 + 0.5 * t))
-        rad.append(tube_r * (1 - 0.55 * t) + 0.004)
-    ob = tube(name, pts, rad, PAINT, 8)
-    tint = 0.9 + 0.2 * ((sum(map(ord, name)) * 37 % 100) / 100)
-    vertex_colors(ob, lambda p, nn: tuple(min(1, ch * tint) for ch in hair_paint(p, nn)))
-    return ob
-
-curls = []
-for i, deg in enumerate(np.linspace(70, 290, 15)):        # 0 deg = straight ahead; these go round the sides and back
-    a = math.radians(deg); rr = 0.25 + 0.025 * math.sin(i * 1.7)
-    top = (math.sin(a) * rr, 1.06 - 0.03 * (i % 2), math.cos(a) * rr - 0.05)
-    side = abs(math.sin(a)) > 0.8 and math.cos(a) > -0.2
-    length = 0.34 if side else 0.5 + 0.08 * math.sin(i * 2.3)
-    drift = (math.sin(a) * 0.1, 0, math.cos(a) * 0.08 - (0.05 if not side else 0))
-    curls.append(curl(f'curl_{i}', top, length, 0.036 + 0.006 * (i % 3), 0.035, drift=drift, phase=i * 0.9))
-for i, deg in enumerate(np.linspace(125, 235, 6)):   # a second layer of curls starting higher on the back of her head
-    a = math.radians(deg); top = (math.sin(a) * 0.24, 1.3 - 0.03 * (i % 2), math.cos(a) * 0.24 - 0.06)
-    curls.append(curl(f'crowncurl_{i}', top, 0.3 + 0.05 * (i % 3), 0.038, 0.036, drift=(math.sin(a) * 0.06, 0, -0.1), phase=i * 1.4))
-for sx in (-1, 1):                                  # face-framing ringlets from the temples
-    curls.append(curl(f'temple_{sx}', (sx * 0.225, 1.2, 0.08), 0.27, 0.03, 0.03, drift=(sx * 0.05, 0, -0.02), phase=1.0 + sx))
-hair = ol(join([cap] + curls, 'hair'), 0.008)
+    return mix(c, HAIR_LO, ss(0.0, -0.8, n.y) * 0.55)
+vertex_colors(hair, hair_paint)
 keep_parent(hair, head)
 
-# ================= shoulders, arms and hands =================
-torso = ellipsoid('shoulders', (0, 0.835, -0.005), (0.15, 0.06, 0.1), PAINT, 24); flat_color(torso, SKIN); keep_parent(torso, body)   # no outline: it would draw a ring round her neck
+# ================= shoulders, arms and hands: soft tapered arms with an elbow and mitten hands =================
+torso = ellipsoid('shoulders', (0, 0.835, -0.005), (0.15, 0.06, 0.1), PAINT, 24); flat_color(torso, SKIN); keep_parent(torso, body)
 for side, sx, arm in (('l', 1, arm_l), ('r', -1, arm_r)):
-    sh = Vector((sx * 0.15, 0.82, 0.0))
-    a = tube(f'arm_{side}', [sh + Vector((sx * 0.005 * t, -0.24 * t, 0)) for t in np.linspace(0, 1, 6)], [0.032, 0.031, 0.029, 0.027, 0.026, 0.025], PAINT, 10)
-    hand = ellipsoid(f'hand_{side}', tuple(sh + Vector((sx * 0.006, -0.265, 0.004))), (0.03, 0.036, 0.022), PAINT, 14)
-    for o in (a, hand): flat_color(o, SKIN)
-    keep_parent(ol(join([a, hand], f'armskin_{side}'), 0.009), arm)
+    sh = np.array([sx * 0.15, 0.82, 0.0])
+    def arm_sdf(P, sh=sh, sx=sx):
+        el = sh + np.array([sx * 0.012, -0.13, 0.006]); wr = sh + np.array([sx * 0.008, -0.235, 0.014])
+        d = smin(sd_capsule(P, sh, el, 0.031), sd_capsule(P, el, wr, 0.024), 0.02)                       # upper arm, forearm
+        d = smin(d, sd_ellipsoid(P, tuple(wr + np.array([0, -0.035, 0.006])), (0.029, 0.038, 0.02)), 0.015)   # mitten hand
+        d = smin(d, sd_ellipsoid(P, tuple(wr + np.array([-sx * 0.02, -0.022, 0.016])), (0.011, 0.018, 0.011)), 0.008)   # thumb
+        return d
+    v, f = sdf_mesh(arm_sdf, sh + np.array([-0.07, -0.33, -0.06]), sh + np.array([0.07, 0.05, 0.07]), 0.004)
+    a = mesh_from(f'armskin_{side}', v, f, PAINT); relax(a, 3, 0.5); decimate(a, 0.3); smooth(a); flat_color(a, SKIN)
+    keep_parent(a, arm)
 for side, sx in (('l', 1), ('r', -1)):
     ft = pivot(f'foot_{side}', (sx * 0.075, 0.03, 0.12), body)
     shoe = ellipsoid(f'shoe_{side}', (sx * 0.075, 0.03, 0.12), (0.05, 0.035, 0.08), PAINT, 14); flat_color(shoe, hexc('241624')); keep_parent(shoe, ft)

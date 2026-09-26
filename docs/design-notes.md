@@ -59,7 +59,8 @@ Mario Kart / Princess Peach: characters look like glossy toy figurines.
 - Faces are smooth and round (Baby Peach proportions for the children), with the eyes, brows and lashes PAINTED on as a texture decal, never sculpted eyeballs or lids.
 - Tiny button nose, simple painted-looking smile, rosy round cheeks.
 - Glossy, softly lit materials with a warm rim light (`glossMat` in the game, roughness about 0.45 in Blender); no black ink outlines on these models.
-- Hair is a smooth glossy volume with a lighter shine band, plus big simple curls where needed.
+- Hair is one smooth glossy volume with a lighter shine band and a few big simple shapes (for Clementine: soft waves ending in a row of big bouncy curls). Avoid separate spring-like strands or tubes; they read as geometric.
+- Bodies are made of soft blended forms (tapered arms with an elbow and mitten hands), not primitives stacked on each other.
 - Bright, saturated colours.
 Clementine is the first model in this style; the rest of the cast still uses the older cel shading and outlines until they're rebuilt.
 
