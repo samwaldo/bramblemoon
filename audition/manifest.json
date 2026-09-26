@@ -1,4 +1,64 @@
 {
+ "julia": {
+  "text": "",
+  "note": "Sample clips from each voice\u2019s maker, not Julia\u2019s own lines yet.",
+  "voices": [
+   {
+    "name": "Ingrid",
+    "file": "voices/julia-ingrid-sample.mp3",
+    "library": true,
+    "voice_id": "SS2U4vq6kgD4fTNVtd4k"
+   },
+   {
+    "name": "Posh",
+    "file": "voices/julia-posh-sample.mp3",
+    "library": true,
+    "voice_id": "3Drdg7QWqr45nZmYpXRP"
+   },
+   {
+    "name": "Poppy Adderly",
+    "file": "voices/julia-poppy-adderly-sample.mp3",
+    "library": true,
+    "voice_id": "m8PfgWULna67DKNOKhKR"
+   },
+   {
+    "name": "Charlotte",
+    "file": "voices/julia-charlotte-sample.mp3",
+    "library": true,
+    "voice_id": "rhS7yjXTU4uIlRxXhNW7"
+   }
+  ]
+ },
+ "clementine": {
+  "text": "",
+  "note": "Sample clips from each voice\u2019s maker, not Clementine\u2019s own lines yet.",
+  "voices": [
+   {
+    "name": "Lulu Lolipop",
+    "file": "https://api.us.elevenlabs.io/v1/voices/ocZQ262SsZb9RIxcQBOj/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiVm1tTjdXV2p0NFBDUFE0bUNmS2xvM2lJem11MiIsImZpbGVuYW1lIjoicUVnTlRpcFl6N0JnOXQxS3pYRk8ubXAzIiwidGltZXN0YW1wIjoxNzkwMzk4ODAwMDAwMDAwfQ%3D%3D",
+    "library": true,
+    "voice_id": "ocZQ262SsZb9RIxcQBOj"
+   },
+   {
+    "name": "Candy",
+    "file": "https://api.us.elevenlabs.io/v1/voices/Nggzl2QAXh3OijoXD116/previews/audio?payload=eyJ2b2ljZV9zb3VyY2UiOiJjdXN0b20iLCJ1c2VyX2lkIjoiV2F1YUtsdmhTWlFsVDhIbUR1NHhwVThaWHlqMSIsImZpbGVuYW1lIjoiUzExZHBEQXE2RW5NY3RjOWlqcXkubXAzIiwidGltZXN0YW1wIjoxNzkwMzk4ODAwMDAwMDAwfQ%3D%3D",
+    "library": true,
+    "voice_id": "Nggzl2QAXh3OijoXD116"
+   },
+   {
+    "name": "Anna",
+    "file": "voices/clementine-anna-sample.mp3",
+    "library": true,
+    "voice_id": "Cx2PEJFdr8frSuUVB6yZ"
+   },
+   {
+    "name": "Munni",
+    "file": "voices/clementine-munni-sample.wav",
+    "library": true,
+    "voice_id": "VOGEEZj2Kly5dP9LrQy8"
+   }
+  ]
+ },
  "isla": {
   "text": "[cheerfully] Hello! I'm Princess Isla! [giggles] Would you like to see some magic?",
   "voices": [
@@ -18,7 +78,8 @@
     "name": "Alice",
     "file": "voices/isla-alice.mp3"
    }
-  ]
+  ],
+  "chosen": "Alice"
  },
  "nocturna": {
   "text": "[dramatically] I am Nocturna, the Night Witch! [evil laugh] Mwa-ha-ha! [softly] Oh... hello, dear.",
@@ -39,7 +100,8 @@
     "name": "Laura",
     "file": "voices/nocturna-laura.mp3"
    }
-  ]
+  ],
+  "chosen": "Lily"
  },
  "mochi": {
   "text": "[sleepily] Hello. I am Mochi. [yawns] Mmm... do you have a snack?",
@@ -60,7 +122,8 @@
     "name": "George",
     "file": "voices/mochi-george.mp3"
    }
-  ]
+  ],
+  "chosen": "Bill"
  },
  "stardust": {
   "text": "[excited] Neigh! I'm Stardust! [laughs] Let's go galloping!",
@@ -81,7 +144,8 @@
     "name": "Sarah",
     "file": "voices/stardust-sarah.mp3"
    }
-  ]
+  ],
+  "chosen": "Laura"
  },
  "iris": {
   "text": "[excitedly] Hi hi hi! I'm Iris! [giggles] I make rainbows! Sparkle, sparkle!",
@@ -102,7 +166,8 @@
     "name": "Matilda",
     "file": "voices/iris-matilda.mp3"
    }
-  ]
+  ],
+  "chosen": "Jessica"
  },
  "narrator": {
   "text": "[warmly] The sun is up. Good morning, castle!",
@@ -123,6 +188,7 @@
     "name": "Lily",
     "file": "voices/narrator-lily.mp3"
    }
-  ]
+  ],
+  "chosen": "George"
  }
 }

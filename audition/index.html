@@ -36,6 +36,8 @@ h1 { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 7vw, 
 }
 .who h2 { margin: 0; font-size: 21px; line-height: 1.15; }
 .who p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.chosen { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--gilt); color: var(--plum); font-size: 11.5px; font-weight: 700; vertical-align: 2px; }
+.note { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
 .line { margin: 0 0 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); font-size: 15px; color: #efe9ff; font-style: italic; }
 .opts { display: grid; gap: 8px; }
 .opt { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
@@ -108,6 +110,8 @@ const CAST = {
   stardust: { name: 'Stardust', about: 'The bouncy unicorn', c1: '#ffa6d6', c2: '#b0457e' },
   iris: { name: 'Iris', about: 'The tiny rainbow fairy', c1: '#ffd35c', c2: '#e2557a' },
   narrator: { name: 'Storyteller', about: 'Announces morning, midday, evening and midnight', c1: '#f0c35a', c2: '#9b6a22' },
+  julia: { name: 'Julia', about: 'The queen bee in the red dress', c1: '#ff6b7a', c2: '#9e1230' },
+  clementine: { name: 'Clementine', about: 'The little princess with a spooky side', c1: '#ffcf5a', c2: '#6a2a8a' },
 };
 const STAR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
 const TRI = '<svg class="tri" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
@@ -127,13 +131,13 @@ function render() {
     const c = CAST[id] || { name: id, about: '', c1: '#ccc', c2: '#666' };
     const card = document.createElement('section'); card.className = 'card';
     card.style.setProperty('--c1', c.c1); card.style.setProperty('--c2', c.c2);
-    const line = role.text.replace(/\[[^\]]*\]\s*/g, '');
+    const line = (role.text || '').replace(/\[[^\]]*\]\s*/g, '');
     card.innerHTML = `<div class="who"><div class="badge" aria-hidden="true">${c.name.replace('Princess ', '')[0]}</div><div><h2>${c.name}</h2><p>${c.about}</p></div></div>
-      <p class="line">“${line}”</p><div class="opts"></div><p class="warn"></p>`;
+      ${line ? `<p class="line">“${line}”</p>` : ''}${role.note ? `<p class="note">${role.note}</p>` : ''}<div class="opts"></div><p class="warn"></p>`;
     const opts = card.querySelector('.opts');
     role.voices.forEach((v, i) => {
       const row = document.createElement('div'); row.className = 'opt';
-      row.innerHTML = `<button class="play" type="button"><span class="ic">${TRI}<span class="bars"><i></i><i></i><i></i></span></span><span><span class="nm">Voice ${i + 1}</span><span class="vn">${v.name}</span></span></button>
+      row.innerHTML = `<button class="play" type="button"><span class="ic">${TRI}<span class="bars"><i></i><i></i><i></i></span></span><span><span class="nm">Voice ${i + 1}${role.chosen === v.name ? '<span class="chosen">Chosen</span>' : ''}</span><span class="vn">${v.name}</span></span></button>
         <button class="star" type="button" aria-label="Pick voice ${i + 1} for ${c.name}" aria-pressed="${picks[id] === v.name}">${STAR}</button>`;
       const play = row.querySelector('.play');
       play.onclick = () => {

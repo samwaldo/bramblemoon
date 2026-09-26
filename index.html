@@ -229,9 +229,10 @@ button { font-family: inherit; }
   .seg span { display: none; }
   #playBtn.timebtn { min-width: 0; width: 42px; padding: 0; justify-content: center; }
   #playBtn.timebtn span { display: none; }
-  .friend { width: 58px; }
-  .friend .medal { width: 46px; height: 46px; }
-  .friend .nm { font-size: 12px; }
+  #tray { max-width: calc(100vw - 16px); gap: 2px; padding: 6px; overflow-x: auto; }
+  .friend { width: 50px; flex: none; }
+  .friend .medal { width: 42px; height: 42px; }
+  .friend .nm { font-size: 11px; max-width: 48px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #camctl { bottom: 118px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -282,8 +283,9 @@ button { font-family: inherit; }
     <dt>Follow a friend</dt><dd>Double-click them</dd>
     <dt>Explore</dt><dd>Click the drawbridge, fountain, torches, oven, chest, cauldron, music box, armour and ducks</dd>
     <dt>Stay in one time</dt><dd>Click Time moves to stop the clock. Friends keep playing; click again to let the day run</dd>
-    <dt>Keys</dt><dd>Space stops or starts the clock, 1 to 5 picks a friend, M mutes</dd>
+    <dt>Keys</dt><dd>Space stops or starts the clock, 1 to 7 picks a friend, M mutes</dd>
   </dl>
+  <p style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">Voices made with ElevenLabs.</p>
 </div>
 
 <div id="start">
@@ -2420,7 +2422,127 @@ function buildIris() {
   const ws = new THREE.Sprite(glowMat(0xfff2a0, 0.95)); ws.position.set(0, 0, 0.26); ws.scale.setScalar(0.2); wand.add(ws);
   return { root, body, head, armL, armR, eyes, mouth, feet, wings, height: 1.2, species: 'f', props: { wandGlow: ws } };
 }
-const BUILDERS = { isla: buildIsla, nocturna: buildNocturna, mochi: buildMochi, stardust: buildStardust, iris: buildIris };
+// ---------- Julia, the queen bee (red gown, long black hair) ----------
+CTEX.julia = dressTex((g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ff3b4e'); gr.addColorStop(0.6, '#d8172f'); gr.addColorStop(1, '#8e0c22'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const r = mulberry32(41); for (let i = 0; i < 420; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,215,215,0.55)' : 'rgba(255,120,130,0.5)'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 1.6, 0, TAU); g.fill(); }
+  g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 6; for (let x = -40; x < w; x += 46) { g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 30, h * 0.5, x + 8, h); g.stroke(); }
+});
+function buildJulia() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const skin = tm(0xf1cdb0), gown = toon(0xffffff, { map: CTEX.julia }), red = tm(0xd8172f), redDark = tm(0x8e0c22), hair = tm(0x17121c), gold = tm(0xf2c14e, { emissive: 0x5a3a00, emissiveIntensity: 0.35 });
+  // mermaid gown: fitted through the hips, flaring at the hem
+  const prof = [[0.001, 0.03], [0.5, 0.03], [0.5, 0.08], [0.37, 0.2], [0.21, 0.42], [0.19, 0.62], [0.2, 0.8], [0.17, 0.96]].map(([x, y]) => new THREE.Vector2(x, y));
+  part(new THREE.LatheGeometry(prof, 32), gown, body);
+  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; const f = part(G.sph, redDark, body, Math.cos(a) * 0.46, 0.07, Math.sin(a) * 0.46, { ol: 0.01 }); f.scale.set(0.09, 0.05, 0.09); }
+  part(new THREE.CylinderGeometry(0.14, 0.17, 0.24, 18), red, body, 0, 1.06, 0);
+  part(new THREE.TorusGeometry(0.155, 0.02, 6, 20), redDark, body, 0, 1.17, 0, { ol: 0 }).rotation.x = Math.PI / 2;
+  part(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 12), skin, body, 0, 1.22, 0, { ol: 0.01 });
+  // the queen-bee brooch at her waist
+  const bee = new THREE.Group(); bee.position.set(0, 0.97, 0.18); body.add(bee);
+  part(G.sph, gold, bee, 0, 0, 0, { ol: 0.006 }).scale.set(0.045, 0.035, 0.03);
+  for (const x of [-0.012, 0.014]) part(boxGeo(0.01, 0.07, 0.066), tm(0x1a1420), bee, x, 0, 0, { ol: 0 });
+  for (const sx of [-1, 1]) part(G.sphLo, tm(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.3 }), bee, sx * 0.02, 0.035, -0.005, { ol: 0 }).scale.set(0.022, 0.03, 0.01);
+  const head = new THREE.Group(); head.position.set(0, 1.2, 0); body.add(head);
+  const HR = 0.28, hc = V3(0, 0.25, 0);
+  // long straight black hair behind the head (drawn first so the face sits in front)
+  const back = part(new THREE.CapsuleGeometry(0.2, 0.62, 6, 18), hair, head, 0, hc.y - 0.3, -0.12, { ol: 0.014 }); back.scale.set(1.45, 1, 0.62);
+  part(new THREE.SphereGeometry(HR, 28, 20), skin, head, hc.x, hc.y, hc.z);
+  const eyes = addEyes(head, HR, hc.x, hc.y, hc.z, { color: 0x2a1a14, spread: 0.38, lashes: true });
+  const mouth = addFace(head, HR, hc.x, hc.y, hc.z, { mouth: 0xc8102e, cheeks: 0xf2a0a0 });
+  for (const sx of [-1, 1]) { const brow = new THREE.Group(); head.add(brow); onSurface(brow, V3(sx * 0.36, 0.12, 1), HR); brow.position.add(hc); const bb = part(boxGeo(0.1, 0.018, 0.012), hair, brow, 0, 0, 0, { ol: 0 }); bb.rotation.z = -sx * 0.22; }
+  part(new THREE.SphereGeometry(0.3, 26, 16, 0, TAU, 0, Math.PI * 0.44), hair, head, 0, hc.y + 0.01, -0.01);
+  part(new THREE.SphereGeometry(0.31, 26, 16, Math.PI * 0.75, Math.PI * 1.5, Math.PI * 0.3, Math.PI * 0.5), hair, head, 0, hc.y, -0.02);
+  // side-swept fringe and long locks framing the face
+  const fringe = part(G.sph, hair, head, -0.08, hc.y + 0.2, 0.2, { ol: 0.01 }); fringe.scale.set(0.2, 0.08, 0.1); fringe.rotation.z = -0.35;
+  for (const sx of [-1, 1]) { const lock = part(new THREE.CapsuleGeometry(0.06, 0.5, 4, 10), hair, head, sx * 0.26, hc.y - 0.3, 0.02, { ol: 0.01 }); lock.rotation.z = sx * 0.06; }
+  for (const sx of [-1, 1]) { const hoop = part(new THREE.TorusGeometry(0.035, 0.008, 6, 14), gold, head, sx * 0.285, hc.y - 0.12, 0.02, { ol: 0 }); hoop.rotation.y = Math.PI / 2; }
+  const armL = arm(body, 0.18, 1.1, skin, skin, { len: 0.3, r: 0.042 });
+  const armR = arm(body, -0.18, 1.1, skin, skin, { len: 0.3, r: 0.042 });
+  // a golden microphone that appears when she sings
+  const mic = new THREE.Group(); mic.position.copy(armR.userData.hand.position); armR.add(mic);
+  part(G.cylLo, tm(0x2a2230), mic, 0, 0.02, 0.06, { ol: 0 }).scale.set(0.018, 0.14, 0.018);
+  part(G.sph, gold, mic, 0, 0.1, 0.06, { ol: 0.006 }).scale.setScalar(0.04);
+  mic.visible = false;
+  const feet = []; for (const sx of [-1, 1]) { const f = part(G.coneLo, red, body, sx * 0.1, 0.04, 0.14, { ol: 0.01 }); f.scale.set(0.06, 0.16, 0.06); f.rotation.x = Math.PI / 2; feet.push(f); }
+  return { root, body, head, armL, armR, eyes, mouth, feet, height: 2.02, species: 'h', props: { mic }, keep: [mic], headC: hc };
+}
+
+// ---------- Clementine, the little princess with a spooky side ----------
+// four gowns, one for each time of day: sunrise gold, thorny rose, twilight stars, dark fairy
+const CLEM_TOP = [0xf2b83a, 0xb0183a, 0x5a36a8, 0x2a1438];
+CTEX.clem = [
+  dressTex((g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ffe58a'); gr.addColorStop(0.7, '#f2b83a'); gr.addColorStop(1, '#d88f22'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(160,90,20,0.35)'; g.lineWidth = 3; for (let y = 40; y < h - 30; y += 34) { g.beginPath(); for (let x = 0; x <= w; x += 32) g.arc(x + 16, y, 16, Math.PI, 0, true); g.stroke(); }
+    g.fillStyle = '#241624'; g.fillRect(0, h - 22, w, 22); g.fillStyle = '#f2b83a'; for (let x = 0; x < w; x += 16) { g.beginPath(); g.arc(x + 8, h - 22, 8, 0, Math.PI); g.fill(); } }),
+  dressTex((g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#e8385a'); gr.addColorStop(1, '#7a0c26'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const r = mulberry32(17); g.strokeStyle = '#1c0f16'; g.fillStyle = '#1c0f16'; g.lineWidth = 3.5;
+    for (let k = 0; k < 5; k++) { let x = r() * w, y = h; g.beginPath(); g.moveTo(x, y); const pts = []; for (let i = 0; i < 6; i++) { const nx = x + (r() - 0.5) * 70, ny = y - 30 - r() * 20; g.quadraticCurveTo((x + nx) / 2 + 20, (y + ny) / 2, nx, ny); pts.push([nx, ny]); x = nx; y = ny; } g.stroke();
+      for (const [px, py] of pts) { g.beginPath(); g.moveTo(px, py); g.lineTo(px + 9, py - 5); g.lineTo(px + 2, py + 3); g.fill(); } }
+    for (let k = 0; k < 6; k++) { const x = r() * w, y = 90 + r() * (h - 110); g.fillStyle = '#ff9ab0'; g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill(); g.fillStyle = '#c21848'; g.beginPath(); g.arc(x, y, 3.5, 0, TAU); g.fill(); } }),
+  dressTex((g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8a5ad8'); gr.addColorStop(0.6, '#4a2a9a'); gr.addColorStop(1, '#221450'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const r = mulberry32(23); g.fillStyle = '#ffd96a'; for (let i = 0; i < 30; i++) star5(g, r() * w, 40 + r() * (h - 50), 4 + r() * 4, 1.8); g.fillStyle = '#ffd96a'; g.fillRect(0, h - 12, w, 12); }),
+  dressTex((g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3a1a4e'); gr.addColorStop(0.6, '#1c0e28'); gr.addColorStop(1, '#0c0814'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const r = mulberry32(31); g.lineWidth = 4; for (let k = 0; k < 9; k++) { g.strokeStyle = k % 2 ? 'rgba(160,90,255,0.75)' : 'rgba(90,255,160,0.7)'; g.beginPath(); const x = r() * w, y = 60 + r() * (h - 80); g.arc(x, y, 10 + r() * 14, r() * 3, r() * 3 + 4); g.stroke(); }
+    g.fillStyle = '#5aff9a'; g.fillRect(0, h - 14, w, 14); }),
+];
+function buildClementine() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(0.84);
+  const skin = tm(0xffe0cc), hair = tm(0x6b3f22), hairHi = tm(0x8a5530);
+  const top = toon(CLEM_TOP[0]); top.userData.noBake = true;
+  // one skirt per outfit; only the current one is shown
+  const skirt = [[0.001, 0.03], [0.66, 0.03], [0.67, 0.1], [0.62, 0.24], [0.5, 0.42], [0.32, 0.6], [0.19, 0.72]].map(([x, y]) => new THREE.Vector2(x, y));
+  const trims = [[0x241624, 0xf2c14e], [0x1c0f16, 0x1c0f16], [0xffd96a, 0xffd96a], [0x5aff9a, 0x8a4aff]];
+  const outfits = [], hats = [];
+  for (let k = 0; k < 4; k++) {
+    const o = new THREE.Group(); body.add(o); outfits.push(o);
+    part(new THREE.LatheGeometry(skirt, 34), toon(0xffffff, { map: CTEX.clem[k] }), o);
+    const glow = k === 3 ? { emissive: 0x2aff7a, emissiveIntensity: 0.8 } : {};
+    part(new THREE.TorusGeometry(0.66, 0.045, 8, 36), tm(trims[k][0], glow), o, 0, 0.07, 0, { ol: 0.012 }).rotation.x = Math.PI / 2;
+    for (const [y, r] of [[0.26, 0.61], [0.44, 0.48]]) part(new THREE.TorusGeometry(r, 0.022, 6, 32), tm(trims[k][1], k === 3 ? { emissive: 0x6a2aff, emissiveIntensity: 0.6 } : {}), o, 0, y, 0, { ol: 0 }).rotation.x = Math.PI / 2;
+    if (k === 1) { const rose = part(G.sph, tm(0xe8385a), o, 0.12, 0.74, 0.14, { ol: 0.01 }); rose.scale.setScalar(0.07); for (const sx of [-1, 1]) part(G.sph, tm(0x2a5a2a), o, 0.12 + sx * 0.07, 0.72, 0.12, { ol: 0 }).scale.set(0.05, 0.02, 0.03); }
+    if (k === 3) for (let i = 0; i < 5; i++) { const a = Math.PI * (0.62 + i * 0.19); const c = part(G.coneLo, tm(i % 2 ? 0x4a1a6a : 0x1c0e28), o, Math.cos(a) * 0.15, 0.92, Math.sin(a) * 0.15 - 0.02, { ol: 0.01 }); c.scale.set(0.06, 0.3 - Math.abs(i - 2) * 0.05, 0.03); c.rotation.set(-Math.sin(a) * 0.5 - 0.25, 0, Math.cos(a) * 0.55); }
+    o.visible = k === 0;
+  }
+  part(new THREE.CylinderGeometry(0.14, 0.17, 0.22, 18), top, body, 0, 0.82, 0);
+  const head = new THREE.Group(); head.position.set(0, 0.94, 0); body.add(head);
+  const HR = 0.34, hc = V3(0, 0.3, 0);
+  // long curly brown hair: a cap, then curls falling down her back and past her shoulders
+  for (let row = 0; row < 5; row++) for (let i = 0; i < 7; i++) {
+    const a = Math.PI * (1.02 + i / 6 * 0.96) + (row % 2) * 0.1, rr = 0.3 - row * 0.012;
+    part(G.sph, (i + row) % 3 ? hair : hairHi, head, Math.cos(a) * rr, hc.y - 0.02 - row * 0.12, Math.sin(a) * rr * 0.75 - 0.08, { ol: 0.01 }).scale.setScalar(0.1 + (row < 2 ? 0.02 : 0));
+  }
+  part(new THREE.SphereGeometry(HR, 28, 20), skin, head, hc.x, hc.y, hc.z);
+  const eyes = addEyes(head, HR, hc.x, hc.y, hc.z, { color: 0x4a2a14, spread: 0.36, size: 1.15, lashes: true });
+  const mouth = addFace(head, HR, hc.x, hc.y, hc.z, { mouth: 0x9a2a4a, cheeks: 0xff9fb0 });
+  part(new THREE.SphereGeometry(0.355, 26, 16, 0, TAU, 0, Math.PI * 0.42), hair, head, 0, hc.y + 0.02, -0.02);
+  for (let i = 0; i < 6; i++) { const a = -0.75 + i * 0.3; part(G.sph, i % 2 ? hairHi : hair, head, Math.sin(a) * 0.28, hc.y + 0.2 - Math.abs(a) * 0.12, Math.cos(a) * 0.22, { ol: 0.01 }).scale.setScalar(0.085); }
+  for (const sx of [-1, 1]) for (let j = 0; j < 3; j++) part(G.sph, j % 2 ? hairHi : hair, head, sx * (0.33 + j * 0.01), hc.y - 0.08 - j * 0.13, 0.02, { ol: 0.01 }).scale.setScalar(0.09);
+  // headpieces: a gold tiara for the day, dark little horns at midnight
+  for (let k = 0; k < 4; k++) {
+    const hp = new THREE.Group(); head.add(hp); hats.push(hp);
+    if (k < 3) {
+      const gem = [0xff5a8a, 0xe8385a, 0x8a5aff][k];
+      part(new THREE.TorusGeometry(0.2, 0.02, 6, 20, Math.PI), tm(0xf2c14e, { emissive: 0x5a3a00, emissiveIntensity: 0.35 }), hp, 0, hc.y + 0.3, 0.02, { ol: 0.008 }).rotation.set(-0.35, 0, 0);
+      for (let i = 0; i < 3; i++) part(G.coneLo, tm(0xf2c14e, { emissive: 0x5a3a00, emissiveIntensity: 0.35 }), hp, (i - 1) * 0.1, hc.y + 0.36 + (i === 1 ? 0.03 : 0), 0.08 - Math.abs(i - 1) * 0.02, { ol: 0.008 }).scale.set(0.025, 0.08 + (i === 1 ? 0.04 : 0), 0.025);
+      part(G.sphLo, tm(gem, { emissive: gem, emissiveIntensity: 0.4 }), hp, 0, hc.y + 0.33, 0.13, { ol: 0 }).scale.setScalar(0.03);
+    } else {
+      for (const sx of [-1, 1]) {
+        const curve = new THREE.CatmullRomCurve3([V3(sx * 0.14, hc.y + 0.26, 0.04), V3(sx * 0.2, hc.y + 0.4, 0.0), V3(sx * 0.18, hc.y + 0.52, -0.08), V3(sx * 0.12, hc.y + 0.56, -0.14)]);
+        part(taperTube(curve, 16, 8, 0.045, 0.01), tm(0x1c0e28), hp, 0, 0, 0, { ol: 0.01 });
+      }
+      part(G.sphLo, tm(0x5aff9a, { emissive: 0x2aff7a, emissiveIntensity: 0.9 }), hp, 0, hc.y + 0.3, 0.3, { ol: 0 }).scale.setScalar(0.03);
+    }
+    hp.visible = k === 0;
+  }
+  const armL = arm(body, 0.17, 0.87, top, skin, { len: 0.22, r: 0.045 }), armR = arm(body, -0.17, 0.87, top, skin, { len: 0.22, r: 0.045 });
+  for (const a of [armL, armR]) part(G.sph, top, a, 0, 0, 0, { ol: 0.012 }).scale.setScalar(0.085);   // puff sleeves
+  const feet = []; for (const sx of [-1, 1]) { const f = part(G.sph, tm(0x241624), body, sx * 0.09, 0.03, 0.1, { ol: 0.01 }); f.scale.set(0.06, 0.045, 0.09); feet.push(f); }
+  const rig = { root, body, head, armL, armR, eyes, mouth, feet, height: 1.5, species: 'h', props: {}, keep: [...outfits, ...hats], headC: hc, bodyScale: 0.84, outfit: 0 };
+  rig.setOutfit = (k) => { rig.outfit = k; outfits.forEach((o, i) => { o.visible = i === k; }); hats.forEach((h, i) => { h.visible = i === k; }); top.color.setHex(CLEM_TOP[k]); };
+  return rig;
+}
+const BUILDERS = { isla: buildIsla, nocturna: buildNocturna, mochi: buildMochi, stardust: buildStardust, iris: buildIris, julia: buildJulia, clementine: buildClementine };
 
 // ---------- portraits for the friends tray ----------
 function renderPortraits() {
@@ -2439,11 +2561,13 @@ function renderPortraits() {
       mochi: { off: V3(0.7, 0.3, 1.2), look: V3(0, 0.05, 0.1) },
       stardust: { off: V3(0.9, 0.2, 1.5), look: V3(0, 0.1, 0.08) },
       iris: { off: V3(0.12, 0.05, 0.9), look: V3(0, 0.0, 0) },
+      julia: { off: V3(0.25, 0.22, 2.0), look: V3(0, 0.1, 0) },
+      clementine: { off: V3(0.22, 0.1, 1.55), look: V3(0, -0.02, 0) },
     };
     for (const id of Object.keys(BUILDERS)) {
       const rig = BUILDERS[id](); sc.add(rig.root); rig.root.updateMatrixWorld(true);
       const hp = rig.head.getWorldPosition(new THREE.Vector3());
-      if (rig.headC) hp.y += rig.headC.y * (id === 'iris' ? 0.5 : 1);
+      if (rig.headC) hp.y += rig.headC.y * (rig.bodyScale || 1);
       const f = frames[id]; const target = hp.clone().add(f.look);
       cam.position.copy(target).add(f.off); cam.lookAt(target);
       r.render(sc, cam);
@@ -2627,6 +2751,7 @@ const AudioSys = {
       this.master.connect(comp); comp.connect(ctx.destination);
       this.music = ctx.createGain(); this.music.gain.value = 0; this.music.connect(this.master);
       this.sfx = ctx.createGain(); this.sfx.gain.value = 0.6; this.sfx.connect(this.master);
+      this.voice = ctx.createGain(); this.voice.gain.value = 1.0; this.voice.connect(this.master);
       const rev = ctx.createConvolver(); rev.buffer = this.makeIR(2.6, 2.4);
       const revOut = ctx.createGain(); revOut.gain.value = 0.32; rev.connect(revOut); revOut.connect(this.master);
       this.rev = rev;
@@ -2671,6 +2796,19 @@ const AudioSys = {
     s.connect(fl); fl.connect(g); g.connect(this.sfx); if (rev) { const r = ctx.createGain(); r.gain.value = rev; g.connect(r); r.connect(this.rev); }
     s.start(t0, Math.random()); s.stop(t0 + dur + 0.05);
   },
+  // recorded voice clips: fetched and decoded once, then played on the voice bus
+  clips: new Map(),
+  loadClip(url) {
+    if (!this.ok) return Promise.reject(new Error('audio off'));
+    let p = this.clips.get(url);
+    if (!p) {
+      p = fetch(url).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then((b) => new Promise((res, rej) => this.ctx.decodeAudioData(b, res, rej)));
+      this.clips.set(url, p); p.catch(() => this.clips.delete(url));
+    }
+    return p;
+  },
+  playClip(buf, onEnd) { const s = this.ctx.createBufferSource(); s.buffer = buf; s.connect(this.voice); s.onended = onEnd; s.start(); return s; },
   bell(f, at = 0, gain = 0.12, dur = 1.6) { for (const [m, g] of [[1, 1], [2.76, 0.35], [5.4, 0.15]]) this.tone({ f: f * m, at, dur: dur / (m > 1 ? 1.8 : 1), gain: gain * g, rev: 0.4 }); },
   // ---- effects ----
   select() { this.tone({ f: 880, f2: 1320, dur: 0.14, gain: 0.08, rev: 0.2 }); this.tone({ f: 1760, at: 0.06, dur: 0.2, gain: 0.05, rev: 0.4 }); },
@@ -2742,6 +2880,19 @@ const AudioSys = {
   },
 };
 
+// ---------- recorded voices (assets/voices/index.json maps each role's line text to a clip) ----------
+const Voices = {
+  map: {},
+  load() { fetch('assets/voices/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => { this.map = m || {}; }).catch(() => { /* no recordings: browser speech only */ }); },
+  url(role, text) { const f = this.map[role] && this.map[role][text]; return f ? 'assets/voices/' + f : null; },
+  has(role, text) { return !!(this.map[role] && this.map[role][text]); },
+};
+// prefer lines that have a recording, so a friend doesn't switch between their recorded and robot voice
+function pickLine(id, pool) {
+  const rec = pool.filter((t) => Voices.has(id, t));
+  return pick(rec.length ? rec : pool);
+}
+
 // ---------- speech: one voice per character, a queue, speech bubbles ----------
 const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Princess/i;
 const Speech = {
@@ -2776,6 +2927,7 @@ const Speech = {
   narrate(text, pri = 2) { this.say('narrator', text, pri); },
   stopCurrent() {
     if (!this.cur) return; const c = this.cur; this.cur = null; clearTimeout(c.timer); this.holdUntil = performance.now() + 150;
+    if (c.src) { try { c.src.stop(); } catch (e) { /* already stopped */ } }
     if (this.ok) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
     UI.hideBubble(c.who); c.onEnd && c.onEnd();
   },
@@ -2795,17 +2947,29 @@ const Speech = {
     };
     const est = 1.2 + it.text.length * 0.075;
     it.timer = setTimeout(done, (est + 2.5) * 1000);
+    const key = it.who === 'narrator' ? 'narrator' : it.who.id;
+    const clip = Voices.url(key, it.text);
+    if (clip && AudioSys.ok && !this.muted && speakText) {
+      AudioSys.loadClip(clip).then((buf) => {
+        if (this.cur !== it) return;
+        clearTimeout(it.timer); it.timer = setTimeout(done, (buf.duration + 3) * 1000);
+        it.src = AudioSys.playClip(buf, done);
+      }).catch(() => { if (this.cur === it) this.speakTTS(it, speakText, key, done, est); });
+      return;
+    }
+    this.speakTTS(it, speakText, key, done, est);
+  },
+  speakTTS(it, speakText, key, done, est) {
     if (!this.ok || this.muted || !speakText) { clearTimeout(it.timer); it.timer = setTimeout(done, est * 1000); return; }
     try {
       const u = new SpeechSynthesisUtterance(speakText);
-      const key = it.who === 'narrator' ? 'narrator' : it.who.id;
       const a = this.assigned[key] || {};
       if (a.voice) u.voice = a.voice; u.pitch = a.pitch ?? 1; u.rate = a.rate ?? 1; u.volume = 1;
       u.onend = done; u.onerror = done;
       it.u = u; speechSynthesis.speak(u);
     } catch (e) { clearTimeout(it.timer); it.timer = setTimeout(done, est * 1000); }
   },
-  setMuted(m) { this.muted = m; if (m && this.ok) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } } },
+  setMuted(m) { this.muted = m; if (m && this.ok) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } } if (m && this.cur && this.cur.src) { try { this.cur.src.stop(); } catch (e) { /* ignore */ } } },
 };
 
 // =====================================================================
@@ -2827,6 +2991,12 @@ const DEFS = [
   { id: 'iris', name: 'Iris', short: 'Iris', species: 'f', color: '#ffd35c', c2: '#e2557a', speed: 2.7,
     voice: { prefer: ['Junior', 'Kathy', 'Flo', 'Shelley', 'Samantha', 'Google US English', 'Karen'], pitch: 1.9, rate: 1.12 },
     schedule: [['court', 'water'], ['throne', 'rainbow'], ['court', 'magic'], ['tower', 'stargaze']] },
+  { id: 'julia', name: 'Julia', short: 'Julia', species: 'h', color: '#ff6b7a', c2: '#9e1230', speed: 2.3,
+    voice: { prefer: ['Serena', 'Kate', 'Martha', 'Fiona', 'Google UK English Female', 'Moira', 'Tessa'], pitch: 0.95, rate: 0.95 },
+    schedule: [['kitchen', 'eat'], ['gallery', 'look'], ['throne', 'sit'], ['court', 'sing']] },
+  { id: 'clementine', name: 'Clementine', short: 'Clementine', species: 'h', color: '#ffcf5a', c2: '#6a2a8a', speed: 2.6,
+    voice: { prefer: ['Samantha', 'Karen', 'Allison', 'Ava', 'Google US English', 'Victoria'], pitch: 1.6, rate: 1.05 },
+    schedule: [['kitchen', 'eat'], ['meadow', 'dance'], ['throne', 'dance'], ['tower', 'magic']] },
 ];
 const SLOT_WORD = ['morning', 'afternoon', 'evening', 'night'];
 const LINES = {
@@ -2881,7 +3051,49 @@ const LINES = {
     verb: { water: ['Drink up, flowers!', 'Grow, grow, grow!'], rainbow: ['A rainbow for the throne room!', 'Red, orange, yellow...'], magic: ['Rainbow sparkles!'], stargaze: ['I see a twinkly star!', 'Look! A shooting star!'], sleep: ['Nighty-night!'], brush: ['Rainbow braids!'], sparkle: ['Sparkle, sparkle!'], dance: ['Twirly whirly!'] },
   },
 };
+LINES.julia = {
+  chat: ['{name}, you look fabulous. Almost as fabulous as me.', 'Walk with me, {name}. We have a castle to run.', '{name}, I have a plan, and it is brilliant.'],
+  hello: ["Hello, darling. I'm Julia.", 'The queen bee has arrived.', 'Everything under control? Good. I am in charge.', 'Oh, hello! Lucky you.'],
+  sleepy: ['Beauty sleep, sweetie. Do not disturb.', 'Zzz...'],
+  go: ['The {room}? Make way!', 'On my way, darling.', 'The {room}. Time for an entrance.'],
+  here: ["I'm already here, sweetie. Keep up."],
+  greet: ['Well, hello, {name}.', 'Good {tod}, {name}. You may carry on.', '{name}! There you are.'],
+  reply: ['Hello, {name}, darling.', 'Good {tod}, {name}.', 'Mm-hmm. Hi, {name}.'],
+  verb: { eat: ['First coffee. Then the castle.', 'A croissant fit for a queen.'], look: ['Who painted this? It is fabulous.', 'This gallery needs more portraits of me.'], sit: ['Court is in session.', 'Now. Who needs something fixed?'], sing: ['La la laaa! Thank you, thank you.', 'A little song for the moon.'], dance: ['Watch and learn, darlings.'], idle: ['Everything is under control.'] },
+};
+LINES.clementine = {
+  chat: ['{name}, wanna play princesses?', '{name}! Look at my dress!', '{name}, I am the boss of this castle. Okay?'],
+  hello: ["Hi! I'm Clementine!", 'Do you like my dress? I have four!', "I'm a princess. And a little bit spooky.", "Let's go on an adventure!"],
+  sleepy: ['Five more minutes...', 'Zzz...'],
+  go: ['To the {room}! Follow me!', 'Race you to the {room}!', 'Okay! Coming!'],
+  here: ["I'm already here, silly!"],
+  greet: ['Hi, {name}!', '{name}! Play with me!', 'Good {tod}, {name}!'],
+  reply: ['Hi, {name}!', 'Hello, {name}! Look at my dress!'],
+  verb: { eat: ['Pancakes! Yum!', 'Can I have more syrup?'], dance: ['Twirl, twirl, twirl!', 'Look how big my dress goes!'], magic: ['Abracadabra! Spooky sparkles!', 'Nocturna, teach me another spell!'], look: ['Ooh. Fancy.'] },
+};
 const PAIRS = {
+  'julia>clementine': ['Clementine, sweetie! Twirl for me!', 'Watch, Mommy! Twirl!'],
+  'clementine>julia': ['Mommy! Look at my dress!', 'Gorgeous, sweetie. Just like me.'],
+  'julia>nocturna': ['Nocturna. Love the horns.', 'And I adore the red dress, darling.'],
+  'nocturna>julia': ['Julia! Such drama. I approve.', 'Drama is my middle name, darling.'],
+  'julia>isla': ['Isla, darling, that tiara is perfect.', 'Thank you, Julia!'],
+  'isla>julia': ['Julia! Will you sit with me?', 'Of course, darling. Scoot over.'],
+  'julia>mochi': ['Mochi, sweetie, are you napping again?', 'Mmm. Yes.'],
+  'mochi>julia': ['Hello, fancy lady.', 'Hello, Mochi. Love the hat.'],
+  'julia>iris': ['Iris, a rainbow for me? How thoughtful.', 'A red one! Just for you!'],
+  'iris>julia': ['Julia! Your dress is so sparkly!', 'I know, sweetie. I know.'],
+  'stardust>julia': ['Julia! Want to see me prance?', 'Dazzle me, Stardust.'],
+  'julia>stardust': ['Stardust, darling, your mane is divine.', 'Neigh! Thank you!'],
+  'clementine>nocturna': ['Nocturna! Teach me a spell!', 'Very well, little one. Wiggle your fingers...'],
+  'nocturna>clementine': ['Ah, my spooky apprentice!', "Mwa-ha-ha! That's me!"],
+  'mochi>clementine': ['Clementine. Like my hat.', 'Hee hee! We match, Mochi!'],
+  'clementine>mochi': ['Mochi! Can I wear your hat?', 'Mmm... no.'],
+  'clementine>stardust': ['Stardust! Can I ride you?', 'Neigh! Hop on!'],
+  'stardust>clementine': ['Clementine! Race you!', "You're on!"],
+  'clementine>isla': ['Isla! Let us have a princess party!', 'Oh yes! With snow cake!'],
+  'isla>clementine': ['Clementine! I love your gown!', 'Thanks! I have four!'],
+  'iris>clementine': ['Clementine! Sparkle hug!', 'Sparkle hug!'],
+  'clementine>iris': ['Iris! Can I have wings too?', 'Maybe! Sparkle wishes!'],
   'isla>nocturna': ['Nocturna! Will you make stars with me?', 'Only the most dramatic stars, darling.'],
   'nocturna>isla': ['Ah, the little snow princess.', 'Hello, Nocturna! I like your horns.'],
   'nocturna>mochi': ['What is that on your head?', 'A clementine. It is my hat.'],
@@ -2916,7 +3128,7 @@ const NARRATION = [
   ['Evening is here.', 'The sun is going down. Good evening!'],
   ["It's midnight. Shh... time for sleep.", 'The moon is up. Goodnight, castle.'],
 ];
-const VERB_LABEL = { eat: 'Eating', sleep: 'Sleeping', nap: 'Napping', sit: 'Sitting', stir: 'Cooking', bake: 'Baking', brew: 'Brewing', magic: 'Doing magic', dance: 'Dancing', brush: 'Grooming', look: 'Looking', read: 'Reading', water: 'Watering', play: 'Playing', idle: 'Hanging out', stargaze: 'Stargazing', splash: 'Splashing', rainbow: 'Rainbows', bathe: 'Bathing', drink: 'Drinking', prance: 'Prancing', sparkle: 'Sparkling', walk: 'Walking', wait: 'Waiting' };
+const VERB_LABEL = { eat: 'Eating', sleep: 'Sleeping', nap: 'Napping', sit: 'Sitting', stir: 'Cooking', bake: 'Baking', brew: 'Brewing', magic: 'Doing magic', dance: 'Dancing', brush: 'Grooming', look: 'Looking', read: 'Reading', water: 'Watering', play: 'Playing', idle: 'Hanging out', stargaze: 'Stargazing', splash: 'Splashing', rainbow: 'Rainbows', bathe: 'Bathing', drink: 'Drinking', prance: 'Prancing', sparkle: 'Sparkling', sing: 'Singing', walk: 'Walking', wait: 'Waiting' };
 const VERB_MAP = {
   h: { bathe: 'splash', drink: 'splash', prance: 'dance', sparkle: 'magic', rainbow: 'magic', water: 'look' },
   q: { stir: 'eat', bake: 'eat', brew: 'idle', dance: 'prance', brush: 'idle', read: 'look', water: 'look', play: 'prance', stargaze: 'look', splash: 'bathe', nap: 'sleep', sit: 'sleep', sparkle: 'magic', rainbow: 'magic' },
@@ -2972,6 +3184,7 @@ function chooseSpot(agent, room, verb) {
 }
 function performedVerb(agent, spot, verb) {
   const sp = agent.def.species, v = resolveVerb(sp, verb);
+  if (v === 'sing') return v;
   if (v && (spot.verbs.includes(v) || spot.verbs.includes(verb))) return v;
   return resolveVerb(sp, spot.verbs[0]) || 'idle';
 }
@@ -2979,7 +3192,7 @@ function performedVerb(agent, spot, verb) {
 // ---------- the agent ----------
 function optimizeRig(R) {
   const P = R.props || {};
-  const nodes = [R.body, R.head, R.armL, R.armR, R.tail, R.cape, R.mouth, P.hat, ...(R.legs || []), ...(R.wings || []), ...(R.eyes || []), ...(R.feet || [])].filter(Boolean);
+  const nodes = [R.body, R.head, R.armL, R.armR, R.tail, R.cape, R.mouth, P.hat, ...(R.keep || []), ...(R.legs || []), ...(R.wings || []), ...(R.eyes || []), ...(R.feet || [])].filter(Boolean);
   const set = new Set(nodes);
   for (const n of nodes) if (!n.isMesh) flattenInto(n, (c) => set.has(c));
 }
@@ -3014,7 +3227,8 @@ class Agent {
   goTo(room, { verb = null, delay = 0 } = {}) {
     const spot = chooseSpot(this, room, verb); if (!spot) return false;
     this.destVerb = verb;
-    if (this.spot === spot && this.mode === 'act') { this.setVerb(performedVerb(this, spot, verb)); this.dest = null; return 'same'; }
+    if (this.spot && this.spot !== spot && this.spot.occupant === this) this.spot.occupant = null;
+    if (this.spot === spot && this.mode === 'act') { if (!spot.temp) spot.occupant = this; this.setVerb(performedVerb(this, spot, verb)); this.dest = null; return 'same'; }
     if (this.dest && this.dest !== spot && this.dest.occupant === this) this.dest.occupant = null;
     if (!spot.temp) spot.occupant = this;
     this.dest = spot;
@@ -3142,11 +3356,14 @@ class Agent {
       case 'water': T.aRx = -1.1 + Math.sin(t * 6) * 0.15; T.aLz = 0.5; T.brx = 0.15; break;
       case 'stargaze': T.brx = 0.12; T.hx = -0.4; T.aLx = T.aRx = -1.35; T.aLz = 0.2; T.aRz = -0.2; break;
       case 'splash': { const k = Math.sin(t * 6); T.aLx = T.aRx = -1.3 + k * 0.5; T.aLz = 0.3; T.aRz = -0.3; T.hy = Math.sin(t * 2) * 0.3; break; }
+      case 'sing': T.aRx = -1.45; T.aRz = -0.3; T.aLz = 0.9 + Math.sin(t * 1.4) * 0.35; T.aLx = -0.5; T.brz = Math.sin(t * 1.2) * 0.06; T.hx = -0.12; T.hz = Math.sin(t * 1.2) * 0.08; break;
       case 'rainbow': case 'sparkle': T.aLx = -2.4 + Math.sin(t * 4) * 0.3; T.aRx = -2.4 - Math.sin(t * 4) * 0.3; T.aLz = 0.5; T.aRz = -0.5; T.by = Math.sin(t * 2.4) * 0.12; break;
       case 'greet': {
         const k = 1.6 - this.greetT;
         if (this.id === 'isla') { T.sink = k < 1.1 ? 0.14 * Math.sin(Math.min(1, k / 1.1) * Math.PI) : 0; T.aLz = 0.9; T.aRz = -0.9; T.hx = 0.15; }
         else if (this.id === 'nocturna') { T.spin = k < 0.9 ? 2.4 : 0; T.aLz = 1.4; T.aRz = -1.4; }
+        else if (this.id === 'julia') { T.aLx = -0.35; T.aLz = 0.75; T.aRz = -2.3 + Math.sin(t * 9) * 0.25; T.hz = 0.18; T.brz = -0.06; }
+        else if (this.id === 'clementine') { T.spin = k < 0.9 ? 2.0 : 0; T.sink = k > 0.9 && k < 1.5 ? 0.1 : 0; T.aLz = 1.1; T.aRz = -1.1; }
         else { T.by = Math.abs(Math.sin(k * 6)) * 0.3; T.spin = k < 1.0 ? 2.2 : 0; T.aLz = 2.0; T.aRz = -2.0 + Math.sin(t * 12) * 0.3; }
         break;
       }
@@ -3161,6 +3378,7 @@ class Agent {
     if (R.feet) { const walking = v === 'walk' && !fairy; R.feet.forEach((f, i) => { f.position.z = (fairy ? 0.05 : 0.12) + (walking ? Math.sin(this.walkPh + i * Math.PI) * 0.07 : 0); }); }
     if (R.wings) { const fl = v === 'walk' || v === 'greet' ? 18 : 7; R.wings.forEach((g) => { g.rotation.y = g.userData.sx * (0.35 + Math.sin(t * fl + this.seed) * 0.45); }); }
     if (R.cape) R.cape.scale.set(1 + (v === 'walk' ? 0.08 : 0) + (v === 'greet' ? 0.25 : 0), 1, 1 + (v === 'greet' ? 0.3 : 0));
+    if (R.props.mic) R.props.mic.visible = v === 'sing';
     if (this.id === 'nocturna') { const glowK = v === 'magic' || v === 'brew' || v === 'greet' ? 1 : 0.55; R.props.orbGlow.scale.setScalar(0.4 + glowK * 0.35 + Math.sin(t * 3) * 0.05); }
   }
   animQuad(dt, t) {
@@ -3208,6 +3426,7 @@ class Agent {
         if (this.id === 'isla') { FX.burst('snow', at(rand(-0.6, 0.6), 1.8, rand(-0.6, 0.6)), 2); FX.emit('frost', at(0, 1.4, 0)); }
         else if (this.id === 'nocturna') { FX.burst('star', at(0, 1.6, 0), 2); }
         else if (this.id === 'iris') FX.burst('rainbow', at(0, 1.0, 0), 2);
+        else if (this.id === 'clementine') FX.emit('sparkle', at(rand(-0.4, 0.4), 1.3, rand(-0.4, 0.4)), { color: pick([0x7dffb0, 0xc49bff, 0x5aff9a]) });
         else if (this.id === 'stardust') FX.burst('rainbow', hp.clone().add(V3(0, 0.1, 0)).add(fwd.clone().multiplyScalar(0.3)), 2);
         else FX.emit('bubble', at(rand(-0.3, 0.3), 0.8, rand(-0.3, 0.3)));
         this.fxT = 0.18; if (Math.random() < 0.04) AudioSys.magic(this.id); break;
@@ -3220,6 +3439,7 @@ class Agent {
       case 'prance': FX.emit('rainbow', rp.clone().add(V3(0, 0.6, 0)), { scale: 0.8 }); setRainbow('meadow', 2); this.fxT = 0.1; break;
       case 'brush': FX.emit('sparkle', hp.clone().add(fwd.clone().multiplyScalar(0.6)).add(V3(0, -0.3, 0)), { color: pick([0xff9fd2, 0xbfe6ff, 0xffe39a]), scale: 0.6 }); this.fxT = 0.3; break;
       case 'stargaze': if (Math.random() < 0.1) FX.shootingStar(); this.fxT = 1.2; break;
+      case 'sing': FX.emit('note', at(rand(-0.3, 0.3), 2.1, rand(-0.3, 0.3))); this.fxT = 0.45; break;
       default: this.fxT = 1;
     }
   }
@@ -3230,6 +3450,8 @@ function greetFX(a) {
   else if (a.id === 'nocturna') { FX.burst('star', p, 16); AudioSys.magic('nocturna'); }
   else if (a.id === 'mochi') { FX.burst('heart', p, 5); AudioSys.squeak(); }
   else if (a.id === 'stardust') { FX.burst('rainbow', p.add(V3(0, 0.3, 0)), 18); AudioSys.neigh(); }
+  else if (a.id === 'julia') { FX.burst('heart', p.add(V3(0, 0.4, 0)), 8); AudioSys.chime(1); }
+  else if (a.id === 'clementine') { FX.burst('sparkle', p, 16); AudioSys.twirl(); }
   else { FX.burst('rainbow', p, 16); AudioSys.twirl(); }
 }
 
@@ -3247,7 +3469,7 @@ function onArrive(a) {
   }
   if (a.announceArrival || Math.random() < 0.4) {
     const pool = LINES[a.id].verb[a.verb];
-    if (pool && !Chat.busy) sayLine(a, pick(pool), 1);
+    if (pool && !Chat.busy) sayLine(a, pickLine(a.id, pool), 1);
   }
   a.announceArrival = false;
 }
@@ -3263,7 +3485,7 @@ function ambientChatter(dt) {
   if (!awake.length) return;
   const a = pick(awake), mates = awake.filter((o) => o !== a && o.room === a.room);
   if (mates.length && Math.random() < 0.75) { greet(a, pick(mates), true); return; }
-  const pool = LINES[a.id].verb[a.verb]; if (pool) sayLine(a, pick(pool), 1);
+  const pool = LINES[a.id].verb[a.verb]; if (pool) sayLine(a, pickLine(a.id, pool), 1);
 }
 function greet(a, b, chat = false) {
   Chat.busy = true; Chat.safety = setTimeout(() => endChat(2), 14000);
@@ -3273,7 +3495,7 @@ function greet(a, b, chat = false) {
   let l1, l2;
   if (asleep) { l1 = fillLine(pick(['Shh... {name} is sleeping.', 'Night night, {name}.', 'Sweet dreams, {name}.']), b); l2 = 'Zzz...'; }
   else if (pair && Math.random() < (chat ? 0.45 : 0.7)) [l1, l2] = pair;
-  else { l1 = fillLine(pick(LINES[a.id][chat ? 'chat' : 'greet']), b); l2 = fillLine(pick(LINES[b.id].reply), a); }
+  else { l1 = fillLine(pickLine(a.id, LINES[a.id][chat ? 'chat' : 'greet']), b); l2 = fillLine(pickLine(b.id, LINES[b.id].reply), a); }
   a.lookAtAgent(b); a.doGreet();
   const ok = sayLine(a, l1, 1, {
     onEnd: () => {
@@ -3286,9 +3508,9 @@ function greet(a, b, chat = false) {
 }
 function agentHello(a) {
   const asleep = a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap');
-  if (asleep) { sayLine(a, pick(LINES[a.id].sleepy), 3); if (a.id === 'mochi') AudioSys.snore(); return; }
+  if (asleep) { sayLine(a, pickLine(a.id, LINES[a.id].sleepy), 3); if (a.id === 'mochi') AudioSys.snore(); return; }
   a.greetT = 1.2; greetFX(a);
-  sayLine(a, pick(LINES[a.id].hello), 3);
+  sayLine(a, pickLine(a.id, LINES[a.id].hello), 3);
 }
 function commandTo(a, room) {
   if (!a || !room) return;
@@ -3297,8 +3519,8 @@ function commandTo(a, room) {
   const sched = a.def.schedule.find(([r]) => r === room);
   const res = a.goTo(room, { verb: sched ? sched[1] : null });
   AudioSys.go();
-  if (res === 'same' || (wasHere && res === true && a.path.length < 3)) sayLine(a, pick(LINES[a.id].here), 3);
-  else if (res) { sayLine(a, fillLine(pick(LINES[a.id].go), null, room), 3); a.announceArrival = true; previewPath(a); }
+  if (res === 'same' || (wasHere && res === true && a.path.length < 3)) sayLine(a, pickLine(a.id, LINES[a.id].here), 3);
+  else if (res) { sayLine(a, fillLine(pickLine(a.id, LINES[a.id].go), null, room), 3); a.announceArrival = true; previewPath(a); }
 }
 function previewPath(a) {
   let prev = a.pos.clone(), k = 0;
@@ -3309,6 +3531,8 @@ function previewPath(a) {
   }
 }
 function applySchedule(slot, { stagger = true, force = false } = {}) {
+  // everyone about to move lets go of their spot first, so a friend can take a seat someone else is leaving
+  for (const a of AGENTS) if ((force || a.manualHold <= 1) && a.spot && a.spot.occupant === a) a.spot.occupant = null;
   AGENTS.forEach((a, i) => {
     if (!force && a.manualHold > 0) { a.manualHold--; if (a.manualHold > 0) return; }
     a.manualHold = 0;
@@ -3876,7 +4100,7 @@ function initInput() {
     else if (k === '+' || k === '=') Cam.zoomAt(0.8); else if (k === '-' || k === '_') Cam.zoomAt(1.25);
     else if (k === 'm') UI.setMuted(!AudioSys.muted);
     else if (k === 'escape') { UI.deselect(); Cam.follow = null; document.getElementById('help').hidden = true; }
-    else if (k >= '1' && k <= '5') { const a = AGENTS[+k - 1]; if (a) { UI.select(a); Cam.focusOn(a); agentHello(a); } }
+    else if (k >= '1' && k <= '9') { const a = AGENTS[+k - 1]; if (a) { UI.select(a); Cam.focusOn(a); agentHello(a); } }
     else if (['arrowleft', 'a'].includes(k)) Cam.pan(90, 0); else if (['arrowright', 'd'].includes(k)) Cam.pan(-90, 0);
     else if (['arrowup', 'w'].includes(k)) Cam.pan(0, 90); else if (['arrowdown', 's'].includes(k)) Cam.pan(0, -90);
     else if (k === 'h' || k === '?') { const h = document.getElementById('help'); h.hidden = !h.hidden; }
@@ -3897,6 +4121,7 @@ const Game = {
 };
 function onSlotChange(slot, { scrub = false } = {}) {
   UI.banner(slot); AudioSys.slotCue(slot);
+  for (const a of AGENTS) if (a.rig.setOutfit && a.rig.outfit !== slot) { a.rig.setOutfit(slot); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
   Speech.narrate(pick(NARRATION[slot]), 2);
   applySchedule(slot, { stagger: !scrub, force: scrub });
   const outside = () => AGENTS.some((a) => ['bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'));
@@ -3966,9 +4191,11 @@ let booted = false;
 function start(data = {}) {
   if (booted) return; booted = true;
   try {
+    Voices.load();
     buildWorld();
     DEFS.forEach((d) => AGENTS.push(new Agent(d)));
     placeAtSchedule(3);
+    for (const a of AGENTS) if (a.rig.setOutfit) a.rig.setOutfit(3);
     const portraits = renderPortraits();
     UI.build(portraits); paintPortraitTextures(portraits);
     initInput();
@@ -3979,7 +4206,7 @@ function start(data = {}) {
     window.addEventListener('resize', onResize);
     Speech.init();
     try { window.claude?.hot?.snapshot?.(() => ({ az: Cam.azT })); } catch (e) { /* optional */ }
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys };
     requestAnimationFrame((t) => { last = t; frame(t); });
   } catch (err) {
     console.error(err);

@@ -24,4 +24,6 @@ Sam directs and Claude executes. Sam is new to git, so explain version-control s
 ## ElevenLabs
 - The environment has an "ElevenLabs" API credential that adds the `xi-api-key` header to requests for api.elevenlabs.io. Call the API without a key; never ask Sam to paste one or write one into a file.
 - Free plan: 10,000 characters a month (check `GET /v1/user/subscription`). Voice design through the API needs a paid plan; voices Sam designs on the ElevenLabs website can be used by ID.
-- `tools/voice_audition.py` records the audition clips with model `eleven_v3`, which understands cues like [giggles] and [yawns].
+- `tools/voice_audition.py` records the audition clips with model `eleven_v3`, which understands cues like [giggles] and [yawns]. Cues are billed as characters too.
+- `tools/voice_lines.py` records every fixed line (from `tools/export_lines.cjs`) for the roles in its `CAST` table into `assets/voices/`, skipping lines already recorded. Lines that fill in a name, room or time of day are not recorded yet; the game prefers recorded lines when it picks what to say.
+- Free API accounts can only use ElevenLabs' premade voices. Community library voices (the Julia and Clementine candidates) and voice design need a paid plan.
