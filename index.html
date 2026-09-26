@@ -2661,7 +2661,33 @@ CTEX.clem = [
     const r = mulberry32(31); g.lineWidth = 4; for (let k = 0; k < 9; k++) { g.strokeStyle = k % 2 ? 'rgba(160,90,255,0.75)' : 'rgba(90,255,160,0.7)'; g.beginPath(); const x = r() * w, y = 60 + r() * (h - 80); g.arc(x, y, 10 + r() * 14, r() * 3, r() * 3 + 4); g.stroke(); }
     g.fillStyle = '#5aff9a'; g.fillRect(0, h - 14, w, 14); }),
 ];
-function buildClementine() {
+function buildClementine() { return Models.has('clementine') ? buildClementineModel() : buildClementineShapes(); }
+// Princess Clementine from Blender: painted vertex colours, four gowns as node groups (outfit_k, sleeve_l_k,
+// sleeve_r_k, crown_k) and pivots named after the human rig the animation code drives
+let CLEM_MATS = null;
+function buildClementineModel() {
+  CLEM_MATS = CLEM_MATS || {
+    paint: toon(0xffffff, { vertexColors: true }),
+    glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.8, 1.8), vertexColors: true, toneMapped: false }),
+    shine: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  };
+  const root = new THREE.Group(), model = Models.clone('clementine'); model.scale.setScalar(0.9); root.add(model);
+  const groups = [];
+  model.traverse((o) => {
+    const m = /^(outfit|crown|sleeve_[lr])_(\d)$/.exec(o.name); if (m) groups.push([o, +m[2]]);
+    if (!o.isMesh) return;
+    o.material = CLEM_MATS[o.material.name] || o.material;
+    o.castShadow = o.material !== CLEM_MATS.shine; o.receiveShadow = false;
+    if (o.userData.ol) addOutline(o, o.userData.ol);
+  });
+  const get = (n) => model.getObjectByName(n);
+  const rig = { root, body: get('body'), head: get('head'), armL: get('arm_l'), armR: get('arm_r'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'),
+    feet: [get('foot_l'), get('foot_r')], height: 1.42, species: 'h', props: {}, headC: V3(0, 0.26, 0), bodyScale: 0.9, outfit: 0, noOptimize: true };
+  rig.setOutfit = (k) => { rig.outfit = k; for (const [g, i] of groups) g.visible = i === k; };
+  rig.setOutfit(0);
+  return rig;
+}
+function buildClementineShapes() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(0.84);
   const skin = tm(0xffe0cc), hair = tm(0x6b3f22), hairHi = tm(0x8a5530);
   const top = toon(CLEM_TOP[0]); top.userData.noBake = true;
@@ -4409,7 +4435,7 @@ function start(data = {}) {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  try { await Promise.race([Models.load(['mochi', 'fountain']), new Promise((r) => setTimeout(r, 10000))]); } catch (e) { /* built-in shapes */ }
+  try { await Promise.race([Models.load(['mochi', 'fountain', 'clementine']), new Promise((r) => setTimeout(r, 10000))]); } catch (e) { /* built-in shapes */ }
   const hot = window.claude?.hot;
   if (hot && hot.ready) { try { hot.ready(start); } catch (e) { /* fall through */ } setTimeout(() => start(hot.data ?? {}), 1500); }
   else start(hot?.data ?? {});

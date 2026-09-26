@@ -1,6 +1,6 @@
 # Starbramble Castle: design notes
 
-The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 7 ("Blender pilot"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
+The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 8 ("Princess Clementine, sculpted"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
 
 ## What it is
 An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seven friends follow a four-part daily schedule. You can pick any friend and send them to any room, and the day runs on its own or can be scrubbed along the sky ribbon. There is no score, no fail state and no inventory.
@@ -42,6 +42,7 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 - Version 5: hand-painted textures for walls, floors, cobbles, wood, tiles, brick, roofs, grass and the island cliff. Julia and Clementine are now Queen Julia and Princess Clementine.
 - Version 6: Princess Isla is renamed Princess Tindra (Swedish for "to twinkle"). Every line is recorded, including each filled-in variant of the lines that name a friend, room or time of day: Queen Julia (Charlotte) and Princess Clementine (Candy, softened) join the voiced cast. Voices are levelled to the same loudness as they play.
 - Version 7: Blender pilot. Mochi is rebuilt in Blender as one smooth, seamless skinned body (blunt muzzle, little ears, sleepy eyelids, painted pale belly and dark muzzle, a dimpled clementine) driven by the existing animation code, and the courtyard fountain is a carved octagonal basin with panels, a rounded rim, a ringed pedestal and a scalloped bowl in the painted stone.
+- Version 8: Princess Clementine is rebuilt in Blender: a sculpted head with big painted brown eyes (catchlights, lashes, brows), blush, a button nose and smile; long spiral curls and a curly fringe; puff sleeves, a bodice with a sash and bow, and a tiered ball gown with folds, shaped overskirt and trim. Her four gowns are now sculpted too (gold sunrise with black lace, crimson with black thorn vines and a rose, violet twilight with gold star sequins and a crescent moon, and the dark-fairy gown with a spiky collar, glowing green trim and curling horns).
 
 ## Ideas for the next pass
 - Clementine's feedback first: favourite friend, favourite room, any confusion.
@@ -65,6 +66,9 @@ Clementine can't read yet, so the spoken lines carry the story. Speech bubbles s
 2. Ambience that follows the camera (birds, fountain, oven, crickets, owl) and recorded sound effects in place of the synthesized ones.
 3. Music on real sampled instruments, with a composed castle theme per time of day and a short motif for each friend.
 4. Polish: stereo panning by screen position, warmer indoor reverb.
+
+## Planned: Mochi's dragon form
+Mochi is Sam's stand-in. When Mochi and Queen Julia are in the same room at a certain time of day (to decide; evening in the throne room or midnight in the courtyard are natural fits), Mochi transforms into a dragon, with a transformation effect, a dragon model, a roar, and matching lines. He turns back when they part or the time of day changes. Needs: a dragon model (Blender), a trigger check in the schedule/arrival code, and new recorded lines.
 
 ## Future direction: letter learning
 Once the game grows past "send a friend to a room", turn it toward learning letters. Clementine can't read yet but follows the speech, so letters should always be spoken as well as shown. To design later.
