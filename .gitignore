@@ -1,0 +1,12 @@
+# Operating system clutter
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/
+
+# Test screenshots and scratch files
+screenshots/
+*.log
+node_modules/
