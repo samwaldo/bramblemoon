@@ -1,7 +1,7 @@
 # Paints the storybook portraits shown on the portrait card (assets/portraits/) with an image model, and keeps
 # assets/portraits/index.json ({ key: file }) in sync. Keys are friend ids, plus clementine-0..3 for her four gowns.
 # Needs an API credential in the cloud environment settings (the key is never written in this repo):
-#   --provider openai  (default) api.openai.com, header "Authorization: Bearer ..." , model gpt-image-1
+#   --provider openai  (default) api.openai.com, header "Authorization: Bearer ...", model gpt-image-2 (--model to change)
 #   --provider gemini  generativelanguage.googleapis.com, header "x-goog-api-key", model gemini-2.5-flash-image
 # Usage: python3 tools/portraits.py [key ...] [--provider gemini] [--redo]
 #   Existing portraits are skipped unless --redo. Look at every result before shipping it.
@@ -46,9 +46,23 @@ for k, o in enumerate(OUTFITS): CAST[f'clementine-{k}'] = CLEM + o
 CAST['clementine'] = CAST['clementine-0']
 
 def openai(prompt):
-    body = json.dumps({'model': 'gpt-image-1', 'prompt': prompt, 'size': '1024x1536', 'quality': 'high', 'n': 1}).encode()
-    req = urllib.request.Request('https://api.openai.com/v1/images/generations', data=body, headers={'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=300) as r: return base64.b64decode(json.load(r)['data'][0]['b64_json']), 'png'
+    # streamed, so the connection stays busy while a high-quality image paints (the sandbox proxy drops idle
+    # requests after about 30 seconds); the final event carries the finished image
+    body = json.dumps({'model': MODEL, 'prompt': prompt, 'size': '1024x1536', 'quality': QUALITY, 'n': 1, 'stream': True, 'partial_images': 2}).encode()
+    req = urllib.request.Request('https://api.openai.com/v1/images/generations', data=body, headers={'Content-Type': 'application/json', 'Accept': 'text/event-stream'})
+    final = None
+    with urllib.request.urlopen(req, timeout=600) as r:
+        for raw in r:
+            line = raw.decode('utf-8', 'ignore').strip()
+            if not line.startswith('data:'): continue
+            data = line[5:].strip()
+            if not data or data == '[DONE]': continue
+            ev = json.loads(data)
+            if ev.get('type', '').endswith('completed') and ev.get('b64_json'): final = ev['b64_json']
+            elif ev.get('type', '').endswith('partial_image') and ev.get('b64_json'): final = final or None
+            if ev.get('error'): raise RuntimeError(ev['error'])
+    if not final: raise RuntimeError('no finished image in the stream')
+    return base64.b64decode(final), 'png'
 
 def gemini(prompt):
     body = json.dumps({'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '4:5'}}}).encode()
@@ -69,6 +83,10 @@ def to_webp(data):
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 provider = sys.argv[sys.argv.index('--provider') + 1] if '--provider' in sys.argv else 'openai'
+MODEL = sys.argv[sys.argv.index('--model') + 1] if '--model' in sys.argv else 'gpt-image-2'
+QUALITY = sys.argv[sys.argv.index('--quality') + 1] if '--quality' in sys.argv else 'high'
+if QUALITY in args: args.remove(QUALITY)
+if MODEL in args: args.remove(MODEL)
 if provider in args: args.remove(provider)
 paint = {'openai': openai, 'gemini': gemini}[provider]
 os.makedirs(OUT, exist_ok=True)
