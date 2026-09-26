@@ -1,6 +1,6 @@
 # Starbramble Castle: design notes
 
-The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is also published as a private artifact for playing: https://claude.ai/artifact/X6ZfeJECj5qifAM4rCsNGi (version 2, "Time stays toggle"). After a change is committed, republish `index.html` to that same URL so the playable copy matches the repo.
+The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 2 ("Time stays toggle"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
 
 ## What it is
 An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Five friends follow a four-part daily schedule. You can pick any friend and send them to any room, and the day runs on its own or can be scrubbed along the sky ribbon. There is no score, no fail state and no inventory.

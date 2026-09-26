@@ -4,7 +4,7 @@ An isometric 3D dollhouse castle. Five friends (Princess Isla, Nocturna, Mochi, 
 
 ## Play it
 
-- **Online:** https://starbramble.netlify.app/ updates automatically whenever `main` changes. There is also a private artifact at https://claude.ai/artifact/X6ZfeJECj5qifAM4rCsNGi
+- **Online:** https://starbramble.netlify.app/ updates automatically whenever `main` changes.
 - **On your computer:** download `index.html` and double-click it. It needs an internet connection, because it loads Three.js and the fonts from the web.
 
 ## What's in here
@@ -21,6 +21,6 @@ An isometric 3D dollhouse castle. Five friends (Princess Isla, Nocturna, Mochi, 
 1. Describe the change you want to Claude.
 2. Claude edits `index.html`, tests it in a browser, adds a line to the change log in `docs/design-notes.md`, and commits.
 3. Claude pushes the commit to a work branch on GitHub.
-4. When you're happy with it, Claude copies it into `main`. Netlify sees the change and puts it online within a minute or two, and Claude republishes the artifact to match.
+4. When you're happy with it, Claude copies it into `main`. Netlify sees the change and puts it online within a minute or two.
 
 Every commit is a saved checkpoint. If a change goes wrong, ask Claude to go back to an earlier version.
