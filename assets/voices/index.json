@@ -1,13 +1,13 @@
 {
  "narrator": {
-  "Good morning, Starbramble!": "narrator/d5fda282448c.mp3",
   "The sun is up. Good morning, castle!": "narrator/f0859b8eb1fd.mp3",
   "It's midday!": "narrator/ec23a8cadbe7.mp3",
   "The sun is high. It's midday!": "narrator/266b62f54856.mp3",
   "Evening is here.": "narrator/03dcb76f2654.mp3",
   "The sun is going down. Good evening!": "narrator/5cb8c2693220.mp3",
   "It's midnight. Shh... time for sleep.": "narrator/44f1041bf1cc.mp3",
-  "The moon is up. Goodnight, castle.": "narrator/ba6f266aefed.mp3"
+  "The moon is up. Goodnight, castle.": "narrator/ba6f266aefed.mp3",
+  "Good morning, Bramblemoon!": "narrator/8d5edce679ff.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",

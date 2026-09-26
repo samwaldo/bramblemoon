@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Starbramble Castle</title>
+<title>Bramblemoon Castle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Uncial+Antiqua&display=swap">
@@ -269,7 +269,7 @@ button { font-family: inherit; }
 <div id="overlay"></div>
 
 <header id="topbar">
-  <div id="crest" title="Starbramble Castle"></div>
+  <div id="crest" title="Bramblemoon Castle"></div>
   <div id="clock">
     <button class="iconbtn timebtn" id="playBtn" type="button" aria-pressed="false" title="Stop the clock here. Everyone keeps playing."></button>
     <div id="ribbon" role="slider" aria-label="Time of day" aria-valuemin="0" aria-valuemax="4" tabindex="0">
@@ -315,7 +315,7 @@ button { font-family: inherit; }
 
 <div id="start">
   <div class="card">
-    <h1>Starbramble Castle</h1>
+    <h1>Bramblemoon Castle</h1>
     <p class="sub">A princess, a night witch, a capybara, a unicorn and a rainbow fairy share a castle. Tell them where to go.</p>
     <button id="gateBtn" type="button">Open the gates</button>
     <div class="how">
@@ -2223,9 +2223,9 @@ function buildMeadow() {
   for (const [x, z] of [[0.1, 17.1], [-0.3, 17.9], [0.2, 18.7], [-0.1, 19.4]]) b.add(cylGeo(0.36, 0.4, 0.08, 10), MAT.stoneCap, x, 0.02, z);
   // signpost with the castle name
   b.add(boxGeo(0.14, 1.5, 0.14), MAT.woodDark, 3.4, 0.75, 17.6);
-  const sign = mesh(new THREE.BoxGeometry(1.9, 0.5, 0.08), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('Starbramble', { w: 512, h: 128, size: 58 }), roughness: 0.8 }), MAT.wood], 3.4, 1.35, 17.6, world);
+  const sign = mesh(new THREE.BoxGeometry(1.9, 0.5, 0.08), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('Bramblemoon', { w: 512, h: 128, size: 58 }), roughness: 0.8 }), MAT.wood], 3.4, 1.35, 17.6, world);
   sign.rotation.y = -0.35;
-  addProp(sign, 'sign', () => { Speech.narrate('Starbramble Castle!'); FX.burst('sparkle', V3(3.4, 1.6, 17.6), 16, { color: 0xffe39a }); });
+  addProp(sign, 'sign', () => { Speech.narrate('Bramblemoon Castle!'); FX.burst('sparkle', V3(3.4, 1.6, 17.6), 16, { color: 0xffe39a }); });
   blockAt(3.4, 17.6);
   // big meadow rainbow (appears at midday)
   const rm = new THREE.MeshBasicMaterial({ map: TEX.rainbowRing, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
@@ -3342,7 +3342,7 @@ const DEFS = [
   { id: 'iris', title: 'The Rainbow Fairy', name: 'Iris', short: 'Iris', species: 'f', color: '#ffd35c', c2: '#e2557a', speed: 2.7,
     voice: { prefer: ['Junior', 'Kathy', 'Flo', 'Shelley', 'Samantha', 'Google US English', 'Karen'], pitch: 1.9, rate: 1.12 },
     schedule: [['court', 'water'], ['throne', 'rainbow'], ['court', 'magic'], ['tower', 'stargaze']] },
-  { id: 'julia', title: 'Queen of Starbramble', name: 'Queen Julia', short: 'Julia', species: 'h', color: '#ff6b7a', c2: '#9e1230', speed: 2.3,
+  { id: 'julia', title: 'Queen of Bramblemoon', name: 'Queen Julia', short: 'Julia', species: 'h', color: '#ff6b7a', c2: '#9e1230', speed: 2.3,
     voice: { prefer: ['Serena', 'Kate', 'Martha', 'Fiona', 'Google UK English Female', 'Moira', 'Tessa'], pitch: 0.95, rate: 0.95 },
     schedule: [['kitchen', 'eat'], ['gallery', 'look'], ['throne', 'sit'], ['court', 'sing']] },
   { id: 'clementine', title: 'The Little Princess with a Spooky Side', name: 'Princess Clementine', short: 'Clementine', species: 'h', color: '#ffcf5a', c2: '#6a2a8a', speed: 2.6,
@@ -3479,7 +3479,7 @@ const PORTRAIT_LINES = {
   iris: ["That's me! Iris!", "I'm in a painting! Sparkle!"],
 };
 const NARRATION = [
-  ['Good morning, Starbramble!', 'The sun is up. Good morning, castle!'],
+  ['Good morning, Bramblemoon!', 'The sun is up. Good morning, castle!'],
   ["It's midday!", "The sun is high. It's midday!"],
   ['Evening is here.', 'The sun is going down. Good evening!'],
   ["It's midnight. Shh... time for sleep.", 'The moon is up. Goodnight, castle.'],
@@ -4261,7 +4261,7 @@ const UI = {
   hoverRoom: null, selected: null, dragging: null, hoverAgent: null, labels: {}, bubbles: new Map(), friendEls: {}, statusT: 0, portraits: {},
   build(portraits) {
     this.portraits = portraits;
-    document.getElementById('crest').innerHTML = `<span style="color:#f0c35a">${ICON.castle}</span><span class="nm">Starbramble Castle</span>`;
+    document.getElementById('crest').innerHTML = `<span style="color:#f0c35a">${ICON.castle}</span><span class="nm">Bramblemoon Castle</span>`;
     const segs = document.querySelectorAll('.seg');
     segs.forEach((s, i) => { s.innerHTML = `${ICON[SLOT_ICONS[i]]}<span>${SLOT_NAMES[i]}</span>`; });
     for (const [id, ic] of [['soundBtn', 'soundOn'], ['helpBtn', 'help'], ['rotL', 'rotL'], ['rotR', 'rotR'], ['zoomIn', 'plus'], ['zoomOut', 'minus'], ['homeBtn', 'castle']]) document.getElementById(id).innerHTML = ICON[ic];
@@ -4595,7 +4595,7 @@ function onResize() {
 }
 function showFatal(msg) {
   const card = document.querySelector('#start .card');
-  if (card) card.innerHTML = `<h1>Starbramble Castle</h1><p class="sub">${msg}</p>`;
+  if (card) card.innerHTML = `<h1>Bramblemoon Castle</h1><p class="sub">${msg}</p>`;
 }
 let booted = false;
 function start(data = {}) {

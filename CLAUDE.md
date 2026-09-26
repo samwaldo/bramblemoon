@@ -1,9 +1,9 @@
-# Working on Starbramble Castle
+# Working on Bramblemoon Castle
 
 Sam directs and Claude executes. Sam is new to git, so explain version-control steps in plain language and handle them for Sam.
 
 ## Source of truth
-- `index.html` in this repo is the game.
+- `index.html` in this repo is the game. It was called Starbramble Castle until version 12; the world is now Bramblemoon (Bramblemoon Castle, and later perhaps Bramblemoon Forest and more). The repo, the Netlify address and a few internal keys still say starbramble, on purpose.
 - `docs/design-notes.md` holds the cast, schedule, rooms, controls, change log and ideas list. Read it before making design changes, and keep it in sync with the code.
 - `main` is the good copy. Netlify deploys `main` automatically to https://starbramble.netlify.app/, so anything merged there goes live. `netlify.toml` copies `index.html`, `assets/` and `audition/` into `dist/` for publishing, which keeps the notes off the public site. Work on a session branch, and ask Sam before merging into `main`.
 - The old claude.ai artifact (https://claude.ai/artifact/X6ZfeJECj5qifAM4rCsNGi) is retired. Don't republish it; Netlify is the only playable copy.

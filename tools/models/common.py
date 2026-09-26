@@ -1,4 +1,4 @@
-# Shared helpers for building Starbramble models with Blender's Python module (bpy) and exporting glTF.
+# Shared helpers for building Bramblemoon models with Blender's Python module (bpy) and exporting glTF.
 # Coordinates in these scripts are GAME coordinates (Y up, +Z forward). Blender is Z up, so points go into
 # Blender as (x, -z, y); the glTF exporter's Y-up conversion turns them back into game coordinates.
 import math, os
