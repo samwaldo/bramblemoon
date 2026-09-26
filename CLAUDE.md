@@ -10,12 +10,13 @@ Sam directs and Claude executes. Sam is new to git, so explain version-control s
 
 ## Each change
 1. Make the edit in `index.html`.
-2. Test it in headless Chromium (Playwright, with `executablePath: '/opt/pw-browsers/chromium'` and `--use-gl=swiftshader --enable-unsafe-swiftshader`). Load the page, click "Open the gates", check the console for errors and take a screenshot. In the cloud sandbox the browser can't reach the CDN, so `npm i three@0.169.0` in the scratchpad and use `page.route('**/three@0.169.0/**', ...)` to serve `three.module.min.js` locally. Stub the Google Fonts requests the same way.
+2. Test it in headless Chromium with `tools/shoot.mjs`, which captures all four times of day plus a close-up and reports console errors (setup notes are at the top of the file). The cloud sandbox can't reach the CDN, so the script serves three and its addons from a local `npm i three@0.169.0`. Rendering is in software there and runs well under 1 fps with post effects, so start the game with `gateBtn.click()` inside `page.evaluate` rather than `page.click`, and drive time with `__castle.sim()`. Compare before and after screenshots for any visual change.
 3. Add a line to the change log in `docs/design-notes.md` and bump the version number there.
 4. Commit with a short message saying what changed for the player, then push the session branch.
 5. When Sam approves, merge into `main`, which deploys to Netlify.
 
 ## Code notes
-- A single file with no build step. Three.js r169 is imported as an ES module from jsdelivr.
+- A single file with no build step. Three.js r169 and its addons are loaded from jsdelivr through an import map.
+- Rendering goes through `Post` (EffectComposer: RenderPass, a GTAO ambient-occlusion pass, UnrealBloom, OutputPass, and a colour grade). Per-time-of-day lighting, bloom and grade values live in the `SKY` table. Things that shouldn't cast contact shadows (transparent, backside or shader materials, or `userData.noAO`) are hidden from the AO pass. `watchPerf` lowers resolution first, then calls `Post.shed()` to drop AO and then bloom.
 - All models and textures are procedural. Static geometry is merged into batches (see `Batch`) to keep draw calls near 400; keep new static scenery in batches.
 - Voices use the browser's speech synthesis, and audio is Web Audio.

@@ -1,6 +1,6 @@
 # Starbramble Castle: design notes
 
-The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 2 ("Time stays toggle"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
+The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 3 ("Lighting pass"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
 
 ## What it is
 An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Five friends follow a four-part daily schedule. You can pick any friend and send them to any room, and the day runs on its own or can be scrubbed along the sky ribbon. There is no score, no fail state and no inventory.
@@ -26,11 +26,14 @@ Friends greet each other when they arrive in an occupied room. They also chat ev
 Click a friend, then click a room or its label, or drag a friend onto a room. Double-click a friend to follow them. Drag or two-finger scroll to pan, and pinch to zoom. The "Time moves / Time stays" button next to the sky bar stops or restarts the clock; friends keep playing while it is stopped, and manual orders hold until the clock moves on. Q and E rotate, Space toggles the clock, keys 1 to 5 pick a friend, and M mutes.
 
 ## Tech
-Three.js r169, loaded from jsdelivr. All models and textures are procedural (canvas textures and primitives with toon shading). Music and sound effects are synthesized with Web Audio, and voices use the Mac's built-in speech voices, one per character. Static geometry is merged to keep draw calls near 400, and the render resolution steps down automatically if frames slow.
+Three.js r169, loaded from jsdelivr through an import map (the post-processing passes come from Three's own addons). All models and textures are procedural (canvas textures and primitives with toon shading). Music and sound effects are synthesized with Web Audio, and voices use the Mac's built-in speech voices, one per character. Static geometry is merged to keep draw calls near 400.
+
+Rendering goes through a post-processing chain: ambient occlusion (GTAO, half resolution on Retina screens) for contact shadows, bloom so flames, windows and magic glow, then tone mapping and a colour grade with a vignette. The sky is drawn inside WebGL so the effects cover the whole picture. The `SKY` table sets lighting, bloom and grade per time of day. If frames slow, the game first lowers the render resolution, then turns off ambient occlusion, then bloom.
 
 ## Change log
 - Version 1: first playable.
 - Version 2: the clock toggle became a labelled "Time moves / Time stays" button.
+- Version 3: lighting pass. Contact shadows, glow on flames and windows, a colour grade for each time of day, light haze, sharper sun shadows and soft reflections on metal. First step of the graphics roadmap below.
 
 ## Ideas for the next pass
 - Clementine's feedback first: favourite friend, favourite room, any confusion.
@@ -38,3 +41,11 @@ Three.js r169, loaded from jsdelivr. All models and textures are procedural (can
 - More of the cast (the original plan had about 20), plus renaming friends.
 - A Talk button for Claude-written lines between two friends, with canned fallbacks.
 - Replacing procedural models with sculpted ones if these start to feel thin.
+
+## Graphics roadmap
+The goal is a stylized, hand-painted look in the spirit of World of Warcraft: cartoonish but not babyish. Sam wants free tools only, is happy to use AI-generated assets, and the target is a Mac browser.
+1. Lighting and post-processing (done in version 3).
+2. Hand-painted texture set for stone, wood, roof tiles, grass and cobbles, plus a softer custom shading model.
+3. Real 3D models (glTF) for props and scenery, from one consistent free stylized kit or generated with AI tools.
+4. New rigged, animated characters. The cast is too specific for off-the-shelf packs, so these are likely AI-generated and auto-rigged.
+5. Polish: magic effects, wind on grass and flags, a better water shader.
