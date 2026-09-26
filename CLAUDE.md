@@ -5,7 +5,7 @@ Sam directs and Claude executes. Sam is new to git, so explain version-control s
 ## Source of truth
 - `index.html` in this repo is the game.
 - `docs/design-notes.md` holds the cast, schedule, rooms, controls, change log and ideas list. Read it before making design changes, and keep it in sync with the code.
-- `main` is the good copy. Netlify deploys `main` automatically to https://starbramble.netlify.app/, so anything merged there goes live. `netlify.toml` copies only `index.html` into `dist/` for publishing, which keeps the notes off the public site. Work on a session branch, and ask Sam before merging into `main`.
+- `main` is the good copy. Netlify deploys `main` automatically to https://starbramble.netlify.app/, so anything merged there goes live. `netlify.toml` copies `index.html`, `assets/` and `audition/` into `dist/` for publishing, which keeps the notes off the public site. Work on a session branch, and ask Sam before merging into `main`.
 - The old claude.ai artifact (https://claude.ai/artifact/X6ZfeJECj5qifAM4rCsNGi) is retired. Don't republish it; Netlify is the only playable copy.
 
 ## Each change
@@ -19,7 +19,7 @@ Sam directs and Claude executes. Sam is new to git, so explain version-control s
 - A single file with no build step. Three.js r169 and its addons are loaded from jsdelivr through an import map.
 - Rendering goes through `Post` (EffectComposer: RenderPass, a GTAO ambient-occlusion pass, UnrealBloom, OutputPass, and a colour grade). Per-time-of-day lighting, bloom and grade values live in the `SKY` table. Things that shouldn't cast contact shadows (transparent, backside or shader materials, or `userData.noAO`) are hidden from the AO pass. `watchPerf` lowers resolution first, then calls `Post.shed()` to drop AO and then bloom.
 - All models and textures are procedural. Static geometry is merged into batches (see `Batch`) to keep draw calls near 400; keep new static scenery in batches.
-- Voices use the browser's speech synthesis, and audio is Web Audio. Recorded voices are being added (see the audio roadmap in the design notes).
+- Audio is Web Audio. Spoken lines play recorded clips from `assets/voices/` (see `Voices` and `Speech.next`) and fall back to the browser's speech synthesis.
 
 ## ElevenLabs
 - The environment has an "ElevenLabs" API credential that adds the `xi-api-key` header to requests for api.elevenlabs.io. Call the API without a key; never ask Sam to paste one or write one into a file.
