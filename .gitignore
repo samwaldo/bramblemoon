@@ -14,3 +14,7 @@ node_modules/
 # Netlify build output
 dist/
 .netlify/
+
+# Python caches
+__pycache__/
+*.pyc
