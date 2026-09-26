@@ -446,7 +446,12 @@
   "Sweet dreams, Stardust.": "mochi/9267c7cd3694.mp3",
   "Sweet dreams, Iris.": "mochi/495416c35668.mp3",
   "Sweet dreams, Julia.": "mochi/1fc1c0204831.mp3",
-  "Sweet dreams, Clementine.": "mochi/b04eb2da70de.mp3"
+  "Sweet dreams, Clementine.": "mochi/b04eb2da70de.mp3",
+  "Mmm. Big wings. Very majestic.": "mochi/deb887e66e72.mp3",
+  "Behold. Dragon Mochi.": "mochi/ce934f9be3c9.mp3",
+  "Rawr! I am a dragon now.": "mochi/60f3ca4fa452.mp3",
+  "Poof. Back to snacks.": "mochi/e94cf10065c6.mp3",
+  "Mmm. Capybara again. Cozy.": "mochi/14d35e593d3c.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -802,7 +807,10 @@
   "Sweet dreams, Iris.": "julia/495416c35668.mp3",
   "Sweet dreams, Mochi.": "julia/62b40faaad35.mp3",
   "Sweet dreams, Stardust.": "julia/9267c7cd3694.mp3",
-  "Sweet dreams, Clementine.": "julia/b04eb2da70de.mp3"
+  "Sweet dreams, Clementine.": "julia/b04eb2da70de.mp3",
+  "Now THAT is an entrance, darling.": "julia/ba772faa8498.mp3",
+  "Oh, I love it when you do that.": "julia/841ec0e3876d.mp3",
+  "My dragon! Magnificent.": "julia/5c583c124bd4.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",

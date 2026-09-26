@@ -2410,7 +2410,13 @@ const CTEX = {
 CTEX.horn.wrapS = CTEX.horn.wrapT = THREE.RepeatWrapping;
 
 // ---------- Princess Tindra (ice; her id is still 'isla') ----------
-function buildIsla() {
+function buildIsla() { return Models.has('isla') ? buildIslaModel() : buildIslaShapes(); }
+function buildIslaModel() {
+  const root = new THREE.Group(), model = ninModel('isla', 1.0); root.add(model); const get = (n) => model.getObjectByName(n);
+  return { root, body: get('body'), head: get('head'), armL: get('arm_l'), armR: get('arm_r'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'),
+    feet: [get('foot_l'), get('foot_r')], height: 1.58, species: 'h', props: { wand: get('wand') }, headC: V3(0, 0.28, 0), noOptimize: true };
+}
+function buildIslaShapes() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const skin = tm(0xffe2d6), dressM = toon(0xffffff, { map: CTEX.isla }), bodice = tm(0x7f9cff), fur = tm(0xffffff), hair = tm(0xb8cbff);
   const prof = [[0.001, 0.03], [0.44, 0.03], [0.45, 0.09], [0.4, 0.26], [0.31, 0.46], [0.21, 0.63], [0.17, 0.75]].map(([x, y]) => new THREE.Vector2(x, y));
@@ -2442,7 +2448,15 @@ function buildIsla() {
 }
 
 // ---------- Nocturna, the night witch ----------
-function buildNocturna() {
+function buildNocturna() { return Models.has('nocturna') ? buildNocturnaModel() : buildNocturnaShapes(); }
+function buildNocturnaModel() {
+  const root = new THREE.Group(), model = ninModel('nocturna', 1.0); root.add(model); const get = (n) => model.getObjectByName(n);
+  const orb = get('orb'), orbGlow = new THREE.Sprite(glowMat(0xd06bff, 0.8)); orbGlow.scale.setScalar(0.5); orb.add(orbGlow);
+  for (const n of ['horn_tips']) { const t = get(n); if (t) t.traverse((o) => { if (o.isMesh) o.castShadow = false; }); }
+  return { root, body: get('body'), head: get('head'), armL: get('arm_l'), armR: get('arm_r'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'),
+    feet: [get('foot_l'), get('foot_r')], cape: get('cape'), height: 2.1, species: 'h', props: { staff: get('staff'), orb, orbGlow }, headC: V3(0, 0.2, 0), noOptimize: true };
+}
+function buildNocturnaShapes() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const skin = tm(0xe9def6), robe = toon(0xffffff, { map: CTEX.noct }), dark = tm(0x2b1a40), plum = tm(0x5b2c8a), magenta = tm(0xc254e6), horn = tm(0x1d1428);
   const prof = [[0.001, 0.03], [0.47, 0.03], [0.48, 0.07], [0.39, 0.3], [0.29, 0.6], [0.2, 0.88], [0.17, 0.97]].map(([x, y]) => new THREE.Vector2(x, y));
@@ -2499,18 +2513,25 @@ function addOutline(m, th) {
 let MOCHI_MATS = null;
 function buildMochiModel() {
   // one smooth skinned body; its bones are named to match the rig the animation code drives
-  MOCHI_MATS = MOCHI_MATS || { fur: toon(0xffffff, { vertexColors: true }), eye: tm(0x1c120e), eye_shine: tm(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.4 }), nose: tm(0x3a2418), hat_orange: tm(0xff8a1f), leaf: tm(0x4fae4a), stem: tm(0x5a7a2a) };
-  const OUTLINE = { mochi_body: 0.018, hat_peel: 0.012 };
+  MOCHI_MATS = MOCHI_MATS || { fur: glossMat({ vertexColors: true, roughness: 0.55 }), eye: glossMat({ color: 0x1c120e, roughness: 0.2 }), eye_shine: new THREE.MeshBasicMaterial({ color: 0xffffff }), nose: glossMat({ color: 0x3a2418 }), hat_orange: glossMat({ color: 0xff8a1f, roughness: 0.4 }), leaf: glossMat({ color: 0x4fae4a }), stem: glossMat({ color: 0x5a7a2a }) };
   const root = new THREE.Group(), model = Models.clone('mochi'); root.add(model);
   model.traverse((o) => {
     if (!o.isMesh) return;
     o.material = MOCHI_MATS[o.material.name] || o.material;
     o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
-    if (OUTLINE[o.name]) addOutline(o, OUTLINE[o.name]);
   });
   const get = (n) => model.getObjectByName(n);
-  return { root, body: get('body'), head: get('head'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'), legs: [0, 1, 2, 3].map((i) => get('leg_' + i)),
+  const rig = { root, model, body: get('body'), head: get('head'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'), legs: [0, 1, 2, 3].map((i) => get('leg_' + i)),
     height: 1.0, species: 'q', props: { hat: get('hat') }, sleepyEyes: true, noOptimize: true };
+  // his dragon form (tools/models/build_dragon.py): same bone names, hidden until he and Queen Julia share the throne room at evening
+  if (Models.has('mochi_dragon')) {
+    const dm = ninModel('mochi_dragon', 1.0); dm.visible = false; root.add(dm);
+    dm.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+    const g = (n) => dm.getObjectByName(n);
+    rig.dragon = { root, model: dm, body: g('body'), head: g('head'), eyes: [g('eye_l'), g('eye_r')], mouth: g('mouth'), legs: [0, 1, 2, 3].map((i) => g('leg_' + i)),
+      height: 1.55, species: 'q', props: { hat: g('hat') }, wings: [g('wing_l'), g('wing_r')], tail: g('tail'), isDragon: true, noOptimize: true };
+  }
+  return rig;
 }
 function buildMochiShapes() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
@@ -2547,7 +2568,16 @@ function buildMochiShapes() {
 }
 
 // ---------- Stardust the unicorn ----------
-function buildStardust() {
+function buildStardust() { return Models.has('stardust') ? buildStardustModel() : buildStardustShapes(); }
+function buildStardustModel() {
+  const root = new THREE.Group(), model = ninModel('stardust', 1.0); root.add(model); const get = (n) => model.getObjectByName(n);
+  const hornM = glossMat({ color: 0xffe28a, roughness: 0.35, emissive: 0xffb830, emissiveIntensity: 0.25 });
+  model.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (o.material.name === 'horn') o.material = hornM; } });
+  const hornGlow = new THREE.Sprite(glowMat(0xffd76a, 0)); hornGlow.scale.setScalar(0.6); get('horn_tip').add(hornGlow);
+  return { root, body: get('body'), head: get('head'), eyes: [get('eye_l'), get('eye_r')], mouth: null, legs: [0, 1, 2, 3].map((i) => get('leg_' + i)),
+    tail: get('tail'), height: 1.75, species: 'q', props: { horn: get('horn'), hornGlow, hornM, mane: get('mane') }, headC: V3(0, 0.33, 0), noOptimize: true };
+}
+function buildStardustShapes() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const coat = tm(0xfdf8ff), muzzle = tm(0xffe6f0), hoof = tm(0xf2c14e, { emissive: 0x5a3a00, emissiveIntensity: 0.3 });
   const torso = part(new THREE.CapsuleGeometry(0.27, 0.42, 8, 18), coat, body, 0, 0.78, -0.02); torso.rotation.x = Math.PI / 2;
@@ -2589,7 +2619,22 @@ function buildStardust() {
 }
 
 // ---------- Iris the rainbow fairy ----------
-function buildIris() {
+function buildIris() { return Models.has('iris') ? buildIrisModel() : buildIrisShapes(); }
+function buildIrisModel() {
+  const root = new THREE.Group(), model = ninModel('iris', 0.5); root.add(model); const get = (n) => model.getObjectByName(n);
+  const wing = new THREE.MeshBasicMaterial({ map: CTEX.wing, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, opacity: 0.92 });
+  const wings = [];
+  for (const [sx, node] of [[1, get('wing_l')], [-1, get('wing_r')]]) for (const up of [1, 0]) {
+    const pv = new THREE.Group(); node.add(pv);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(up ? 0.62 : 0.46, up ? 0.95 : 0.7), wing);
+    w.position.set(sx * (up ? 0.3 : 0.22), up ? 0.36 : -0.12, 0); w.scale.x = -sx; w.rotation.z = sx * (up ? -0.35 : 0.9);
+    pv.add(w); pv.userData.sx = sx; wings.push(pv);
+  }
+  const ws = new THREE.Sprite(glowMat(0xfff2a0, 0.95)); ws.scale.setScalar(0.2); get('wand_tip').add(ws);
+  return { root, body: get('body'), head: get('head'), armL: get('arm_l'), armR: get('arm_r'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'),
+    feet: [get('foot_l'), get('foot_r')], wings, height: 1.2, species: 'f', props: { wandGlow: ws }, headC: V3(0, 0.28, 0), bodyScale: 0.5, noOptimize: true };
+}
+function buildIrisShapes() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(0.5);
   const OL = 0.04;
   const skin = tm(0xffdcc8), dressM = toon(0xffffff, { map: CTEX.iris }), hair = tm(0xff7fa8);
@@ -3108,6 +3153,12 @@ const AudioSys = {
   flutter() { for (let i = 0; i < 16; i++) this.noise({ at: i * 0.05, dur: 0.05, gain: 0.08, f: 1200, q: 2 }); },
   snore() { this.tone({ f: 90, f2: 140, dur: 0.9, gain: 0.08, type: 'triangle', lp: 500, vib: 30 }); },
   pop() { this.tone({ f: 600, f2: 1200, dur: 0.07, gain: 0.07 }); },
+  roar() {   // a big, friendly rumble: low growl, rising breath, then a cheerful little fanfare
+    this.noise({ dur: 1.3, gain: 0.35, type: 'lowpass', f: 300, f2: 1400, q: 0.8, attack: 0.1, rev: 0.4 });
+    this.tone({ f: 70, f2: 130, dur: 1.2, gain: 0.25, type: 'sawtooth', lp: 500, vib: 22, rev: 0.3 });
+    this.tone({ f: 105, f2: 180, at: 0.1, dur: 1.0, gain: 0.12, type: 'sawtooth', lp: 700, vib: 18 });
+    [67, 71, 74, 79].forEach((m, i) => this.bell(mtof(m + 12), 1.1 + i * 0.1, 0.05, 1.2));
+  },
   twirl() { [72, 76, 79, 84, 88].forEach((m, i) => this.tone({ f: mtof(m), at: i * 0.05, dur: 0.3, gain: 0.04, type: 'triangle', rev: 0.4 })); },
   magic(id) {
     if (id === 'isla') [91, 95, 98, 103].forEach((m, i) => this.bell(mtof(m), i * 0.08, 0.035, 1.2));
@@ -3261,7 +3312,7 @@ const DEFS = [
     schedule: [['tower', 'nap'], ['kitchen', 'bake'], ['court', 'magic'], ['tower', 'brew']] },
   { id: 'mochi', title: 'The Capybara in a Clementine Hat', name: 'Mochi', short: 'Mochi', species: 'q', color: '#ffac5a', c2: '#9a5a22', speed: 1.9,
     voice: { prefer: ['Grandpa', 'Rocko', 'Ralph', 'Fred', 'Reed', 'Daniel', 'Google UK English Male', 'Alex'], pitch: 0.55, rate: 0.72 },
-    schedule: [['stable', 'eat'], ['court', 'bathe'], ['kitchen', 'eat'], ['bedroom', 'sleep']] },
+    schedule: [['stable', 'eat'], ['court', 'bathe'], ['throne', 'idle'], ['bedroom', 'sleep']] },
   { id: 'stardust', title: 'The Rainbow Unicorn', name: 'Stardust', short: 'Stardust', species: 'q', color: '#ffa6d6', c2: '#b0457e', speed: 3.0,
     voice: { prefer: ['Sandy', 'Karen', 'Tessa', 'Samantha', 'Google US English', 'Kathy', 'Victoria'], pitch: 1.25, rate: 1.08 },
     schedule: [['stable', 'eat'], ['meadow', 'prance'], ['kitchen', 'eat'], ['stable', 'sleep']] },
@@ -3305,6 +3356,8 @@ const LINES = {
     here: ['I am already here. Mmm.'],
     greet: ['Oh. Hi, {name}.', '{name}. Friend.'],
     reply: ['Hi, {name}.', 'Mmm. Hello, {name}.'],
+    dragon: ['Rawr! I am a dragon now.', 'Mmm. Big wings. Very majestic.', 'Behold. Dragon Mochi.'],
+    undragon: ['Mmm. Capybara again. Cozy.', 'Poof. Back to snacks.'],
     verb: { eat: ['Munch munch munch.', 'Snack time.'], bathe: ['Ahh. Warm bath.', 'So relaxing.'], sleep: ['Nap time.', 'Zzz...'], magic: ['Bubbles...'], look: ['Hmm.'], drink: ['Slurp.'] },
   },
   stardust: {
@@ -3336,6 +3389,7 @@ LINES.julia = {
   here: ["I'm already here, sweetie. Keep up."],
   greet: ['Well, hello, {name}.', 'Good {tod}, {name}. You may carry on.', '{name}! There you are.'],
   reply: ['Hello, {name}, darling.', 'Good {tod}, {name}.', 'Mm-hmm. Hi, {name}.'],
+  dragon: ['Now THAT is an entrance, darling.', 'My dragon! Magnificent.', 'Oh, I love it when you do that.'],
   verb: { eat: ['First coffee. Then the castle.', 'A croissant fit for a queen.'], look: ['Who painted this? It is fabulous.', 'This gallery needs more portraits of me.'], sit: ['Court is in session.', 'Now. Who needs something fixed?'], sing: ['La la laaa! Thank you, thank you.', 'A little song for the moon.'], dance: ['Watch and learn, darlings.'], idle: ['Everything is under control.'] },
 };
 LINES.clementine = {
@@ -3576,6 +3630,16 @@ class Agent {
     this.level = this.pos.y > 2.4 ? 1 : 0;
     if (this.species === 'f' && Math.random() < dt * 14) FX.emit('trail', this.root.position.clone().add(V3(0, 0.75, 0)));
   }
+  // Mochi turns into his dragon form and back (see dragonCheck)
+  setDragon(on) {
+    const base = this.baseRig || (this.baseRig = this.rig); if (!base.dragon) return;
+    const target = on ? base.dragon : base; if (this.rig === target) return;
+    const p = this.root.position.clone().add(V3(0, 0.8, 0));
+    FX.burst('star', p, 30); FX.burst('sparkle', p, 30, { color: 0xffb030 }); FX.burst('ember', p, 16);
+    base.model.visible = !on; base.dragon.model.visible = on;
+    this.rig = target; this.dragon = on; this.headTop.position.y = target.height; this.hit.scale.setScalar(on ? 1.5 : 1);
+    if (on) AudioSys.roar(); else AudioSys.poof();
+  }
   lookAtAgent(o) { this.faceOverride = Math.atan2(o.pos.x - this.pos.x, o.pos.z - this.pos.z); }
   doGreet() { this.greetT = 1.6; greetFX(this); }
   update(dt, t) {
@@ -3690,6 +3754,11 @@ class Agent {
     } else {
       R.props.hat.rotation.z = Math.sin(t * 2) * 0.05 + (v === 'greet' ? Math.sin(t * 20) * 0.2 : 0);
     }
+    if (R.isDragon) {   // Mochi's dragon form: slow proud wingbeats, faster when greeting or walking
+      const fl = v === 'greet' ? 9 : v === 'walk' ? 6 : 2.2, amp = v === 'greet' ? 0.7 : 0.35;
+      R.wings.forEach((g, i) => { g.rotation.z = (i ? -1 : 1) * (0.15 + Math.sin(t * fl + this.seed) * amp); });
+      R.tail.rotation.y = Math.sin(t * (v === 'walk' ? 5 : 1.6)) * 0.3;
+    }
   }
   headWorld() { return this.headTop.getWorldPosition(new THREE.Vector3()); }
   activityFX(dt, t) {
@@ -3754,6 +3823,19 @@ function onArrive(a) {
   a.announceArrival = false;
 }
 const Ambient = { t: 20 };
+// Mochi becomes a dragon when he and Queen Julia are together in the Throne Room in the evening, and turns
+// back when either leaves or the evening ends
+function dragonCheck(dt) {
+  const m = AGENTS.find((a) => a.id === 'mochi'), j = AGENTS.find((a) => a.id === 'julia');
+  if (!m || !j || !(m.baseRig || m.rig).dragon) return;
+  const together = Day.slot === 2 && m.room === 'throne' && j.room === 'throne';
+  const want = m.dragon ? together : together && m.mode === 'act' && j.mode === 'act';
+  if (want === !!m.dragon) { m.dragonT = 0; return; }
+  m.dragonT = (m.dragonT || 0) + dt; if (m.dragonT < (want ? 1.2 : 0.2)) return;
+  m.dragonT = 0; m.setDragon(want);
+  if (want) { Speech.queue = []; sayLine(m, pickLine('mochi', LINES.mochi.dragon), 3, { onEnd: () => { j.lookAtAgent(m); sayLine(j, pickLine('julia', LINES.julia.dragon), 2); } }); }
+  else sayLine(m, pickLine('mochi', LINES.mochi.undragon), 2);
+}
 function ambientChatter(dt) {
   if (!Game.started) return;
   Ambient.t -= dt; if (Ambient.t > 0) return;
@@ -4458,6 +4540,7 @@ function step(dt) {
   updateWalls(dt);
   for (const a of AGENTS) a.update(dt, T);
   ambientChatter(dt);
+  dragonCheck(dt);
   for (const f of TICKS) f(T, dt);
   flicker(T, dt, n);
   MAT.water.uniforms.uTime.value = T;
@@ -4510,7 +4593,7 @@ function start(data = {}) {
     window.addEventListener('resize', onResize);
     Speech.init();
     try { window.claude?.hot?.snapshot?.(() => ({ az: Cam.azT })); } catch (e) { /* optional */ }
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck };
     requestAnimationFrame((t) => { last = t; frame(t); });
   } catch (err) {
     console.error(err);
@@ -4519,7 +4602,7 @@ function start(data = {}) {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  try { await Promise.race([Models.load(['mochi', 'fountain', 'clementine', 'julia']), new Promise((r) => setTimeout(r, 10000))]); } catch (e) { /* built-in shapes */ }
+  try { await Promise.race([Models.load(['mochi', 'mochi_dragon', 'fountain', 'clementine', 'julia', 'isla', 'nocturna', 'iris', 'stardust']), new Promise((r) => setTimeout(r, 10000))]); } catch (e) { /* built-in shapes */ }
   const hot = window.claude?.hot;
   if (hot && hot.ready) { try { hot.ready(start); } catch (e) { /* fall through */ } setTimeout(() => start(hot.data ?? {}), 1500); }
   else start(hot?.data ?? {});

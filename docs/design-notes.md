@@ -1,6 +1,6 @@
 # Starbramble Castle: design notes
 
-The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 9 ("Queen Julia"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
+The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 10 ("Everyone matches, and a dragon"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
 
 ## What it is
 An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seven friends follow a four-part daily schedule. You can pick any friend and send them to any room, and the day runs on its own or can be scrubbed along the sky ribbon. There is no score, no fail state and no inventory.
@@ -10,7 +10,7 @@ An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seve
 |---|---|---|---|---|
 | Princess Tindra (ice; renamed from Isla in version 6, her code id is still `isla`) | Kitchen, breakfast | Throne Room, on the throne | Courtyard, snow magic | Her bedroom, asleep |
 | Nocturna (night witch) | Witch's Tower, napping in her armchair | Kitchen, baking moon cookies | Courtyard, star magic | Witch's Tower, brewing |
-| Mochi (capybara, wears a clementine) | Stable, munching hay | Courtyard fountain, warm bath | Kitchen, supper | Tindra's rug, asleep |
+| Mochi (capybara, wears a clementine; Sam's stand-in) | Stable, munching hay | Courtyard fountain, warm bath | Throne Room, keeping the queen company (becomes a dragon) | Tindra's rug, asleep |
 | Stardust (unicorn) | Stable, eating | Meadow over the drawbridge, prancing | Kitchen, carrots | Stable, asleep |
 | Iris (rainbow fairy) | Courtyard, watering flowers | Throne Room, making rainbows | Courtyard, sparkles | Witch's Tower, stargazing |
 | Queen Julia (queen bee, stand-in for Sam's wife) | Kitchen, coffee and a croissant | Long Gallery, admiring portraits | Throne Room, on the throne holding court | Courtyard, singing to the moon with a golden microphone |
@@ -44,6 +44,7 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 - Version 7: Blender pilot. Mochi is rebuilt in Blender as one smooth, seamless skinned body (blunt muzzle, little ears, sleepy eyelids, painted pale belly and dark muzzle, a dimpled clementine) driven by the existing animation code, and the courtyard fountain is a carved octagonal basin with panels, a rounded rim, a ringed pedestal and a scalloped bowl in the painted stone.
 - Version 8: Princess Clementine is rebuilt in Blender: a sculpted head with big painted brown eyes (catchlights, lashes, brows), blush, a button nose and smile; long spiral curls and a curly fringe; puff sleeves, a bodice with a sash and bow, and a tiered ball gown with folds, shaped overskirt and trim. Her four gowns are now sculpted too (gold sunrise with black lace, crimson with black thorn vines and a rose, violet twilight with gold star sequins and a crescent moon, and the dark-fairy gown with a spiky collar, glowing green trim and curling horns).
 - Version 8 then rebases Clementine to the Nintendo style (see Art direction) after Sam found the sculpted-eye face nightmarish. Earlier in version 8 she had a Disney-style head after Sam found the first face too blocky: a large rounded skull tapering through soft cheeks to a small chin, eyeballs set in sockets with painted irises, skin eyelids and winged lashes, arched brows, a button nose and a curved smile, and smooth hair that hugs the head with soft bangs and extra ringlets.
+- Version 10: the whole cast now matches the Nintendo style: Princess Tindra (lavender bob, ice-crystal tiara, periwinkle gown with fur trim, snowflake wand), Nocturna (horned headdress with star tips, smoky violet eyes, spiky collar, starry robe, two-tone cape, moon staff), Iris (pink buns, rainbow bead crown, rainbow-striped dress with petal hem, shimmering wings, star wand) and Stardust (chubby white toy unicorn with a spiral horn, rainbow mane and tail, gold hooves and flank stars), all built in Blender; Mochi is glossy too. Mochi's dragon form arrives: in the evening he keeps Queen Julia company in the Throne Room, and when they are both there he transforms (burst of stars, roar) into a big orange dragon with his clementine hat, horns, back spikes, flapping bat wings and a spade tail, with new recorded lines for both. He turns back when either leaves or the evening ends.
 - Version 9: Queen Julia is rebuilt in Blender in the Nintendo style, inspired by Pauline: tall and slim, a slightly larger head, long glossy black hair with a side-swept fringe and a shine band, painted almond eyes with winged liner, a red smile, gold hoops, a gold crown with red gems, a deep red sequinned mermaid gown with the gold queen-bee brooch, gold bangles, and a golden microphone that appears only while she sings. She sinks into the throne when she sits.
 - Version 8 also adds portrait mode: picking a friend slides in a framed storybook card with a large portrait, their name and title. Painted portraits (listed in `assets/portraits/index.json`, made by `tools/portraits.py` with OpenAI's gpt-image-2 in a 1950s fairy-tale film meets watercolour animation style) replace the 3D renders; all seven friends have one, and Clementine has one per gown that follows what she's wearing.
 
@@ -63,7 +64,7 @@ Mario Kart / Princess Peach: characters look like glossy toy figurines.
 - Hair is one smooth glossy volume with a lighter shine band and a few big simple shapes (for Clementine: soft waves ending in a row of big bouncy curls). Avoid separate spring-like strands or tubes; they read as geometric.
 - Bodies are made of soft blended forms (tapered arms with an elbow and mitten hands), not primitives stacked on each other.
 - Bright, saturated colours.
-Clementine and Queen Julia are in this style; the rest of the cast still uses the older cel shading and outlines until they're rebuilt.
+Every friend is in this style since version 10. The older code-built shapes remain only as fallbacks.
 
 ## Graphics roadmap
 The goal is a stylized, hand-painted look in the spirit of World of Warcraft: cartoonish but not babyish. Sam wants free tools only, is happy to use AI-generated assets, and the target is a Mac browser.
@@ -80,8 +81,8 @@ Clementine can't read yet, so the spoken lines carry the story. Speech bubbles s
 3. Music on real sampled instruments, with a composed castle theme per time of day and a short motif for each friend.
 4. Polish: stereo panning by screen position, warmer indoor reverb.
 
-## Planned: Mochi's dragon form
-Mochi is Sam's stand-in. When Mochi and Queen Julia are in the same room at a certain time of day (to decide; evening in the throne room or midnight in the courtyard are natural fits), Mochi transforms into a dragon, with a transformation effect, a dragon model, a roar, and matching lines. He turns back when they part or the time of day changes. Needs: a dragon model (Blender), a trigger check in the schedule/arrival code, and new recorded lines.
+## Mochi's dragon form (version 10)
+Mochi is Sam's stand-in. When Mochi and Queen Julia are both settled in the Throne Room in the evening (his schedule takes him there), he transforms into a dragon (`dragonCheck`, `Agent.setDragon`, model `mochi_dragon.glb` from `tools/models/build_dragon.py`), roars, and they trade lines (`LINES.mochi.dragon`, `LINES.julia.dragon`). He turns back (`LINES.mochi.undragon`) when either leaves or the evening ends. Sending Mochi to the Throne Room while Julia is on her throne in the evening triggers it too.
 
 ## Future direction: letter learning
 Once the game grows past "send a friend to a room", turn it toward learning letters. Clementine can't read yet but follows the speech, so letters should always be spoken as well as shown. To design later.
