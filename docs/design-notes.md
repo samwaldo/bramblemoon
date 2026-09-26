@@ -1,6 +1,6 @@
 # Starbramble Castle: design notes
 
-The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 4 ("Julia and Clementine"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
+The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 5 ("Painted textures"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
 
 ## What it is
 An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seven friends follow a four-part daily schedule. You can pick any friend and send them to any room, and the day runs on its own or can be scrubbed along the sky ribbon. There is no score, no fail state and no inventory.
@@ -13,8 +13,8 @@ An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seve
 | Mochi (capybara, wears a clementine) | Stable, munching hay | Courtyard fountain, warm bath | Kitchen, supper | Isla's rug, asleep |
 | Stardust (unicorn) | Stable, eating | Meadow over the drawbridge, prancing | Kitchen, carrots | Stable, asleep |
 | Iris (rainbow fairy) | Courtyard, watering flowers | Throne Room, making rainbows | Courtyard, sparkles | Witch's Tower, stargazing |
-| Julia (queen bee, stand-in for Sam's wife) | Kitchen, coffee and a croissant | Long Gallery, admiring portraits | Throne Room, on the throne holding court | Courtyard, singing to the moon with a golden microphone |
-| Clementine (little princess with a spooky side, stand-in for Sam's daughter) | Kitchen, pancakes | Meadow, dancing | Throne Room, twirling at the ball | Witch's Tower, spells with Nocturna |
+| Queen Julia (queen bee, stand-in for Sam's wife) | Kitchen, coffee and a croissant | Long Gallery, admiring portraits | Throne Room, on the throne holding court | Courtyard, singing to the moon with a golden microphone |
+| Princess Clementine (little princess with a spooky side, stand-in for Sam's daughter) | Kitchen, pancakes | Meadow, dancing | Throne Room, twirling at the ball | Witch's Tower, spells with Nocturna |
 
 Julia wears a red sequined mermaid gown with a gold queen-bee brooch, hoop earrings and long straight black hair (inspired by Pauline from Mario). Clementine has long curly brown hair and changes gown with the time of day, with a sparkle when she does: a gold sunrise ball gown with black lace (morning), crimson with black thorn vines and a rose (midday), violet with gold stars (evening), and a black dark-fairy gown with a spiky collar, glowing green trim and little horns (midnight). Clementine calls Julia "Mommy".
 
@@ -30,7 +30,7 @@ Friends greet each other when they arrive in an occupied room. They also chat ev
 Click a friend, then click a room or its label, or drag a friend onto a room. Double-click a friend to follow them. Drag or two-finger scroll to pan, and pinch to zoom. The "Time moves / Time stays" button next to the sky bar stops or restarts the clock; friends keep playing while it is stopped, and manual orders hold until the clock moves on. Q and E rotate, Space toggles the clock, keys 1 to 7 pick a friend, and M mutes.
 
 ## Tech
-Three.js r169, loaded from jsdelivr through an import map (the post-processing passes come from Three's own addons). All models and textures are procedural (canvas textures and primitives with toon shading). Music and sound effects are synthesized with Web Audio. Spoken lines play recorded ElevenLabs clips from `assets/voices/` (`index.json` maps each line's text to its clip) through the Web Audio voice bus; any line without a recording falls back to the Mac's built-in speech voices. When a friend has recordings, line choices prefer recorded lines so they don't switch voices mid-scene. Static geometry is merged to keep draw calls near 400.
+Three.js r169, loaded from jsdelivr through an import map (the post-processing passes come from Three's own addons). All models and textures are procedural (primitives with toon shading, and canvas textures). The main surfaces (wall stone, flagstones, cobbles, planks, kitchen tiles, brick, roof shingles, grass, the island's earth cliff and wood) are painted at load by a small hand-painted texture kit (`paintBlock`, `paintCourses`, tileable `fbm` noise and `mottle`): chunky shapes with light baked onto their top edges, dark gaps, brush strokes, chips, a little moss and soft colour mottling. Grass uses a 1024px texture spread over 8 world units so its pattern doesn't visibly repeat. Music and sound effects are synthesized with Web Audio. Spoken lines play recorded ElevenLabs clips from `assets/voices/` (`index.json` maps each line's text to its clip) through the Web Audio voice bus; any line without a recording falls back to the Mac's built-in speech voices. When a friend has recordings, line choices prefer recorded lines so they don't switch voices mid-scene. Static geometry is merged to keep draw calls near 400.
 
 Rendering goes through a post-processing chain: ambient occlusion (GTAO, half resolution on Retina screens) for contact shadows, bloom so flames, windows and magic glow, then tone mapping and a colour grade with a vignette. The sky is drawn inside WebGL so the effects cover the whole picture. The `SKY` table sets lighting, bloom and grade per time of day. If frames slow, the game first lowers the render resolution, then turns off ambient occlusion, then bloom.
 
@@ -39,6 +39,7 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 - Version 2: the clock toggle became a labelled "Time moves / Time stays" button.
 - Version 3: lighting pass. Contact shadows, glow on flames and windows, a colour grade for each time of day, light haze, sharper sun shadows and soft reflections on metal. First step of the graphics roadmap below.
 - Version 4: Julia and Clementine join the cast, with their own schedules, lines and pair chats; Clementine changes gown with the time of day. Recorded voices for Isla (Alice), Nocturna (Lily), Mochi (Bill), Stardust (Laura), Iris (Jessica) and the storyteller (George) for every line that doesn't drop in a name, room or time of day.
+- Version 5: hand-painted textures for walls, floors, cobbles, wood, tiles, brick, roofs, grass and the island cliff. Julia and Clementine are now Queen Julia and Princess Clementine.
 
 ## Ideas for the next pass
 - Clementine's feedback first: favourite friend, favourite room, any confusion.
@@ -51,14 +52,14 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 ## Graphics roadmap
 The goal is a stylized, hand-painted look in the spirit of World of Warcraft: cartoonish but not babyish. Sam wants free tools only, is happy to use AI-generated assets, and the target is a Mac browser.
 1. Lighting and post-processing (done in version 3).
-2. Hand-painted texture set for stone, wood, roof tiles, grass and cobbles, plus a softer custom shading model.
+2. Hand-painted texture set for stone, wood, roof tiles, grass and cobbles (first pass done in version 5, painted in code), plus a softer custom shading model. An AI image generator could later replace the hero textures with true hand-painted art.
 3. Real 3D models (glTF) for props and scenery, from one consistent free stylized kit or generated with AI tools.
 4. New rigged, animated characters. The cast is too specific for off-the-shelf packs, so these are likely AI-generated and auto-rigged.
 5. Polish: magic effects, wind on grass and flags, a better water shader.
 
 ## Audio roadmap
 Clementine can't read yet, so the spoken lines carry the story. Speech bubbles stay, and every line should be heard.
-1. Voices (in progress): the six original voices are picked and their fixed lines recorded. Still to do: Julia (a sultry British voice) and Clementine (an American little girl), whose library voices need a paid plan through the API, and the lines that drop in a name, room or time of day (about 17,000 characters if every variant is recorded). Record every line once with ElevenLabs (free plan: about 10,000 characters a month, non-commercial, credit ElevenLabs in the help panel), plus a signature sound for each friend. An audition page at `/audition` lets Clementine pick each friend's voice. Browser speech stays as the fallback for any line without a recording. The API key lives in the cloud environment's credentials, never in the repo.
+1. Voices (in progress): the six original voices are picked and their fixed lines recorded. Still to do: Julia (a sultry British voice) and Clementine (an American little girl) from the library voices on the audition page (Sam is on the Starter plan from 26 September 2026, so library voices work), and the lines that drop in a name, room or time of day (about 17,000 characters if every variant is recorded). Record every line once with ElevenLabs (free plan: about 10,000 characters a month, non-commercial, credit ElevenLabs in the help panel), plus a signature sound for each friend. An audition page at `/audition` lets Clementine pick each friend's voice. Browser speech stays as the fallback for any line without a recording. The API key lives in the cloud environment's credentials, never in the repo.
 2. Ambience that follows the camera (birds, fountain, oven, crickets, owl) and recorded sound effects in place of the synthesized ones.
 3. Music on real sampled instruments, with a composed castle theme per time of day and a short motif for each friend.
 4. Polish: stereo panning by screen position, warmer indoor reverb.
