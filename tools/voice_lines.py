@@ -25,6 +25,9 @@ CAST = {
     # Candy is bright and loud, so she gets a softer cue and the steadiest delivery
     'clementine': ('Nggzl2QAXh3OijoXD116', 'Candy', '[softly]', 1.0, True),
     'narrator': ('JBFqnCBsd6RMkjVDRZzb', 'George', '[warmly]', 0.5, False),
+    # the dungeon's residents: Boo the friendly ghost and Mr. Bones the skeleton
+    'ghost': ('hpp4J3VqNfWAUOO0d1Us', 'Bella', '[playfully]', 0.5, True),
+    'bones': ('N2lVS1w4EtoT3dr4eOWO', 'Callum', '[cheerfully]', 0.5, True),
 }
 MIN_CREDITS = 800   # stop before the monthly allowance runs out
 

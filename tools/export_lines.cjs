@@ -7,9 +7,9 @@ const fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const grab = (start, end) => { const i = src.indexOf(start); if (i < 0) throw new Error('missing ' + start); return src.slice(i, src.indexOf(end, i) + end.length); };
 const code = [grab('const ROOMS = {', '\n};'), grab('const roomWord = ', ';\n'), grab('const DEFS = [', '\n];'), grab('const SLOT_WORD = ', ';'), grab('const LINES = {', '\n};'), grab('LINES.julia = {', '\n};'),
-  grab('LINES.clementine = {', '\n};'), grab('const PAIRS = {', '\n};'), grab('const SLEEPING_LINES = ', ';'), grab('const PORTRAIT_LINES = {', '\n};'), grab('const NARRATION = [', '\n];')].join('\n');
+  grab('LINES.clementine = {', '\n};'), grab('const PAIRS = {', '\n};'), grab('const SLEEPING_LINES = ', ';'), grab('const PORTRAIT_LINES = {', '\n};'), grab('const DUNGEON_LINES = {', '\n};'), grab('const NARRATION = [', '\n];')].join('\n');
 const V3 = () => null;
-const { ROOMS, roomWord, DEFS, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, NARRATION } = new Function('V3', code + '\nreturn { ROOMS, roomWord, DEFS, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, NARRATION };')(V3);
+const { ROOMS, roomWord, DEFS, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, DUNGEON_LINES, NARRATION } = new Function('V3', code + '\nreturn { ROOMS, roomWord, DEFS, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, DUNGEON_LINES, NARRATION };')(V3);
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
 for (const [id, L] of Object.entries(LINES)) for (const [k, v] of Object.entries(L)) (k === 'verb' ? Object.values(v).flat() : v).forEach((t) => add(id, t));
@@ -17,6 +17,11 @@ for (const [k, [a, b]] of Object.entries(PAIRS)) { const [x, y] = k.split('>'); 
 for (const id of Object.keys(LINES)) SLEEPING_LINES.forEach((t) => add(id, t));
 for (const [id, a] of Object.entries(PORTRAIT_LINES)) a.forEach((t) => add(id, t));
 NARRATION.flat().forEach((t) => add('narrator', t));
+// the dungeon: friends' arrival lines, Boo the ghost, Mr. Bones and the storyteller
+for (const [id, a] of Object.entries(DUNGEON_LINES.arrive)) a.forEach((t) => add(id, t));
+[...DUNGEON_LINES.ghost, ...DUNGEON_LINES.ghostHi].forEach((t) => add('ghost', t));
+[...DUNGEON_LINES.bones, ...DUNGEON_LINES.bonesDoor].forEach((t) => add('bones', t));
+DUNGEON_LINES.narrator.forEach((t) => add('narrator', t));
 const out = {};
 for (const [id, r] of Object.entries(roles)) {
   const names = DEFS.filter((d) => d.id !== id).map((d) => d.short), expanded = new Set();

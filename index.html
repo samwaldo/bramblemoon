@@ -140,6 +140,12 @@ button { font-family: inherit; }
 .room-label svg { width: 22px; height: 22px; flex: none; }
 .show-rooms .room-label { opacity: 1; pointer-events: auto; cursor: pointer; }
 .room-label.hot { background: var(--gilt); color: var(--plum); border-color: #fff3c9; }
+.room-label.away { display: none; }
+/* the dark curtain that covers the moment the camera goes down to the dungeon or back up */
+#veil { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .32s ease; background: radial-gradient(circle at 50% 55%, #2a1d45, #07050d 75%); }
+#veil.on { opacity: 1; }
+#dunBtn { grid-column: span 2; width: auto; display: flex; gap: 7px; justify-content: center; font-size: 13.5px; font-weight: 700; }
+#dunBtn svg { width: 22px; height: 22px; flex: none; }
 .bubble {
   position: absolute; left: 0; top: 0; max-width: 250px; padding: 7px 13px 8px; border-radius: 16px;
   background: #fffaf2; color: var(--plum); font-size: 16px; font-weight: 700; line-height: 1.25;
@@ -267,6 +273,7 @@ button { font-family: inherit; }
 <canvas id="stars"></canvas>
 <div id="view"></div>
 <div id="overlay"></div>
+<div id="veil"></div>
 
 <header id="topbar">
   <div id="crest" title="Bramblemoon Castle"></div>
@@ -289,6 +296,7 @@ button { font-family: inherit; }
   <button class="iconbtn" id="zoomIn" type="button" aria-label="Zoom in"></button>
   <button class="iconbtn" id="zoomOut" type="button" aria-label="Zoom out"></button>
   <button class="iconbtn" id="homeBtn" type="button" aria-label="Show the whole castle" style="grid-column: span 2; width: auto;"></button>
+  <button class="iconbtn" id="dunBtn" type="button" aria-label="Go down to the dungeon"></button>
 </nav>
 
 <footer id="tray" aria-label="Friends"></footer>
@@ -305,8 +313,9 @@ button { font-family: inherit; }
     <dt>Change the time</dt><dd>Slide along the sky bar at the top</dd>
     <dt>Look around</dt><dd>Drag or two-finger scroll to move, pinch to zoom</dd>
     <dt>Turn the castle</dt><dd>Arrow buttons, or Q and E</dd>
+    <dt>Visit the dungeon</dt><dd>Click the Dungeon button or the stairs in the Throne Room floor, or press G</dd>
     <dt>Follow a friend</dt><dd>Double-click them</dd>
-    <dt>Explore</dt><dd>Click the drawbridge, fountain, torches, oven, chest, cauldron, music box, armour and ducks</dd>
+    <dt>Explore</dt><dd>Click the drawbridge, fountain, torches, oven, chest, cauldron, music box, armour and ducks. Down in the dungeon, click Boo the ghost, Mr. Bones, the cell door, the mushrooms, the spider and the mouse</dd>
     <dt>Stay in one time</dt><dd>Click Time moves to stop the clock. Friends keep playing; click again to let the day run</dd>
     <dt>Keys</dt><dd>Space stops or starts the clock, 1 to 7 picks a friend, M mutes</dd>
   </dl>
@@ -961,6 +970,13 @@ const cellX = (c) => GX0 + c + 0.5, cellZ = (r) => GZ0 + r + 0.5;
 const toCol = (x) => Math.floor(x - GX0), toRow = (z) => Math.floor(z - GZ0);
 const inGrid = (r, c) => r >= 0 && c >= 0 && r < GH && c < GW;
 const TW = { x: -12.5, z: -6.9, R: 3.9, rin: 3.95, rout: 4.4, top: 3.2, H: 6.3 };   // the witch's tower
+// The dungeon is its own little world, built far off to the east so the castle camera never sees it; the Dungeon
+// button (or following a friend down) moves the camera there. Its floor is at y = 0, centred on (DG.x, 0).
+const DG = { x: 200, W: 16, D: 11, H: 4.0 };
+const inDungeon = (x) => x > 100;
+// the stairwell down to it: a hole in the Throne Room floor, two cells wide and three long, stepping down northward
+const SW = { x0: -7, x1: -5, z0: -7.5, z1: -4.5, depth: 1.5 };
+const inStairwell = (x, z) => x > SW.x0 && x < SW.x1 && z > SW.z0 && z < SW.z1;
 
 const REGIONS = ['void', 'tower', 'throne', 'kitchen', 'gallery', 'bedroom', 'wclo', 'court', 'eclo', 'stable', 'gate', 'bridge', 'meadow'];
 const RID = {}; REGIONS.forEach((n, i) => { RID[n] = i; });
@@ -1142,6 +1158,10 @@ function topArc(from, to) {   // walk around the cauldron on the upper floor
   return pts;
 }
 
+// the stairwell: from the top step in the Throne Room down six steps to the dark doorway at the bottom
+const DSTAIR = { top: V3(-6, 0, -3.95), down: [] };
+for (let i = 0; i < 6; i++) DSTAIR.down.push(V3(-6, -(i + 1) * SW.depth / 6, SW.z1 - 0.25 - i * 0.5));
+
 // ---------- rooms ----------
 const ROOMS = {
   tower: { name: "Witch's Tower", icon: 'tower', label: V3(-12.5, 7.4, -6.9) },
@@ -1152,12 +1172,14 @@ const ROOMS = {
   court: { name: 'Courtyard', icon: 'fountain', label: V3(0, 3.4, 5.2) },
   stable: { name: 'Unicorn Stable', icon: 'horseshoe', label: V3(12, 3.0, 6.0) },
   meadow: { name: 'Meadow', icon: 'flower', label: V3(0, 2.4, 20.5) },
+  dungeon: { name: 'Dungeon', icon: 'ghost', label: V3(-6, 1.7, -6.0) },   // over the stairwell; in the dungeon, over its middle
 };
 const ROOM_IDS = Object.keys(ROOMS);
 // how friends say a room's name ("Off to the kitchen!"); tools/export_lines.cjs uses this too
 const roomWord = (id) => ROOMS[id].name.replace("Tindra's ", '').replace('Unicorn ', '').toLowerCase();
 const REGION_ROOM = { tower: 'tower', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow' };
 function roomAt(x, z, y = 0) {
+  if (inDungeon(x) || inStairwell(x, z)) return 'dungeon';
   if (y > 2.2 && Math.hypot(x - TW.x, z - TW.z) < TW.rout + 0.2) return 'tower';
   return REGION_ROOM[regionAt(x, z)] || null;
 }
@@ -1174,6 +1196,7 @@ function spot(room, x, z, o = {}) {
 function finalizeSpots() {
   for (const s of SPOTS) {
     if (s.level === 1) { s.approach = s._ap ? V3(s._ap[0], TW.top, s._ap[1]) : V3(s.pos.x, TW.top, s.pos.z); continue; }
+    if (inDungeon(s.pos.x)) { s.approach = s._ap ? V3(s._ap[0], 0, s._ap[1]) : V3(s.pos.x, 0, s.pos.z); continue; }
     if (s._ap) { s.approach = V3(s._ap[0], 0, s._ap[1]); continue; }
     if (s.pos.y < 0.05 && pointClear(s.pos.x, s.pos.z)) { s.approach = V3(s.pos.x, 0, s.pos.z); continue; }
     const regs = Object.keys(REGION_ROOM).filter((k) => REGION_ROOM[k] === s.room);
@@ -1184,6 +1207,11 @@ function finalizeSpots() {
 // a free, walkable fallback spot in a room when all named spots are busy
 function wanderSpot(room) {
   const regs = Object.keys(REGION_ROOM).filter((k) => REGION_ROOM[k] === room);
+  if (room === 'dungeon') {
+    const free = DUNGEON.wander.filter((p) => !AGENTS.some((a) => a.spot && a.spot.pos.distanceTo(p) < 1.1));
+    const p = pick(free.length ? free : DUNGEON.wander).clone();
+    return { room, pos: p, face: rand(-Math.PI, Math.PI), verbs: ['idle'], sp: 'hqf', level: 0, hop: 0, approach: p.clone(), temp: true };
+  }
   if (room === 'tower') { const a = rand(-70, 115) * DEG; const p = polarT(a, rand(1.3, 2.2), TW.top); return { room, pos: p, face: a + Math.PI, verbs: ['idle'], sp: 'hqf', level: 1, hop: 0, approach: p.clone(), temp: true }; }
   for (let tries = 0; tries < 80; tries++) {
     const r = (Math.random() * GH) | 0, c = (Math.random() * GW) | 0;
@@ -1431,7 +1459,8 @@ function buildGround() {
   const landMesh = new THREE.Mesh(land, [MAT.grass, MAT.earth]); landMesh.receiveShadow = true; world.add(landMesh);
   const curb = extrudeXZ(shapeFromXZ(moatCurb, [moatOuter]), 1.45, 0.5); curb.translate(0, -1.37, 0);
   mesh(curb, MAT.stoneCap, 0, 0, 0, world, { cast: false });
-  const isl = extrudeXZ(shapeFromXZ(island), 1.8, 0.25); isl.translate(0, -1.8, 0);
+  // the island, with the stairwell down to the dungeon cut out of it
+  const isl = extrudeXZ(shapeFromXZ(island, [[[SW.x0, SW.z0], [SW.x1, SW.z0], [SW.x1, SW.z1], [SW.x0, SW.z1]]]), 1.8, 0.25); isl.translate(0, -1.8, 0);
   const islMesh = new THREE.Mesh(isl, [MAT.grass, MAT.stone]); islMesh.receiveShadow = true; world.add(islMesh);
   const bedG = new THREE.ShapeGeometry(shapeFromXZ(moatOuter, [island]), 10); bedG.rotateX(-Math.PI / 2);
   mesh(bedG, MAT.plain(0x2d5b67, { roughness: 1 }), 0, -1.3, 0, world, { cast: false });
@@ -1455,7 +1484,7 @@ function buildFloors() {
   const matFor = { throne: MAT.marble, kitchen: MAT.tiles, gallery: MAT.flagWarm, bedroom: MAT.icetile, wclo: MAT.flag, eclo: MAT.flag, court: MAT.cobble, stable: MAT.planks, gate: MAT.flag };
   const buckets = new Map();
   for (let r = 0; r <= 24; r++) for (let c = 0; c < GW; c++) {
-    const m = matFor[REGIONS[grid[cid(r, c)]]]; if (!m) continue;
+    const m = matFor[REGIONS[grid[cid(r, c)]]]; if (!m || inStairwell(cellX(c), cellZ(r))) continue;
     if (!buckets.has(m)) buckets.set(m, []);
     buckets.get(m).push([GX0 + c, GZ0 + r]);
   }
@@ -1853,6 +1882,326 @@ function buildWitchTower() {
   s = P(80, 2.2); spot('tower', s.x, s.z, { y: T, level: 1, face: faceOut(80), verbs: ['look', 'magic'], sp: 'hf' });
   s = P(155, 1.55); spot('tower', s.x, s.z, { y: T, level: 1, face: faceIn(155), verbs: ['sleep', 'idle', 'eat'], sp: 'q' });
   s = P(-5, 1.6); spot('tower', s.x, s.z, { y: T, level: 1, face: faceIn(-5), verbs: ['idle', 'dance', 'magic'], sp: 'hqf' });
+}
+
+// ---------- the dungeon ----------
+// Down the stairwell in the Throne Room floor. Built at DG.x (see the map notes) and shown only when the camera is
+// down there. Two residents live in it: Boo the friendly ghost and Mr. Bones, a skeleton who likes his cell.
+const DUNGEON = { group: null, walls: [], posts: [], hub: null, door: null, stair: [], foot: null, wander: [] };
+const DW = (lx, y, lz) => V3(DG.x + lx, y, lz);
+const RESIDENTS = {
+  ghost: { def: { name: 'Boo the Ghost', short: 'Boo', color: '#d6ecff', c2: '#5d6fb8' }, anchor: V3() },
+  bones: { def: { name: 'Mr. Bones', short: 'Mr. Bones', color: '#f4e9cf', c2: '#6d5a86' }, anchor: V3() },
+};
+function residentSay(id, text, pri = 2, onEnd) { const r = RESIDENTS[id]; return Speech.say({ id, def: r.def, anchor: r.anchor }, text, pri, onEnd); }
+const residentTalking = (id) => !!(Speech.cur && Speech.cur.who && Speech.cur.who.id === id);
+
+// the stairwell in the Throne Room: a hole with six steps down to a dark doorway, a stone lip and a ghost-sign lantern
+function buildStairwell() {
+  const b = SB, cx = (SW.x0 + SW.x1) / 2, w = SW.x1 - SW.x0, len = SW.z1 - SW.z0, bot = -1.85;
+  for (let i = 0; i < 6; i++) {
+    const top = -(i + 1) * SW.depth / 6, z1 = SW.z1 - i * 0.5;
+    b.add(boxGeo(w, top - bot, 0.5), MAT.stoneCap, cx, (top + bot) / 2, z1 - 0.25);
+  }
+  for (const [x, z, sx, sz] of [[SW.x0 + 0.05, (SW.z0 + SW.z1) / 2, 0.1, len], [SW.x1 - 0.05, (SW.z0 + SW.z1) / 2, 0.1, len], [cx, SW.z0 + 0.05, w, 0.1]]) b.add(boxGeo(sx, 1.9, sz), MAT.stoneDark, x, -0.95, z);
+  const arch = mesh(new THREE.ShapeGeometry(archWindowShape(1.3, 1.45), 10), new THREE.MeshBasicMaterial({ color: 0x0b0814 }), cx, -SW.depth, SW.z0 + 0.11, world, { cast: false });
+  arch.userData.noAO = true;
+  for (const [x, z, sx, sz] of [[SW.x0 - 0.08, (SW.z0 + SW.z1) / 2, 0.16, len], [SW.x1 + 0.08, (SW.z0 + SW.z1) / 2, 0.16, len], [cx, SW.z0 - 0.08, w + 0.32, 0.16]]) b.add(boxGeo(sx, 0.14, sz), MAT.stoneCap, x, 0.07, z);
+  // a lantern with a little ghost on its sign, so everyone knows what's down there
+  const lx = -7.5, lz = -4.0;
+  b.add(cylGeo(0.06, 0.08, 1.7, 8), MAT.iron, lx, 0.85, lz); b.add(cylGeo(0.2, 0.24, 0.1, 10), MAT.iron, lx, 0.05, lz);
+  b.add(boxGeo(0.5, 0.05, 0.05), MAT.iron, lx + 0.22, 1.66, lz);
+  const lan = mesh(boxGeo(0.22, 0.3, 0.22), MAT.plain(0x9cffd0, { emissive: 0x4dffa8, emissiveIntensity: 1.2 }), lx + 0.42, 1.45, lz, world, { cast: false });
+  lan.userData.noAO = true;
+  b.add(boxGeo(0.28, 0.05, 0.28), MAT.iron, lx + 0.42, 1.62, lz); b.add(boxGeo(0.28, 0.05, 0.28), MAT.iron, lx + 0.42, 1.28, lz);
+  Glow.add(V3(lx + 0.42, 1.45, lz), 0x7dffc0, 1.0, 0.6);
+  const signTex = canvasTex(128, 96, (g, W, H) => {
+    g.fillStyle = '#3a2a4a'; rrect(g, 0, 0, W, H, 14); g.fill(); g.fillStyle = '#6b4a7a'; rrect(g, 6, 6, W - 12, H - 12, 10); g.fill();
+    g.fillStyle = '#f4f8ff'; g.beginPath(); g.moveTo(40, 80); g.lineTo(40, 42); g.arc(64, 42, 24, Math.PI, 0); g.lineTo(88, 80);
+    for (let i = 0; i < 4; i++) g.lineTo(88 - (i + 0.5) * 12, i % 2 ? 80 : 72); g.closePath(); g.fill();
+    g.fillStyle = '#2a1d3a'; g.beginPath(); g.ellipse(56, 44, 4, 6, 0, 0, TAU); g.ellipse(72, 44, 4, 6, 0, 0, TAU); g.fill();
+  }, { repeat: false });
+  const sign = mesh(new THREE.BoxGeometry(0.5, 0.38, 0.04), [MAT.woodDark, MAT.woodDark, MAT.woodDark, MAT.woodDark, std({ map: signTex, roughness: 0.8 }), std({ map: signTex, roughness: 0.8 })], lx, 1.15, lz + 0.09, world);
+  sign.rotation.y = 0.2;
+  blockAt(lx, lz);
+  block(SW.x0, SW.z0, SW.x1, SW.z1);
+  const hit = mesh(boxGeo(w, 0.5, len), HIT_MAT, cx, 0.1, (SW.z0 + SW.z1) / 2, world, { cast: false, receive: false });
+  addProp(hit, 'stairs', () => View.go(true));
+}
+
+function buildDungeon() {
+  const g = new THREE.Group(); scene.add(g); g.visible = false; DUNGEON.group = g;
+  const X = DG.x, hw = DG.W / 2, hd = DG.D / 2, H = DG.H;
+  const b = new Batch(); b.push(X, 0, 0);
+  const dStone = std({ map: TEX.stone, color: 0xa69cbf, roughness: 0.95 });
+  const dCap = std({ map: TEX.stone, color: 0xc4bad6, roughness: 0.9 });
+  const dFloor = std({ map: TEX.flag, color: 0x958ca8, roughness: 0.9 });
+  const bone = std({ color: 0xf2e8d2, roughness: 0.55 });
+  // the floor and the lump of rock it sits in, hanging in the dark
+  b.add(boxGeo(DG.W, 0.1, DG.D), dFloor, 0, -0.05, 0);
+  b.add(boxGeo(DG.W + 1.1, 1.4, DG.D + 1.1), MAT.earth, 0, -0.8, 0);
+  const cone = new THREE.ConeGeometry(1, 1, 12, 4, true); cone.rotateX(Math.PI);
+  const cp = cone.attributes.position, rr = mulberry32(31);
+  for (let i = 0; i < cp.count; i++) { const y = cp.getY(i); if (y < 0.49) { cp.setX(i, cp.getX(i) * (1 + (rr() - 0.5) * 0.3)); cp.setZ(i, cp.getZ(i) * (1 + (rr() - 0.5) * 0.3)); } }
+  cone.computeVertexNormals();
+  mesh(cone, MAT.rockDark, X, -1.5 - 3.5, 0, g, { cast: false }).scale.set(hw * 1.45, 7, hd * 1.5);
+  // walls: each sinks out of the way when it's between the camera and the room
+  const wall = (n, x, z, len, ry) => {
+    const grp = new THREE.Group(); grp.position.set(X + x, 0, z); g.add(grp);
+    const wb = new Batch();
+    wb.add(boxGeo(len, H, 0.5), dStone, 0, H / 2, 0, 0, ry, 0);
+    wb.add(boxGeo(len, 0.4, 0.66), MAT.stoneDark, 0, 0.2, 0, 0, ry, 0);
+    wb.add(boxGeo(len, 0.18, 0.62), dCap, 0, H - 0.09, 0, 0, ry, 0);
+    wb.build(grp);
+    const w = { group: grp, n, k: 1, deco: [] }; DUNGEON.walls.push(w); return w;
+  };
+  const wN = wall(V3(0, 0, -1), 0, -hd - 0.25, DG.W + 1, 0), wS = wall(V3(0, 0, 1), 0, hd + 0.25, DG.W + 1, 0);
+  const wW = wall(V3(-1, 0, 0), -hw - 0.25, 0, DG.D, Math.PI / 2), wE = wall(V3(1, 0, 0), hw + 0.25, 0, DG.D, Math.PI / 2);
+  g.updateMatrixWorld(true);
+  const deco = (w, o) => { w.group.add(o); o.position.x -= w.group.position.x; o.position.z -= w.group.position.z; w.deco.push(o); return o; };   // o placed in dungeon coordinates
+  // torches on every wall, with two warm lights between them
+  const torch = (w, lx, y, lz, ang) => { const before = w.group.children.length; const t = addTorch(w.group, lx + X - w.group.position.x, y, lz - w.group.position.z, ang); t.wall = w; w.deco.push(...w.group.children.slice(before)); };
+  torch(wN, 0.6, 2.7, -hd, 0); torch(wN, 4.2, 3.0, -hd, 0); torch(wE, hw, 2.7, 1.4, -Math.PI / 2); torch(wS, -1.6, 2.7, hd, Math.PI); torch(wW, -hw, 2.7, 4.0, Math.PI / 2);
+  const light = (x, y, z, color, base, dist, fl = true) => { const l = new THREE.PointLight(color, 0, dist, 1.5); l.position.set(X + x, y, z); g.add(l); LIGHTS.push({ l, base, day: 1, flicker: fl, phase: Math.random() * 10 }); return l; };
+  light(0.5, 2.6, -3.6, 0xffa560, 9, 10); light(5.2, 2.6, 2.2, 0xffa560, 8, 10);
+  // ---- the stair down from the doorway (top right of the back wall) ----
+  b.add(boxGeo(1.8, 1.8, 1.3), dCap, 7.1, 0.9, -hd + 0.65);
+  for (let i = 0; i < 5; i++) { const top = 1.5 - i * 0.3; b.add(boxGeo(0.6, top, 1.3), dCap, 5.9 - i * 0.6, top / 2, -hd + 0.65); }
+  const doorDark = mesh(new THREE.ShapeGeometry(archWindowShape(1.25, 1.75), 10), new THREE.MeshBasicMaterial({ color: 0x07050c }), X + 7.1, 1.8, -hd + 0.015, g, { cast: false }); doorDark.userData.noAO = true; deco(wN, doorDark);
+  deco(wN, mesh(archFrameGeo(1.25, 1.75, 0.16, 0.12), dCap, X + 7.1, 1.8, -hd, g));
+  DUNGEON.door = DW(7.1, 1.8, -hd + 0.45);
+  DUNGEON.stair = [DW(6.5, 1.8, -hd + 0.65), ...[0, 1, 2, 3, 4].map((i) => DW(5.9 - i * 0.6, 1.5 - i * 0.3, -hd + 0.65))];
+  DUNGEON.foot = DW(2.6, 0, -hd + 0.95);
+  const upHit = mesh(boxGeo(5.6, 1.9, 1.4), HIT_MAT, X + 5.4, 0.95, -hd + 0.65, g, { cast: false, receive: false });
+  addProp(upHit, 'stairsUp', () => View.go(false));
+  // ---- two jail cells along the left wall ----
+  const barX = -4.6, cellA = [-hd, -1.45], cellB = [-1.45, 2.65];
+  b.add(boxGeo(hw + barX, 2.7, 0.3), dStone, (-hw + barX) / 2, 1.35, cellA[1]); b.add(boxGeo(hw + barX, 2.7, 0.3), dStone, (-hw + barX) / 2, 1.35, cellB[1]);
+  b.add(boxGeo(hw + barX + 0.1, 0.12, 0.42), dCap, (-hw + barX) / 2, 2.76, cellA[1]); b.add(boxGeo(hw + barX + 0.1, 0.12, 0.42), dCap, (-hw + barX) / 2, 2.76, cellB[1]);
+  const bars = (bb, z0, z1, x = 0) => {
+    for (let z = z0 + 0.16; z < z1 - 0.05; z += 0.3) bb.add(G.cylLo, MAT.iron, x, 1.25, z, 0, 0, 0, 0.04, 2.5, 0.04);
+    for (const y of [0.12, 1.25, 2.42]) bb.add(boxGeo(0.06, 0.08, z1 - z0), MAT.iron, x, y, (z0 + z1) / 2);
+  };
+  b.pop(); b.push(X + barX, 0, 0);
+  bars(b, -hd, -3.3); bars(b, -2.1, 0.1); bars(b, 1.3, cellB[1]);
+  b.pop(); b.push(X, 0, 0);
+  const cellDoor = (z0, z1, ang) => {   // hinged at z1, swinging into the room
+    const d = new THREE.Group(); d.position.set(X + barX, 0, z1); g.add(d);
+    const db = new Batch(); bars(db, -(z1 - z0), 0); db.add(cylGeo(0.07, 0.07, 2.55, 8), MAT.iron, 0, 1.27, -0.02); db.build(d);
+    d.add(mesh(boxGeo(0.1, 0.16, 0.12), MAT.gold, 0.02, 1.25, -(z1 - z0) + 0.12, null));
+    d.rotation.y = ang; return d;
+  };
+  const doorA = cellDoor(-3.3, -2.1, 0), doorB = cellDoor(0.1, 1.3, Math.PI - 0.05); doorB.position.x += 0.1;
+  let doorOpen = 0, doorWant = 0;
+  addProp(doorA, 'cellDoor', () => {
+    doorWant = doorWant ? 0 : 1; AudioSys.creak(); bonesWave = 2.2;
+    if (doorWant) residentSay('bones', pick(DUNGEON_LINES.bonesDoor), 2);
+  });
+  // straw bed in the open cell
+  b.add(G.sph, MAT.hay, -6.5, 0.05, 0.6, 0, 0.3, 0, 0.95, 0.28, 0.75);
+  for (let i = 0; i < 14; i++) b.add(boxGeo(0.3, 0.02, 0.03), MAT.hay, -6.5 + rand(-1.3, 1.3), 0.02, 0.6 + rand(-1.4, 1.4), 0, rand(0, TAU), 0);
+  // ---- Mr. Bones on his bench in the closed cell ----
+  b.add(boxGeo(0.55, 0.45, 1.5), MAT.woodDark, -7.45, 0.225, -3.4);
+  const sk = new THREE.Group(); sk.position.set(X - 7.25, 0, -3.4); sk.rotation.y = Math.PI / 2; g.add(sk);
+  const sb = (geo, x, y, z, sx, sy, sz, parent = sk, mat = bone) => { const m = mesh(geo, mat, x, y, z, parent); m.scale.set(sx, sy, sz); return m; };
+  sb(G.sph, 0, 0.56, 0.02, 0.19, 0.1, 0.13);
+  sb(G.cylLo, 0, 0.88, -0.02, 0.045, 0.66, 0.045);
+  for (const [y, r] of [[0.82, 0.17], [0.94, 0.19], [1.06, 0.18]]) { const rib = mesh(new THREE.TorusGeometry(r, 0.028, 6, 18), bone, 0, y, 0.02, sk); rib.rotation.x = Math.PI / 2; rib.scale.set(1, 0.8, 1); }
+  sb(boxGeo(0.06, 0.3, 0.04), 0, 0.95, 0.18, 1, 1, 1);
+  const bow = new THREE.Group(); bow.position.set(0, 1.2, 0.12); sk.add(bow);
+  const bowM = MAT.plain(0x8a3fd0, { roughness: 0.5 });
+  for (const sx of [-1, 1]) { const c = mesh(G.coneLo, bowM, sx * 0.07, 0, 0, bow); c.scale.set(0.06, 0.12, 0.06); c.rotation.z = sx * Math.PI / 2; }
+  sb(G.sphLo, 0, 0, 0.01, 0.035, 0.035, 0.035, bow, bowM);
+  const head = new THREE.Group(); head.position.set(0, 1.24, 0); sk.add(head);
+  sb(G.sph, 0, 0.2, 0, 0.25, 0.24, 0.26, head);
+  const dark = MAT.plain(0x1c1426, { roughness: 1 });
+  for (const sx of [-1, 1]) sb(G.sphLo, sx * 0.095, 0.22, 0.2, 0.07, 0.085, 0.05, head, dark);
+  sb(G.coneLo, 0, 0.12, 0.245, 0.03, 0.05, 0.02, head, dark).rotation.x = Math.PI;
+  const jaw = new THREE.Group(); jaw.position.set(0, 0.04, -0.04); head.add(jaw);
+  sb(boxGeo(0.28, 0.08, 0.24, 2), 0, 0, 0.1, 1, 1, 1, jaw);
+  sb(boxGeo(0.2, 0.012, 0.01), 0, 0.03, 0.225, 1, 1, 1, jaw, dark);
+  const limb = (parent, len, r = 0.035) => { const m = mesh(G.cylLo, bone, 0, -len / 2, 0, parent); m.scale.set(r, len, r); mesh(G.sphLo, bone, 0, -len, 0, parent).scale.setScalar(r * 1.5); return m; };
+  const arms = [];
+  for (const sx of [-1, 1]) {
+    const up = new THREE.Group(); up.position.set(sx * 0.22, 1.12, 0); sk.add(up); limb(up, 0.3);
+    const lo = new THREE.Group(); lo.position.set(0, -0.3, 0); up.add(lo); limb(lo, 0.28, 0.03); sb(G.sphLo, 0, -0.32, 0, 0.06, 0.04, 0.07, lo);
+    up.rotation.set(-0.35, 0, sx * 0.12); lo.rotation.x = -1.0; arms.push({ up, lo });
+  }
+  const feet = [];
+  for (const sx of [-1, 1]) {
+    const th = new THREE.Group(); th.position.set(sx * 0.1, 0.52, 0.02); th.rotation.x = -Math.PI / 2; sk.add(th); limb(th, 0.38, 0.04);
+    const sh = new THREE.Group(); sh.position.set(0, -0.38, 0); sh.rotation.x = Math.PI / 2; th.add(sh); limb(sh, 0.42, 0.035);
+    const ft = sb(boxGeo(0.1, 0.05, 0.18), 0, -0.45, 0.06, 1, 1, 1, sh); feet.push(ft);
+  }
+  let bonesWave = 0, bonesRattle = 0;
+  addProp(sk, 'bones', () => { bonesWave = 2.5; bonesRattle = 0.8; AudioSys.rattle(); residentSay('bones', pick(DUNGEON_LINES.bones)); });
+  // ---- glowing mushrooms by the back wall ----
+  const shroomCols = [[0x4fffd8, 0xb06bff, 0x7dff6a], [0xff7ad8, 0x6bb8ff, 0xffe066], [0x9b7bff, 0x4fffd8, 0xff9f5a]];
+  const shroomMats = [0, 1, 2].map((i) => std({ color: shroomCols[0][i], emissive: shroomCols[0][i], emissiveIntensity: 0.5, roughness: 0.4 }));
+  const shroom = new THREE.Group(); shroom.position.set(X - 2.3, 0, -hd + 0.55); g.add(shroom);
+  const shroomGlows = [];
+  for (const [x, z, s, m] of [[0, 0, 1, 0], [0.55, 0.2, 0.7, 1], [-0.5, 0.15, 0.6, 2], [0.95, -0.05, 0.45, 2], [-0.85, 0.3, 0.4, 1], [0.25, 0.5, 0.35, 0]]) {
+    mesh(cylGeo(0.07 * s, 0.1 * s, 0.6 * s, 8), MAT.plain(0xf3ead8), x, 0.3 * s, z, shroom);
+    const cap = mesh(new THREE.SphereGeometry(0.34 * s, 16, 8, 0, TAU, 0, Math.PI / 2), shroomMats[m], x, 0.58 * s, z, shroom); cap.scale.y = 0.75;
+    for (let k = 0; k < 3; k++) { const a = k * 2.1 + x; mesh(G.sphLo, MAT.plain(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.4 }), x + Math.cos(a) * 0.2 * s, 0.7 * s, z + Math.sin(a) * 0.2 * s, shroom, { cast: false }).scale.setScalar(0.04 * s); }
+    if (s > 0.55) { const gl = new THREE.Sprite(glowMat(shroomCols[0][m], 0.22)); gl.position.set(x, 0.65 * s, z); gl.scale.setScalar(1.6 * s); shroom.add(gl); shroomGlows.push({ gl, m }); }
+  }
+  const shroomLight = light(-2.3, 1.1, -hd + 1.3, 0x4fffd8, 5, 6, false);
+  let shroomSet = 0, shroomPuff = 0;
+  addProp(shroom, 'mushrooms', () => {
+    shroomSet = (shroomSet + 1) % shroomCols.length; shroomPuff = 1;
+    shroomMats.forEach((m, i) => { m.color.set(shroomCols[shroomSet][i]); m.emissive.set(shroomCols[shroomSet][i]); });
+    shroomGlows.forEach((s) => s.gl.material.color.set(shroomCols[shroomSet][s.m])); shroomLight.color.set(shroomCols[shroomSet][0]);
+    for (let i = 0; i < 24; i++) FX.emit('firefly', DW(-2.3 + rand(-0.8, 0.8), rand(0.4, 1.0), -hd + 0.6 + rand(-0.3, 0.5)), { color: pick(shroomCols[shroomSet]), lifeMul: 0.6 });
+    AudioSys.chime(shroomSet);
+  });
+  // ---- chains and shackles on the back wall ----
+  const chain = (lx, y0, n) => {
+    const cg = new THREE.Group(); cg.position.set(X + lx, 0, -hd + 0.08); g.add(cg);
+    for (let i = 0; i < n; i++) { const l = mesh(new THREE.TorusGeometry(0.07, 0.022, 6, 12), MAT.iron, 0, y0 - i * 0.12, 0, cg, { cast: false }); l.rotation.y = i % 2 ? Math.PI / 2 : 0; l.scale.y = 1.25; }
+    mesh(new THREE.TorusGeometry(0.11, 0.03, 6, 14), MAT.iron, 0, y0 - n * 0.12 - 0.06, 0.02, cg).rotation.x = Math.PI / 2;
+    mesh(boxGeo(0.12, 0.12, 0.06), MAT.iron, 0, y0 + 0.08, -0.04, cg);
+    deco(wN, cg);
+  };
+  chain(-3.5, 3.1, 8); chain(-1.1, 3.1, 8);
+  // ---- cobweb in the corner and a spider on a thread ----
+  const webTex = canvasTex(256, 256, (c, W) => {
+    c.strokeStyle = 'rgba(240,240,255,0.85)'; c.lineWidth = 2.2;
+    for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * W, Math.sin(a) * W); c.stroke(); }
+    c.lineWidth = 1.6; for (let r = 30; r < W; r += 32) { c.beginPath(); for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2, rr = r * (i % 2 ? 0.93 : 1); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); } c.stroke(); }
+  }, { repeat: false });
+  const webMat = new THREE.MeshBasicMaterial({ map: webTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0.75 });
+  const webGeo = new THREE.PlaneGeometry(1.5, 1.5); webGeo.translate(0.75, -0.75, 0); webGeo.rotateX(-Math.PI / 2);   // a quarter web spanning a top corner
+  for (const [w, x, z, ry] of [[wW, -hw, -hd, 0], [wN, hw, -hd, -Math.PI / 2]]) {
+    const web = mesh(webGeo, webMat, X + x, H - 0.12, z, g, { cast: false, receive: false });
+    web.rotation.set(0, ry, 0); web.userData.noAO = true; deco(w, web);
+  }
+  const spider = new THREE.Group(); deco(wW, spider); spider.position.set(X - 7.0 - wW.group.position.x, 2.8, -4.7);
+  const sMat = toon(0x2a1f3a);
+  mesh(G.sph, sMat, 0, 0, 0, spider).scale.set(0.14, 0.12, 0.16); mesh(G.sph, sMat, 0, 0.02, 0.15, spider).scale.setScalar(0.08);
+  for (const sx of [-1, 1]) { mesh(G.sphLo, MAT.plain(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.5 }), sx * 0.035, 0.05, 0.21, spider).scale.setScalar(0.025); for (let k = 0; k < 4; k++) { const leg = mesh(G.cylLo, sMat, sx * 0.15, -0.02, -0.08 + k * 0.07, spider); leg.scale.set(0.012, 0.24, 0.012); leg.rotation.z = sx * 1.0; } }
+  const thread = mesh(G.cylLo, new THREE.MeshBasicMaterial({ color: 0xe8e8ff, transparent: true, opacity: 0.7 }), 0, 0, 0, spider.parent, { cast: false, receive: false }); deco(wW, thread);
+  thread.userData.noAO = true;
+  let spiderDrop = 0;
+  addProp(spider, 'spider', () => { spiderDrop = 1; AudioSys.squeak(); });
+  // ---- a mouse hole and its mouse ----
+  const holeDark = mesh(new THREE.ShapeGeometry(archWindowShape(0.36, 0.3), 8), new THREE.MeshBasicMaterial({ color: 0x0b0814 }), X + 1.9, 0, -hd + 0.012, g, { cast: false }); holeDark.userData.noAO = true; deco(wN, holeDark);
+  const mouse = new THREE.Group(); g.add(mouse); mouse.position.set(X + 1.9, 0, -hd - 0.3);
+  const mGrey = toon(0xb3a9b8), mPink = toon(0xff9fc0);
+  mesh(G.sph, mGrey, 0, 0.09, 0, mouse).scale.set(0.1, 0.08, 0.14); mesh(G.sph, mGrey, 0, 0.11, 0.13, mouse).scale.set(0.07, 0.065, 0.08);
+  for (const sx of [-1, 1]) { mesh(G.sphLo, mPink, sx * 0.05, 0.18, 0.11, mouse).scale.set(0.04, 0.045, 0.015); mesh(G.sphLo, MAT.plain(0x140c1c), sx * 0.03, 0.13, 0.2, mouse).scale.setScalar(0.014); }
+  mesh(G.sphLo, mPink, 0, 0.1, 0.21, mouse).scale.setScalar(0.018);
+  const tail = mesh(G.cylLo, mPink, 0, 0.05, -0.2, mouse); tail.scale.set(0.012, 0.22, 0.012); tail.rotation.x = 1.3;
+  let mouseT = 4, mouseRun = 0;
+  addProp(mouse, 'mouse', () => { if (mouseRun <= 0) { mouseRun = 3.2; AudioSys.squeak(); FX.burst('heart', mouse.position.clone().add(V3(0, 0.4, 0)), 3); } });
+  // ---- a table with a candle, a spell book and a grinning pumpkin ----
+  const tx = 4.6, tz = 2.4;
+  b.add(cylGeo(0.62, 0.62, 0.08, 18), MAT.woodDark, tx, 0.76, tz); b.add(cylGeo(0.08, 0.12, 0.72, 8), MAT.woodDark, tx, 0.36, tz); b.add(cylGeo(0.35, 0.4, 0.06, 12), MAT.woodDark, tx, 0.03, tz);
+  b.add(boxGeo(0.34, 0.07, 0.26), MAT.plain(0x6b3fa0), tx - 0.2, 0.84, tz + 0.15, 0, 0.4, 0); b.add(boxGeo(0.3, 0.05, 0.24), MAT.plain(0xfff4dc), tx - 0.2, 0.86, tz + 0.15, 0, 0.4, 0);
+  addCandles(g, X + tx + 0.22, 0.8, tz + 0.25, 1);
+  const pk = new THREE.Group(); pk.position.set(X + tx + 0.1, 0.8, tz - 0.2); pk.rotation.y = 0.6; g.add(pk);
+  const pkM = std({ color: 0xff8a2a, roughness: 0.6 });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; const s = mesh(G.sph, pkM, Math.cos(a) * 0.07, 0.15, Math.sin(a) * 0.07, pk); s.scale.set(0.15, 0.14, 0.15); }
+  mesh(G.cylLo, MAT.leafDark, 0, 0.31, 0, pk).scale.set(0.025, 0.08, 0.025);
+  const faceM = new THREE.MeshBasicMaterial({ color: 0xffd36a, toneMapped: false });
+  const tri = new THREE.Shape([new THREE.Vector2(-0.04, -0.025), new THREE.Vector2(0.04, -0.025), new THREE.Vector2(0, 0.04)]);
+  for (const sx of [-1, 1]) mesh(new THREE.ShapeGeometry(tri), faceM, sx * 0.07, 0.19, 0.228, pk, { cast: false });
+  const grin = new THREE.Shape(); grin.moveTo(-0.1, 0.02); grin.quadraticCurveTo(0, -0.08, 0.1, 0.02); grin.quadraticCurveTo(0, -0.03, -0.1, 0.02);
+  mesh(new THREE.ShapeGeometry(grin, 8), faceM, 0, 0.1, 0.228, pk, { cast: false });
+  const pkGlow = new THREE.Sprite(glowMat(0xffa040, 0.35)); pkGlow.position.set(0, 0.17, 0.1); pkGlow.scale.setScalar(0.9); pk.add(pkGlow);
+  // ---- barrels and crates in the corner ----
+  barrel(b, -7.1, 3.7); barrel(b, -6.3, 4.6, 0.85); crate(b, -7.2, 4.75, 0.6, 0.3); crate(b, -5.6, 4.95, 0.5, -0.2);
+  // ---- a puddle that drips ----
+  const puddle = flatCircle(0.62, 0.012, std({ color: 0x3a4a80, roughness: 0.06, metalness: 0.3 }), X + 0.8, 3.7, g); puddle.scale.set(1, 1, 0.7);
+  let dripT = 1;
+  b.build(g);
+  // ---- Boo the ghost, floating around the middle of the room ----
+  const ghost = new THREE.Group(); g.add(ghost);
+  const prof = [[0.001, 1.0], [0.2, 0.97], [0.33, 0.88], [0.41, 0.72], [0.43, 0.55], [0.44, 0.35], [0.46, 0.15], [0.5, 0.0]].map(([x, y]) => new THREE.Vector2(x, y));
+  const gg = new THREE.LatheGeometry(prof, 36); const gp = gg.attributes.position;
+  for (let i = 0; i < gp.count; i++) { if (gp.getY(i) < 0.02) { const a = Math.atan2(gp.getZ(i), gp.getX(i)); gp.setY(i, gp.getY(i) + Math.sin(a * 7) * 0.06 - 0.03); } }
+  gg.computeVertexNormals();
+  const gMat = std({ color: 0xf6fbff, emissive: 0xcfe6ff, emissiveIntensity: 0.45, roughness: 0.35, transparent: true, opacity: 0.88, side: THREE.DoubleSide });
+  const gBody = mesh(gg, gMat, 0, 0, 0, ghost, { cast: false, receive: false });
+  const gDark = MAT.plain(0x1c1430, { roughness: 0.3 });
+  const gEyes = [];
+  for (const sx of [-1, 1]) { const e = mesh(G.sph, gDark, sx * 0.13, 0.64, 0.38, ghost, { cast: false }); e.scale.set(0.065, 0.095, 0.04); gEyes.push(e); mesh(G.sphLo, MAT.plain(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.6 }), sx * 0.13 - 0.02, 0.68, 0.415, ghost, { cast: false }).scale.setScalar(0.02); }
+  for (const sx of [-1, 1]) mesh(G.sphLo, MAT.plain(0xffa6c8, { transparent: true, opacity: 0.75 }), sx * 0.24, 0.52, 0.34, ghost, { cast: false }).scale.set(0.06, 0.035, 0.02);
+  const gMouth = mesh(G.sph, gDark, 0, 0.47, 0.42, ghost, { cast: false }); gMouth.scale.set(0.05, 0.04, 0.02);
+  for (const sx of [-1, 1]) mesh(G.sph, gMat, sx * 0.43, 0.42, 0.05, ghost, { cast: false, receive: false }).scale.set(0.13, 0.08, 0.1);
+  const gGlow = new THREE.Sprite(glowMat(0xbfe6ff, 0.32)); gGlow.position.y = 0.5; gGlow.scale.setScalar(2.4); ghost.add(gGlow);
+  const gLight = light(0, 1.5, 0, 0x9fd8ff, 3.5, 5, false);
+  let booSpin = 0, booFade = 8, ghostU = 0, ghostPause = 0;
+  addProp(ghost, 'ghost', () => { booSpin = 1; AudioSys.boo(); FX.burst('sparkle', ghost.position.clone().add(V3(0, 0.6, 0)), 18, { color: 0xcfe8ff }); residentSay('ghost', pick(DUNGEON_LINES.ghost)); });
+  // obstacles friends walk around, a middle to detour through, and free places to stand
+  DUNGEON.posts = [[X + tx, tz, 0.95], [X - 6.6, 4.3, 1.3], [X - 2.3, -hd + 0.5, 1.0]];
+  DUNGEON.hub = DW(0.6, 0, 0.6);
+  DUNGEON.wander = [DW(0.4, 0, -1.2), DW(-1.6, 0, 1.6), DW(2.6, 0, 0.1), DW(1.2, 0, 2.4), DW(-2.6, 0, -1.9), DW(3.2, 0, -2.4), DW(-0.6, 0, 3.6)];
+  // spots
+  const fx = (lx, lz, tx2, tz2) => faceTo(lx, lz, tx2, tz2);
+  spot('dungeon', X - 6.5, 0.6, { y: 0.24, face: Math.PI / 2, verbs: ['sleep', 'nap', 'sit'], sp: 'hq', approach: [X - 3.9, 0.7], hop: 0.25 });
+  spot('dungeon', X - 3.9, -3.7, { face: -Math.PI / 2, verbs: ['look', 'idle'], sp: 'hfq' });
+  spot('dungeon', X - 2.3, -3.5, { face: Math.PI, verbs: ['look', 'magic'], sp: 'hfq' });
+  for (const [lx, lz] of [[0.6, 0.2], [-1.3, 1.6], [2.2, -1.4]]) spot('dungeon', X + lx, lz, { face: fx(lx, lz, 0.6, 0.8), verbs: ['dance', 'magic', 'idle'], sp: 'hqf' });
+  spot('dungeon', X + 3.75, tz, { face: Math.PI / 2, verbs: ['read', 'eat', 'look'], sp: 'h' });
+  spot('dungeon', X + tx, tz + 1.05, { face: Math.PI, verbs: ['eat', 'idle'], sp: 'q' });
+  spot('dungeon', X + 0.8, 4.65, { face: Math.PI, verbs: ['drink', 'look', 'splash'], sp: 'qh' });
+  spot('dungeon', X - 0.4, -1.9, { face: 0.3, verbs: ['sparkle', 'magic', 'dance'], sp: 'f' });
+  spot('dungeon', X + 2.0, -3.4, { face: 0.4, verbs: ['idle', 'look'], sp: 'hfq' });
+  // ---- everything that moves down here ----
+  onTick((t, dt) => {
+    if (!View.down) return;
+    // Boo floats a lazy figure of eight, stops to look at whoever clicked, and now and then turns see-through
+    if (residentTalking('ghost')) ghostPause = 0.6; ghostPause = Math.max(0, ghostPause - dt);
+    if (ghostPause <= 0) ghostU += dt * 0.32;
+    const gx = X + 0.4 + Math.cos(ghostU) * 3.1, gz = 0.4 + Math.sin(ghostU * 2) * 1.7, gy = 1.15 + Math.sin(t * 1.9) * 0.12;
+    const hx = -Math.sin(ghostU) * 3.1, hz = Math.cos(ghostU * 2) * 3.4;
+    ghost.position.set(gx, gy, gz);
+    const faceAng = ghostPause > 0 ? Math.atan2(Math.sin(Cam.az), Math.cos(Cam.az)) : Math.atan2(hx, hz);
+    booSpin = Math.max(0, booSpin - dt * 0.9);
+    ghost.rotation.y = booSpin > 0 ? ghost.rotation.y + dt * 14 * booSpin : dampAngle(ghost.rotation.y, faceAng, 3, dt);
+    ghost.rotation.z = Math.sin(t * 1.3) * 0.08; ghost.scale.setScalar(1 + booSpin * 0.25);
+    booFade -= dt; if (booFade < -2.4) booFade = rand(9, 15);
+    const see = booFade < 0 ? 0.35 + 0.65 * Math.abs(Math.cos(-booFade / 2.4 * Math.PI)) : 1;
+    gMat.opacity = 0.88 * see; gGlow.material.opacity = 0.32 * see;
+    gMouth.scale.y = residentTalking('ghost') ? 0.04 + Math.abs(Math.sin(t * 15)) * 0.05 : 0.04;
+    for (const e of gEyes) e.scale.y = (Math.sin(t * 0.7) > 0.985 ? 0.015 : 0.095);
+    gLight.position.set(gx, gy + 0.6, gz);
+    RESIDENTS.ghost.anchor.set(gx, gy + 1.15, gz);
+    if (Math.random() < dt * 3) FX.emit('sparkle', V3(gx + rand(-0.3, 0.3), gy + rand(0, 0.3), gz + rand(-0.3, 0.3)), { color: 0xd6ecff, scale: 0.5, upMul: -0.3 });
+    // Mr. Bones taps his foot, nods along, waves when clicked and chatters while he talks
+    bonesWave = Math.max(0, bonesWave - dt); bonesRattle = Math.max(0, bonesRattle - dt);
+    const talk = residentTalking('bones');
+    jaw.rotation.x = talk ? Math.abs(Math.sin(t * 14)) * 0.35 : bonesRattle > 0 ? Math.abs(Math.sin(t * 30)) * 0.3 : 0;
+    head.rotation.set(Math.sin(t * 2.2) * 0.06, Math.sin(t * 0.5) * 0.3, Math.sin(t * 1.1) * 0.08);
+    const wv = bonesWave > 0;
+    arms[1].up.rotation.set(wv ? -2.6 : -0.35, 0, wv ? -0.4 + Math.sin(t * 10) * 0.35 : -0.12); arms[1].lo.rotation.x = wv ? -0.3 : -1.0;
+    feet[0].rotation.x = Math.max(0, Math.sin(t * 6)) * -0.4;
+    if (bonesRattle > 0) sk.position.x = X - 7.25 + Math.sin(t * 40) * 0.015;
+    RESIDENTS.bones.anchor.set(X - 7.0, 2.0, -3.4);
+    doorOpen = damp(doorOpen, doorWant, 4, dt); doorA.rotation.y = -doorOpen * 1.45;
+    // mushrooms breathe and let off the odd glowing spore
+    shroomPuff = Math.max(0, shroomPuff - dt);
+    shroomMats.forEach((m, i) => { m.emissiveIntensity = 0.45 + Math.sin(t * 1.6 + i * 2) * 0.12 + shroomPuff * 0.6; });
+    shroomLight.intensity = 3.5 * (0.85 + Math.sin(t * 1.6) * 0.15 + shroomPuff);
+    if (Math.random() < dt * 1.2) FX.emit('firefly', DW(-2.3 + rand(-0.9, 0.9), rand(0.5, 1.2), -hd + 0.6 + rand(-0.2, 0.5)), { color: pick(shroomCols[shroomSet]), scale: 0.6 });
+    // the spider drops on its thread when clicked and climbs back up
+    spiderDrop = Math.max(0, spiderDrop - dt * 0.35);
+    const sy = 2.8 - Math.sin(Math.min(1, spiderDrop * 1.4) * Math.PI / 2) * 1.5 + Math.sin(t * 1.5) * 0.05;
+    spider.position.y = sy; spider.rotation.y = Math.sin(t * 0.8) * 0.5;
+    thread.position.set(spider.position.x, (sy + H - 0.4) / 2, spider.position.z); thread.scale.set(0.006, H - 0.4 - sy, 0.006);
+    // the mouse peeks out of its hole, and when clicked runs a little loop and dives back in
+    mouseT -= dt; if (mouseT < -3) mouseT = rand(5, 9);
+    if (mouseRun > 0) {
+      mouseRun = Math.max(0, mouseRun - dt); const k = 1 - mouseRun / 3.2, a = k * TAU;
+      mouse.position.set(X + 1.9 + Math.sin(a) * 0.9, 0, -hd + 0.8 - Math.cos(a) * 0.7); mouse.rotation.y = Math.PI / 2 - a;
+    } else {
+      const out = mouseT < 0 ? Math.min(1, -mouseT * 2, (3 + mouseT) * 2) : 0;
+      mouse.position.set(X + 1.9, 0, -hd - 0.3 + out * 0.5); mouse.rotation.y = Math.sin(t * 3) * 0.2 * out;
+    }
+    // drips into the puddle
+    dripT -= dt; if (dripT <= 0) { dripT = rand(1.2, 2.6); FX.emit('drop', DW(0.8 + rand(-0.2, 0.2), H - 0.3, 3.7 + rand(-0.1, 0.1))); setTimeout(() => { if (View.down) AudioSys.drip(); }, 550); }
+  });
 }
 
 // ---------- rooms ----------
@@ -2330,7 +2679,12 @@ function buildOverlays() {
   for (const room of ROOM_IDS) {
     const mat = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
     const grp = new THREE.Group(); world.add(grp); grp.userData.keep = true;
-    if (room === 'tower') {
+    if (room === 'dungeon') {   // over the stairwell in the castle, and over the whole dungeon floor down there
+      const sw = new THREE.PlaneGeometry(SW.x1 - SW.x0, SW.z1 - SW.z0); sw.rotateX(-Math.PI / 2);
+      mesh(sw, mat, (SW.x0 + SW.x1) / 2, 0.05, (SW.z0 + SW.z1) / 2, grp, { cast: false, receive: false }).renderOrder = 3;
+      const fl = new THREE.PlaneGeometry(DG.W, DG.D); fl.rotateX(-Math.PI / 2);
+      mesh(fl, mat, DG.x, 0.03, 0, DUNGEON.group, { cast: false, receive: false }).renderOrder = 3;
+    } else if (room === 'tower') {
       flatCircle(3.9, TW.top + 0.03, mat, TW.x, TW.z, grp).renderOrder = 3;
       flatCircle(3.9, 0.05, mat, TW.x, TW.z, grp).renderOrder = 3;
     } else {
@@ -2348,6 +2702,7 @@ function buildWorld() {
   cornerTower(17.8, -12.3, MAT.roofBlue, 0xe2557a); cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
   buildGatehouse(); buildWitchTower();
   buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildOutdoors();
+  buildStairwell(); buildDungeon();
   SB.build(world);
   buildOverlays();
   finalizeSpots();
@@ -2361,6 +2716,7 @@ function buildWorld() {
   for (const c of CLOUDS) flattenInto(c.c);
   flattenInto(world);
   for (const k in SIDES) SIDES[k].texK = keepTexScale(SIDES[k].group);
+  for (const w of DUNGEON.walls) w.texK = keepTexScale(w.group);
   for (const f of FADERS) f.texK = keepTexScale(f.root, f.roofMats || []);
 }
 
@@ -3176,6 +3532,13 @@ const AudioSys = {
   flutter() { for (let i = 0; i < 16; i++) this.noise({ at: i * 0.05, dur: 0.05, gain: 0.08, f: 1200, q: 2 }); },
   snore() { this.tone({ f: 90, f2: 140, dur: 0.9, gain: 0.08, type: 'triangle', lp: 500, vib: 30 }); },
   pop() { this.tone({ f: 600, f2: 1200, dur: 0.07, gain: 0.07 }); },
+  // the dungeon
+  descend() { [79, 76, 72, 67, 64, 60].forEach((m, i) => this.tone({ f: mtof(m), at: i * 0.06, dur: 0.4, gain: 0.05, type: 'triangle', rev: 0.6 })); this.noise({ dur: 0.6, gain: 0.12, type: 'lowpass', f: 1600, f2: 300, q: 0.5, attack: 0.05, rev: 0.4 }); },
+  ascend() { [60, 64, 67, 72, 76, 79].forEach((m, i) => this.tone({ f: mtof(m), at: i * 0.06, dur: 0.4, gain: 0.05, type: 'triangle', rev: 0.5 })); this.noise({ dur: 0.5, gain: 0.1, type: 'lowpass', f: 300, f2: 1800, q: 0.5, attack: 0.05, rev: 0.3 }); },
+  boo() { this.tone({ f: 560, f2: 330, dur: 1.0, gain: 0.07, vib: 6, rev: 0.7 }); [988, 1175, 1319, 1175].forEach((f, i) => this.tone({ f, at: 0.85 + i * 0.09, dur: 0.12, gain: 0.04, rev: 0.5 })); },
+  rattle() { for (let i = 0; i < 12; i++) { this.noise({ at: i * 0.05, dur: 0.04, gain: 0.1, f: rand(1800, 3400), q: 6, rev: 0.25 }); this.tone({ f: rand(700, 1100), at: i * 0.05, dur: 0.04, gain: 0.04, type: 'triangle' }); } },
+  creak() { this.tone({ f: 170, f2: 290, dur: 0.7, gain: 0.05, type: 'sawtooth', lp: 900, vib: 22, rev: 0.4 }); this.clank(); },
+  drip() { this.tone({ f: rand(1500, 2100), f2: rand(600, 800), dur: 0.12, gain: 0.025, rev: 0.7 }); },
   roar() {   // a big, friendly rumble: low growl, rising breath, then a cheerful little fanfare
     this.noise({ dur: 1.3, gain: 0.35, type: 'lowpass', f: 300, f2: 1400, q: 0.8, attack: 0.1, rev: 0.4 });
     this.tone({ f: 70, f2: 130, dur: 1.2, gain: 0.25, type: 'sawtooth', lp: 500, vib: 22, rev: 0.3 });
@@ -3478,6 +3841,23 @@ const PORTRAIT_LINES = {
   stardust: ["That's me! Stardust! Neigh!", 'Look how shiny my horn is!'],
   iris: ["That's me! Iris!", "I'm in a painting! Sparkle!"],
 };
+// the dungeon: what each friend says on arriving, and its two residents, Boo the ghost and Mr. Bones the skeleton
+const DUNGEON_LINES = {
+  arrive: {
+    isla: ["Ooh, it's chilly down here. Just how I like it!", 'Hello, Boo! Would you like a snowflake?'],
+    nocturna: ['Ah, the dungeon. Delightfully gloomy.', 'Mwa-ha-ha! The echo down here is perfect!'],
+    mochi: ['Mmm. Dark and quiet. Good for napping.', 'Hello, Mr. Bones. Snack?'],
+    stardust: ['My horn is a night light! Neigh!', "It's spooky! But I'm brave!"],
+    iris: ["I'll make a rainbow so it's not so dark!", 'Hee hee! A ghost! Hi, Boo!'],
+    julia: ['A dungeon? Darling, it needs cushions.', 'Mr. Bones, sit up straight. The queen is here.'],
+    clementine: ['My favorite place! The spooky dungeon!', 'Boo! Did I scare you?'],
+  },
+  ghost: ['Boo! Hee hee! Did I scare you?', "I'm Boo, the friendliest ghost in Bramblemoon!", 'Whooo wants to play hide and seek?', 'Oooh, visitors! I love visitors!', "I'm not spooky. I'm just a little bit see-through.", "Hee hee! You can't catch me!"],
+  ghostHi: ['Oooh, hello, {name}!', 'Boo! Hee hee! Hi, {name}!'],
+  bones: ["Hello there! Don't mind me, I'm just hanging out.", "I'm Mr. Bones! I have a funny bone. Actually, I have all of them!", "Rattle, rattle! That's how skeletons dance!", 'Nobody locked me in. I just like it here. It is cozy!', "Brrr. I'm chilly to the bone!"],
+  bonesDoor: ["Oh, thank you! But I'll stay. I like my little room."],
+  narrator: ['Down, down, down to the dungeon!', 'Shh... we are in the dungeon now.'],
+};
 const NARRATION = [
   ['Good morning, Bramblemoon!', 'The sun is up. Good morning, castle!'],
   ["It's midday!", "The sun is high. It's midday!"],
@@ -3499,8 +3879,44 @@ function sayLine(a, text, pri = 1, opts = {}) {
 }
 
 // ---------- routes ----------
+// Between the castle and the dungeon: walk to the stairwell, down its steps, through the dark doorway at the bottom
+// (a `warp` jumps to the dungeon's own door), then down the dungeon stair; the reverse on the way up. The steps
+// between the two floors are marked `transit` so a new order never strands anyone halfway.
+function dungeonWalk(a, b) {   // the dungeon floor is open apart from a few round obstacles: go straight, or via one open place
+  const clear = (p, q) => DUNGEON.posts.every(([x, z, r]) => segPointDist(p.x, p.z, q.x, q.z, x, z) > r);
+  if (clear(a, b)) return [{ p: b.clone() }];
+  let via = DUNGEON.hub, best = 1e9;
+  for (const w of [DUNGEON.hub, ...DUNGEON.wander]) { const d = a.distanceTo(w) + w.distanceTo(b); if (d < best && clear(a, w) && clear(w, b)) { best = d; via = w; } }
+  return [{ p: via.clone() }, { p: b.clone() }];
+}
+function segPointDist(ax, az, bx, bz, px, pz) {
+  const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = l2 ? clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0, 1) : 0;
+  return Math.hypot(ax + dx * t - px, az + dz * t - pz);
+}
 function planRoute(start, level, spot) {
-  const out = [], ap = spot.approach;
+  const out = [], ap = spot.approach, D = DUNGEON, fromD = inDungeon(start.x), toD = inDungeon(spot.pos.x);
+  if (fromD || toD) {
+    if (!fromD) {
+      const r = planRoute(start, level, { level: 0, approach: DSTAIR.top, pos: DSTAIR.top }); if (!r) return null;
+      out.push(...r);
+      for (const p of DSTAIR.down) out.push({ p: p.clone(), transit: true });
+      out.push({ p: D.door.clone(), warp: true, transit: true });
+      for (const p of D.stair) out.push({ p: p.clone(), transit: true });
+      out.push(...dungeonWalk(D.foot, ap));
+    } else if (!toD) {
+      out.push(...dungeonWalk(start, D.foot));
+      for (let i = D.stair.length - 1; i >= 0; i--) out.push({ p: D.stair[i].clone(), transit: true });
+      out.push({ p: D.door.clone(), transit: true });
+      const n = DSTAIR.down.length;
+      out.push({ p: DSTAIR.down[n - 1].clone(), warp: true, transit: true });
+      for (let i = n - 2; i >= 0; i--) out.push({ p: DSTAIR.down[i].clone(), transit: true });
+      out.push({ p: DSTAIR.top.clone() });
+      const r = planRoute(DSTAIR.top, 0, spot); if (!r) return null;
+      out.push(...r); return out;
+    } else out.push(...dungeonWalk(start, ap));
+    if (spot.pos.distanceTo(ap) > 0.02) out.push({ p: spot.pos.clone(), hop: spot.hop || 0.001 });
+    return out;
+  }
   if (spot.level === 1) {
     if (level === 1) out.push(...topArc(start, ap));
     else {
@@ -3602,6 +4018,8 @@ class Agent {
       if (spot.level === 1) { for (let i = idx; i < STAIR.N; i++) if (STAIR.pts[i].y >= this.pos.y - 0.01) pts.push({ p: STAIR.pts[i].clone(), stair: true }); pts.push({ p: STAIR.exit.clone() }); start = STAIR.exit.clone(); }
       else { for (let i = idx; i >= 0; i--) if (STAIR.pts[i].y <= this.pos.y + 0.01) pts.push({ p: STAIR.pts[i].clone(), stair: true }); pts.push({ p: STAIR.foot.clone() }); start = STAIR.foot.clone(); }
     }
+    // partway between the castle and the dungeon: finish going down (or up) first
+    if (cur && cur.transit) { let j = this.pi; while (j < this.path.length && this.path[j].transit) pts.push(this.path[j++]); start = pts[pts.length - 1].p.clone(); }
     if (leaving && this.mode === 'act' && leaving.approach && leaving.approach.distanceTo(this.pos) > 0.05) { pts.push({ p: leaving.approach.clone(), hop: leaving.hop || 0.001 }); start = leaving.approach.clone(); }
     const level = start.y > 2.4 ? 1 : 0;
     const route = planRoute(start, level, spot);
@@ -3635,8 +4053,9 @@ class Agent {
         }
       }
     }
+    if (wp.warp) { this.pos.copy(wp.p); this.pi++; onWarp(this); return; }
     this.mode = 'walk';
-    const sp = this.def.speed * (wp.stair ? 0.7 : 1);
+    const sp = this.def.speed * (wp.stair || wp.transit ? 0.7 : 1);
     if (wp.hop) {
       if (!this.hopState) { const len = Math.max(0.4, this.pos.distanceTo(wp.p)); this.hopState = { from: this.pos.clone(), t: 0, len }; }
       const hs = this.hopState; hs.t = Math.min(1, hs.t + dt * sp * 0.6 / hs.len);
@@ -3839,6 +4258,10 @@ function onArrive(a) {
     const b = others[0];
     if (now - (a.lastGreet[b.id] || -99) > 35) { greet(a, b); return; }
   }
+  if (a.room === 'dungeon' && (a.announceArrival || Math.random() < 0.6) && !Chat.busy) {   // Boo often says hello back
+    sayLine(a, pickLine(a.id, DUNGEON_LINES.arrive[a.id]), 1, { onEnd: () => { if (Math.random() < 0.6) residentSay('ghost', pickLine('ghost', DUNGEON_LINES.ghostHi, (t) => fillLine(t, a, null)), 1); } });
+    a.announceArrival = false; return;
+  }
   if (a.announceArrival || Math.random() < 0.4) {
     const pool = LINES[a.id].verb[a.verb];
     if (pool && !Chat.busy) sayLine(a, pickLine(a.id, pool), 1);
@@ -3906,10 +4329,18 @@ function commandTo(a, room) {
   AudioSys.go();
   if (res === 'same' || (wasHere && res === true && a.path.length < 3)) sayLine(a, pickLine(a.id, LINES[a.id].here), 3);
   else if (res) { sayLine(a, pickLine(a.id, LINES[a.id].go, (t) => fillLine(t, null, room)), 3); a.announceArrival = true; previewPath(a); }
+  // sending a friend down to the dungeon takes the camera down with them when they reach the bottom of the stairs
+  a.viewOnWarp = !!res && res !== 'same' && room === 'dungeon' && !View.down && !inDungeon(a.pos.x);
+}
+function onWarp(a) {
+  const down = inDungeon(a.pos.x);
+  if ((Cam.follow === a || a.viewOnWarp) && View.down !== down) View.go(down, Cam.follow === a ? a : null);
+  a.viewOnWarp = false;
 }
 function previewPath(a) {
   let prev = a.pos.clone(), k = 0;
   for (const w of a.path) {
+    if (w.warp) { prev = w.p; continue; }
     const d = w.p.distanceTo(prev), n = Math.floor(d / 0.7);
     for (let i = 1; i <= n; i++) { const p = prev.clone().lerp(w.p, i / n); p.y += 0.15; if (k++ < 80) FX.emit('sparkle', p, { color: 0xffe39a, spread: 0.1, upMul: 0.2, lifeMul: 0.8 + k * 0.012, scale: 0.8 }); }
     prev = w.p;
@@ -3987,13 +4418,26 @@ function applyLighting(t) {
   u.uDeep.value.lerpColors(WATER_DAY.deep, WATER_NIGHT.deep, n); u.uShallow.value.lerpColors(WATER_DAY.shallow, WATER_NIGHT.shallow, n); u.uGlint.value.lerpColors(WATER_DAY.glint, WATER_NIGHT.glint, n);
   for (const w of WINDOW_MATS) { w.mat.color.lerpColors(WIN_DAY, WIN_NIGHT, n); w.mat.emissive.copy(w.glow); w.mat.emissiveIntensity = n * 1.7; }
   if (CLOUD_MAT.m) { CLOUD_MAT.m.color.lerpColors(CLOUD_DAY, CLOUD_NIGHT, n); CLOUD_MAT.m.emissiveIntensity = 0.25 * (1 - n); CLOUD_MAT.m.opacity = 0.95 - n * 0.35; }
+  sun.target.position.set(0, 0, 3);
+  if (View.down) { dungeonLighting(); return 1; }
   return n;
+}
+// The dungeon looks the same at any time of day: dim violet light from above, warm torches, glowing mushrooms.
+const DMOOD = { top: C('#2a1f45'), bot: C('#0c0915'), lift: [0.035, 0.0, 0.07], gain: [1.05, 0.97, 1.02], sat: 1.12, con: 1.08, vig: 0.55, bl: 0.75, bt: 0.8 };
+function dungeonLighting() {
+  sun.color.set(0xa898ff); sun.intensity = 1.0;
+  sun.position.set(DG.x - 22, 60, 30); sun.target.position.set(DG.x, 0, 0);
+  hemi.color.set(0x7a6ab8); hemi.groundColor.set(0x2a1d38); hemi.intensity = 0.6; amb.intensity = 0.12;
+  renderer.toneMappingExposure = 1.12;
+  SkyBG.set(DMOOD.top, DMOOD.bot, 0);
+  scene.fog.color.set(0x1a1328); scene.environmentIntensity = 0.06;
+  Post.grade(DMOOD, DMOOD, 0);
 }
 const _fm = new THREE.Matrix4(), _fp = new THREE.Vector3(), _fq = new THREE.Quaternion(), _fs = new THREE.Vector3();
 function flicker(t, dt, n) {
   for (const tc of TORCHES) {
     tc.flare = Math.max(0, tc.flare - dt * 0.8);
-    const hidden = tc.side && SIDES[tc.side].k < 0.92;
+    const hidden = (tc.side && SIDES[tc.side].k < 0.92) || (tc.wall && tc.wall.k < 0.6);
     const f = 1 + Math.sin(t * 13 + tc.phase) * 0.14 + Math.sin(t * 23 + tc.phase * 2) * 0.08 + tc.flare * 1.6;
     if (hidden) _fs.set(0, 0, 0); else _fs.set(1 + tc.flare * 0.8, f, 1 + tc.flare * 0.8);
     TORCH_FLAMES.setMatrixAt(tc.idx, _fm.compose(tc.p, _fq, _fs));
@@ -4025,7 +4469,11 @@ const Cam = {
   cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 400),
   az: 45 * DEG, azT: 45 * DEG, elev: 36 * DEG, target: V3(0, 0, 1.5), goal: V3(0, 0, 1.5), view: 30, viewGoal: 30, follow: null, pxPerUnit: 30,
   defaultView() { const a = innerWidth / innerHeight, usable = Math.max(0.45, (innerHeight - 250) / innerHeight); return clamp(Math.max(22.5 / usable, 42 / a), 24, 64); },
-  home() { this.goal.set(-0.2, 0, 1.0); this.viewGoal = this.defaultView(); this.follow = null; },
+  home() {
+    if (View.down) { this.goal.set(DG.x, 0, 0.9); this.viewGoal = clamp(this.defaultView() * 0.5, 14, 40); }
+    else { this.goal.set(-0.2, 0, 1.0); this.viewGoal = this.defaultView(); }
+    this.follow = null;
+  },
   right() { return V3(Math.cos(this.az), 0, -Math.sin(this.az)); },
   fwd() { return V3(-Math.sin(this.az), 0, -Math.cos(this.az)); },
   pan(dxPx, dyPx) {
@@ -4040,10 +4488,20 @@ const Cam = {
     this.viewGoal = nv; this.clampGoal();
   },
   rotate(dir) { this.azT += dir * Math.PI / 2; AudioSys.pop(); },
-  focusOn(a) { this.goal.set(a.pos.x, a.pos.y, a.pos.z); this.clampGoal(); this.viewGoal = Math.min(this.viewGoal, 17); },
-  clampGoal() { this.goal.x = clamp(this.goal.x, -26, 26); this.goal.z = clamp(this.goal.z, -20, 26); this.goal.y = clamp(this.goal.y, 0, 4); },
+  focusOn(a) {
+    if (inDungeon(a.pos.x) !== View.down) { View.go(!View.down, a); return; }
+    this.goal.set(a.pos.x, a.pos.y, a.pos.z); this.clampGoal(); this.viewGoal = Math.min(this.viewGoal, 17);
+  },
+  clampGoal() {
+    if (View.down) { this.goal.x = clamp(this.goal.x, DG.x - 9, DG.x + 9); this.goal.z = clamp(this.goal.z, -7, 8); }
+    else { this.goal.x = clamp(this.goal.x, -26, 26); this.goal.z = clamp(this.goal.z, -20, 26); }
+    this.goal.y = clamp(this.goal.y, 0, 4);
+  },
   update(dt) {
-    if (this.follow) { const fp = this.follow.root.position; this.goal.set(fp.x, fp.y, fp.z); }
+    if (this.follow) {
+      const fp = this.follow.root.position;
+      if (inDungeon(fp.x) !== View.down) View.go(!View.down, this.follow); else this.goal.set(fp.x, fp.y, fp.z);
+    }
     this.target.lerp(this.goal, 1 - Math.exp(-6 * dt));
     this.view = damp(this.view, this.viewGoal, 7, dt);
     this.az = dampAngle(this.az, this.azT, 6, dt);
@@ -4052,6 +4510,29 @@ const Cam = {
     const d = V3(Math.cos(this.elev) * Math.sin(this.az), Math.sin(this.elev), Math.cos(this.elev) * Math.cos(this.az));
     c.position.copy(this.target).addScaledVector(d, 150); c.lookAt(this.target);
     this.pxPerUnit = renderer.domElement.height / h;
+  },
+};
+// ---------- castle or dungeon: which one the camera shows ----------
+// Going down (or up) draws a dark curtain over the screen, swaps which world is drawn and moves the camera, then
+// lifts the curtain while the camera glides the last few steps down (or up).
+const View = {
+  down: false, busy: false, visited: false,
+  go(down, focus = null) {
+    if (this.busy || down === this.down) return;
+    this.busy = true; const veil = document.getElementById('veil'); veil.classList.add('on');
+    if (down) AudioSys.descend(); else AudioSys.ascend();
+    setTimeout(() => {
+      this.set(down, focus); veil.classList.remove('on'); this.busy = false;
+      if (down && !this.visited) { this.visited = true; Speech.narrate(pick(DUNGEON_LINES.narrator), 2); }
+    }, 340);
+  },
+  set(down, focus = null) {
+    const follow = Cam.follow && inDungeon(Cam.follow.pos.x) === down ? Cam.follow : null;
+    this.down = down; world.visible = !down; DUNGEON.group.visible = down;
+    Cam.home(); Cam.follow = follow;
+    if (focus && inDungeon(focus.pos.x) === down) { Cam.goal.copy(focus.pos); Cam.clampGoal(); Cam.viewGoal = Math.min(Cam.viewGoal, 17); }
+    Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal); Cam.target.y += down ? 3 : -2;
+    UI.setDungeonBtn();
   },
 };
 // ---------- sky backdrop, haze and soft reflections ----------
@@ -4194,6 +4675,10 @@ function updateWalls(dt) {
   }
   const rt = focus ? 0.08 : nearest ? 0.35 : 1;
   WT.roof.cur = damp(WT.roof.cur, rt, 4, dt); fadeMats(WT.roof.mats, WT.roof.cur);
+  for (const w of DUNGEON.walls) {   // the dungeon's walls nearest the camera sink the same way
+    w.k = damp(w.k, w.n.dot(d) > 0.1 ? 0.2 : 1, 4, dt); w.group.scale.y = w.k; w.texK.value = w.k;
+    for (const o of w.deco) o.visible = w.k > 0.6;
+  }
 }
 function fadeMats(mats, k) { for (const m of mats) { m.opacity = k; m.depthWrite = k > 0.96; } }
 
@@ -4226,6 +4711,7 @@ const ICON = {
   fountain: svg('<path d="M4 16h16l-1.5 4h-13zM12 16V8M12 8c-2.5 0-4.5 1.8-5 4M12 8c2.5 0 4.5 1.8 5 4M9 5.5l3 2.5 3-2.5"/>'),
   horseshoe: svg('<path d="M7.5 20H5.2c-1.6-3.2-2-6.7-1-9.8a8.2 8.2 0 0 1 15.6 0c1 3.1.6 6.6-1 9.8h-2.3c1.4-3 1.8-5.8 1-8.2a5.6 5.6 0 0 0-10.6 0c-.8 2.4-.4 5.2 1 8.2z"/>'),
   flower: svg('<circle cx="12" cy="9" r="2.2"/><path d="M12 11.2V21M12 16c-2 0-3.5-1-4-2.8M12 18c2 0 3.5-1 4-2.8"/><path d="M12 6.8c0-2.2 3.5-2.2 3.5 0 2.2 0 2.2 3.5 0 3.5M12 6.8c0-2.2-3.5-2.2-3.5 0-2.2 0-2.2 3.5 0 3.5"/>'),
+  ghost: svg('<path d="M5.5 20.5V11a6.5 6.5 0 0 1 13 0v9.5l-2.2-1.6-2.1 1.6-2.2-1.6-2.2 1.6-2.1-1.6z"/><circle cx="9.6" cy="11" r="1.1" fill="currentColor"/><circle cx="14.4" cy="11" r="1.1" fill="currentColor"/>'),
   feet: svg('<path d="M8 13c-1.6 0-2.6-1.8-2.6-4S6.4 5 8 5s2.6 1.8 2.6 4-1 4-2.6 4zM16 19c-1.6 0-2.6-1.8-2.6-4s1-4 2.6-4 2.6 1.8 2.6 4-1 4-2.6 4z"/>'),
 };
 const SLOT_NAMES = ['Morning', 'Midday', 'Evening', 'Midnight'], SLOT_ICONS = ['sunrise', 'sun', 'sunset', 'moon'];
@@ -4308,7 +4794,9 @@ const UI = {
     $('helpBtn').onclick = () => { $('help').hidden = !$('help').hidden; };
     $('rotL').onclick = () => Cam.rotate(-1); $('rotR').onclick = () => Cam.rotate(1);
     $('zoomIn').onclick = () => Cam.zoomAt(0.8); $('zoomOut').onclick = () => Cam.zoomAt(1.25);
-    $('homeBtn').onclick = () => Cam.home();
+    $('homeBtn').onclick = () => { if (View.down) View.go(false); else Cam.home(); };
+    $('dunBtn').onclick = () => View.go(!View.down);
+    this.setDungeonBtn();
     $('gateBtn').onclick = () => Game.start();
     // ribbon scrubbing
     const rib = $('ribbon');
@@ -4329,6 +4817,11 @@ const UI = {
     b.setAttribute('aria-pressed', p ? 'false' : 'true');
     b.setAttribute('aria-label', p ? 'Time moves. Click to stay at this time' : 'Time stays. Click to let the day move again');
     document.getElementById('clock').classList.toggle('stopped', !p);
+  },
+  setDungeonBtn() {
+    const b = document.getElementById('dunBtn'), d = View.down;
+    b.innerHTML = `${ICON[d ? 'castle' : 'ghost']}<span>${d ? 'Castle' : 'Dungeon'}</span>`;
+    b.setAttribute('aria-label', d ? 'Go back up to the castle' : 'Go down to the dungeon');
   },
   setMuted(m) { AudioSys.setMuted(m); Speech.setMuted(m); const b = document.getElementById('soundBtn'); b.innerHTML = ICON[m ? 'soundOff' : 'soundOn']; b.setAttribute('aria-label', m ? 'Turn sound on' : 'Turn sound off'); },
   select(a) {
@@ -4372,9 +4865,10 @@ const UI = {
     for (const r of ROOM_IDS) {
       const o = OVERLAYS[r]; const tgt = showRooms && hot === r ? 0.32 + Math.sin(performance.now() / 180) * 0.06 : 0;
       o.mat.opacity = damp(o.mat.opacity, tgt, 12, dt);
-      const el = this.labels[r];
-      if (showRooms) {
-        const p = ROOMS[r].label.clone(); if (r === 'tower' && !WT.focus) p.y += 3.5;
+      const el = this.labels[r], away = View.down && r !== 'dungeon';
+      el.classList.toggle('away', away);
+      if (showRooms && !away) {
+        const p = r === 'dungeon' && View.down ? V3(DG.x, 4.6, -0.5) : ROOMS[r].label.clone(); if (r === 'tower' && !WT.focus) p.y += 3.5;
         const [x, y] = toScreen(p);
         el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
         el.classList.toggle('hot', hot === r);
@@ -4383,6 +4877,9 @@ const UI = {
     // bubbles
     for (const b of this.bubbles.values()) {
       if (!b.el.classList.contains('show') && b.el.style.opacity === '0') continue;
+      // someone talking in the castle while the camera is in the dungeon (or the other way round) is heard, not seen
+      const where = b.who === 'narrator' ? null : (b.who.anchor || b.who.pos).x;
+      b.el.style.visibility = where != null && inDungeon(where) !== View.down ? 'hidden' : '';
       let x, y;
       if (b.who === 'narrator') { x = innerWidth / 2; y = 150; }
       else {
@@ -4525,6 +5022,7 @@ function initInput() {
     else if (['arrowleft', 'a'].includes(k)) Cam.pan(90, 0); else if (['arrowright', 'd'].includes(k)) Cam.pan(-90, 0);
     else if (['arrowup', 'w'].includes(k)) Cam.pan(0, 90); else if (['arrowdown', 's'].includes(k)) Cam.pan(0, -90);
     else if (k === 'h' || k === '?') { const h = document.getElementById('help'); h.hidden = !h.hidden; }
+    else if (k === 'g') View.go(!View.down);
   });
 }
 
@@ -4628,7 +5126,7 @@ function start(data = {}) {
     window.addEventListener('resize', onResize);
     Speech.init();
     try { window.claude?.hot?.snapshot?.(() => ({ az: Cam.azT })); } catch (e) { /* optional */ }
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES };
     requestAnimationFrame((t) => { last = t; frame(t); });
   } catch (err) {
     console.error(err);

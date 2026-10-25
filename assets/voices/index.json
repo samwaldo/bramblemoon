@@ -7,7 +7,9 @@
   "The sun is going down. Good evening!": "narrator/5cb8c2693220.mp3",
   "It's midnight. Shh... time for sleep.": "narrator/44f1041bf1cc.mp3",
   "The moon is up. Goodnight, castle.": "narrator/ba6f266aefed.mp3",
-  "Good morning, Bramblemoon!": "narrator/8d5edce679ff.mp3"
+  "Good morning, Bramblemoon!": "narrator/8d5edce679ff.mp3",
+  "Down, down, down to the dungeon!": "narrator/588217c239a0.mp3",
+  "Shh... we are in the dungeon now.": "narrator/ee2fb4183add.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -169,7 +171,12 @@
   "Sweet dreams, Stardust.": "isla/9267c7cd3694.mp3",
   "Sweet dreams, Iris.": "isla/495416c35668.mp3",
   "Sweet dreams, Julia.": "isla/1fc1c0204831.mp3",
-  "Sweet dreams, Clementine.": "isla/b04eb2da70de.mp3"
+  "Sweet dreams, Clementine.": "isla/b04eb2da70de.mp3",
+  "Hello, Boo! Would you like a snowflake?": "isla/7dfd209fb36e.mp3",
+  "Ooh, it's chilly down here. Just how I like it!": "isla/cecc7fe950b2.mp3",
+  "Off to the dungeon!": "isla/8151a33ab82f.mp3",
+  "To the dungeon I go!": "isla/7965a7ae1914.mp3",
+  "The dungeon? Lovely!": "isla/b89e9caa80ca.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -328,7 +335,11 @@
   "Sweet dreams, Stardust.": "nocturna/9267c7cd3694.mp3",
   "Sweet dreams, Julia.": "nocturna/1fc1c0204831.mp3",
   "Sweet dreams, Iris.": "nocturna/495416c35668.mp3",
-  "Sweet dreams, Clementine.": "nocturna/b04eb2da70de.mp3"
+  "Sweet dreams, Clementine.": "nocturna/b04eb2da70de.mp3",
+  "Ah, the dungeon. Delightfully gloomy.": "nocturna/75cf055a0cdf.mp3",
+  "Mwa-ha-ha! The echo down here is perfect!": "nocturna/5568310f482d.mp3",
+  "To the dungeon! Away!": "nocturna/b39cad39318a.mp3",
+  "The dungeon? How delightfully dramatic.": "nocturna/82200bcf7026.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -451,7 +462,10 @@
   "Behold. Dragon Mochi.": "mochi/ce934f9be3c9.mp3",
   "Rawr! I am a dragon now.": "mochi/60f3ca4fa452.mp3",
   "Poof. Back to snacks.": "mochi/e94cf10065c6.mp3",
-  "Mmm. Capybara again. Cozy.": "mochi/14d35e593d3c.mp3"
+  "Mmm. Capybara again. Cozy.": "mochi/14d35e593d3c.mp3",
+  "Hello, Mr. Bones. Snack?": "mochi/61c182d76860.mp3",
+  "Mmm. Dark and quiet. Good for napping.": "mochi/09a83fc41d33.mp3",
+  "The dungeon. Okay.": "mochi/750b6337b450.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -557,7 +571,11 @@
   "Sweet dreams, Iris.": "stardust/495416c35668.mp3",
   "Sweet dreams, Julia.": "stardust/1fc1c0204831.mp3",
   "Sweet dreams, Clementine.": "stardust/b04eb2da70de.mp3",
-  "Sweet dreams, Tindra.": "stardust/d4eed2596218.mp3"
+  "Sweet dreams, Tindra.": "stardust/d4eed2596218.mp3",
+  "My horn is a night light! Neigh!": "stardust/6d7c979fa818.mp3",
+  "It's spooky! But I'm brave!": "stardust/12eea89d600d.mp3",
+  "Race you to the dungeon!": "stardust/54f0c4b76b25.mp3",
+  "Giddy-up! To the dungeon!": "stardust/9787881e2c8b.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -652,7 +670,10 @@
   "Sweet dreams, Mochi.": "iris/62b40faaad35.mp3",
   "Sweet dreams, Stardust.": "iris/9267c7cd3694.mp3",
   "Sweet dreams, Julia.": "iris/1fc1c0204831.mp3",
-  "Sweet dreams, Clementine.": "iris/b04eb2da70de.mp3"
+  "Sweet dreams, Clementine.": "iris/b04eb2da70de.mp3",
+  "I'll make a rainbow so it's not so dark!": "iris/c8354f6aad0f.mp3",
+  "Hee hee! A ghost! Hi, Boo!": "iris/4613ddf5e1ad.mp3",
+  "Whee! To the dungeon!": "iris/309413a210cb.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -810,7 +831,11 @@
   "Sweet dreams, Clementine.": "julia/b04eb2da70de.mp3",
   "Now THAT is an entrance, darling.": "julia/ba772faa8498.mp3",
   "Oh, I love it when you do that.": "julia/841ec0e3876d.mp3",
-  "My dragon! Magnificent.": "julia/5c583c124bd4.mp3"
+  "My dragon! Magnificent.": "julia/5c583c124bd4.mp3",
+  "A dungeon? Darling, it needs cushions.": "julia/35bf1296eab2.mp3",
+  "Mr. Bones, sit up straight. The queen is here.": "julia/170f4fcdf9c3.mp3",
+  "The dungeon? Make way!": "julia/f27088b39fa6.mp3",
+  "The dungeon. Time for an entrance.": "julia/f3c7ad32b35f.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -932,6 +957,40 @@
   "Night night, Iris.": "clementine/3a612508a8bf.mp3",
   "Sweet dreams, Stardust.": "clementine/9267c7cd3694.mp3",
   "Sweet dreams, Iris.": "clementine/495416c35668.mp3",
-  "Sweet dreams, Julia.": "clementine/1fc1c0204831.mp3"
+  "Sweet dreams, Julia.": "clementine/1fc1c0204831.mp3",
+  "Boo! Did I scare you?": "clementine/a790bd6b3111.mp3",
+  "My favorite place! The spooky dungeon!": "clementine/6aa68c88b8bf.mp3",
+  "Race you to the dungeon!": "clementine/54f0c4b76b25.mp3",
+  "To the dungeon! Follow me!": "clementine/e415e89bd5d4.mp3"
+ },
+ "ghost": {
+  "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
+  "I'm Boo, the friendliest ghost in Bramblemoon!": "ghost/38d7ec7391ee.mp3",
+  "Whooo wants to play hide and seek?": "ghost/b3c33e2b9c7e.mp3",
+  "Oooh, visitors! I love visitors!": "ghost/a8e38aa6dda8.mp3",
+  "I'm not spooky. I'm just a little bit see-through.": "ghost/24cec5fd0c73.mp3",
+  "Hee hee! You can't catch me!": "ghost/3a1eb67391d8.mp3",
+  "Oooh, hello, Tindra!": "ghost/19ee7ed64705.mp3",
+  "Oooh, hello, Mochi!": "ghost/e51e8d8f7c85.mp3",
+  "Oooh, hello, Stardust!": "ghost/112cecbbb258.mp3",
+  "Oooh, hello, Nocturna!": "ghost/c6415b2198ef.mp3",
+  "Oooh, hello, Julia!": "ghost/57c92cc7286b.mp3",
+  "Oooh, hello, Iris!": "ghost/15eb5dce0608.mp3",
+  "Oooh, hello, Clementine!": "ghost/2ddb155640e6.mp3",
+  "Boo! Hee hee! Hi, Tindra!": "ghost/f850a38e38dd.mp3",
+  "Boo! Hee hee! Hi, Nocturna!": "ghost/ba4beddf0e45.mp3",
+  "Boo! Hee hee! Hi, Mochi!": "ghost/766284b246bd.mp3",
+  "Boo! Hee hee! Hi, Iris!": "ghost/88567f9212a8.mp3",
+  "Boo! Hee hee! Hi, Stardust!": "ghost/a1a9661805ea.mp3",
+  "Boo! Hee hee! Hi, Julia!": "ghost/54970b1d5763.mp3",
+  "Boo! Hee hee! Hi, Clementine!": "ghost/c31ad2bae7eb.mp3"
+ },
+ "bones": {
+  "Hello there! Don't mind me, I'm just hanging out.": "bones/4b5924594c62.mp3",
+  "Rattle, rattle! That's how skeletons dance!": "bones/d28ed835b6ad.mp3",
+  "I'm Mr. Bones! I have a funny bone. Actually, I have all of them!": "bones/622ee094391f.mp3",
+  "Nobody locked me in. I just like it here. It is cozy!": "bones/305ff11d318e.mp3",
+  "Brrr. I'm chilly to the bone!": "bones/87925aba5eed.mp3",
+  "Oh, thank you! But I'll stay. I like my little room.": "bones/3d30a299be1e.mp3"
  }
 }
