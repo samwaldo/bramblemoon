@@ -9,7 +9,11 @@
   "The moon is up. Goodnight, castle.": "narrator/ba6f266aefed.mp3",
   "Good morning, Bramblemoon!": "narrator/8d5edce679ff.mp3",
   "Down, down, down to the dungeon!": "narrator/588217c239a0.mp3",
-  "Shh... we are in the dungeon now.": "narrator/ee2fb4183add.mp3"
+  "Shh... we are in the dungeon now.": "narrator/ee2fb4183add.mp3",
+  "Tea party time! Everyone to the meadow!": "narrator/cfda472a3c61.mp3",
+  "Who wants tea? Come to the tea party in the meadow!": "narrator/db64997bce25.mp3",
+  "The tea party is over. Thank you for coming!": "narrator/eb4c4cfe7d6f.mp3",
+  "All done! Time to tidy up the tea party.": "narrator/ef3c57808933.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -176,7 +180,12 @@
   "Ooh, it's chilly down here. Just how I like it!": "isla/cecc7fe950b2.mp3",
   "Off to the dungeon!": "isla/8151a33ab82f.mp3",
   "To the dungeon I go!": "isla/7965a7ae1914.mp3",
-  "The dungeon? Lovely!": "isla/b89e9caa80ca.mp3"
+  "The dungeon? Lovely!": "isla/b89e9caa80ca.mp3",
+  "I said we should have a tea party!": "isla/5504e6e0741e.mp3",
+  "Iced tea for me, please. Very iced!": "isla/a08e1752b9fd.mp3",
+  "A sugar cube shaped like a snowflake. Perfect!": "isla/55c212de0b27.mp3",
+  "Welcome to the tea party, everyone!": "isla/3e1fc977ed9f.mp3",
+  "Cheers! Clink clink!": "isla/e150180c0ad1.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -339,7 +348,12 @@
   "Ah, the dungeon. Delightfully gloomy.": "nocturna/75cf055a0cdf.mp3",
   "Mwa-ha-ha! The echo down here is perfect!": "nocturna/5568310f482d.mp3",
   "To the dungeon! Away!": "nocturna/b39cad39318a.mp3",
-  "The dungeon? How delightfully dramatic.": "nocturna/82200bcf7026.mp3"
+  "The dungeon? How delightfully dramatic.": "nocturna/82200bcf7026.mp3",
+  "Moonberry tea. My favorite.": "nocturna/ef9a83c7057b.mp3",
+  "A little sugar, and a little bit spooky.": "nocturna/967de297be7d.mp3",
+  "Pass the bat-shaped biscuits, darling.": "nocturna/4be085df4d98.mp3",
+  "Welcome to a most splendid tea party. Mwa-ha-ha!": "nocturna/359bee3650b3.mp3",
+  "To moonlight and midnight snacks. Cheers!": "nocturna/411af01c9e00.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -465,7 +479,11 @@
   "Mmm. Capybara again. Cozy.": "mochi/14d35e593d3c.mp3",
   "Hello, Mr. Bones. Snack?": "mochi/61c182d76860.mp3",
   "Mmm. Dark and quiet. Good for napping.": "mochi/09a83fc41d33.mp3",
-  "The dungeon. Okay.": "mochi/750b6337b450.mp3"
+  "The dungeon. Okay.": "mochi/750b6337b450.mp3",
+  "Mmm. Cake.": "mochi/ff002c7fd97a.mp3",
+  "Mmm. Cheers.": "mochi/9e7711cd3fec.mp3",
+  "Is there more cake? Asking for me.": "mochi/090e7cd2cedd.mp3",
+  "Slurp. Warm tea. Cozy.": "mochi/4ffead3ea23e.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -575,7 +593,11 @@
   "My horn is a night light! Neigh!": "stardust/6d7c979fa818.mp3",
   "It's spooky! But I'm brave!": "stardust/12eea89d600d.mp3",
   "Race you to the dungeon!": "stardust/54f0c4b76b25.mp3",
-  "Giddy-up! To the dungeon!": "stardust/9787881e2c8b.mp3"
+  "Giddy-up! To the dungeon!": "stardust/9787881e2c8b.mp3",
+  "Rainbow sprinkles on my cupcake!": "stardust/a5be4ba8c418.mp3",
+  "Can unicorns have two cupcakes?": "stardust/d1ac69248b83.mp3",
+  "Neigh! Carrot cake!": "stardust/04d312c11b1e.mp3",
+  "Neigh! Cheers!": "stardust/b7be8a502411.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -673,7 +695,11 @@
   "Sweet dreams, Clementine.": "iris/b04eb2da70de.mp3",
   "I'll make a rainbow so it's not so dark!": "iris/c8354f6aad0f.mp3",
   "Hee hee! A ghost! Hi, Boo!": "iris/4613ddf5e1ad.mp3",
-  "Whee! To the dungeon!": "iris/309413a210cb.mp3"
+  "Whee! To the dungeon!": "iris/309413a210cb.mp3",
+  "A tiny cup for a tiny fairy!": "iris/c4150ed67036.mp3",
+  "I put a rainbow in my tea!": "iris/ae08be37d180.mp3",
+  "Clinky clink! Cheers!": "iris/77923a2782b8.mp3",
+  "Hee hee! The bubbles tickle!": "iris/4e4c18543b80.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -835,7 +861,12 @@
   "A dungeon? Darling, it needs cushions.": "julia/35bf1296eab2.mp3",
   "Mr. Bones, sit up straight. The queen is here.": "julia/170f4fcdf9c3.mp3",
   "The dungeon? Make way!": "julia/f27088b39fa6.mp3",
-  "The dungeon. Time for an entrance.": "julia/f3c7ad32b35f.mp3"
+  "The dungeon. Time for an entrance.": "julia/f3c7ad32b35f.mp3",
+  "Pinkies up, darlings.": "julia/e5add446bb77.mp3",
+  "Earl Grey, darling. Fit for a queen.": "julia/1d2a72c20569.mp3",
+  "Clementine, sweetie, this is a marvellous party.": "julia/a20873786ab7.mp3",
+  "Welcome, darlings. Tea is served.": "julia/491ac3a89380.mp3",
+  "To the most fabulous castle in the world. Cheers!": "julia/d44216686c4c.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -961,7 +992,14 @@
   "Boo! Did I scare you?": "clementine/a790bd6b3111.mp3",
   "My favorite place! The spooky dungeon!": "clementine/6aa68c88b8bf.mp3",
   "Race you to the dungeon!": "clementine/54f0c4b76b25.mp3",
-  "To the dungeon! Follow me!": "clementine/e415e89bd5d4.mp3"
+  "To the dungeon! Follow me!": "clementine/e415e89bd5d4.mp3",
+  "More cake, please!": "clementine/983c4306bd96.mp3",
+  "This is the best tea party ever!": "clementine/efc35f77c701.mp3",
+  "Pinkies up! Like Mommy!": "clementine/dff7bb386613.mp3",
+  "Welcome to my tea party! Everybody sit down!": "clementine/be02c3a8adfe.mp3",
+  "Tea time! I will pour!": "clementine/4302590ece2c.mp3",
+  "Cheers, everybody! Clink!": "clementine/39233a27d1bd.mp3",
+  "Cups up! Cheers!": "clementine/54e54844b874.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
