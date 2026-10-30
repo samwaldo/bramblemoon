@@ -144,8 +144,9 @@ button { font-family: inherit; }
 /* the dark curtain that covers the moment the camera goes down to the dungeon or back up */
 #veil { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .32s ease; background: radial-gradient(circle at 50% 55%, #2a1d45, #07050d 75%); }
 #veil.on { opacity: 1; }
-#dunBtn { grid-column: span 2; width: auto; display: flex; gap: 7px; justify-content: center; font-size: 13.5px; font-weight: 700; }
-#dunBtn svg { width: 22px; height: 22px; flex: none; }
+#dunBtn, #teaBtn { grid-column: span 2; width: auto; display: flex; gap: 7px; justify-content: center; font-size: 13.5px; font-weight: 700; }
+#dunBtn svg, #teaBtn svg { width: 22px; height: 22px; flex: none; }
+#teaBtn[aria-pressed="true"] { background: var(--gilt); color: var(--plum); border-color: #fff3c9; }
 .bubble {
   position: absolute; left: 0; top: 0; max-width: 250px; padding: 7px 13px 8px; border-radius: 16px;
   background: #fffaf2; color: var(--plum); font-size: 16px; font-weight: 700; line-height: 1.25;
@@ -297,6 +298,7 @@ button { font-family: inherit; }
   <button class="iconbtn" id="zoomOut" type="button" aria-label="Zoom out"></button>
   <button class="iconbtn" id="homeBtn" type="button" aria-label="Show the whole castle" style="grid-column: span 2; width: auto;"></button>
   <button class="iconbtn" id="dunBtn" type="button" aria-label="Go down to the dungeon"></button>
+  <button class="iconbtn" id="teaBtn" type="button" aria-label="Have a tea party in the meadow" aria-pressed="false"></button>
 </nav>
 
 <footer id="tray" aria-label="Friends"></footer>
@@ -314,10 +316,11 @@ button { font-family: inherit; }
     <dt>Look around</dt><dd>Drag or two-finger scroll to move, pinch to zoom</dd>
     <dt>Turn the castle</dt><dd>Arrow buttons, or Q and E</dd>
     <dt>Visit the dungeon</dt><dd>Click the Dungeon button or the stairs in the Throne Room floor, or press G</dd>
+    <dt>Have a tea party</dt><dd>Click Tea party (or press T) and everyone comes to the table in the meadow. Click it again to finish</dd>
     <dt>Follow a friend</dt><dd>Double-click them</dd>
     <dt>Explore</dt><dd>Click the drawbridge, fountain, torches, oven, chest, cauldron, music box, armour and ducks. Down in the dungeon, click Boo the ghost, Mr. Bones, the cell door, the mushrooms, the spider and the mouse</dd>
     <dt>Stay in one time</dt><dd>Click Time moves to stop the clock. Friends keep playing; click again to let the day run</dd>
-    <dt>Keys</dt><dd>Space stops or starts the clock, 1 to 7 picks a friend, M mutes</dd>
+    <dt>Keys</dt><dd>Space stops or starts the clock, 1 to 7 picks a friend, T starts a tea party, M mutes</dd>
   </dl>
   <p style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">Voices made with ElevenLabs.</p>
 </div>
@@ -1189,7 +1192,7 @@ const SPOTS = [];
 function spot(room, x, z, o = {}) {
   const s = {
     id: SPOTS.length, room, pos: V3(x, o.y || 0, z), face: o.face ?? 0, verbs: o.verbs || ['idle'], sp: o.sp || 'hqf',
-    owner: o.owner || null, level: o.level || 0, hop: o.hop || 0, pose: o.pose || null, occupant: null, approach: null, _ap: o.approach || null,
+    owner: o.owner || null, tea: !!o.tea, level: o.level || 0, hop: o.hop || 0, pose: o.pose || null, occupant: null, approach: null, _ap: o.approach || null,
   };
   SPOTS.push(s); return s;
 }
@@ -1283,6 +1286,7 @@ const Glow = (() => {
   return {
     add(p, color, size, alpha) { const i = n++; P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z; tmp.set(color); Cc[i * 3] = tmp.r; Cc[i * 3 + 1] = tmp.g; Cc[i * 3 + 2] = tmp.b; S[i] = size; A[i] = alpha; geo.setDrawRange(0, n); geo.attributes.position.needsUpdate = geo.attributes.aColor.needsUpdate = true; return i; },
     set(i, size, alpha) { S[i] = size; A[i] = alpha; },
+    move(i, x, y, z) { P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; geo.attributes.position.needsUpdate = true; },
     update(scale) { mat.uniforms.uScale.value = scale; geo.attributes.aSize.needsUpdate = geo.attributes.aAlpha.needsUpdate = true; },
   };
 })();
@@ -2586,6 +2590,92 @@ function buildMeadow() {
   spot('meadow', -2.5, 21.6, { face: 0, verbs: ['idle', 'dance', 'eat'], sp: 'fhq' });
 }
 
+// ---------- the tea party table in the meadow ----------
+// A garden table with a tuffet (or a floor cushion) for each friend is always there; the Tea party button lays it
+// for tea (a sparkle, then the teapot, cups, cakes and fairy lights appear) and calls everyone over (see Tea).
+const TEA = { c: V3(-8, 0, 19.4), seats: {}, set: null, k: 0, lights: [], cups: [] };
+const TEA_SEATS = [   // friend, angle around the table (the camera looks from about 45 degrees), radius
+  ['clementine', 225, 1.45], ['isla', 276, 1.45], ['iris', 328, 1.45], ['mochi', 19, 1.75], ['stardust', 71, 2.05], ['julia', 122, 1.45], ['nocturna', 174, 1.45],
+];
+function buildTeaTable() {
+  const b = SB, { x: cx, z: cz } = TEA.c;
+  const cloth = MAT.plain(0xfff3f6, { roughness: 0.9 }), lace = MAT.plain(0xffb8d2, { roughness: 0.8 });
+  b.add(cylGeo(0.42, 0.46, 0.06, 20), MAT.woodPale, cx, 0.03, cz);
+  b.add(cylGeo(0.1, 0.14, 0.62, 12), MAT.woodPale, cx, 0.33, cz);
+  b.add(cylGeo(1.0, 1.0, 0.04, 32), cloth, cx, 0.68, cz);
+  b.add(cylGeo(1.0, 1.07, 0.22, 32, 0.5, true), cloth, cx, 0.57, cz);
+  b.add(new THREE.TorusGeometry(1.07, 0.03, 6, 40), lace, cx, 0.46, cz, Math.PI / 2);
+  for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; b.add(G.sphLo, lace, cx + Math.cos(a) * 1.07, 0.43, cz + Math.sin(a) * 1.07, 0, 0, 0, 0.06, 0.06, 0.06); }
+  blockCircle(cx, cz, 1.05);
+  for (const [id, deg, r] of TEA_SEATS) {
+    const a = deg * DEG, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, face = faceTo(x, z, cx, cz);
+    const def = DEFS.find((d) => d.id === id), col = new THREE.Color(def.color).getHex();
+    const ax = cx + Math.cos(a) * (r + 0.9), az = cz + Math.sin(a) * (r + 0.9);
+    if (def.species === 'q') {   // a big round floor cushion with a button in the middle
+      const s = id === 'stardust' ? 1.35 : 1;
+      b.add(G.sph, MAT.cloth(col), x, 0.05, z, 0, 0, 0, 0.5 * s, 0.07, 0.5 * s);
+      b.add(G.sphLo, MAT.gold, x, 0.11, z, 0, 0, 0, 0.05, 0.03, 0.05);
+      TEA.seats[id] = spot('meadow', x, z, { y: 0.04, face, verbs: ['tea'], sp: 'q', owner: id, tea: true, approach: [ax, az], hop: 0.15 });
+    } else {   // a tuffet: a little wooden drum with a buttoned cushion on top
+      b.add(cylGeo(0.26, 0.22, 0.26, 14), MAT.woodPale, x, 0.13, z);
+      b.add(G.sph, MAT.cloth(col), x, 0.32, z, 0, 0, 0, 0.3, 0.11, 0.3);
+      b.add(G.sphLo, MAT.gold, x, 0.43, z, 0, 0, 0, 0.035, 0.02, 0.035);
+      TEA.seats[id] = spot('meadow', x, z, { y: 0.42, face, verbs: ['tea'], sp: 'hf', owner: id, tea: true, approach: [ax, az], hop: 0.3, pose: 'tuffet' });
+    }
+  }
+  // the tea set, laid only during a party: built as its own small batch so it can pop in and out
+  const g = new THREE.Group(); g.position.set(cx, 0.7, cz); g.userData.keep = true; g.visible = false; g.scale.setScalar(0.01); world.add(g);
+  const tb = new Batch(), china = MAT.plain(0xfffaf4, { roughness: 0.3 }), pink = MAT.plain(0xff8fb8, { roughness: 0.4 }), tea = MAT.plain(0xb8682e, { roughness: 0.2 });
+  // three-tier cake stand
+  tb.add(cylGeo(0.018, 0.018, 0.6, 8), MAT.gold, 0, 0.3, 0); tb.add(G.sphLo, MAT.gold, 0, 0.62, 0, 0, 0, 0, 0.04, 0.04, 0.04);
+  const cakeCols = [0xff9fc4, 0xffe07a, 0xc8a8ff, 0xffffff, 0x9fe0c0];
+  [[0.32, 0.06, 6], [0.24, 0.27, 5], [0.16, 0.47, 3]].forEach(([r, y, n], ti) => {
+    tb.add(cylGeo(r, r * 0.85, 0.02, 24), china, 0, y, 0);
+    tb.add(new THREE.TorusGeometry(r, 0.008, 4, 28), MAT.gold, 0, y + 0.01, 0, Math.PI / 2);
+    for (let i = 0; i < n; i++) {
+      const a = i / n * TAU + ti, px = Math.cos(a) * r * 0.62, pz = Math.sin(a) * r * 0.62, c = cakeCols[(i + ti * 2) % cakeCols.length];
+      tb.add(cylGeo(0.045, 0.05, 0.05, 10), MAT.plain(0xf3d29a), px, y + 0.035, pz);
+      tb.add(G.sphLo, MAT.plain(c, { roughness: 0.5 }), px, y + 0.065, pz, 0, 0, 0, 0.047, 0.025, 0.047);
+      tb.add(G.sphLo, MAT.plain(0xe0304a, { roughness: 0.3 }), px, y + 0.095, pz, 0, 0, 0, 0.016, 0.016, 0.016);
+    }
+  });
+  // teapot by the host's place
+  const ta = 225 * DEG, tx = Math.cos(ta - 0.45) * 0.55, tz = Math.sin(ta - 0.45) * 0.55, tr = faceTo(tx, tz, 0, 0) + Math.PI / 2;
+  tb.push(tx, 0, tz, tr);
+  tb.add(G.sph, china, 0, 0.13, 0, 0, 0, 0, 0.15, 0.13, 0.15);
+  tb.add(new THREE.TorusGeometry(0.15, 0.012, 6, 24), pink, 0, 0.13, 0, Math.PI / 2);
+  tb.add(G.sph, pink, 0, 0.245, 0, 0, 0, 0, 0.08, 0.035, 0.08); tb.add(G.sphLo, MAT.gold, 0, 0.29, 0, 0, 0, 0, 0.025, 0.025, 0.025);
+  tb.add(cylGeo(0.018, 0.035, 0.2, 8), china, 0.18, 0.17, 0, 0, 0, -0.9);
+  tb.add(new THREE.TorusGeometry(0.07, 0.016, 6, 14, Math.PI * 1.2), china, -0.15, 0.14, 0, 0, 0, Math.PI * 0.4);
+  tb.pop();
+  TEA.spout = V3(tx, 0, tz).add(V3(Math.cos(-tr) * 0.26, 0, Math.sin(-tr) * 0.26)).add(V3(cx, 0.95, cz));
+  // milk jug and sugar bowl
+  const mx = Math.cos(ta + 0.5) * 0.55, mz = Math.sin(ta + 0.5) * 0.55;
+  tb.add(cylGeo(0.05, 0.06, 0.12, 12), pink, mx, 0.06, mz); tb.add(G.sphLo, china, mx + 0.13, 0.06, mz + 0.05, 0, 0, 0, 0.07, 0.05, 0.07);
+  for (let i = 0; i < 3; i++) tb.add(boxGeo(0.025, 0.025, 0.025), MAT.plain(0xffffff), mx + 0.11 + i * 0.03, 0.11, mz + 0.04 + (i % 2) * 0.02);
+  // a saucer with a biscuit at each tuffet; friends on cushions get a cup on the grass in front of them
+  for (const [id, deg, r] of TEA_SEATS) {
+    const a = deg * DEG, q = DEFS.find((d) => d.id === id).species === 'q';
+    if (q) {
+      const rr = r - 0.62, px = Math.cos(a) * rr, pz = Math.sin(a) * rr;
+      tb.add(cylGeo(0.13, 0.1, 0.02, 16), china, px, -0.69, pz);
+      tb.add(cylGeo(0.09, 0.065, 0.1, 14), china, px, -0.63, pz); tb.add(cylGeo(0.082, 0.082, 0.01, 14), tea, px, -0.585, pz);
+      tb.add(new THREE.TorusGeometry(0.09, 0.008, 4, 20), pink, px, -0.6, pz, Math.PI / 2);
+      TEA.cups.push(V3(cx + px, 0.15, cz + pz));
+    } else {
+      const px = Math.cos(a) * 0.74, pz = Math.sin(a) * 0.74;
+      tb.add(cylGeo(0.1, 0.075, 0.015, 16), china, px, 0.008, pz);
+      tb.add(new THREE.TorusGeometry(0.095, 0.006, 4, 20), pink, px, 0.017, pz, Math.PI / 2);
+      tb.add(cylGeo(0.045, 0.045, 0.015, 12), MAT.plain(0xe0a860), px, 0.025, pz);
+    }
+  }
+  tb.build(g, { cast: true, receive: true });
+  g.traverse((o) => { if (o.isMesh) o.matrixAutoUpdate = true; });
+  TEA.set = g;
+  // fairy lights that float over the table during the party
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; TEA.lights.push({ a, gl: Glow.add(V3(cx + Math.cos(a) * 1.2, 2.0, cz + Math.sin(a) * 1.2), [0xffd36b, 0xff9fd2, 0xbfe6ff][i % 3], 0.5, 0) }); }
+}
+
 // ---------- outdoors: trees, flowers, ducks, clouds ----------
 const DUCKS = [];
 function buildOutdoors() {
@@ -2701,7 +2791,7 @@ function buildWorld() {
   buildCurtain(); decorateCurtain();
   cornerTower(17.8, -12.3, MAT.roofBlue, 0xe2557a); cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
   buildGatehouse(); buildWitchTower();
-  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildOutdoors();
+  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOutdoors();
   buildStairwell(); buildDungeon();
   SB.build(world);
   buildOverlays();
@@ -3532,6 +3622,8 @@ const AudioSys = {
   flutter() { for (let i = 0; i < 16; i++) this.noise({ at: i * 0.05, dur: 0.05, gain: 0.08, f: 1200, q: 2 }); },
   snore() { this.tone({ f: 90, f2: 140, dur: 0.9, gain: 0.08, type: 'triangle', lp: 500, vib: 30 }); },
   pop() { this.tone({ f: 600, f2: 1200, dur: 0.07, gain: 0.07 }); },
+  pour() { this.noise({ dur: 1.3, gain: 0.12, f: 900, f2: 1500, q: 2.5, attack: 0.15, rev: 0.2 }); for (let i = 0; i < 5; i++) this.tone({ f: rand(700, 1000), f2: rand(1100, 1500), at: 0.2 + i * 0.2, dur: 0.06, gain: 0.03 }); },
+  clink(n = 4) { for (let i = 0; i < Math.min(n, 7); i++) this.bell(mtof(pick([96, 98, 100, 103])) * rand(0.99, 1.01), i * rand(0.05, 0.09), 0.045, 0.7); },
   // the dungeon
   descend() { [79, 76, 72, 67, 64, 60].forEach((m, i) => this.tone({ f: mtof(m), at: i * 0.06, dur: 0.4, gain: 0.05, type: 'triangle', rev: 0.6 })); this.noise({ dur: 0.6, gain: 0.12, type: 'lowpass', f: 1600, f2: 300, q: 0.5, attack: 0.05, rev: 0.4 }); },
   ascend() { [60, 64, 67, 72, 76, 79].forEach((m, i) => this.tone({ f: mtof(m), at: i * 0.06, dur: 0.4, gain: 0.05, type: 'triangle', rev: 0.5 })); this.noise({ dur: 0.5, gain: 0.1, type: 'lowpass', f: 300, f2: 1800, q: 0.5, attack: 0.05, rev: 0.3 }); },
@@ -3722,7 +3814,7 @@ const LINES = {
     here: ["I'm already here!", "I'm right here!"],
     greet: ['Good {tod}, {name}!', 'Oh, {name}! How lovely to see you!', 'Hello, {name}!'],
     reply: ['Hello, {name}!', 'Good {tod}, {name}!', 'Hi, {name}!'],
-    verb: { eat: ['Yum! Toast with jam!', 'Breakfast time!'], sit: ['The royal throne!', 'I will be a very kind princess today.'], magic: ['Snowflakes, dance!', 'Let it snow, just a little!'], sleep: ['Goodnight, everyone.', 'Sweet dreams...'], brush: ['Brush, brush, brush!'], dance: ['Twirl!', 'La la la!'], look: ['Ooh, how pretty!'], play: ["Let's play!"], stir: ['Stir, stir, stir!'], bake: ['Cookies!'], splash: ['Splash!'], read: ['Once upon a time...'] },
+    verb: { eat: ['Yum! Toast with jam!', 'Breakfast time!'], sit: ['The royal throne!', 'I will be a very kind princess today.'], magic: ['Snowflakes, dance!', 'Let it snow, just a little!'], sleep: ['Goodnight, everyone.', 'Sweet dreams...'], brush: ['Brush, brush, brush!'], dance: ['Twirl!', 'La la la!'], look: ['Ooh, how pretty!'], play: ["Let's play!"], stir: ['Stir, stir, stir!'], bake: ['Cookies!'], splash: ['Splash!'], read: ['Once upon a time...'], tea: ['Iced tea for me, please. Very iced!', 'A sugar cube shaped like a snowflake. Perfect!', 'I said we should have a tea party!'] },
   },
   nocturna: {
     chat: ['{name}, you look positively dramatic today.', 'Did you hear that, {name}? A bat sneezed.', '{name}, would you like to learn a spell?'],
@@ -3732,7 +3824,7 @@ const LINES = {
     here: ['I am already here, darling.'],
     greet: ['Ah, {name}. We meet again!', 'Good {tod}, {name}. Mwa-ha-ha!', 'Hello, {name}. Do not touch my cauldron.'],
     reply: ['Hmph. Hello, {name}.', 'Good {tod}, {name}.', 'Ah, {name}. Delightful.'],
-    verb: { brew: ['Bubble, bubble, pot of purple!', 'A pinch of moonlight...'], bake: ['Moon cookies! Only a little bit spooky.'], magic: ['Stars, appear!', 'Behold! Sparkles!'], nap: ['Wake me when the moon is up.'], stir: ['Stir, stir. Mwa-ha-ha.'], read: ['Ah, my spell book.'], look: ['Hmm. Interesting.'], eat: ['Mmm, spooky soup.'], sit: ['Now this is a proper chair.'], dance: ['A dramatic twirl!'] },
+    verb: { brew: ['Bubble, bubble, pot of purple!', 'A pinch of moonlight...'], bake: ['Moon cookies! Only a little bit spooky.'], magic: ['Stars, appear!', 'Behold! Sparkles!'], nap: ['Wake me when the moon is up.'], stir: ['Stir, stir. Mwa-ha-ha.'], read: ['Ah, my spell book.'], look: ['Hmm. Interesting.'], eat: ['Mmm, spooky soup.'], sit: ['Now this is a proper chair.'], dance: ['A dramatic twirl!'], tea: ['Moonberry tea. My favorite.', 'A little sugar, and a little bit spooky.', 'Pass the bat-shaped biscuits, darling.'] },
   },
   mochi: {
     chat: ['{name}... snack?', 'Mmm. {name}. Nice {tod}.', '{name}. You are my friend.'],
@@ -3744,7 +3836,7 @@ const LINES = {
     reply: ['Hi, {name}.', 'Mmm. Hello, {name}.'],
     dragon: ['Rawr! I am a dragon now.', 'Mmm. Big wings. Very majestic.', 'Behold. Dragon Mochi.'],
     undragon: ['Mmm. Capybara again. Cozy.', 'Poof. Back to snacks.'],
-    verb: { eat: ['Munch munch munch.', 'Snack time.'], bathe: ['Ahh. Warm bath.', 'So relaxing.'], sleep: ['Nap time.', 'Zzz...'], magic: ['Bubbles...'], look: ['Hmm.'], drink: ['Slurp.'] },
+    verb: { eat: ['Munch munch munch.', 'Snack time.'], bathe: ['Ahh. Warm bath.', 'So relaxing.'], sleep: ['Nap time.', 'Zzz...'], magic: ['Bubbles...'], look: ['Hmm.'], drink: ['Slurp.'], tea: ['Mmm. Cake.', 'Slurp. Warm tea. Cozy.', 'Is there more cake? Asking for me.'] },
   },
   stardust: {
     chat: ['{name}! Want to see me prance?', '{name}, my mane is extra sparkly today!', 'Neigh! {name}, let\'s play tag!'],
@@ -3754,7 +3846,7 @@ const LINES = {
     here: ["I'm already here! Neigh!"],
     greet: ['Neigh! Hi, {name}!', '{name}! Want to play?'],
     reply: ['Neigh! Hello, {name}!', 'Hi, {name}!'],
-    verb: { eat: ['Carrots! My favorite!', 'Crunch crunch!'], prance: ['Wheee! Galloping!', 'Look at me go!'], sleep: ['Goodnight, stable.'], magic: ['Rainbow time!'], drink: ['Slurp!'] },
+    verb: { eat: ['Carrots! My favorite!', 'Crunch crunch!'], prance: ['Wheee! Galloping!', 'Look at me go!'], sleep: ['Goodnight, stable.'], magic: ['Rainbow time!'], drink: ['Slurp!'], tea: ['Rainbow sprinkles on my cupcake!', 'Neigh! Carrot cake!', 'Can unicorns have two cupcakes?'] },
   },
   iris: {
     chat: ['{name}, you\'re my sparkle friend!', 'Guess what, {name}? I found a rainbow!', '{name}! Look how fast my wings go!'],
@@ -3764,7 +3856,7 @@ const LINES = {
     here: ["I'm already here! Hee hee!"],
     greet: ['{name}! Sparkle hug!', 'Hi hi, {name}!'],
     reply: ['Hi hi, {name}!', 'Yay, {name}!'],
-    verb: { water: ['Drink up, flowers!', 'Grow, grow, grow!'], rainbow: ['A rainbow for the throne room!', 'Red, orange, yellow...'], magic: ['Rainbow sparkles!'], stargaze: ['I see a twinkly star!', 'Look! A shooting star!'], sleep: ['Nighty-night!'], brush: ['Rainbow braids!'], sparkle: ['Sparkle, sparkle!'], dance: ['Twirly whirly!'] },
+    verb: { water: ['Drink up, flowers!', 'Grow, grow, grow!'], rainbow: ['A rainbow for the throne room!', 'Red, orange, yellow...'], magic: ['Rainbow sparkles!'], stargaze: ['I see a twinkly star!', 'Look! A shooting star!'], sleep: ['Nighty-night!'], brush: ['Rainbow braids!'], sparkle: ['Sparkle, sparkle!'], dance: ['Twirly whirly!'], tea: ['A tiny cup for a tiny fairy!', 'I put a rainbow in my tea!', 'Hee hee! The bubbles tickle!'] },
   },
 };
 LINES.julia = {
@@ -3776,7 +3868,7 @@ LINES.julia = {
   greet: ['Well, hello, {name}.', 'Good {tod}, {name}. You may carry on.', '{name}! There you are.'],
   reply: ['Hello, {name}, darling.', 'Good {tod}, {name}.', 'Mm-hmm. Hi, {name}.'],
   dragon: ['Now THAT is an entrance, darling.', 'My dragon! Magnificent.', 'Oh, I love it when you do that.'],
-  verb: { eat: ['First coffee. Then the castle.', 'A croissant fit for a queen.'], look: ['Who painted this? It is fabulous.', 'This gallery needs more portraits of me.'], sit: ['Court is in session.', 'Now. Who needs something fixed?'], sing: ['La la laaa! Thank you, thank you.', 'A little song for the moon.'], dance: ['Watch and learn, darlings.'], idle: ['Everything is under control.'] },
+  verb: { eat: ['First coffee. Then the castle.', 'A croissant fit for a queen.'], look: ['Who painted this? It is fabulous.', 'This gallery needs more portraits of me.'], sit: ['Court is in session.', 'Now. Who needs something fixed?'], sing: ['La la laaa! Thank you, thank you.', 'A little song for the moon.'], dance: ['Watch and learn, darlings.'], idle: ['Everything is under control.'], tea: ['Pinkies up, darlings.', 'Earl Grey, darling. Fit for a queen.', 'Clementine, sweetie, this is a marvellous party.'] },
 };
 LINES.clementine = {
   chat: ['{name}, wanna play princesses?', '{name}! Look at my dress!', '{name}, I am the boss of this castle. Okay?'],
@@ -3786,7 +3878,7 @@ LINES.clementine = {
   here: ["I'm already here, silly!"],
   greet: ['Hi, {name}!', '{name}! Play with me!', 'Good {tod}, {name}!'],
   reply: ['Hi, {name}!', 'Hello, {name}! Look at my dress!'],
-  verb: { eat: ['Pancakes! Yum!', 'Can I have more syrup?'], dance: ['Twirl, twirl, twirl!', 'Look how big my dress goes!'], magic: ['Abracadabra! Spooky sparkles!', 'Nocturna, teach me another spell!'], look: ['Ooh. Fancy.'] },
+  verb: { eat: ['Pancakes! Yum!', 'Can I have more syrup?'], dance: ['Twirl, twirl, twirl!', 'Look how big my dress goes!'], magic: ['Abracadabra! Spooky sparkles!', 'Nocturna, teach me another spell!'], look: ['Ooh. Fancy.'], tea: ['More cake, please!', 'This is the best tea party ever!', 'Pinkies up! Like Mommy!'] },
 };
 const PAIRS = {
   'julia>clementine': ['Clementine, sweetie! Twirl for me!', 'Watch, Mommy! Twirl!'],
@@ -3858,13 +3950,33 @@ const DUNGEON_LINES = {
   bonesDoor: ["Oh, thank you! But I'll stay. I like my little room."],
   narrator: ['Down, down, down to the dungeon!', 'Shh... we are in the dungeon now.'],
 };
+// the tea party: the storyteller calls everyone and says goodbye, the host welcomes everyone, the host raises a toast
+const TEA_LINES = {
+  call: ['Tea party time! Everyone to the meadow!', 'Who wants tea? Come to the tea party in the meadow!'],
+  end: ['The tea party is over. Thank you for coming!', 'All done! Time to tidy up the tea party.'],
+  welcome: {
+    clementine: ['Welcome to my tea party! Everybody sit down!', 'Tea time! I will pour!'],
+    julia: ['Welcome, darlings. Tea is served.'],
+    isla: ['Welcome to the tea party, everyone!'],
+    nocturna: ['Welcome to a most splendid tea party. Mwa-ha-ha!'],
+  },
+  cheers: {
+    clementine: ['Cheers, everybody! Clink!', 'Cups up! Cheers!'],
+    julia: ['To the most fabulous castle in the world. Cheers!'],
+    isla: ['Cheers! Clink clink!'],
+    nocturna: ['To moonlight and midnight snacks. Cheers!'],
+    mochi: ['Mmm. Cheers.'],
+    stardust: ['Neigh! Cheers!'],
+    iris: ['Clinky clink! Cheers!'],
+  },
+};
 const NARRATION = [
   ['Good morning, Bramblemoon!', 'The sun is up. Good morning, castle!'],
   ["It's midday!", "The sun is high. It's midday!"],
   ['Evening is here.', 'The sun is going down. Good evening!'],
   ["It's midnight. Shh... time for sleep.", 'The moon is up. Goodnight, castle.'],
 ];
-const VERB_LABEL = { eat: 'Eating', sleep: 'Sleeping', nap: 'Napping', sit: 'Sitting', stir: 'Cooking', bake: 'Baking', brew: 'Brewing', magic: 'Doing magic', dance: 'Dancing', brush: 'Grooming', look: 'Looking', read: 'Reading', water: 'Watering', play: 'Playing', idle: 'Hanging out', stargaze: 'Stargazing', splash: 'Splashing', rainbow: 'Rainbows', bathe: 'Bathing', drink: 'Drinking', prance: 'Prancing', sparkle: 'Sparkling', sing: 'Singing', walk: 'Walking', wait: 'Waiting' };
+const VERB_LABEL = { eat: 'Eating', sleep: 'Sleeping', nap: 'Napping', sit: 'Sitting', stir: 'Cooking', bake: 'Baking', brew: 'Brewing', magic: 'Doing magic', dance: 'Dancing', brush: 'Grooming', look: 'Looking', read: 'Reading', water: 'Watering', play: 'Playing', idle: 'Hanging out', stargaze: 'Stargazing', splash: 'Splashing', rainbow: 'Rainbows', bathe: 'Bathing', drink: 'Drinking', prance: 'Prancing', sparkle: 'Sparkling', sing: 'Singing', tea: 'Having tea', walk: 'Walking', wait: 'Waiting' };
 const VERB_MAP = {
   h: { bathe: 'splash', drink: 'splash', prance: 'dance', sparkle: 'magic', rainbow: 'magic', water: 'look' },
   q: { stir: 'eat', bake: 'eat', brew: 'idle', dance: 'prance', brush: 'idle', read: 'look', water: 'look', play: 'prance', stargaze: 'look', splash: 'bathe', nap: 'sleep', sit: 'sleep', sparkle: 'magic', rainbow: 'magic' },
@@ -3944,7 +4056,7 @@ function chooseSpot(agent, room, verb) {
   let best = null, bs = -1e9;
   const sp = agent.def.species, v = resolveVerb(sp, verb);
   for (const s of SPOTS) {
-    if (s.room !== room || !s.sp.includes(sp)) continue;
+    if (s.room !== room || !s.sp.includes(sp) || s.tea) continue;
     if (s.occupant && s.occupant !== agent) continue;
     let sc = Math.random() * 0.6;
     if (v && (s.verbs.includes(v) || s.verbs.includes(verb))) sc += 3;
@@ -3989,6 +4101,8 @@ class Agent {
     this.ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffe39a, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
     this.ring.renderOrder = 4; scene.add(this.ring);
     this.headTop = new THREE.Object3D(); this.root.add(this.headTop); this.headTop.position.y = this.rig.height;
+    if (this.species !== 'q') addTeacup(this);
+    this.toastT = 0;
   }
   get room() { return this._room; }
   placeAt(spot, verb) {
@@ -3997,8 +4111,8 @@ class Agent {
     this.pos.copy(spot.pos); this.level = spot.level || 0; this.faceCur = this.faceTarget = spot.face;
     this.mode = 'act'; this.dest = null; this.setVerb(performedVerb(this, spot, verb));
   }
-  goTo(room, { verb = null, delay = 0 } = {}) {
-    const spot = chooseSpot(this, room, verb); if (!spot) return false;
+  goTo(room, { verb = null, delay = 0, spot: chosen = null } = {}) {
+    const spot = chosen || chooseSpot(this, room, verb); if (!spot) return false;
     this.destVerb = verb;
     if (this.spot && this.spot !== spot && this.spot.occupant === this) this.spot.occupant = null;
     if (this.spot === spot && this.mode === 'act') { if (!spot.temp) spot.occupant = this; this.setVerb(performedVerb(this, spot, verb)); this.dest = null; return 'same'; }
@@ -4088,7 +4202,7 @@ class Agent {
     if (this.depart > 0) { this.depart -= dt; if (this.depart <= 0 && this.pending) { const s = this.pending; this.pending = null; if (this.dest === s) this.startRoute(s); } }
     if (this.mode === 'walk' || this.mode === 'wait') this.stepPath(dt);
     else this.verbT += dt;
-    this.greetT = Math.max(0, this.greetT - dt);
+    this.greetT = Math.max(0, this.greetT - dt); this.toastT = Math.max(0, this.toastT - dt);
     if (this.greetT <= 0) this.faceOverride = null;
     this._room = roomAt(this.pos.x, this.pos.z, this.pos.y);
     // facing
@@ -4124,7 +4238,9 @@ class Agent {
   animHuman(dt, t) {
     const R = this.rig, P = this.pose, fairy = this.species === 'f';
     const T = { by: 0, brx: 0, brz: 0, hx: 0, hy: 0, hz: 0, aLx: 0, aLz: 0.12, aRx: 0, aRz: -0.12, lie: 0, sink: 0, fold: 0, spin: 0 };
-    const v = this.greetT > 0 ? 'greet' : this.mode === 'act' ? this.verb : this.mode;
+    const atTea = this.mode === 'act' && this.verb === 'tea';
+    const v = this.greetT > 0 && !atTea ? 'greet' : this.mode === 'act' ? this.verb : this.mode;
+    let sip = 0;
     const w = Math.sin(t * 1.7 + this.seed);
     switch (v) {
       case 'walk': { const p = this.walkPh; T.by = Math.abs(Math.sin(p)) * 0.05; T.aLx = Math.sin(p) * 0.55; T.aRx = -Math.sin(p) * 0.55; T.brz = Math.sin(p) * 0.035; if (fairy) { T.brx = 0.3; T.aLx = -0.4; T.aRx = -0.4; T.aLz = 0.6; T.aRz = -0.6; T.by = 0; } break; }
@@ -4143,6 +4259,14 @@ class Agent {
       case 'stargaze': T.brx = 0.12; T.hx = -0.4; T.aLx = T.aRx = -1.35; T.aLz = 0.2; T.aRz = -0.2; break;
       case 'splash': { const k = Math.sin(t * 6); T.aLx = T.aRx = -1.3 + k * 0.5; T.aLz = 0.3; T.aRz = -0.3; T.hy = Math.sin(t * 2) * 0.3; break; }
       case 'sing': T.aRx = -1.45; T.aRz = -0.3; T.aLz = 0.9 + Math.sin(t * 1.4) * 0.35; T.aLx = -0.5; T.brz = Math.sin(t * 1.2) * 0.06; T.hx = -0.12; T.hz = Math.sin(t * 1.2) * 0.08; break;
+      case 'tea': {   // sitting on a tuffet, a sip every few seconds; waves instead of standing up to greet, raises the cup for a toast
+        const c = (t * 0.3 + this.seed) % 1; sip = c < 0.24 ? Math.sin(c / 0.24 * Math.PI) : 0;
+        T.sink = this.spot && this.spot.pose === 'tuffet' && !fairy ? Math.min(R.sitSink ?? 0.27, 0.36) : 0;
+        T.aRx = -0.85 - sip * 1.45; T.aRz = -0.2; T.aLx = -0.6; T.aLz = 0.25; T.hx = -sip * 0.15; T.hy = sip ? 0 : Math.sin(t * 0.45 + this.seed) * 0.3;
+        if (this.greetT > 0) { T.aLx = -0.3; T.aLz = 2.2 + Math.sin(t * 10) * 0.3; }
+        if (this.toastT > 0) { sip = 0; T.aRx = -2.6; T.aRz = -0.35; T.hx = -0.2; T.by = 0.05; }
+        break;
+      }
       case 'rainbow': case 'sparkle': T.aLx = -2.4 + Math.sin(t * 4) * 0.3; T.aRx = -2.4 - Math.sin(t * 4) * 0.3; T.aLz = 0.5; T.aRz = -0.5; T.by = Math.sin(t * 2.4) * 0.12; break;
       case 'greet': {
         const k = 1.6 - this.greetT;
@@ -4165,12 +4289,14 @@ class Agent {
     if (R.wings) { const fl = v === 'walk' || v === 'greet' ? 18 : 7; R.wings.forEach((g) => { g.rotation.y = g.userData.sx * (0.35 + Math.sin(t * fl + this.seed) * 0.45); }); }
     if (R.cape) R.cape.scale.set(1 + (v === 'walk' ? 0.08 : 0) + (v === 'greet' ? 0.25 : 0), 1, 1 + (v === 'greet' ? 0.3 : 0));
     if (R.props.mic) R.props.mic.visible = v === 'sing';
+    if (R.cup) { R.cup.visible = v === 'tea'; R.cup.rotation.set(-P.aRx + sip * 0.7, 0, -P.aRz); }
     if (this.id === 'nocturna') { const glowK = v === 'magic' || v === 'brew' || v === 'greet' ? 1 : 0.55; R.props.orbGlow.scale.setScalar(0.4 + glowK * 0.35 + Math.sin(t * 3) * 0.05); }
   }
   animQuad(dt, t) {
     const R = this.rig, P = this.pose, uni = this.id === 'stardust';
     const T = { by: 0, brx: 0, brz: 0, hx: 0, hy: 0, hz: 0, fold: 0 };
-    const v = this.greetT > 0 ? 'greet' : this.mode === 'act' ? this.verb : this.mode;
+    const atTea = this.mode === 'act' && this.verb === 'tea';
+    const v = this.greetT > 0 && !atTea ? 'greet' : this.mode === 'act' ? this.verb : this.mode;
     let legSwing = 0; const p = this.walkPh;
     switch (v) {
       case 'walk': legSwing = uni ? 0.55 : 0.6; T.by = Math.abs(Math.sin(p)) * (uni ? 0.05 : 0.03); T.brz = uni ? 0 : Math.sin(p) * 0.06; T.hx = Math.sin(p * 2) * 0.04; break;
@@ -4179,6 +4305,12 @@ class Agent {
       case 'eat': T.hx = 0.55 + Math.sin(t * 7) * 0.07; T.by = 0; break;
       case 'drink': T.hx = 0.75 + Math.sin(t * 4) * 0.04; break;
       case 'sleep': T.fold = 1; T.hx = uni ? 0.35 : 0.25; T.hy = uni ? 0.5 : 0; break;
+      case 'tea': {   // on the floor cushion, dipping down to the cup in front now and then
+        const c = (t * 0.28 + this.seed) % 1, sip = c < 0.26 ? Math.sin(c / 0.26 * Math.PI) : 0;
+        T.fold = 0.7; T.hx = 0.05 + sip * (uni ? 0.75 : 0.5); T.hy = sip ? 0 : Math.sin(t * 0.5 + this.seed) * 0.35;
+        if (this.greetT > 0 || this.toastT > 0) { T.hx = -0.35; T.by = Math.abs(Math.sin(t * 8)) * 0.06; }
+        break;
+      }
       case 'bathe': T.fold = 0.9; T.by = -0.18 + Math.sin(t * 1.5) * 0.02; T.hx = -0.1; break;
       case 'magic': if (uni) { T.brx = -0.3 + Math.sin(t * 3) * 0.05; T.hx = -0.25; } else { T.fold = 0.7; T.hx = -0.15; T.by = Math.sin(t * 2) * 0.01; } break;
       case 'greet': { const k = 1.6 - this.greetT; if (uni) { T.brx = k < 1.2 ? -0.55 * Math.sin(Math.min(1, k / 1.2) * Math.PI) : 0; T.hx = -0.3; } else { T.by = Math.abs(Math.sin(k * 7)) * 0.22; } break; }
@@ -4230,6 +4362,11 @@ class Agent {
       case 'prance': FX.emit('rainbow', rp.clone().add(V3(0, 0.6, 0)), { scale: 0.8 }); setRainbow('meadow', 2); this.fxT = 0.1; break;
       case 'brush': FX.emit('sparkle', hp.clone().add(fwd.clone().multiplyScalar(0.6)).add(V3(0, -0.3, 0)), { color: pick([0xff9fd2, 0xbfe6ff, 0xffe39a]), scale: 0.6 }); this.fxT = 0.3; break;
       case 'stargaze': if (Math.random() < 0.1) FX.shootingStar(); this.fxT = 1.2; break;
+      case 'tea': {
+        const cp = this.rig.cup ? worldPos(this.rig.cup).add(V3(0, 0.12, 0)) : TEA.cups.reduce((m, c) => (c.distanceTo(rp) < m.distanceTo(rp) ? c : m), TEA.cups[0]).clone();
+        FX.emit('steam', cp, { scale: 0.35 }); if (Math.random() < 0.15) FX.emit('heart', hp.clone().add(V3(0, 0.2, 0)), { scale: 0.6 });
+        this.fxT = 0.7; break;
+      }
       case 'sing': FX.emit('note', at(rand(-0.3, 0.3), 2.1, rand(-0.3, 0.3))); this.fxT = 0.45; break;
       default: this.fxT = 1;
     }
@@ -4251,6 +4388,7 @@ const Chat = { busy: false, until: 0, safety: null };
 const nowS = () => performance.now() / 1000;
 function endChat(pause = 5) { Chat.busy = false; Chat.until = nowS() + pause; clearTimeout(Chat.safety); }
 function onArrive(a) {
+  if (a.spot && a.spot.tea) { if (!Chat.busy && (a.announceArrival || Math.random() < 0.35)) sayLine(a, pickLine(a.id, LINES[a.id].verb.tea), 1); a.announceArrival = false; return; }
   const now = nowS();
   const others = AGENTS.filter((o) => o !== a && o.room === a.room && o.mode === 'act');
   if (others.length && !Chat.busy && now > Chat.until) {
@@ -4282,6 +4420,87 @@ function dragonCheck(dt) {
   if (want) { Speech.queue = []; sayLine(m, pickLine('mochi', LINES.mochi.dragon), 3, { onEnd: () => { j.lookAtAgent(m); sayLine(j, pickLine('julia', LINES.julia.dragon), 2); } }); }
   else sayLine(m, pickLine('mochi', LINES.mochi.undragon), 2);
 }
+// ---------- the tea party ----------
+// A teacup for each friend with hands, found at the bottom of their right arm and shown only while they have tea
+function addTeacup(a) {
+  const arm = a.rig.armR; if (!arm) return;
+  a.root.updateMatrixWorld(true);
+  const inv = arm.matrixWorld.clone().invert(), box = new THREE.Box3(), bb = new THREE.Box3();
+  arm.traverse((o) => {
+    if (!o.isMesh || o.material === HIT_MAT || !visibleChain(o)) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    box.union(bb.copy(o.geometry.boundingBox).applyMatrix4(inv.clone().multiply(o.matrixWorld)));
+  });
+  if (box.isEmpty()) return;
+  const s = arm.getWorldScale(V3()).x, c = box.getCenter(V3());
+  const cup = new THREE.Group(); cup.rotation.order = 'ZYX';
+  cup.position.set(c.x, box.min.y + 0.03 / s, c.z + 0.05 / s); cup.scale.setScalar(1 / s);
+  const china = MAT.plain(0xfffaf4, { roughness: 0.3 }), pink = MAT.plain(0xff8fb8, { roughness: 0.4 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.042, 0.07, 14), china); body.position.y = 0.035;
+  const tea = new THREE.Mesh(new THREE.CircleGeometry(0.054, 14), MAT.plain(0xb8682e, { roughness: 0.2 })); tea.rotation.x = -Math.PI / 2; tea.position.y = 0.066;
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.006, 4, 18), pink); band.rotation.x = Math.PI / 2; band.position.y = 0.055;
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.007, 4, 10), china); handle.position.set(0, 0.04, -0.062); handle.rotation.y = Math.PI / 2;
+  cup.add(body, tea, band, handle); cup.visible = false;
+  arm.add(cup); a.rig.cup = cup;
+}
+const Tea = {
+  active: false, opened: false, t: 0, idle: 0,
+  toggle() { if (this.active) this.stop(); else this.start(); },
+  start() {
+    if (!Game.started) return;
+    this.active = true; this.opened = false; this.t = 0; this.idle = 0;
+    if (View.down) View.go(false);
+    Cam.follow = null; Cam.goal.set(TEA.c.x + 0.8, 0.5, TEA.c.z - 1.2); Cam.viewGoal = Math.min(Cam.viewGoal, 19); Cam.clampGoal();
+    FX.burst('sparkle', TEA.c.clone().add(V3(0, 1.1, 0)), 40, { color: 0xffc6dc, jitter: 0.6 }); FX.burst('heart', TEA.c.clone().add(V3(0, 1.4, 0)), 6, { jitter: 0.5 });
+    AudioSys.chime(0);
+    Speech.narrate(pick(TEA_LINES.call), 3);
+    // like an order from Sam, the party holds until the next change of time (or the one after, if this one is close)
+    const hold = Day.secondsLeftInSlot() < 40 ? 2 : 1;
+    AGENTS.forEach((a, i) => { const s = TEA.seats[a.id]; if (!s) return; a.manualHold = hold; a.goTo('meadow', { verb: 'tea', spot: s, delay: 0.8 + i * 0.4 }); });
+    UI.setTeaBtn();
+  },
+  stop() {   // everyone goes back to what the time of day says; the table clears once they've left it
+    Speech.narrate(pick(TEA_LINES.end), 3);
+    applySchedule(Day.slot, { force: true });
+  },
+  finish() {
+    this.active = false; UI.setTeaBtn();
+    FX.burst('sparkle', TEA.c.clone().add(V3(0, 1.0, 0)), 30, { color: 0xffc6dc, jitter: 0.6 }); AudioSys.poof();
+  },
+  update(dt, t) {
+    // lay or clear the table
+    const k = TEA.k = damp(TEA.k, this.active ? 1 : 0, 5, dt), g = TEA.set;
+    g.visible = k > 0.02; g.scale.setScalar(Math.max(0.01, k < 0.999 ? k * (1 + Math.sin(k * Math.PI) * 0.25) : 1));
+    for (const L of TEA.lights) { const a = L.a + t * 0.25; Glow.move(L.gl, TEA.c.x + Math.cos(a) * 1.25, 1.9 + Math.sin(t * 1.3 + L.a * 3) * 0.12, TEA.c.z + Math.sin(a) * 1.25); Glow.set(L.gl, 0.45 + Math.sin(t * 3 + L.a) * 0.06, k * (0.35 + Day.night * 0.5)); }
+    if (k > 0.5 && Math.random() < dt * 2.5) FX.emit('steam', TEA.spout, { scale: 0.4 });
+    if (!this.active) return;
+    this.t += dt;
+    const coming = AGENTS.filter((a) => (a.spot && a.spot.tea) || (a.dest && a.dest.tea));
+    if (!coming.length) { this.idle += dt; if (this.idle > 1.5) this.finish(); return; }
+    this.idle = 0;
+    const seated = coming.filter((a) => a.mode === 'act' && a.spot && a.spot.tea);
+    if (!this.opened && seated.length >= 2 && (seated.length === coming.length || this.t > 40) && !Chat.busy && !Speech.cur) this.open(seated);
+  },
+  // the host welcomes everyone and pours, a guest says something, then the host raises a toast and the cups clink
+  open(seated) {
+    this.opened = true; Chat.busy = true; clearTimeout(Chat.safety); Chat.safety = setTimeout(() => endChat(2), 30000);
+    const host = seated.find((a) => a.id === 'clementine') || seated.find((a) => TEA_LINES.welcome[a.id]) || seated[0];
+    const guest = pick(seated.filter((a) => a !== host));
+    const cheers = () => {
+      for (const a of seated) a.toastT = 2.2;
+      sayLine(host, pickLine(host.id, TEA_LINES.cheers[host.id]), 2, { onEnd: () => endChat(8) });
+      setTimeout(() => { AudioSys.clink(seated.length); FX.burst('sparkle', TEA.c.clone().add(V3(0, 1.4, 0)), 30, { color: 0xffe39a, jitter: 0.8 }); FX.burst('heart', TEA.c.clone().add(V3(0, 1.6, 0)), 8, { jitter: 0.8 }); }, 900);
+    };
+    host.doGreet();
+    sayLine(host, pickLine(host.id, TEA_LINES.welcome[host.id] || TEA_LINES.cheers[host.id]), 2, {
+      onEnd: () => {
+        AudioSys.pour(); FX.burst('steam', TEA.spout, 6, { scale: 0.5 });
+        guest.lookAtAgent(host); guest.doGreet();
+        if (sayLine(guest, pickLine(guest.id, LINES[guest.id].verb.tea), 2, { onEnd: cheers }) === false) cheers();
+      },
+    });
+  },
+};
 function ambientChatter(dt) {
   if (!Game.started) return;
   Ambient.t -= dt; if (Ambient.t > 0) return;
@@ -4712,6 +4931,7 @@ const ICON = {
   horseshoe: svg('<path d="M7.5 20H5.2c-1.6-3.2-2-6.7-1-9.8a8.2 8.2 0 0 1 15.6 0c1 3.1.6 6.6-1 9.8h-2.3c1.4-3 1.8-5.8 1-8.2a5.6 5.6 0 0 0-10.6 0c-.8 2.4-.4 5.2 1 8.2z"/>'),
   flower: svg('<circle cx="12" cy="9" r="2.2"/><path d="M12 11.2V21M12 16c-2 0-3.5-1-4-2.8M12 18c2 0 3.5-1 4-2.8"/><path d="M12 6.8c0-2.2 3.5-2.2 3.5 0 2.2 0 2.2 3.5 0 3.5M12 6.8c0-2.2-3.5-2.2-3.5 0-2.2 0-2.2 3.5 0 3.5"/>'),
   ghost: svg('<path d="M5.5 20.5V11a6.5 6.5 0 0 1 13 0v9.5l-2.2-1.6-2.1 1.6-2.2-1.6-2.2 1.6-2.1-1.6z"/><circle cx="9.6" cy="11" r="1.1" fill="currentColor"/><circle cx="14.4" cy="11" r="1.1" fill="currentColor"/>'),
+  teapot: svg('<path d="M6 10.5h10v3.5a5 5 0 0 1-10 0z"/><path d="M16 11.5c2.4-.3 3.6 1 3.2 2.6-.4 1.4-1.8 2-3.6 1.6M6 12 3.5 9.5M9 10.5c0-1.4 1.3-2.5 2.9-2.5s3.1 1.1 3.1 2.5M12 6.5v1.5M5 21h12"/>'),
   feet: svg('<path d="M8 13c-1.6 0-2.6-1.8-2.6-4S6.4 5 8 5s2.6 1.8 2.6 4-1 4-2.6 4zM16 19c-1.6 0-2.6-1.8-2.6-4s1-4 2.6-4 2.6 1.8 2.6 4-1 4-2.6 4z"/>'),
 };
 const SLOT_NAMES = ['Morning', 'Midday', 'Evening', 'Midnight'], SLOT_ICONS = ['sunrise', 'sun', 'sunset', 'moon'];
@@ -4797,6 +5017,8 @@ const UI = {
     $('homeBtn').onclick = () => { if (View.down) View.go(false); else Cam.home(); };
     $('dunBtn').onclick = () => View.go(!View.down);
     this.setDungeonBtn();
+    $('teaBtn').onclick = () => Tea.toggle();
+    this.setTeaBtn();
     $('gateBtn').onclick = () => Game.start();
     // ribbon scrubbing
     const rib = $('ribbon');
@@ -4822,6 +5044,12 @@ const UI = {
     const b = document.getElementById('dunBtn'), d = View.down;
     b.innerHTML = `${ICON[d ? 'castle' : 'ghost']}<span>${d ? 'Castle' : 'Dungeon'}</span>`;
     b.setAttribute('aria-label', d ? 'Go back up to the castle' : 'Go down to the dungeon');
+  },
+  setTeaBtn() {
+    const b = document.getElementById('teaBtn'), on = Tea.active;
+    b.innerHTML = `${ICON.teapot}<span>${on ? 'Tea is over' : 'Tea party'}</span>`;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? 'Finish the tea party' : 'Have a tea party in the meadow');
   },
   setMuted(m) { AudioSys.setMuted(m); Speech.setMuted(m); const b = document.getElementById('soundBtn'); b.innerHTML = ICON[m ? 'soundOff' : 'soundOn']; b.setAttribute('aria-label', m ? 'Turn sound on' : 'Turn sound off'); },
   select(a) {
@@ -5023,6 +5251,7 @@ function initInput() {
     else if (['arrowup', 'w'].includes(k)) Cam.pan(0, 90); else if (['arrowdown', 's'].includes(k)) Cam.pan(0, -90);
     else if (k === 'h' || k === '?') { const h = document.getElementById('help'); h.hidden = !h.hidden; }
     else if (k === 'g') View.go(!View.down);
+    else if (k === 't') Tea.toggle();
   });
 }
 
@@ -5074,6 +5303,7 @@ function step(dt) {
   for (const a of AGENTS) a.update(dt, T);
   ambientChatter(dt);
   dragonCheck(dt);
+  Tea.update(dt, T);
   for (const f of TICKS) f(T, dt);
   flicker(T, dt, n);
   MAT.water.uniforms.uTime.value = T;
@@ -5126,7 +5356,7 @@ function start(data = {}) {
     window.addEventListener('resize', onResize);
     Speech.init();
     try { window.claude?.hot?.snapshot?.(() => ({ az: Cam.azT })); } catch (e) { /* optional */ }
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA };
     requestAnimationFrame((t) => { last = t; frame(t); });
   } catch (err) {
     console.error(err);
