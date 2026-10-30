@@ -94,8 +94,8 @@ On screen, the closed tower is probably the left-hand one behind Tindra's bedroo
 
 ## Suggested order
 1. Group picking (done in version 15).
-2. Kindness Jar plus the first two Moments (cupcake sharing at tea, Boo is lonely), with Boo unlocking as a friend. That's small, and it shows whether the idea works with Clementine.
-3. The north-west tower, once you've told me which one and what goes in it.
+2. Kindness Jar plus the first two Moments (done in version 16: cupcake sharing at tea, and taking turns on the throne). Next Moment: Boo is lonely, with Boo unlocking as a friend.
+3. The north-east tower (done in version 16: Clementine's Secret Tower).
 4. Grand hall, staircase and ballroom, with dancing partners.
 5. Ball outfits, then the wardrobe.
 6. Meshy assets dropped in as they arrive.
