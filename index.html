@@ -338,7 +338,7 @@ button { font-family: inherit; }
   <button class="iconbtn" id="zoomIn" type="button" aria-label="Zoom in"></button>
   <button class="iconbtn" id="zoomOut" type="button" aria-label="Zoom out"></button>
   <button class="iconbtn" id="homeBtn" type="button" aria-label="Show the whole castle" style="grid-column: span 2; width: auto;"></button>
-  <button class="iconbtn" id="outBtn" type="button" aria-pressed="false" aria-label="Show the castle from outside, with its roofs on"></button>
+  <button class="iconbtn" id="outBtn" type="button" aria-pressed="false" aria-label="Put the fairytale castle top on"></button>
   <button class="iconbtn" id="nestBtn" type="button" aria-label="Go up to the Secret Tower"></button>
   <button class="iconbtn" id="dunBtn" type="button" aria-label="Go down to the dungeon"></button>
   <button class="iconbtn" id="teaBtn" type="button" aria-label="Have a tea party in the meadow" aria-pressed="false"></button>
@@ -367,7 +367,7 @@ button { font-family: inherit; }
     <dt>Be kind</dt><dd>Sometimes the friends need help deciding what to do. Pick a card, and kind choices put a heart in the Kindness Jar</dd>
     <dt>Have a tea party</dt><dd>Click Tea party (or press T), choose who Clementine invites, and they come to the table in the meadow. Click it again to finish</dd>
     <dt>Dress up</dt><dd>Click the wardrobe in the Secret Tower and Clementine picks a dress</dd>
-    <dt>Roofs on</dt><dd>Shows the castle from outside with all its roofs (or press O). Look inside takes them off again</dd>
+    <dt>Castle top</dt><dd>Puts the fairytale castle on, seen from far away (or press O). Look inside, or zooming in, lifts it off to show the rooms</dd>
     <dt>Follow a friend</dt><dd>Double-click them</dd>
     <dt>Explore</dt><dd>Click the drawbridge, fountain, torches, oven, chest, cauldron, music box, armour and ducks. Down in the dungeon, click Boo the ghost, Mr. Bones, the cell door, the mushrooms, the spider and the mouse</dd>
     <dt>Stay in one time</dt><dd>Click Time moves to stop the clock. Friends keep playing; click again to let the day run</dd>
@@ -3058,12 +3058,12 @@ function buildBeyond() {
   });
 }
 
-// ---------- the outside view (version 18): roofs over the rooms, shown when the walls stay up ----------
-// View.outside keeps every wall and tower standing and drops these roofs on, so the castle looks like it does from the
-// road. The normal view takes them off again, dollhouse style.
+// ---------- the outside view (version 18; the showpiece castle in version 19) ----------
+// View.outside keeps every wall and tower standing and puts the showpiece castle on, seen zoomed out. The normal view
+// lifts it off again, dollhouse style.
 const ROOFS = { group: null, k: 0 };
-function gableGeo(x0, z0, x1, z1, y, alongX, o = 0.4) {
-  const w = alongX ? z1 - z0 : x1 - x0, len = alongX ? x1 - x0 : z1 - z0, h = w * 0.38;
+function gableGeo(x0, z0, x1, z1, y, alongX, o = 0.4, pitch = 0.38) {
+  const w = alongX ? z1 - z0 : x1 - x0, len = alongX ? x1 - x0 : z1 - z0, h = w * pitch;
   const L = len / 2 + o, W = w / 2 + o, slope = Math.hypot(W, h);
   // slopes first (uv in world units / 2, like the walls), then the two gable ends
   const P = [], U = [], I = [];
@@ -3078,19 +3078,78 @@ function gableGeo(x0, z0, x1, z1, y, alongX, o = 0.4) {
   return [g, ends];
 }
 function buildRoofs() {
+  // The showpiece castle (version 19): a fairytale palace seen from afar, standing on the castle's footprint but not
+  // tied to the rooms below. Ramparts with big round towers and a grand gatehouse, a terrace, the palace body with
+  // its wings, and a tall keep, with turrets and spires at every level. It's on in the outside view (zoomed out) and
+  // lifts off to show the rooms; zooming in lifts it off too.
   const grp = new THREE.Group(); grp.visible = false; grp.userData.keep = true; world.add(grp); ROOFS.group = grp;
-  const b = new Batch(), red = std({ map: TEX.shingleRed, roughness: 0.7 }), blue = std({ map: TEX.shingleBlue, roughness: 0.7 }), gable = MAT.stone.clone(); gable.side = THREE.DoubleSide;
-  const H = CUR.H + 0.45;
-  for (const [x0, z0, x1, z1, y, alongX, mat] of [
-    [-8, -11.5, 8, -2.5, H, true, red],          // Throne Room
-    [8, -11.5, 17, -2.5, H, false, red],         // Kitchen
-    [-17, -2.5, 17, 0.5, H - 0.6, true, blue],   // Long Gallery, a little lower so the big roofs overlap it
-    [-17, 0.5, -7, 11.5, H, false, blue],        // Tindra's Bedroom
-    [7, 0.5, 17, 11.5, H, false, red],           // Unicorn Stable
-    [-7, 0.5, -5, 11.5, H - 0.9, false, blue],   // west cloister
-    [5, 0.5, 7, 11.5, H - 0.9, false, blue],     // east cloister
-  ]) { const [g, e] = gableGeo(x0, z0, x1, z1, y, alongX); b.add(g, mat); b.add(e, gable); }
+  const b = new Batch();
+  const rampart = std({ map: TEX.stone, color: 0xfff6f8, roughness: 0.85 }), wall = std({ color: 0xfbf1f3, roughness: 0.7 }), trim = std({ color: 0xffffff, roughness: 0.55 });
+  const blue = std({ map: TEX.shingleBlue, roughness: 0.5, emissive: 0x3a5cc0, emissiveIntensity: 0.32 }), pink = std({ map: TEX.shinglePink || TEX.shingleRed, roughness: 0.5, emissive: 0xc04a8a, emissiveIntensity: 0.18 });
+  const gable = wall.clone(); gable.side = THREE.DoubleSide;
+  const gold = MAT.gold, win = MAT.window, dark = MAT.plain(0x2a1d3a, { roughness: 1 });
+  const winGeo = new THREE.ShapeGeometry(archWindowShape(0.5, 1.0), 6), flags = [];
+  const addWin = (x, y, z, ry, s = 1) => { b.push(x, y, z, ry, s); b.add(winGeo, win); b.add(boxGeo(0.66, 0.09, 0.14), trim, 0, -0.05, 0.05); b.pop(); };
+  const finial = (x, y, z, s = 1) => { b.add(G.sph, gold, x, y + 0.14 * s, z, 0, 0, 0, 0.15 * s, 0.15 * s, 0.15 * s); b.add(G.cone, gold, x, y + 0.55 * s, z, 0, 0, 0, 0.06 * s, 0.6 * s, 0.06 * s); };
+  const facing = (x, z) => Math.atan2(x, z);
+  // a round tower: body, a corbelled lip, a tall pointed cone, a finial, and windows up its outward side
+  const turret = (x, z, r, y0, y1, coneH, roof, flag = null) => {
+    b.add(cylGeo(r, r, y1 - y0, 18), wall, x, (y0 + y1) / 2, z);
+    b.add(cylGeo(r + 0.2, r, 0.4, 18), trim, x, y1 - 0.1, z);
+    b.add(roofGeo(r + 0.35, coneH, Math.max(5, Math.round(r * 7))), roof, x, y1 + coneH / 2 + 0.1, z);
+    finial(x, y1 + coneH + 0.1, z, 0.7 + r * 0.45);
+    const out = facing(x, z), rows = Math.floor((y1 - y0) / 2.6);
+    for (let i = 0; i < rows; i++) for (const a of [out, out + 0.9, out - 0.9]) addWin(x + Math.sin(a) * (r + 0.01), y1 - 1.9 - i * 2.6, z + Math.cos(a) * (r + 0.01), a, Math.min(1.1, 0.5 + r * 0.5));
+    if (flag) flags.push([x, y1 + coneH + 0.7, z, flag]);
+  };
+  // a rectangular block with windows in rows on all four sides, a white band at the top, and either battlements or a steep roof
+  const block = (x0, z0, x1, z1, y0, y1, { mat = wall, rows = 1, roof = null, pitch = 0.6, crenel = false } = {}) => {
+    const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    b.add(boxGeo(w, y1 - y0, d), mat, cx, (y0 + y1) / 2, cz);
+    b.add(boxGeo(w + 0.4, 0.3, d + 0.4), trim, cx, y1, cz);
+    for (let row = 0; row < rows; row++) {
+      const y = y1 - 2.2 - row * ((y1 - y0 - 1.2) / Math.max(1, rows));
+      const nx = Math.max(1, Math.round(w / 2.2)), nz = Math.max(1, Math.round(d / 2.2));
+      for (let i = 0; i < nx; i++) { const x = x0 + (i + 0.5) * w / nx; addWin(x, y, z1 + 0.01, 0); addWin(x, y, z0 - 0.01, Math.PI); }
+      for (let i = 0; i < nz; i++) { const z = z0 + (i + 0.5) * d / nz; addWin(x1 + 0.01, y, z, Math.PI / 2); addWin(x0 - 0.01, y, z, -Math.PI / 2); }
+    }
+    if (crenel) {
+      const merlons = (ax, az, bx, bz) => { const len = Math.hypot(bx - ax, bz - az), n = Math.round(len / 1.1); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; b.add(boxGeo(0.6, 0.6, 0.6), trim, ax + (bx - ax) * t, y1 + 0.45, az + (bz - az) * t); } };
+      merlons(x0, z0, x1, z0); merlons(x0, z1, x1, z1); merlons(x0, z0, x0, z1); merlons(x1, z0, x1, z1);
+    }
+    if (roof) { const [g, e] = gableGeo(x0, z0, x1, z1, y1 + 0.15, w >= d, 0.4, pitch); b.add(g, roof); b.add(e, gable); }
+  };
+  // 1. the ramparts: thick walls round the whole castle, with battlements
+  const RH = 6.4, T = 1.5;
+  for (const [x0, z0, x1, z1] of [[-17.6, -12.2, 17.6, -10.8], [-17.6, 10.8, -4.2, 12.2], [4.2, 10.8, 17.6, 12.2], [-17.6, -12.2, -16.1, 12.2], [16.1, -12.2, 17.6, 12.2]]) block(x0, z0, x1, z1, 0, RH, { mat: rampart, rows: 0, crenel: true });
+  // big round towers at the corners and half way along the sides
+  for (const [x, z, roof, f] of [[17.8, -12.3, pink, 0x9a4ae0], [17.8, 12.3, blue, 0x4d6fe0], [-17.8, 12.3, blue, 0xf3c653], [-17.8, -12.3, blue, 0xe2557a]]) turret(x, z, 2.4, 0, 10.5, 6.5, roof, f);
+  for (const [x, z] of [[17.4, 0], [-17.4, 0], [0, -11.9], [-9, -11.9], [9, -11.9]]) turret(x, z, 1.5, 0, 8.4, 4.4, x === 0 ? pink : blue);
+  // the gatehouse over the drawbridge: a tall arch between two towers
+  block(-3.6, 10.6, 3.6, 14.0, 0, 9.0, { mat: rampart, rows: 1, crenel: true });
+  b.add(new THREE.ShapeGeometry(archWindowShape(3.6, 4.6), 12), dark, 0, 0, 14.02);
+  b.add(archFrameGeo(3.6, 4.6, 0.4, 0.2), trim, 0, 0, 13.95);
+  for (const sx of [-1, 1]) turret(sx * 4.1, 12.6, 2.0, 0, 12.5, 6.5, blue, 0xe2557a);
+  // 2. the terrace: a broad white storey inside the ramparts
+  block(-14.5, -9.5, 14.5, 9.0, 0, 8.6, { rows: 1, crenel: true });
+  for (const [x, z] of [[-14.5, -9.5], [14.5, -9.5], [-14.5, 9.0], [14.5, 9.0]]) turret(x, z, 1.35, 8.0, 13.6, 4.6, (x > 0) === (z > 0) ? pink : blue);
+  // 3. the palace: a great hall with a steep blue roof, two wings, and a grand front with a rose window
+  block(-9.5, -6.5, 9.5, 4.0, 8.6, 14.2, { rows: 2, roof: blue, pitch: 0.5 });
+  block(-13.5, -5.0, -9.5, 2.5, 8.6, 12.4, { rows: 1, roof: pink, pitch: 0.8 });
+  block(9.5, -5.0, 13.5, 2.5, 8.6, 12.4, { rows: 1, roof: pink, pitch: 0.8 });
+  block(-3.4, 4.0, 3.4, 7.0, 8.6, 15.4, { rows: 1, roof: blue, pitch: 1.1 });   // the front, facing the gate
+  b.add(new THREE.CircleGeometry(1.1, 24), win, 0, 13.0, 7.03); b.add(new THREE.TorusGeometry(1.12, 0.14, 8, 28), trim, 0, 13.0, 7.05);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; b.add(boxGeo(0.06, 1.0, 0.04), trim, Math.cos(a) * 0.55, 13.0 + Math.sin(a) * 0.55, 7.06, 0, 0, a + Math.PI / 2); }
+  b.add(boxGeo(4.6, 0.2, 1.2), trim, 0, 10.4, 7.5); for (let i = 0; i < 11; i++) b.add(cylGeo(0.05, 0.05, 0.6, 6), trim, -2.1 + i * 0.42, 10.8, 8.0);   // a balcony
+  for (const sx of [-1, 1]) turret(sx * 4.6, 6.0, 1.25, 8.6, 17.4, 5.2, blue, sx < 0 ? 0xffd35c : 0x9a4ae0);
+  for (const [x, z, c] of [[-9.5, -6.5, pink], [9.5, -6.5, pink], [-9.5, 4.0, blue], [9.5, 4.0, blue], [-13.5, -5.0, blue], [13.5, -5.0, blue], [-13.5, 2.5, pink], [13.5, 2.5, pink]]) turret(x, z, 0.85, 12.0, 17.0 + (Math.abs(x) < 10 ? 1.2 : 0), 3.6, c);
+  // 4. the keep: a tall square tower out of the great hall, a round drum, and the highest spire
+  block(-2.8, -4.6, 2.8, 0.6, 14.2, 22.5, { rows: 2 });
+  turret(0, -2.0, 2.2, 22.5, 25.6, 9.0, blue, 0xffd35c);
+  for (const [dx, dz] of [[-2.8, -4.6], [2.8, -4.6], [-2.8, 0.6], [2.8, 0.6]]) turret(dx, dz, 0.75, 17.0, 24.6, 3.8, dz > 0 ? pink : blue);
+  for (const [x, z] of [[-5.6, -5.4], [5.6, -5.4], [-6.4, 2.6], [6.4, 2.6]]) turret(x, z, 0.55, 14.2, 21.0, 3.6, pink);   // slender spires round the keep
   b.build(grp, { cast: true, receive: true });
+  for (const [x, y, z, c] of flags) addFlag(grp, x, y, z, c, 1.5);
 }
 
 // ---------- outdoors: trees, flowers, ducks, clouds ----------
@@ -5540,6 +5599,7 @@ const Cam = {
     this.follow = null; this.goal.y *= 0.9; this.clampGoal();
   },
   zoomAt(factor, sx, sy) {
+    if (View.outside && factor < 1) { UI.setOutside(false); return; }   // zooming in on the showpiece lifts it off
     const nv = clamp(this.viewGoal * factor, 8, 64); const ratio = 1 - nv / this.viewGoal;
     const aspect = innerWidth / innerHeight, nx = sx / innerWidth * 2 - 1, ny = -(sy / innerHeight * 2 - 1);
     if (sx != null && !this.follow) this.goal.addScaledVector(this.right(), nx * this.viewGoal * aspect / 2 * ratio).addScaledVector(this.fwd(), ny * this.viewGoal / 2 / Math.sin(this.elev) * ratio);
@@ -5554,7 +5614,7 @@ const Cam = {
     if (View.place === 'dungeon') { this.goal.x = clamp(this.goal.x, DG.x - 9, DG.x + 9); this.goal.z = clamp(this.goal.z, -7, 8); }
     else if (View.place === 'nest') { this.goal.x = clamp(this.goal.x, NT.x - 6, NT.x + 6); this.goal.z = clamp(this.goal.z, -6, 6); }
     else { this.goal.x = clamp(this.goal.x, -34, 34); this.goal.z = clamp(this.goal.z, -26, 44); }
-    this.goal.y = clamp(this.goal.y, 0, 4);
+    this.goal.y = clamp(this.goal.y, 0, View.outside ? 7 : 4);
   },
   update(dt) {
     if (this.follow) {
@@ -5578,7 +5638,7 @@ const Cam = {
 // Only that floor is drawn; switching goes behind a dark curtain, like The Sims going up or down a floor.
 const FLOOR_Y = { dungeon: -1, castle: 0, nest: 1 };
 const View = {
-  place: 'castle', busy: false, visited: {}, outside: false,
+  place: 'castle', busy: false, visited: {}, outside: true,
   get down() { return this.place === 'dungeon'; },
   go(place, focus = null) {
     if (typeof place === 'boolean') place = place ? 'dungeon' : 'castle';
@@ -5723,7 +5783,7 @@ function towerFocus() {
 function updateWalls(dt) {
   const d = V3(Math.sin(Cam.azT), 0, Math.cos(Cam.azT)), out = View.outside;
   // the outside view: roofs drop on and every wall stays standing
-  ROOFS.k = damp(ROOFS.k, out ? 1 : 0, 6, dt); ROOFS.group.visible = ROOFS.k > 0.02; ROOFS.group.position.y = (1 - ROOFS.k) * 6;
+  ROOFS.k = damp(ROOFS.k, out ? 1 : 0, out ? 5 : 2.6, dt); ROOFS.group.visible = ROOFS.k > 0.02; ROOFS.group.position.y = (1 - ROOFS.k) * 18;
   for (const k in SIDES) {
     const s = SIDES[k]; s.target = s.n.dot(d) > 0.1 && !out ? CUR.low / CUR.H : 1; s.k = damp(s.k, s.target, 4, dt); s.group.scale.y = s.k; s.texK.value = s.k;
     s.deco.scale.y = s.k; s.deco.visible = s.k > 0.6;
@@ -5731,7 +5791,7 @@ function updateWalls(dt) {
   for (const f of FADERS) {
     const low = !out && (f.kind === 'corner' ? f.dir.dot(d) > 0.9 : f.dir.dot(d) > 0.1);
     f.cur = damp(f.cur, low ? 0.18 : 1, 4, dt); f.root.scale.y = f.cur; f.texK.value = f.cur;
-    if (f.roofMats) { const vis = f.cur > 0.6; f.root.traverse((o) => { if ((o.isMesh || o.isSprite) && f.roofMats.includes(o.material)) o.visible = vis; }); }
+    if (f.roofMats) { const vis = f.cur > 0.6 && ROOFS.k < 0.5; f.root.traverse((o) => { if ((o.isMesh || o.isSprite) && f.roofMats.includes(o.material)) o.visible = vis; }); }
   }
   if (BRIDGE.gateFader) for (const tp of BRIDGE.tops) tp.y = 3.9 * BRIDGE.gateFader.cur;
   const focus = !out && towerFocus(), nearest = !out && V3(-1, 0, -1).normalize().dot(d) > 0.9;
@@ -5742,7 +5802,7 @@ function updateWalls(dt) {
     p.cur = damp(p.cur, tgt, 4, dt); fadeMats([p.mat, ...p.extra], p.cur);
   }
   const rt = focus ? 0.08 : nearest ? 0.35 : 1;
-  WT.roof.cur = damp(WT.roof.cur, rt, 4, dt); fadeMats(WT.roof.mats, WT.roof.cur);
+  WT.roof.cur = damp(WT.roof.cur, rt, 4, dt); fadeMats(WT.roof.mats, WT.roof.cur); WT.roof.group.visible = ROOFS.k < 0.5;
   for (const w of DUNGEON.walls) {   // the dungeon's walls nearest the camera sink the same way
     w.k = damp(w.k, w.n.dot(d) > 0.1 ? 0.2 : 1, 4, dt); w.group.scale.y = w.k; w.texK.value = w.k;
     for (const o of w.deco) o.visible = w.k > 0.6;
@@ -5801,7 +5861,7 @@ const TODO = [
   'Have a tea party in the meadow',
   'Leave someone out of the tea party, then help Clementine make it right',
   "Pick a dress at Clementine's wardrobe in her Secret Tower",
-  'Put the roofs on and look at the castle from outside',
+  'Put the fairytale castle top on, then lift it off again',
   'Find the signpost where the road splits in the woods',
   'At a tea party, help Mochi and Stardust with the last cupcake',
   'Send Clementine to the Throne Room while Tindra sits on the throne',
@@ -5964,8 +6024,10 @@ const UI = {
     this.setOutside(View.outside);
   },
   setOutside(on) {
+    const was = View.outside;
     View.outside = on && View.place === 'castle'; const b = document.getElementById('outBtn');
-    b.innerHTML = `${ICON[View.outside ? 'eye' : 'roof']}<span>${View.outside ? 'Look inside' : 'Roofs on'}</span>`;
+    if (was !== View.outside && Game.started) { Cam.goal.y = View.outside ? 7 : 0; if (View.outside) { Cam.goal.x = -0.2; Cam.goal.z = 1; Cam.viewGoal = Math.max(Cam.viewGoal, 58); } else Cam.viewGoal = Math.min(Cam.viewGoal, Cam.defaultView()); }
+    b.innerHTML = `${ICON[View.outside ? 'eye' : 'roof']}<span>${View.outside ? 'Look inside' : 'Castle top'}</span>`;
     b.setAttribute('aria-pressed', View.outside ? 'true' : 'false');
   },
   setTeaBtn() {
@@ -6213,6 +6275,7 @@ const Game = {
     AudioSys.init(); Speech.init();
     const st = document.getElementById('start'); st.classList.add('gone'); setTimeout(() => { st.hidden = true; }, 1000);
     Day.t = 0.0; // crossing into morning fires the morning schedule, narration and drawbridge
+    setTimeout(() => { UI.setOutside(false); AudioSys.chime(0); }, 1400);   // the castle top lifts off to show the rooms inside
   },
 };
 function onSlotChange(slot, { scrub = false } = {}) {
@@ -6301,7 +6364,7 @@ function start(data = {}) {
     const portraits = renderPortraits();
     UI.build(portraits); paintPortraitTextures(portraits); Portrait.init(); Kind.load();
     initInput();
-    Cam.home(); Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal);
+    Cam.home(); if (View.outside) { Cam.goal.y = 7; Cam.viewGoal = Math.max(Cam.viewGoal, 58); } Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal);
     if (data && typeof data.az === 'number') { Cam.az = Cam.azT = data.az; }
     Post.init();
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
