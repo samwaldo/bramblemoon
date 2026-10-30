@@ -31,5 +31,8 @@
  },
  "shinglePink": {
   "repeat": 1.0
+ },
+ "road": {
+  "repeat": 1.0
  }
 }

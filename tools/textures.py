@@ -20,6 +20,7 @@ PICKS = {
     'shingleRed': ('Free RoofTextures/RoofTexture (98)/RoofTexture (98)_BaseColor.png', 'Free RoofTextures/RoofTexture (98)/RoofTexture (98)_Normal.png', 1.0, None),
     'shingleViolet': ('Roof Textures/11.png', None, 1.0, None),
     'shinglePink': ('Roof Textures/24.png', None, 1.0, None),
+    'road': ('Freebies/Sand-Dust Worn Step.png', None, 1.0, None),
 }
 SIZE = 1024
 
