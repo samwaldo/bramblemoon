@@ -852,6 +852,40 @@ const Models = {
   clone(n) { return cloneSkinned(this.gltf[n].scene); },
 };
 
+// ---------- texture pack (version 17): Sam's painted textures replace the code-painted ones they're named after ----------
+// tools/textures.py writes assets/textures/<key>.webp (+ <key>_n.webp normal maps) and index.json. Each image is
+// swapped into the existing TEX.<key> before the world is built, so every material using it changes at once; a key the
+// game doesn't paint (shinglePink) becomes a new texture. Without the files the painted ones stay.
+const TexPack = {
+  index: null, imgs: {}, normals: new Map(),
+  async load() {
+    if (location.protocol === 'file:') return;
+    try { const r = await fetch('assets/textures/index.json'); if (!r.ok) return; this.index = await r.json(); } catch (e) { return; }
+    const img = (u) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = u; });
+    await Promise.all(Object.entries(this.index).map(async ([k, e]) => {
+      this.imgs[k] = await img(`assets/textures/${k}.webp`);
+      if (e.normal) this.imgs[k + '_n'] = await img(`assets/textures/${k}_n.webp`);
+    }));
+  },
+  applyImages() {
+    if (!this.index) return;
+    for (const [k, e] of Object.entries(this.index)) {
+      const im = this.imgs[k]; if (!im) continue;
+      let t = TEX[k];
+      if (!t) { t = TEX[k] = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MAX_ANISO; }
+      t.image = im; t.repeat.multiplyScalar(e.repeat); t.needsUpdate = true;
+      const ni = this.imgs[k + '_n'];
+      if (ni) { const n = new THREE.Texture(ni); n.wrapS = n.wrapT = THREE.RepeatWrapping; n.repeat.copy(t.repeat); n.anisotropy = MAX_ANISO; n.needsUpdate = true; this.normals.set(t, n); }
+    }
+  },
+  // after the world is built (and its materials copied for sinking walls): normal maps on every material using a swapped texture
+  applyNormals() {
+    const all = new Set();
+    for (const g of [scene, DUNGEON.group, NEST.group]) g && g.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => all.add(m)); });
+    for (const m of all) { const n = m.map && this.normals.get(m.map); if (n && m.normalMap !== n) { m.normalMap = n; m.normalScale = new THREE.Vector2(0.9, 0.9); m.needsUpdate = true; } }
+  },
+};
+
 // ---------- geometry helpers ----------
 // box whose UVs are scaled to world units (uvs = size * uvScale), so tiled textures stay consistent
 function boxGeo(w, h, d, uvScale = 0.5) {
@@ -1701,7 +1735,7 @@ function keepTexScale(root, skip = []) {
     let c = copies.get(m);
     if (!c) {
       c = m.clone(); c.userData = { ...m.userData };
-      c.onBeforeCompile = (sh) => { sh.uniforms.uVScale = u; sh.vertexShader = 'uniform float uVScale;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n if (abs(normal.y) < 0.5) vMapUv.y *= uVScale;'); };
+      c.onBeforeCompile = (sh) => { sh.uniforms.uVScale = u; sh.vertexShader = 'uniform float uVScale;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n if (abs(normal.y) < 0.5) { vMapUv.y *= uVScale;\n #ifdef USE_NORMALMAP\n vNormalMapUv.y *= uVScale;\n #endif\n }'); };
       c.customProgramCacheKey = () => 'keepTexScale';
       copies.set(m, c);
     }
@@ -3059,7 +3093,7 @@ function buildOverlays() {
 function buildWorld() {
   buildGround(); buildFloors(); buildInnerWalls(); buildDoors();
   buildCurtain(); decorateCurtain();
-  cornerTower(17.8, -12.3, MAT.roofBlue, 0x9a4ae0);   // the Secret Tower is up in this one cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
+  cornerTower(17.8, -12.3, TEX.shinglePink ? std({ map: TEX.shinglePink, roughness: 0.7 }) : MAT.roofBlue, 0x9a4ae0);   // the Secret Tower is up in this one cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
   buildGatehouse(); buildWitchTower();
   buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOutdoors();
   buildStairwell(); buildDungeon(); buildNest(); buildNestDoor();
@@ -3187,7 +3221,69 @@ function buildIslaShapes() {
 }
 
 // ---------- Nocturna, the night witch ----------
-function buildNocturna() { return Models.has('nocturna') ? buildNocturnaModel() : buildNocturnaShapes(); }
+function buildNocturna() { return USE_MESHY && Models.has('nocturna_meshy') ? buildNocturnaMeshy() : Models.has('nocturna') ? buildNocturnaModel() : buildNocturnaShapes(); }
+// Meshy's Nocturna (version 17): one skinned mesh on a Mixamo-style skeleton, with walking and running clips.
+// The animation code writes the same rig parts as for the other friends (body, head, armL, armR); here those are
+// stand-ins, and meshyPose turns them into bone rotations. While walking, the model's own Walking clip moves the bones.
+// Add ?classic to the address to see the old Blender Nocturna.
+const USE_MESHY = !/[?&]classic\b/.test(location.search);
+function buildNocturnaMeshy() {
+  const g = Models.gltf.nocturna_meshy, model = cloneSkinned(g.scene);
+  model.updateMatrixWorld(true);   // the skeleton has to be in place before measuring a skinned mesh
+  const box = new THREE.Box3().setFromObject(model), H = 2.05, s = H / (box.max.y - box.min.y);
+  model.scale.setScalar(s); model.position.y = -box.min.y * s;
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.add(model);
+  const bones = {}; let skin = null;
+  model.traverse((o) => {
+    if (o.isSkinnedMesh) { skin = o; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false; }
+    if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o;
+  });
+  const map = skin.material.map;
+  skin.material = glossMat({ map, roughness: 0.62 }); skin.material.name = 'meshy';
+  root.updateMatrixWorld(true);
+  const restW = new Map(), restL = new Map();
+  for (const b of Object.values(bones)) { restL.set(b, b.quaternion.clone()); restW.set(b, b.getWorldQuaternion(new THREE.Quaternion())); }
+  // stand-ins the animation code writes into (the head one sits where the head bone is, for portraits and bubbles)
+  const head = new THREE.Object3D(); body.add(head); head.position.copy(bones.Head.getWorldPosition(new THREE.Vector3()));
+  const armL = new THREE.Object3D(), armR = new THREE.Object3D(); body.add(armL, armR);
+  // the glowing orb on top of her moon staff, held in her left hand
+  const hand = bones.LeftHand, holder = new THREE.Group(); hand.add(holder);
+  holder.position.copy(hand.worldToLocal(V3(0.47 * s, 1.42 * s, 0.02 * s))); holder.scale.setScalar(1 / hand.getWorldScale(new THREE.Vector3()).x);
+  const orbGlow = new THREE.Sprite(glowMat(0xd06bff, 0.8)); orbGlow.scale.setScalar(0.5); holder.add(orbGlow);
+  // walking: the model's own clip, without its forward drift
+  const mixer = new THREE.AnimationMixer(model);
+  const clipOf = (name) => { const c = g.animations.find((a) => a.name === name); if (!c) return null; const k = c.clone(); k.tracks = k.tracks.filter((t) => !/Hips\.position$/.test(t.name)); return k; };
+  const walk = clipOf('Walking') && mixer.clipAction(clipOf('Walking'));
+  const q = new THREE.Quaternion(), e = new THREE.Euler(), base = new THREE.Quaternion();
+  const newW = new Map();
+  // turn a bone so its world orientation is D x its rest orientation (D in the model's frame), given its parent's new orientation
+  const setWorld = (b, D) => {
+    const pw = newW.get(b.parent) || restW.get(b.parent) || new THREE.Quaternion();
+    const w = D.clone().multiply(restW.get(b)); newW.set(b, w);
+    b.quaternion.copy(pw.clone().invert().multiply(w));
+  };
+  const pose = (agent, v, dt) => {
+    const walking = v === 'walk' && walk;
+    if (walking) {
+      if (!R.walking) { R.walking = true; walk.reset().play(); }
+      mixer.update(dt * agent.def.speed * 0.55); return;
+    }
+    if (R.walking) { R.walking = false; walk.stop(); }
+    newW.clear();
+    for (const [b, ql] of restL) b.quaternion.copy(ql);
+    const P = agent.pose;
+    // her arms hang down from the T-pose first, then take the usual rig rotations
+    setWorld(bones.LeftArm, q.setFromEuler(e.set(armL.rotation.x, 0, armL.rotation.z)).multiply(base.setFromAxisAngle(V3(0, 0, 1), -1.25)).clone());
+    setWorld(bones.RightArm, q.setFromEuler(e.set(armR.rotation.x, 0, armR.rotation.z)).multiply(base.setFromAxisAngle(V3(0, 0, 1), 1.25)).clone());
+    setWorld(bones.Head, q.setFromEuler(e.set(head.rotation.x, head.rotation.y, head.rotation.z)).clone());
+    // sitting bends her hips and knees
+    const k = clamp(P.sink / 0.3, 0, 1) * (1 - P.lie);
+    if (k > 0.01) for (const side of ['Left', 'Right']) { setWorld(bones[side + 'UpLeg'], q.setFromAxisAngle(V3(1, 0, 0), -1.45 * k).clone()); setWorld(bones[side + 'Leg'], new THREE.Quaternion()); }
+  };
+  const R = { root, body, head, armL, armR, eyes: [], mouth: null, height: H + 0.05, species: 'h', props: { orbGlow }, headC: V3(0, 0.12, 0), noOptimize: true, meshyPose: pose, walking: false };
+  return R;
+}
+
 function buildNocturnaModel() {
   const root = new THREE.Group(), model = ninModel('nocturna', 1.0); root.add(model); const get = (n) => model.getObjectByName(n);
   const orb = get('orb'), orbGlow = new THREE.Sprite(glowMat(0xd06bff, 0.8)); orbGlow.scale.setScalar(0.5); orb.add(orbGlow);
@@ -4661,6 +4757,7 @@ class Agent {
     if (R.cape) R.cape.scale.set(1 + (v === 'walk' ? 0.08 : 0) + (v === 'greet' ? 0.25 : 0), 1, 1 + (v === 'greet' ? 0.3 : 0));
     if (R.props.mic) R.props.mic.visible = v === 'sing';
     if (R.cup) { R.cup.visible = v === 'tea'; R.cup.rotation.set(-P.aRx + sip * 0.7, 0, -P.aRz); }
+    if (R.meshyPose) R.meshyPose(this, v, dt);
     if (this.id === 'nocturna') { const glowK = v === 'magic' || v === 'brew' || v === 'greet' ? 1 : 0.55; R.props.orbGlow.scale.setScalar(0.4 + glowK * 0.35 + Math.sin(t * 3) * 0.05); }
   }
   animQuad(dt, t) {
@@ -5966,7 +6063,9 @@ function start(data = {}) {
   if (booted) return; booted = true;
   try {
     Voices.load();
+    TexPack.applyImages();
     buildWorld();
+    TexPack.applyNormals();
     DEFS.forEach((d) => AGENTS.push(new Agent(d)));
     placeAtSchedule(3);
     for (const a of AGENTS) if (a.rig.setOutfit) a.rig.setOutfit(3);
@@ -5980,7 +6079,7 @@ function start(data = {}) {
     window.addEventListener('resize', onResize);
     Speech.init();
     try { window.claude?.hot?.snapshot?.(() => ({ az: Cam.azT })); } catch (e) { /* optional */ }
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, TexPack, TEX };
     requestAnimationFrame((t) => { last = t; frame(t); });
   } catch (err) {
     console.error(err);
@@ -5989,7 +6088,7 @@ function start(data = {}) {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  try { await Promise.race([Models.load(['mochi', 'mochi_dragon', 'fountain', 'clementine', 'julia', 'isla', 'nocturna', 'iris', 'stardust']), new Promise((r) => setTimeout(r, 10000))]); } catch (e) { /* built-in shapes */ }
+  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', 'clementine', 'julia', 'isla', 'nocturna', 'nocturna_meshy', 'iris', 'stardust']), TexPack.load()]), new Promise((r) => setTimeout(r, 10000))]); } catch (e) { /* built-in shapes */ }
   const hot = window.claude?.hot;
   if (hot && hot.ready) { try { hot.ready(start); } catch (e) { /* fall through */ } setTimeout(() => start(hot.data ?? {}), 1500); }
   else start(hot?.data ?? {});
