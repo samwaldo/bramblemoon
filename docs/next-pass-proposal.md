@@ -2,6 +2,8 @@
 
 Written after version 15 (tea party, group picking). Nothing here is decided. Mark it up and we'll turn the agreed parts into the design notes.
 
+**Sam's answers so far:** the tower is the north-east one (to the right, near the kitchen; "north" means up and to the right of the Throne Room on screen). Start the lessons with sharing. Offer unkind choices, with a gentle nudge or consequence. The lesson can be said out loud, but it's better if it comes from inside the story (a friend says it, or something happens) than from the storyteller.
+
 ## 1. Kindness: how the lessons get in
 
 The goal is for Clementine to practise playing nice, sharing, taking turns, including people and saying sorry, without the game nagging her. She can't read, so everything is spoken and shown in pictures.
