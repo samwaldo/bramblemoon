@@ -1,0 +1,35 @@
+{
+ "stone": {
+  "repeat": 0.6,
+  "normal": true
+ },
+ "flag": {
+  "repeat": 0.5,
+  "normal": true
+ },
+ "tiles": {
+  "repeat": 0.5
+ },
+ "cobble": {
+  "repeat": 0.8
+ },
+ "grass": {
+  "repeat": 0.3
+ },
+ "earth": {
+  "repeat": 1.0
+ },
+ "shingleBlue": {
+  "repeat": 1.0
+ },
+ "shingleRed": {
+  "repeat": 1.0,
+  "normal": true
+ },
+ "shingleViolet": {
+  "repeat": 1.0
+ },
+ "shinglePink": {
+  "repeat": 1.0
+ }
+}
