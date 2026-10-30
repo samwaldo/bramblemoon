@@ -218,6 +218,19 @@ button { font-family: inherit; }
 #help dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
 #help dt { font-weight: 700; color: var(--gilt-hi); white-space: nowrap; }
 #help dd { margin: 0; color: var(--muted); }
+/* ---------- the scroll of things to try ---------- */
+#todo {
+  position: fixed; right: 16px; top: calc(76px + env(safe-area-inset-top, 0px)); z-index: 7; width: 310px; max-height: calc(100vh - 260px); overflow-y: auto;
+  padding: 14px 16px 12px; border-radius: 16px; background: linear-gradient(#fff6df, #f3e2bb); color: #4a2a18; border: 2px solid #c9a15a;
+  box-shadow: var(--shadow); font-size: 14px; line-height: 1.35; box-sizing: border-box;
+}
+#todo h2 { font-family: var(--display); font-weight: 400; font-size: 20px; margin: 0 0 8px; color: #6a2a1a; }
+#todo label { display: flex; gap: 9px; align-items: flex-start; padding: 5px 2px; cursor: pointer; border-bottom: 1px dashed rgba(120, 80, 30, .25); }
+#todo label:last-of-type { border-bottom: 0; }
+#todo input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: #b0457e; flex: none; cursor: pointer; }
+#todo input:checked + span { text-decoration: line-through; opacity: .55; }
+#todo .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12.5px; color: #8a6a4a; }
+#todo .foot button { background: none; border: 0; color: #b0457e; font: inherit; font-weight: 700; cursor: pointer; padding: 2px 4px; }
 
 /* ---------- start screen ---------- */
 #start {
@@ -309,6 +322,7 @@ button { font-family: inherit; }
   </div>
   <div id="rightBtns">
     <button class="iconbtn" id="soundBtn" type="button" aria-label="Turn sound off"></button>
+    <button class="iconbtn" id="todoBtn" type="button" aria-label="Things to try" aria-expanded="false"></button>
     <button class="iconbtn" id="helpBtn" type="button" aria-label="How to play"></button>
   </div>
 </header>
@@ -330,6 +344,8 @@ button { font-family: inherit; }
 <div id="ghost"><img alt=""></div>
 
 <aside id="portrait" aria-live="polite"><div class="frame"><img alt=""></div><p class="pn"></p><p class="pt"></p></aside>
+
+<aside id="todo" hidden aria-label="Things to try"><h2>Things to try</h2><div class="list"></div><div class="foot"><span class="count"></span><button type="button" class="reset">Start again</button></div></aside>
 
 <div id="help" hidden>
   <h2>How to play</h2>
@@ -5461,6 +5477,7 @@ const ICON = {
   bat: svg('<path d="M12 9.5c.8-1 1.6-1 2.4 0 1.2-2 3.6-3 7.1-2.5-1.6 1-2.2 2.6-1.8 4.6-1.6-.6-3-.3-4 .9-1-.4-2.1 0-2.8 1.5L12 15.5l-.9-1.5c-.7-1.5-1.8-1.9-2.8-1.5-1-1.2-2.4-1.5-4-.9.4-2-.2-3.6-1.8-4.6 3.5-.5 5.9.5 7.1 2.5.8-1 1.6-1 2.4 0z"/><path d="M10.8 8.6 10.4 7M13.2 8.6l.4-1.6"/>'),
   ghost: svg('<path d="M5.5 20.5V11a6.5 6.5 0 0 1 13 0v9.5l-2.2-1.6-2.1 1.6-2.2-1.6-2.2 1.6-2.1-1.6z"/><circle cx="9.6" cy="11" r="1.1" fill="currentColor"/><circle cx="14.4" cy="11" r="1.1" fill="currentColor"/>'),
   group: svg('<circle cx="8" cy="8.5" r="2.6"/><circle cx="16" cy="8.5" r="2.6"/><circle cx="12" cy="6" r="2.4"/><path d="M3.5 19c0-3 2-5 4.5-5s4 1.6 4 4M12 18c0-2.4 1.5-4 4-4s4.5 2 4.5 5M8.5 13c.8-1.6 2-2.4 3.5-2.4s2.7.8 3.5 2.4"/>'),
+  scroll: svg('<path d="M7 4h10.5a2.5 2.5 0 0 1 0 5H17v9.5a2.5 2.5 0 0 1-2.5 2.5H6"/><path d="M7 4a2.5 2.5 0 0 0-2.5 2.5V8H7M6 21a2.5 2.5 0 0 0 2.5-2.5V4M11 9h3M11 12.5h3M11 16h2"/>'),
   teapot: svg('<path d="M6 10.5h10v3.5a5 5 0 0 1-10 0z"/><path d="M16 11.5c2.4-.3 3.6 1 3.2 2.6-.4 1.4-1.8 2-3.6 1.6M6 12 3.5 9.5M9 10.5c0-1.4 1.3-2.5 2.9-2.5s3.1 1.1 3.1 2.5M12 6.5v1.5M5 21h12"/>'),
   feet: svg('<path d="M8 13c-1.6 0-2.6-1.8-2.6-4S6.4 5 8 5s2.6 1.8 2.6 4-1 4-2.6 4zM16 19c-1.6 0-2.6-1.8-2.6-4s1-4 2.6-4 2.6 1.8 2.6 4-1 4-2.6 4z"/>'),
 };
@@ -5472,6 +5489,49 @@ function toScreen(v) { _sp.copy(v).project(Cam.cam); return [(_sp.x + 1) / 2 * i
 // ---------- portrait card ----------
 // Painted portraits are listed in assets/portraits/index.json ({ "mochi": "mochi.webp", "clementine-2": ... },
 // made by tools/portraits.py); until one exists the card shows a large render of the 3D model.
+// ---------- the scroll: a checklist of things to try, ticked by hand and kept in this browser ----------
+const TODO = [
+  'Have a tea party in the meadow',
+  'At a tea party, help Mochi and Stardust with the last cupcake',
+  'Send Clementine to the Throne Room while Tindra sits on the throne',
+  'Fill the Kindness Jar with hearts',
+  'Send Clementine up to the Magic Mirror in her Secret Tower',
+  'Open the toy chest and ride the rocking horse',
+  'Send everyone to the dungeon to meet Boo',
+  'Click Boo the ghost and Mr. Bones',
+  'Make the mushrooms in the dungeon change colour',
+  'Turn Mochi into a dragon (send him to Queen Julia in the Throne Room in the evening)',
+  "See all four of Clementine's dresses (slide the sun along the sky bar)",
+  'Hear Queen Julia sing to the moon at midnight',
+  "Spot a shooting star with the telescope in the Witch's Tower",
+  'Play the lullaby on the music box',
+  'Make the fountain splash',
+  'Lower the drawbridge and send Stardust to the meadow',
+  'Wake the bats on the Witch\'s Tower roof',
+  'Get the oven to bake a cookie',
+];
+const Todo = {
+  KEY: 'starbramble.todo', done: {},
+  build() {
+    try { this.done = JSON.parse(localStorage.getItem(this.KEY) || '{}'); } catch (e) { this.done = {}; }
+    const el = document.getElementById('todo'), list = el.querySelector('.list');
+    list.innerHTML = '';
+    TODO.forEach((text, i) => {
+      const l = document.createElement('label'), cb = document.createElement('input'), sp = document.createElement('span');
+      cb.type = 'checkbox'; cb.checked = !!this.done[text]; sp.textContent = text;
+      cb.addEventListener('change', () => { if (cb.checked) { this.done[text] = 1; AudioSys.sparkle(); } else delete this.done[text]; this.save(); });
+      l.append(cb, sp); list.appendChild(l);
+    });
+    el.querySelector('.reset').onclick = () => { this.done = {}; this.save(); this.build(); };
+    this.count();
+  },
+  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.done)); } catch (e) { /* no storage */ } this.count(); },
+  count() { const n = TODO.filter((t) => this.done[t]).length; document.querySelector('#todo .count').textContent = `${n} of ${TODO.length} done`; },
+  show(on) {
+    document.getElementById('todo').hidden = !on; document.getElementById('todoBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { document.getElementById('help').hidden = true; AudioSys.pop(); }
+  },
+};
 const Portrait = {
   el: null, painted: {}, faces: {}, cur: null,
   init() {
@@ -5512,7 +5572,7 @@ const UI = {
     document.getElementById('crest').innerHTML = `<span style="color:#f0c35a">${ICON.castle}</span><span class="nm">Bramblemoon Castle</span>`;
     const segs = document.querySelectorAll('.seg');
     segs.forEach((s, i) => { s.innerHTML = `${ICON[SLOT_ICONS[i]]}<span>${SLOT_NAMES[i]}</span>`; });
-    for (const [id, ic] of [['soundBtn', 'soundOn'], ['helpBtn', 'help'], ['rotL', 'rotL'], ['rotR', 'rotR'], ['zoomIn', 'plus'], ['zoomOut', 'minus'], ['homeBtn', 'castle']]) document.getElementById(id).innerHTML = ICON[ic];
+    for (const [id, ic] of [['soundBtn', 'soundOn'], ['helpBtn', 'help'], ['todoBtn', 'scroll'], ['rotL', 'rotL'], ['rotR', 'rotR'], ['zoomIn', 'plus'], ['zoomOut', 'minus'], ['homeBtn', 'castle']]) document.getElementById(id).innerHTML = ICON[ic];
     // friends tray
     const tray = document.getElementById('tray');
     AGENTS.forEach((a, i) => {
@@ -5548,7 +5608,9 @@ const UI = {
     $('playBtn').onclick = () => this.setPlaying(!Day.playing);
     this.setPlaying(Day.playing);
     $('soundBtn').onclick = () => this.setMuted(!AudioSys.muted);
-    $('helpBtn').onclick = () => { $('help').hidden = !$('help').hidden; };
+    $('helpBtn').onclick = () => { $('help').hidden = !$('help').hidden; if (!$('help').hidden) Todo.show(false); };
+    $('todoBtn').onclick = () => Todo.show($('todo').hidden);
+    Todo.build();
     $('rotL').onclick = () => Cam.rotate(-1); $('rotR').onclick = () => Cam.rotate(1);
     $('zoomIn').onclick = () => Cam.zoomAt(0.8); $('zoomOut').onclick = () => Cam.zoomAt(1.25);
     $('homeBtn').onclick = () => { if (View.place !== 'castle') View.go('castle'); else Cam.home(); };
@@ -5805,7 +5867,7 @@ function initInput() {
     else if (k === 'q') Cam.rotate(-1); else if (k === 'e') Cam.rotate(1);
     else if (k === '+' || k === '=') Cam.zoomAt(0.8); else if (k === '-' || k === '_') Cam.zoomAt(1.25);
     else if (k === 'm') UI.setMuted(!AudioSys.muted);
-    else if (k === 'escape') { UI.deselect(); Cam.follow = null; document.getElementById('help').hidden = true; }
+    else if (k === 'escape') { UI.deselect(); Cam.follow = null; document.getElementById('help').hidden = true; Todo.show(false); }
     else if (k === '0') UI.selectAll();
     else if (k >= '1' && k <= '9') { const a = AGENTS[+k - 1]; if (a) { UI.select(a); Cam.focusOn(a); agentHello(a); } }
     else if (['arrowleft', 'a'].includes(k)) Cam.pan(90, 0); else if (['arrowright', 'd'].includes(k)) Cam.pan(-90, 0);
