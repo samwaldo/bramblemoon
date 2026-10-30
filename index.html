@@ -146,9 +146,10 @@ button { font-family: inherit; }
 /* the dark curtain that covers the moment the camera goes down to the dungeon or back up */
 #veil { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .32s ease; background: radial-gradient(circle at 50% 55%, #2a1d45, #07050d 75%); }
 #veil.on { opacity: 1; }
-#dunBtn, #teaBtn { grid-column: span 2; width: auto; display: flex; gap: 7px; justify-content: center; font-size: 13.5px; font-weight: 700; }
-#dunBtn svg, #teaBtn svg { width: 22px; height: 22px; flex: none; }
-#teaBtn[aria-pressed="true"] { background: var(--gilt); color: var(--plum); border-color: #fff3c9; }
+#dunBtn, #teaBtn, #nestBtn, #outBtn { grid-column: span 2; width: auto; display: flex; gap: 7px; justify-content: center; font-size: 13.5px; font-weight: 700; }
+#dunBtn svg, #teaBtn svg, #nestBtn svg, #outBtn svg { width: 22px; height: 22px; flex: none; }
+#outBtn[hidden] { display: none; }
+#teaBtn[aria-pressed="true"], #outBtn[aria-pressed="true"] { background: var(--gilt); color: var(--plum); border-color: #fff3c9; }
 .bubble {
   position: absolute; left: 0; top: 0; max-width: 250px; padding: 7px 13px 8px; border-radius: 16px;
   background: #fffaf2; color: var(--plum); font-size: 16px; font-weight: 700; line-height: 1.25;
@@ -299,6 +300,10 @@ button { font-family: inherit; }
 #moment button { width: 132px; padding: 10px 8px 12px; border-radius: 18px; border: 2px solid var(--line); background: rgba(255,255,255,.07); color: inherit; font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .15s, border-color .15s, background .15s; }
 #moment button:hover, #moment button:focus-visible { border-color: var(--gilt-hi); background: rgba(255,255,255,.14); transform: translateY(-3px); }
 #moment button .ic { font-size: 46px; line-height: 1.1; }
+#moment button .ic img { width: 70px; height: 70px; border-radius: 50%; display: block; border: 3px solid rgba(255,255,255,.3); }
+#moment button.off { opacity: .35; filter: grayscale(1); }
+#moment button.go { border-color: var(--gilt-hi); background: rgba(240, 195, 90, .18); }
+#moment .choices { flex-wrap: wrap; }
 @media (max-width: 720px) { #moment { bottom: 120px; } #moment button { width: 96px; font-size: 12px; } #moment button .ic { font-size: 36px; } #jar { top: 70px; } }
 @media (prefers-reduced-motion: reduce) {
   #banner, #start, .bubble, .room-label { transition: none; }
@@ -333,6 +338,8 @@ button { font-family: inherit; }
   <button class="iconbtn" id="zoomIn" type="button" aria-label="Zoom in"></button>
   <button class="iconbtn" id="zoomOut" type="button" aria-label="Zoom out"></button>
   <button class="iconbtn" id="homeBtn" type="button" aria-label="Show the whole castle" style="grid-column: span 2; width: auto;"></button>
+  <button class="iconbtn" id="outBtn" type="button" aria-pressed="false" aria-label="Show the castle from outside, with its roofs on"></button>
+  <button class="iconbtn" id="nestBtn" type="button" aria-label="Go up to the Secret Tower"></button>
   <button class="iconbtn" id="dunBtn" type="button" aria-label="Go down to the dungeon"></button>
   <button class="iconbtn" id="teaBtn" type="button" aria-label="Have a tea party in the meadow" aria-pressed="false"></button>
 </nav>
@@ -358,7 +365,9 @@ button { font-family: inherit; }
     <dt>Visit the dungeon</dt><dd>Click the Dungeon button or the stairs in the Throne Room floor, or press G</dd>
     <dt>Clementine's Secret Tower</dt><dd>Click the little purple door in the kitchen corner, or the tower next to it. Up there, click the magic mirror, the toy chest, the rocking horse and the tiny castle</dd>
     <dt>Be kind</dt><dd>Sometimes the friends need help deciding what to do. Pick a card, and kind choices put a heart in the Kindness Jar</dd>
-    <dt>Have a tea party</dt><dd>Click Tea party (or press T) and everyone comes to the table in the meadow. Click it again to finish</dd>
+    <dt>Have a tea party</dt><dd>Click Tea party (or press T), choose who Clementine invites, and they come to the table in the meadow. Click it again to finish</dd>
+    <dt>Dress up</dt><dd>Click the wardrobe in the Secret Tower and Clementine picks a dress</dd>
+    <dt>Roofs on</dt><dd>Shows the castle from outside with all its roofs (or press O). Look inside takes them off again</dd>
     <dt>Follow a friend</dt><dd>Double-click them</dd>
     <dt>Explore</dt><dd>Click the drawbridge, fountain, torches, oven, chest, cauldron, music box, armour and ducks. Down in the dungeon, click Boo the ghost, Mr. Bones, the cell door, the mushrooms, the spider and the mouse</dd>
     <dt>Stay in one time</dt><dd>Click Time moves to stop the clock. Friends keep playing; click again to let the day run</dd>
@@ -1556,18 +1565,6 @@ function buildGround() {
   mesh(bedG, MAT.plain(0x2d5b67, { roughness: 1 }), 0, -1.3, 0, world, { cast: false });
   const waterG = new THREE.ShapeGeometry(shapeFromXZ(moatOuter, [island]), 10); waterG.rotateX(-Math.PI / 2);
   const water = mesh(waterG, MAT.water, 0, -0.5, 0, world, { cast: false, receive: false }); water.renderOrder = 1;
-  // rocky underside of the floating island
-  const cone = new THREE.ConeGeometry(1, 1, 14, 5, true); cone.rotateX(Math.PI);
-  const p = cone.attributes.position; const r = mulberry32(77);
-  for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < 0.49) { p.setX(i, p.getX(i) * (1 + (r() - 0.5) * 0.25)); p.setZ(i, p.getZ(i) * (1 + (r() - 0.5) * 0.25)); p.setY(i, y + (r() - 0.5) * 0.08); } }
-  cone.computeVertexNormals();
-  const under = mesh(cone, MAT.rockDark, 0, -3.35 - 8, 3, world, { cast: false }); under.scale.set(25.5, 16, 22.5);
-  for (let i = 0; i < 7; i++) {
-    const a = i / 7 * TAU + 0.4, d = 27 + r() * 5;
-    const rock = mesh(G.dodec, MAT.rock, Math.cos(a) * d * 1.05, -5 - r() * 6, 3 + Math.sin(a) * d * 0.95, world, { cast: false });
-    rock.scale.setScalar(0.8 + r() * 1.6); rock.rotation.set(r() * 3, r() * 3, r() * 3);
-    rock.userData.keep = true; TICKS.push((t) => { rock.position.y += Math.sin(t * 0.6 + i) * 0.0015; });
-  }
 }
 
 function buildFloors() {
@@ -1666,7 +1663,7 @@ function buildCurtain() {
       const [x, z] = d.axis === 'x' ? [mid, d.line] : [d.line, mid];
       b.add(boxGeo(len, CUR.H, CUR.T), MAT.stone, x, CUR.H / 2, z, 0, ry, 0);
       b.add(boxGeo(len, 0.4, CUR.T + 0.26), MAT.stoneDark, x, 0.2, z, 0, ry, 0);
-      b.add(boxGeo(len, 0.16, CUR.T + 0.18), MAT.stoneCap, x, CUR.H - 0.08, z, 0, ry, 0);
+      b.add(boxGeo(len, 0.16, CUR.T + 0.18), MAT.stoneCap, x, CUR.H - 0.068, z, 0, ry, 0);   // a hair above the wall top, so the two tops don't flicker against each other
       const n = Math.max(1, Math.round(len / 1.15));
       for (let i = 0; i < n; i++) {
         const t = s0 + (i + 0.5) * len / n; const [mx, mz] = d.axis === 'x' ? [t, d.line] : [d.line, t];
@@ -1756,7 +1753,7 @@ function cornerTower(x, z, roofMat, flagColor) {
   gold.userData.flagMat = new THREE.MeshStandardMaterial({ color: flagColor, side: THREE.DoubleSide, roughness: 0.9, transparent: true });
   const R = 1.65, H = 5.0;
   mesh(cylGeo(R, R + 0.14, H, 22), stone, 0, H / 2, 0, grp);
-  mesh(cylGeo(R + 0.18, R + 0.05, 0.4, 22), cap, 0, H - 0.2, 0, grp);
+  mesh(cylGeo(R + 0.18, R + 0.05, 0.4, 22), cap, 0, H - 0.188, 0, grp);
   mesh(roofGeo(R + 0.5, 3.4), roof, 0, H + 1.7, 0, grp);
   mesh(G.sph, gold, 0, H + 3.45, 0, grp).scale.setScalar(0.13);
   addFlag(grp, 0, H + 3.4, 0, flagColor, 1.1, gold);
@@ -1774,7 +1771,7 @@ function buildGatehouse() {
   gold.userData.flagMat = new THREE.MeshStandardMaterial({ color: 0xe2557a, side: THREE.DoubleSide, roughness: 0.9, transparent: true });
   const H = 5.3;
   mesh(portalGeo(4.0, 2.35, 0.75, 0.62, 2.5, 1.58), stone, 0, 0, 12.35, grp);
-  mesh(boxGeo(5.5, 0.16, 2.7), cap, 0, H - 0.08, 12.35, grp);
+  mesh(boxGeo(5.5, 0.16, 2.7), cap, 0, H - 0.068, 12.35, grp);
   for (let i = 0; i < 5; i++) for (const zz of [11.2, 13.5]) mesh(boxGeo(0.56, 0.5, 0.35), cap, -2.2 + i * 1.1, H + 0.25, zz, grp);
   for (const sx of [-1, 1]) {
     const x = sx * 3.35, z = 12.5;
@@ -2041,7 +2038,7 @@ function buildDungeon() {
     const wb = new Batch();
     wb.add(boxGeo(len, H, 0.5), dStone, 0, H / 2, 0, 0, ry, 0);
     wb.add(boxGeo(len, 0.4, 0.66), MAT.stoneDark, 0, 0.2, 0, 0, ry, 0);
-    wb.add(boxGeo(len, 0.18, 0.62), dCap, 0, H - 0.09, 0, 0, ry, 0);
+    wb.add(boxGeo(len, 0.18, 0.62), dCap, 0, H - 0.078, 0, 0, ry, 0);
     wb.build(grp);
     const w = { group: grp, n, k: 1, deco: [] }; DUNGEON.walls.push(w); return w;
   };
@@ -2330,7 +2327,7 @@ function buildNest() {
     const th = i * TAU / 8, n = V3(Math.cos(th), 0, Math.sin(th)), len = 2 * (A + 0.25) * Math.tan(TAU / 16) + 0.2;
     const grp = new THREE.Group(); grp.position.set(X + n.x * (A + 0.25), 0, n.z * (A + 0.25)); grp.rotation.y = Math.PI / 2 - th; g.add(grp);
     const wb = new Batch();
-    wb.add(boxGeo(len, H, 0.5), wallM, 0, H / 2, 0); wb.add(boxGeo(len, 0.3, 0.64), MAT.stoneDark, 0, 0.15, 0); wb.add(boxGeo(len + 0.1, 0.18, 0.64), capM, 0, H - 0.09, 0);
+    wb.add(boxGeo(len, H, 0.5), wallM, 0, H / 2, 0); wb.add(boxGeo(len, 0.3, 0.64), MAT.stoneDark, 0, 0.15, 0); wb.add(boxGeo(len + 0.1, 0.18, 0.64), capM, 0, H - 0.078, 0);
     for (const t of [-1, 0, 1]) wb.add(boxGeo(0.62, 0.45, 0.5), capM, t * len / 3, H + 0.22, 0);
     wb.build(grp);
     const w = { group: grp, n, k: 1, deco: [] }; DUNGEON.walls.push(w); walls.push(w);
@@ -2378,6 +2375,13 @@ function buildNest() {
   b.add(new THREE.TorusGeometry(0.22, 0.03, 6, 20), pink, -0.35, 1.6, 0.31); b.add(new THREE.TorusGeometry(0.22, 0.03, 6, 20), pink, 0.35, 1.6, 0.31);
   b.pop();
   NEST.posts.push([X - 0.25, -3.85, 0.85]);
+  const wardHit = mesh(boxGeo(1.5, 2.4, 0.8), HIT_MAT, X - 0.25, 1.2, -3.85, g, { cast: false, receive: false });
+  addProp(wardHit, 'wardrobe', () => {   // Clementine comes to pick a dress (see Moments.wardrobe)
+    const c = ag('clementine');
+    if (c.spot === NEST.wardrobe && c.mode === 'act') { Moments.start('wardrobe'); return; }
+    c.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; c.goTo('nest', { verb: 'look', spot: NEST.wardrobe });
+    sayLine(c, pickLine('clementine', LINES.clementine.go, (t) => fillLine(t, null, 'nest')), 3);
+  });
   // toy chest in the corner
   b.push(2.8, 0, -2.8, faceTo(2.8, -2.8, 0, 0));
   b.add(boxGeo(1.1, 0.55, 0.65), MAT.plain(0xff8fb8, { roughness: 0.6 }), 0, 0.28, 0); b.add(boxGeo(1.16, 0.06, 0.7), MAT.gold, 0, 0.12, 0);
@@ -2474,7 +2478,7 @@ function buildNest() {
   // spots
   spot('nest', NT.x - 1.9, -1.9, { y: 0.66, face: faceTo(-1.9, -1.9, 0, 0), verbs: ['sleep', 'nap'], sp: 'hf', owner: 'clementine', approach: [NT.x - 1.0, -1.0], hop: 0.45, pose: 'bed' });
   spot('nest', NT.x + 1.55, -2.75, { face: Math.PI - 0.15, verbs: ['brush', 'look'], sp: 'hf' });
-  spot('nest', NT.x - 0.25, -2.95, { face: Math.PI, verbs: ['look'], sp: 'hf' });
+  NEST.wardrobe = spot('nest', NT.x - 0.25, -2.95, { face: Math.PI, verbs: ['look'], sp: 'hf', owner: 'clementine' });
   spot('nest', NT.x + 2.05, -2.05, { face: faceTo(2.05, -2.05, 2.8, -2.8), verbs: ['play', 'look'], sp: 'hfq' });
   spot('nest', NT.x - 3.4, -1.3, { y: 0.32, face: Math.PI / 2, verbs: ['read', 'sit', 'nap'], sp: 'hf', approach: [NT.x - 2.5, -1.3], hop: 0.25, pose: 'bench' });
   spot('nest', NT.x + 2.1, 0.85, { face: faceTo(2.1, 0.85, 3.05, 1.25), verbs: ['play', 'look'], sp: 'hfq' });
@@ -2556,7 +2560,7 @@ function buildThroneRoom() {
   addLight(0, 2.8, -8.6, 0xffc07a, 12, 10, 0.05);
   // spots
   spot('throne', 0, -10.45, { y: 0.99, face: 0, verbs: ['sit'], sp: 'hf', owner: 'isla', approach: [0, -8.75], hop: 0.55, pose: 'throne' });
-  spot('throne', -5.5, -10.1, { face: Math.PI, verbs: ['rainbow', 'look', 'magic'], sp: 'fh', owner: 'iris' });
+  spot('throne', -3.2, -9.7, { face: faceTo(-3.2, -9.7, 0, -7.5), verbs: ['rainbow', 'look', 'magic'], sp: 'fh', owner: 'iris' });   // in the open, not behind the pillar
   spot('throne', 0, -6.2, { face: 0, verbs: ['dance', 'idle', 'magic'], sp: 'hfq' });
   spot('throne', -2.4, -7.5, { face: faceTo(-2.4, -7.5, 0, -10.4), verbs: ['idle', 'look', 'dance'], sp: 'hfq' });
   spot('throne', 2.4, -7.5, { face: faceTo(2.4, -7.5, 0, -10.4), verbs: ['idle', 'look', 'dance'], sp: 'hfq' });
@@ -2977,6 +2981,118 @@ function buildTeaTable() {
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; TEA.lights.push({ a, gl: Glow.add(V3(cx + Math.cos(a) * 1.2, 2.0, cz + Math.sin(a) * 1.2), [0xffd36b, 0xff9fd2, 0xbfe6ff][i % 3], 0.5, 0) }); }
 }
 
+// ---------- beyond the castle (version 18): open country, a road and woods fading into the haze ----------
+// The castle no longer floats: its land sits in a wide meadow. A road runs south from the drawbridge with paths off
+// into the woods, and everything far away fades into the sky colour (hazeMat), so the kingdom seems to go on.
+const HAZE = { uHaze: { value: new THREE.Color(0xcfefff) }, uNear: { value: 40 }, uFar: { value: 118 }, uCenter: { value: new THREE.Vector2(0, 4) } };
+function hazeMat(base) {
+  const m = base.clone();
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, HAZE);
+    sh.vertexShader = 'uniform vec2 uCenter; varying float vHazeD;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 hwp = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        hwp = instanceMatrix * hwp;
+      #endif
+      hwp = modelMatrix * hwp; vHazeD = length(hwp.xz - uCenter);`);
+    sh.fragmentShader = 'uniform vec3 uHaze; uniform float uNear; uniform float uFar; varying float vHazeD;\n' + sh.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, smoothstep(uNear, uFar, vHazeD));');
+  };
+  m.customProgramCacheKey = () => 'haze';
+  return m;
+}
+const ROAD = { main: null, paths: [] };
+function ribbon(curve, w, y, mat, n = 120) {
+  const pos = [], uv = [], idx = []; let len = 0, prev = null;
+  for (let i = 0; i <= n; i++) {
+    const p = curve.getPoint(i / n), t = curve.getTangent(i / n), nx = -t.z, nz = t.x;
+    if (prev) len += p.distanceTo(prev); prev = p;
+    pos.push(p.x + nx * w / 2, y, p.z + nz * w / 2, p.x - nx * w / 2, y, p.z - nz * w / 2);
+    uv.push(0, len / w, 1, len / w);
+    if (i) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.userData.keep = true; world.add(m); return m;
+}
+function buildBeyond() {
+  // the wide meadow around the castle's land (which ends at the rounded rectangle in buildGround)
+  const base = roundedRectPts(-27, -21, 27, 27, 6, 10), R = 170;
+  const ground = extrudeXZ(shapeFromXZ([[-R, -R], [R, -R], [R, R], [-R, R]], [base]), 0.1, 0.25); ground.translate(0, -0.1, 0);
+  const gm = hazeMat(MAT.grass), gMesh = new THREE.Mesh(ground, [gm, gm]); gMesh.receiveShadow = true; world.add(gMesh);
+  // the road south from the drawbridge, and two paths into the woods with a signpost at the fork
+  const roadM = hazeMat(TEX.road ? std({ map: TEX.road, roughness: 1 }) : MAT.plain(0xd8b47a, { roughness: 1 }));
+  const C = (pts) => new THREE.CatmullRomCurve3(pts.map(([x, z]) => V3(x, 0, z)));
+  ROAD.main = C([[0, 20.2], [0.2, 27], [1.6, 36], [-1.2, 47], [2.8, 61], [-0.5, 80], [-4.5, 101], [0, 132], [3, 165]]);
+  ROAD.paths = [C([[-0.6, 44], [-9, 47.5], [-19, 49], [-30, 46], [-41, 51]]), C([[1.2, 39], [8, 37], [16, 38.5], [26, 42.5], [36, 39]])];
+  ribbon(ROAD.main, 3.4, 0.022, roadM, 160);
+  for (const p of ROAD.paths) ribbon(p, 2.0, 0.018, roadM, 70);
+  const b = SB;
+  b.add(boxGeo(0.16, 2.0, 0.16), MAT.woodDark, 2.9, 1.0, 42.5);
+  const signs = [['Bramblemoon Forest', 0.25, -1], ['Village', -0.15, 1]];
+  signs.forEach(([txt, rot, dir], i) => {
+    const sg = mesh(new THREE.BoxGeometry(1.7, 0.36, 0.07), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex(txt, { w: 512, h: 112, size: txt.length > 10 ? 44 : 60 }), roughness: 0.8 }), MAT.wood], 2.9 + dir * 0.55, 1.55 - i * 0.45, 42.5, world);
+    sg.rotation.y = rot + (dir < 0 ? 0 : 0); sg.userData.keep = false;
+  });
+  // the woods: a few hundred trees of the three kinds near the castle, thinning out and fading with distance
+  const r = mulberry32(4242), trees = [[], [], []];
+  const nearRoad = (x, z) => { let d = 1e9; for (const c of [ROAD.main, ...ROAD.paths]) for (let i = 0; i <= 60; i++) { const p = c.getPoint(i / 60); d = Math.min(d, Math.hypot(p.x - x, p.z - z)); } return d; };
+  for (let tries = 0; tries < 5000 && trees[0].length + trees[1].length + trees[2].length < 460; tries++) {
+    const a = r() * TAU, d = 30 + Math.pow(r(), 0.8) * 95, x = Math.cos(a) * d * 1.1, z = 4 + Math.sin(a) * d;
+    if (Math.abs(x) < 30 && z > -24 && z < 31) continue;
+    if (r() > 1.15 - d / 110) { /* thinner far out */ } else if (d > 70) continue;
+    if (nearRoad(x, z) < (d < 60 ? 3.2 : 2.6)) continue;
+    if (Math.hypot(x + 41, z - 51) < 6 || Math.hypot(x - 36, z - 39) < 5) continue;   // clearings where the paths end
+    const k = r(); trees[k < 0.4 ? 0 : k < 0.85 ? 1 : 2].push([x, z, 0.8 + r() * 0.8 + d * 0.004, r() * TAU]);
+  }
+  const parts = [   // per kind: [geometry, material, y] pieces drawn as one instanced mesh each
+    [[cylGeo(0.14, 0.22, 1.2, 7), MAT.trunk, 0.6], [new THREE.IcosahedronGeometry(1, 0).scale(1.0, 1.1, 1.0), MAT.leaf, 1.75]],
+    [[cylGeo(0.12, 0.18, 0.7, 6), MAT.trunk, 0.35], [mergeGeos([0, 1, 2].map((j) => G.coneLo.clone().scale(1.05 - j * 0.28, 1.0, 1.05 - j * 0.28).translate(0, j * 0.62, 0))), MAT.leafDark, 0.9]],
+    [[cylGeo(0.13, 0.2, 1.1, 7), MAT.trunk, 0.55], [new THREE.IcosahedronGeometry(1, 0).scale(0.95, 0.9, 0.95), MAT.blossom, 1.6]],
+  ];
+  const mtx = new THREE.Matrix4();
+  trees.forEach((list, k) => {
+    for (const [geo, mat, y] of parts[k]) {
+      const im = new THREE.InstancedMesh(geo.index ? geo.toNonIndexed() : geo, hazeMat(mat), list.length);
+      list.forEach(([x, z, s, ry], i) => { im.setMatrixAt(i, mtx.compose(V3(x, y * s, z), new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), ry), V3(s, s, s))); });
+      im.castShadow = false; im.receiveShadow = false; im.userData.keep = true; im.userData.noAO = true; world.add(im);
+    }
+  });
+}
+
+// ---------- the outside view (version 18): roofs over the rooms, shown when the walls stay up ----------
+// View.outside keeps every wall and tower standing and drops these roofs on, so the castle looks like it does from the
+// road. The normal view takes them off again, dollhouse style.
+const ROOFS = { group: null, k: 0 };
+function gableGeo(x0, z0, x1, z1, y, alongX, o = 0.4) {
+  const w = alongX ? z1 - z0 : x1 - x0, len = alongX ? x1 - x0 : z1 - z0, h = w * 0.38;
+  const L = len / 2 + o, W = w / 2 + o, slope = Math.hypot(W, h);
+  // slopes first (uv in world units / 2, like the walls), then the two gable ends
+  const P = [], U = [], I = [];
+  const quad = (a, b2, c, d, ua, va) => { const n = P.length / 3; P.push(...a, ...b2, ...c, ...d); U.push(0, 0, ua, 0, ua, va, 0, va); I.push(n, n + 1, n + 2, n, n + 2, n + 3); };
+  quad([-L, 0, W], [L, 0, W], [L, h, 0], [-L, h, 0], len, slope);
+  quad([L, 0, -W], [-L, 0, -W], [-L, h, 0], [L, h, 0], len, slope);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U.map((v) => v * 0.5), 2)); g.setIndex(I); g.computeVertexNormals();
+  const ends = new THREE.BufferGeometry(); ends.setAttribute('position', new THREE.Float32BufferAttribute([-len / 2, 0, w / 2, -len / 2, 0, -w / 2, -len / 2, h, 0, len / 2, 0, -w / 2, len / 2, 0, w / 2, len / 2, h, 0], 3));
+  ends.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, w * 0.5, 0, w * 0.25, h * 0.5, 0, 0, w * 0.5, 0, w * 0.25, h * 0.5], 2)); ends.computeVertexNormals();
+  const mx = new THREE.Matrix4().makeRotationY(alongX ? 0 : Math.PI / 2).setPosition((x0 + x1) / 2, y, (z0 + z1) / 2);
+  g.applyMatrix4(mx); ends.applyMatrix4(mx);
+  return [g, ends];
+}
+function buildRoofs() {
+  const grp = new THREE.Group(); grp.visible = false; grp.userData.keep = true; world.add(grp); ROOFS.group = grp;
+  const b = new Batch(), red = std({ map: TEX.shingleRed, roughness: 0.7 }), blue = std({ map: TEX.shingleBlue, roughness: 0.7 }), gable = MAT.stone.clone(); gable.side = THREE.DoubleSide;
+  const H = CUR.H + 0.45;
+  for (const [x0, z0, x1, z1, y, alongX, mat] of [
+    [-8, -11.5, 8, -2.5, H, true, red],          // Throne Room
+    [8, -11.5, 17, -2.5, H, false, red],         // Kitchen
+    [-17, -2.5, 17, 0.5, H - 0.6, true, blue],   // Long Gallery, a little lower so the big roofs overlap it
+    [-17, 0.5, -7, 11.5, H, false, blue],        // Tindra's Bedroom
+    [7, 0.5, 17, 11.5, H, false, red],           // Unicorn Stable
+    [-7, 0.5, -5, 11.5, H - 0.9, false, blue],   // west cloister
+    [5, 0.5, 7, 11.5, H - 0.9, false, blue],     // east cloister
+  ]) { const [g, e] = gableGeo(x0, z0, x1, z1, y, alongX); b.add(g, mat); b.add(e, gable); }
+  b.build(grp, { cast: true, receive: true });
+}
+
 // ---------- outdoors: trees, flowers, ducks, clouds ----------
 const DUCKS = [];
 function buildOutdoors() {
@@ -3056,7 +3172,7 @@ function buildOutdoors() {
     const c = new THREE.Group(); const r = mulberry32(300 + i);
     for (let j = 0; j < 6; j++) mesh(G.sph, cloudMat, (r() - 0.5) * 3.4, (r() - 0.5) * 0.6, (r() - 0.5) * 1.6, c, { cast: false, receive: false }).scale.setScalar(0.8 + r() * 0.9);
     const high = i >= 6;
-    c.position.set(-40 + i * 9.5, high ? 13 + r() * 3 : -4.5 - r() * 4, high ? -26 - r() * 4 : (i % 2 ? -26 : 31) + r() * 4);
+    c.position.set(-40 + i * 9.5, high ? 13 + r() * 3 : 10 + r() * 4, high ? -26 - r() * 4 : (i % 2 ? -30 : 40) + r() * 6);
     c.scale.setScalar(high ? 1.6 : 1.3);
     world.add(c); c.userData.keep = true;
     CLOUDS.push({ c, v: 0.35 + r() * 0.3 });
@@ -3095,7 +3211,7 @@ function buildWorld() {
   buildCurtain(); decorateCurtain();
   cornerTower(17.8, -12.3, TEX.shinglePink ? std({ map: TEX.shinglePink, roughness: 0.7 }) : MAT.roofBlue, 0x9a4ae0);   // the Secret Tower is up in this one cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
   buildGatehouse(); buildWitchTower();
-  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOutdoors();
+  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOutdoors(); buildBeyond(); buildRoofs();
   buildStairwell(); buildDungeon(); buildNest(); buildNestDoor();
   SB.build(world);
   buildOverlays();
@@ -4369,6 +4485,40 @@ const MOMENT_LINES = {
     stardustLeave: ['stardust', "I think I'll go to the stable."],
     mochiLesson: ['mochi', 'Mmm. Cake is not so nice when your friend is sad.'],
   },
+  invite: {   // including others: a friend Clementine didn't invite to her tea party feels left out
+    ask: ['narrator', 'Someone feels left out. What should Clementine do?'],
+    yes: ['narrator', 'Invite them too.'],
+    no: ['narrator', 'Not this time.'],
+    clemInvite: ['clementine', "Come and join us! There's room for everyone!"],
+    clemLesson: ['clementine', 'Hmm. Maybe my party would be nicer with everyone.'],
+    left_isla: ['isla', "Oh... I wasn't invited to the tea party."],
+    left_nocturna: ['nocturna', 'Hmph. Nobody invited me to the tea party.'],
+    left_mochi: ['mochi', 'Mmm... no tea party for Mochi?'],
+    left_stardust: ['stardust', "Aww. I wasn't invited to the tea party."],
+    left_iris: ['iris', 'Oh... I wanted to come to the tea party too.'],
+    left_julia: ['julia', "A tea party, and the queen wasn't invited? Darling!"],
+    yay_isla: ['isla', 'Yay! Thank you, Clementine!'],
+    yay_nocturna: ['nocturna', 'How kind. I shall bring my very best manners.'],
+    yay_mochi: ['mochi', 'Mmm. Thank you. Is there cake?'],
+    yay_stardust: ['stardust', 'Neigh! Thank you, Clementine!'],
+    yay_iris: ['iris', 'Yay yay yay! Thank you!'],
+    yay_julia: ['julia', 'Thank you, sweetie. How thoughtful.'],
+    sad_isla: ['isla', 'Okay... maybe next time.'],
+    sad_nocturna: ['nocturna', 'Very well. I shall have tea with my bats.'],
+    sad_mochi: ['mochi', 'Mmm. Okay. Maybe next time.'],
+    sad_stardust: ['stardust', 'Okay... maybe next time.'],
+    sad_iris: ['iris', 'Okay... maybe next time.'],
+    sad_julia: ['julia', 'Well. Maybe next time, sweetie.'],
+  },
+  wardrobe: {   // not a lesson: Clementine picks a dress at her wardrobe in the Secret Tower
+    ask: ['clementine', 'Which dress should I wear?'],
+    g0: ['narrator', 'The sunrise gown.'],
+    g1: ['narrator', 'The rose gown.'],
+    g2: ['narrator', 'The starry gown.'],
+    g3: ['narrator', 'The spooky gown.'],
+    tada: ['clementine', 'Ta-da! Do you like my dress?'],
+    mirror: ['mirror', 'Ooh! Simply stunning, princess!'],
+  },
   throne: {
     intro: ['narrator', 'Clementine wants a turn on the throne, but Tindra is sitting on it.'],
     clemWant: ['clementine', 'I want to sit on the throne too!'],
@@ -4393,7 +4543,11 @@ const MOMENT_LINES = {
 };
 // the tea party: the storyteller calls everyone and says goodbye, the host welcomes everyone, the host raises a toast
 const TEA_LINES = {
-  call: ['Tea party time! Everyone to the meadow!', 'Who wants tea? Come to the tea party in the meadow!'],
+  host: {   // Clementine is in charge: she picks who to invite, then calls them
+    ask: 'Who should I invite to my tea party?',
+    all: 'Tea party time! Everybody come to the meadow!',
+    some: 'Tea party time! Come to the meadow, friends!',
+  },
   end: ['The tea party is over. Thank you for coming!', 'All done! Time to tidy up the tea party.'],
   welcome: {
     clementine: ['Welcome to my tea party! Everybody sit down!', 'Tea time! I will pour!'],
@@ -4858,6 +5012,7 @@ const Chat = { busy: false, until: 0, safety: null };
 const nowS = () => performance.now() / 1000;
 function endChat(pause = 5) { Chat.busy = false; Chat.until = nowS() + pause; clearTimeout(Chat.safety); }
 function onArrive(a) {
+  if (a.id === 'clementine' && a.spot === NEST.wardrobe) { setTimeout(() => Moments.start('wardrobe'), 400); a.announceArrival = false; return; }
   if (a.spot && a.spot.tea) { if (!Chat.busy && (a.announceArrival || Math.random() < 0.35)) sayLine(a, pickLine(a.id, LINES[a.id].verb.tea), 1); a.announceArrival = false; return; }
   const now = nowS();
   const others = AGENTS.filter((o) => o !== a && o.room === a.room && o.mode === 'act');
@@ -4919,18 +5074,42 @@ function addTeacup(a) {
 }
 const Tea = {
   active: false, opened: false, t: 0, idle: 0,
-  toggle() { if (this.active) this.stop(); else this.start(); },
-  start() {
+  invited: new Set(), picking: false,
+  toggle() { if (this.active) this.stop(); else if (!this.picking) this.invite(); },
+  // Clementine is the host: she picks who to invite (everyone is ticked to start with), then calls them over
+  invite() {
+    if (!Game.started || Moments.cur) return;
+    this.picking = true; this.wasPlaying = Day.playing; UI.setPlaying(false);
+    if (View.place !== 'castle') View.go('castle');
+    const el = document.getElementById('moment'), box = el.querySelector('.choices'), chosen = new Set(AGENTS.map((a) => a.id));
+    el.querySelector('.q').textContent = TEA_LINES.host.ask; box.innerHTML = '';
+    for (const a of AGENTS) {
+      if (a.id === 'clementine') continue;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pick';
+      const face = Portrait.faces[a.id] || UI.portraits[a.id];
+      b.innerHTML = `<span class="ic">${face ? `<img src="${face}" alt="">` : '💌'}</span><span>${a.def.short}</span>`;
+      b.addEventListener('click', () => { if (chosen.has(a.id)) chosen.delete(a.id); else chosen.add(a.id); b.classList.toggle('off', !chosen.has(a.id)); AudioSys.select(); });
+      box.appendChild(b);
+    }
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'go';
+    go.innerHTML = '<span class="ic">☕</span><span>Let\'s have tea!</span>';
+    go.addEventListener('click', () => { el.classList.remove('on'); this.picking = false; Speech.stopCurrent(); if (this.wasPlaying) UI.setPlaying(true); this.start([...chosen]); });
+    box.appendChild(go);
+    el.classList.add('on');
+    sayLine(ag('clementine'), TEA_LINES.host.ask, 3);
+  },
+  start(ids = AGENTS.map((a) => a.id)) {
     if (!Game.started) return;
+    this.invited = new Set([...ids, 'clementine']);
     this.active = true; this.opened = false; this.t = 0; this.idle = 0;
     if (View.place !== 'castle') View.go('castle');
     Cam.follow = null; Cam.goal.set(TEA.c.x + 0.8, 0.5, TEA.c.z - 1.2); Cam.viewGoal = Math.min(Cam.viewGoal, 19); Cam.clampGoal();
     FX.burst('sparkle', TEA.c.clone().add(V3(0, 1.1, 0)), 40, { color: 0xffc6dc, jitter: 0.6 }); FX.burst('heart', TEA.c.clone().add(V3(0, 1.4, 0)), 6, { jitter: 0.5 });
     AudioSys.chime(0);
-    Speech.narrate(pick(TEA_LINES.call), 3);
+    sayLine(ag('clementine'), this.invited.size === AGENTS.length ? TEA_LINES.host.all : TEA_LINES.host.some, 3);
     // like an order from Sam, the party holds until the next change of time (or the one after, if this one is close)
     const hold = Day.secondsLeftInSlot() < 40 ? 2 : 1;
-    AGENTS.forEach((a, i) => { const s = TEA.seats[a.id]; if (!s) return; a.manualHold = hold; a.goTo('meadow', { verb: 'tea', spot: s, delay: 0.8 + i * 0.4 }); });
+    AGENTS.forEach((a, i) => { const s = TEA.seats[a.id]; if (!s || !this.invited.has(a.id)) return; a.manualHold = hold; a.goTo('meadow', { verb: 'tea', spot: s, delay: 0.8 + i * 0.4 }); });
     UI.setTeaBtn();
   },
   stop() {   // everyone goes back to what the time of day says; the table clears once they've left it
@@ -5018,7 +5197,7 @@ const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 function talk([who, text], pri = 3) {
   return new Promise((res) => {
     const safety = setTimeout(res, 12000), done = () => { clearTimeout(safety); res(); };
-    const ok = who === 'narrator' ? Speech.say('narrator', text, pri, done) : sayLine(ag(who), text, pri, { onEnd: done });
+    const ok = who === 'narrator' ? Speech.say('narrator', text, pri, done) : RESIDENTS[who] ? residentSay(who, text, pri, done) : sayLine(ag(who), text, pri, { onEnd: done });
     if (ok === false) done();
   });
 }
@@ -5032,21 +5211,27 @@ const Moments = {
       if (w.t >= 1) { this.tweens.splice(i, 1); w.done && w.done(); }
     }
     if (this.cake && !this.tweens.some((w) => w.obj === this.cake)) { this.cake.rotation.y = t * 1.5; this.cake.position.y = this.cakeY + Math.sin(t * 2.5) * 0.06; }
-    if (!Tea.active) this.partyDone = false;
-    if (this.cur || !Game.started || View.busy) return;
-    this.cool -= dt; if (this.cool > 0) return;
+    if (!Tea.active) this.partyDone = this.inviteDone = false;
+    if (this.cur || !Game.started || View.busy || Tea.picking) return;
+    this.cool -= dt;
     if (Chat.busy || Speech.cur || Speech.queue.length) return;
     const m = ag('mochi'), s = ag('stardust'), c = ag('clementine'), ti = ag('isla');
     const seated = (a) => a.mode === 'act' && a.spot && a.spot.tea;
-    if (Tea.opened && !this.partyDone && Tea.t > 25 && seated(m) && seated(s)) { this.partyDone = true; this.start('cupcake'); return; }
+    // tea party Moments don't wait for the usual gap, only a short breather after the last one
+    if (Tea.opened && nowS() - (this.lastEnd || 0) > 12) {
+      const left = this.inviteDone || Tea.t < 15 ? [] : AGENTS.filter((a) => !Tea.invited.has(a.id) && a.mode === 'act' && a.verb !== 'sleep' && a.verb !== 'nap');
+      if (left.length) { this.inviteDone = true; this.start('invite', pick(left)); return; }
+      if (!this.partyDone && Tea.t > 25 && seated(m) && seated(s)) { this.partyDone = true; this.start('cupcake'); return; }
+    }
+    if (this.cool > 0) return;
     if (ti.mode === 'act' && ti.spot && ti.spot.pose === 'throne' && c.mode === 'act' && c.room === 'throne' && c.greetT <= 0) { this.start('throne'); return; }
   },
-  async start(id) {
+  async start(id, arg) {
     if (this.cur) return; this.cur = id;
     Chat.busy = true; clearTimeout(Chat.safety); Speech.queue = [];
     this.wasPlaying = Day.playing; UI.setPlaying(false);   // the day waits while she decides
-    try { await this[id](); } catch (e) { console.error(e); }
-    this.hide(); this.cur = null; this.cool = rand(150, 220); endChat(8);
+    try { await this[id](arg); } catch (e) { console.error(e); }
+    this.hide(); this.cur = null; this.lastEnd = nowS(); if (id !== 'wardrobe') this.cool = rand(150, 220); endChat(8);
     if (this.wasPlaying) UI.setPlaying(true);
   },
   // show the picture cards and read them aloud; resolves with the chosen key
@@ -5104,6 +5289,26 @@ const Moments = {
       if (r === 'sorry') { m.lookAtAgent(s); await talk(L.mochiSorry); s.sadT = 0; s.doGreet(); await talk(L.stardustForgive); Kind.add(m); }
       else { await talk(L.stardustLeave); s.sadT = 70; s.manualHold = 2; s.goTo('stable', { verb: 'idle' }); await wait(2); await talk(L.mochiLesson); }
     }
+  },
+  // including others: a friend who wasn't invited to the tea party feels left out
+  async invite(f) {
+    const L = MOMENT_LINES.invite, c = ag('clementine');
+    this.hold(f); f.sadT = 8;
+    await talk(L['left_' + f.id]);
+    const ch = await this.ask(L.ask, [{ key: 'yes', icon: '💌', line: L.yes }, { key: 'no', icon: '🙅', line: L.no }]);
+    if (ch === 'yes') {
+      await talk(L.clemInvite); f.sadT = 0; f.doGreet(); await talk(L['yay_' + f.id]);
+      Tea.invited.add(f.id); f.goTo('meadow', { verb: 'tea', spot: TEA.seats[f.id] }); Kind.add(c);
+    } else { await talk(L['sad_' + f.id]); f.sadT = 50; await wait(1.2); await talk(L.clemLesson); }
+  },
+  // dressing up: Clementine picks one of her four gowns at the wardrobe in her Secret Tower; it stays on until the next morning
+  async wardrobe() {
+    const W = MOMENT_LINES.wardrobe, c = ag('clementine'), icons = ['🌅', '🌹', '🌙', '🦇'];
+    const face = (k) => Portrait.faces['clementine-' + k] || Portrait.painted['clementine-' + k];
+    const k = await this.ask(W.ask, [0, 1, 2, 3].map((i) => ({ key: i, icon: face(i) ? `<img src="${face(i)}" alt="">` : icons[i], line: W['g' + i] })));
+    c.rig.setOutfit(k); c.outfitHold = true; Portrait.trayFace(c); if (Portrait.cur === c) Portrait.show(c);
+    FX.burst('sparkle', c.root.position.clone().add(V3(0, 1.0, 0)), 34); FX.burst('heart', c.root.position.clone().add(V3(0, 1.6, 0)), 5); AudioSys.sparkle(); AudioSys.twirl(); c.doGreet();
+    await talk(W.tada); if (Math.random() < 0.7) await talk(W.mirror);
   },
   // taking turns: Clementine wants the throne while Tindra is sitting on it
   async throne() {
@@ -5179,7 +5384,7 @@ function commandTo(a, room, { quiet = false } = {}) {
   else if (res === 'same' || (wasHere && res === true && a.path.length < 3)) sayLine(a, pickLine(a.id, LINES[a.id].here), 3);
   else if (res) { sayLine(a, pickLine(a.id, LINES[a.id].go, (t) => fillLine(t, null, room)), 3); a.announceArrival = true; previewPath(a); }
   // sending a friend down to the dungeon takes the camera down with them when they reach the bottom of the stairs
-  a.viewOnWarp = !!res && res !== 'same' && (room === 'dungeon' || room === 'nest') && View.place !== room && placeOf(a.pos.x) !== room;
+  a.viewOnWarp = false;   // the camera stays put when a friend goes down or up (Sam's call); follow them (double-click) to go along
 }
 function onWarp(a) {
   const place = placeOf(a.pos.x);
@@ -5261,6 +5466,7 @@ function applyLighting(t) {
   renderer.toneMappingExposure = lerp(A.exp, B.exp, k);
   SkyBG.set(L.top, L.bot, smoothstep(0.35, 0.9, n));
   scene.fog.color.lerpColors(L.bot, L.top, 0.35);
+  HAZE.uHaze.value.lerpColors(L.bot, L.top, 0.2);
   scene.environmentIntensity = lerp(0.14, 0.08, n);
   Post.grade(A, B, k);
   const u = MAT.water.uniforms;
@@ -5347,7 +5553,7 @@ const Cam = {
   clampGoal() {
     if (View.place === 'dungeon') { this.goal.x = clamp(this.goal.x, DG.x - 9, DG.x + 9); this.goal.z = clamp(this.goal.z, -7, 8); }
     else if (View.place === 'nest') { this.goal.x = clamp(this.goal.x, NT.x - 6, NT.x + 6); this.goal.z = clamp(this.goal.z, -6, 6); }
-    else { this.goal.x = clamp(this.goal.x, -26, 26); this.goal.z = clamp(this.goal.z, -20, 26); }
+    else { this.goal.x = clamp(this.goal.x, -34, 34); this.goal.z = clamp(this.goal.z, -26, 44); }
     this.goal.y = clamp(this.goal.y, 0, 4);
   },
   update(dt) {
@@ -5372,7 +5578,7 @@ const Cam = {
 // Only that floor is drawn; switching goes behind a dark curtain, like The Sims going up or down a floor.
 const FLOOR_Y = { dungeon: -1, castle: 0, nest: 1 };
 const View = {
-  place: 'castle', busy: false, visited: {},
+  place: 'castle', busy: false, visited: {}, outside: false,
   get down() { return this.place === 'dungeon'; },
   go(place, focus = null) {
     if (typeof place === 'boolean') place = place ? 'dungeon' : 'castle';
@@ -5515,18 +5721,20 @@ function towerFocus() {
   return AGENTS.some((a) => a.level === 1 || a.room === 'tower' || (a.mode === 'walk' && a.dest && a.dest.room === 'tower' && a.pos.distanceTo(V3(TW.x, 0, TW.z)) < 9));
 }
 function updateWalls(dt) {
-  const d = V3(Math.sin(Cam.azT), 0, Math.cos(Cam.azT));
+  const d = V3(Math.sin(Cam.azT), 0, Math.cos(Cam.azT)), out = View.outside;
+  // the outside view: roofs drop on and every wall stays standing
+  ROOFS.k = damp(ROOFS.k, out ? 1 : 0, 6, dt); ROOFS.group.visible = ROOFS.k > 0.02; ROOFS.group.position.y = (1 - ROOFS.k) * 6;
   for (const k in SIDES) {
-    const s = SIDES[k]; s.target = s.n.dot(d) > 0.1 ? CUR.low / CUR.H : 1; s.k = damp(s.k, s.target, 4, dt); s.group.scale.y = s.k; s.texK.value = s.k;
+    const s = SIDES[k]; s.target = s.n.dot(d) > 0.1 && !out ? CUR.low / CUR.H : 1; s.k = damp(s.k, s.target, 4, dt); s.group.scale.y = s.k; s.texK.value = s.k;
     s.deco.scale.y = s.k; s.deco.visible = s.k > 0.6;
   }
   for (const f of FADERS) {
-    const low = f.kind === 'corner' ? f.dir.dot(d) > 0.9 : f.dir.dot(d) > 0.1;
+    const low = !out && (f.kind === 'corner' ? f.dir.dot(d) > 0.9 : f.dir.dot(d) > 0.1);
     f.cur = damp(f.cur, low ? 0.18 : 1, 4, dt); f.root.scale.y = f.cur; f.texK.value = f.cur;
     if (f.roofMats) { const vis = f.cur > 0.6; f.root.traverse((o) => { if ((o.isMesh || o.isSprite) && f.roofMats.includes(o.material)) o.visible = vis; }); }
   }
   if (BRIDGE.gateFader) for (const tp of BRIDGE.tops) tp.y = 3.9 * BRIDGE.gateFader.cur;
-  const focus = towerFocus(), nearest = V3(-1, 0, -1).normalize().dot(d) > 0.9;
+  const focus = !out && towerFocus(), nearest = !out && V3(-1, 0, -1).normalize().dot(d) > 0.9;
   WT.focus = focus;
   for (const p of WT.panels) {
     const front = p.n.dot(d) > 0.12;
@@ -5575,6 +5783,8 @@ const ICON = {
   ghost: svg('<path d="M5.5 20.5V11a6.5 6.5 0 0 1 13 0v9.5l-2.2-1.6-2.1 1.6-2.2-1.6-2.2 1.6-2.1-1.6z"/><circle cx="9.6" cy="11" r="1.1" fill="currentColor"/><circle cx="14.4" cy="11" r="1.1" fill="currentColor"/>'),
   group: svg('<circle cx="8" cy="8.5" r="2.6"/><circle cx="16" cy="8.5" r="2.6"/><circle cx="12" cy="6" r="2.4"/><path d="M3.5 19c0-3 2-5 4.5-5s4 1.6 4 4M12 18c0-2.4 1.5-4 4-4s4.5 2 4.5 5M8.5 13c.8-1.6 2-2.4 3.5-2.4s2.7.8 3.5 2.4"/>'),
   scroll: svg('<path d="M7 4h10.5a2.5 2.5 0 0 1 0 5H17v9.5a2.5 2.5 0 0 1-2.5 2.5H6"/><path d="M7 4a2.5 2.5 0 0 0-2.5 2.5V8H7M6 21a2.5 2.5 0 0 0 2.5-2.5V4M11 9h3M11 12.5h3M11 16h2"/>'),
+  roof: svg('<path d="M2.5 11.5 12 4l9.5 7.5M5 10v9.5h14V10"/><path d="M10 19.5v-5h4v5"/>'),
+  eye: svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
   teapot: svg('<path d="M6 10.5h10v3.5a5 5 0 0 1-10 0z"/><path d="M16 11.5c2.4-.3 3.6 1 3.2 2.6-.4 1.4-1.8 2-3.6 1.6M6 12 3.5 9.5M9 10.5c0-1.4 1.3-2.5 2.9-2.5s3.1 1.1 3.1 2.5M12 6.5v1.5M5 21h12"/>'),
   feet: svg('<path d="M8 13c-1.6 0-2.6-1.8-2.6-4S6.4 5 8 5s2.6 1.8 2.6 4-1 4-2.6 4zM16 19c-1.6 0-2.6-1.8-2.6-4s1-4 2.6-4 2.6 1.8 2.6 4-1 4-2.6 4z"/>'),
 };
@@ -5589,6 +5799,10 @@ function toScreen(v) { _sp.copy(v).project(Cam.cam); return [(_sp.x + 1) / 2 * i
 // ---------- the scroll: a checklist of things to try, ticked by hand and kept in this browser ----------
 const TODO = [
   'Have a tea party in the meadow',
+  'Leave someone out of the tea party, then help Clementine make it right',
+  "Pick a dress at Clementine's wardrobe in her Secret Tower",
+  'Put the roofs on and look at the castle from outside',
+  'Find the signpost where the road splits in the woods',
   'At a tea party, help Mochi and Stardust with the last cupcake',
   'Send Clementine to the Throne Room while Tindra sits on the throne',
   'Fill the Kindness Jar with hearts',
@@ -5711,7 +5925,9 @@ const UI = {
     $('rotL').onclick = () => Cam.rotate(-1); $('rotR').onclick = () => Cam.rotate(1);
     $('zoomIn').onclick = () => Cam.zoomAt(0.8); $('zoomOut').onclick = () => Cam.zoomAt(1.25);
     $('homeBtn').onclick = () => { if (View.place !== 'castle') View.go('castle'); else Cam.home(); };
-    $('dunBtn').onclick = () => View.go(View.place === 'castle' ? 'dungeon' : 'castle');
+    $('dunBtn').onclick = () => View.go(View.place === 'dungeon' ? 'castle' : 'dungeon');
+    $('nestBtn').onclick = () => View.go(View.place === 'nest' ? 'castle' : 'nest');
+    $('outBtn').onclick = () => UI.setOutside(!View.outside);
     this.setDungeonBtn();
     $('teaBtn').onclick = () => Tea.toggle();
     this.setTeaBtn();
@@ -5736,10 +5952,21 @@ const UI = {
     b.setAttribute('aria-label', p ? 'Time moves. Click to stay at this time' : 'Time stays. Click to let the day move again');
     document.getElementById('clock').classList.toggle('stopped', !p);
   },
+  // the floor buttons: each says Castle while you're on its floor
   setDungeonBtn() {
-    const b = document.getElementById('dunBtn'), d = View.place !== 'castle';
+    const b = document.getElementById('dunBtn'), d = View.place === 'dungeon';
     b.innerHTML = `${ICON[d ? 'castle' : 'ghost']}<span>${d ? 'Castle' : 'Dungeon'}</span>`;
     b.setAttribute('aria-label', d ? 'Go back up to the castle' : 'Go down to the dungeon');
+    const n = document.getElementById('nestBtn'), up = View.place === 'nest';
+    n.innerHTML = `${ICON[up ? 'castle' : 'bat']}<span>${up ? 'Castle' : 'Secret Tower'}</span>`;
+    n.setAttribute('aria-label', up ? 'Go back down to the castle' : 'Go up to the Secret Tower');
+    document.getElementById('outBtn').hidden = View.place !== 'castle';
+    this.setOutside(View.outside);
+  },
+  setOutside(on) {
+    View.outside = on && View.place === 'castle'; const b = document.getElementById('outBtn');
+    b.innerHTML = `${ICON[View.outside ? 'eye' : 'roof']}<span>${View.outside ? 'Look inside' : 'Roofs on'}</span>`;
+    b.setAttribute('aria-pressed', View.outside ? 'true' : 'false');
   },
   setTeaBtn() {
     const b = document.getElementById('teaBtn'), on = Tea.active;
@@ -5972,6 +6199,7 @@ function initInput() {
     else if (k === 'h' || k === '?') { const h = document.getElementById('help'); h.hidden = !h.hidden; }
     else if (k === 'g') View.go(View.place === 'castle' ? 'dungeon' : 'castle');
     else if (k === 't') Tea.toggle();
+    else if (k === 'o') UI.setOutside(!View.outside);
   });
 }
 
@@ -5989,7 +6217,8 @@ const Game = {
 };
 function onSlotChange(slot, { scrub = false } = {}) {
   UI.banner(slot); AudioSys.slotCue(slot);
-  for (const a of AGENTS) if (a.rig.setOutfit && a.rig.outfit !== slot) { a.rig.setOutfit(slot); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
+  for (const a of AGENTS) if (slot === 0) a.outfitHold = false;   // a dress picked at the wardrobe stays on until the next morning
+  for (const a of AGENTS) if (a.rig.setOutfit && a.rig.outfit !== slot && !a.outfitHold) { a.rig.setOutfit(slot); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
   Speech.narrate(pick(NARRATION[slot]), 2);
   applySchedule(slot, { stagger: !scrub, force: scrub });
   const outside = () => AGENTS.some((a) => ['bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'));
@@ -6079,7 +6308,7 @@ function start(data = {}) {
     window.addEventListener('resize', onResize);
     Speech.init();
     try { window.claude?.hot?.snapshot?.(() => ({ az: Cam.azT })); } catch (e) { /* optional */ }
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, TexPack, TEX };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, TexPack, TEX, ROOFS };
     requestAnimationFrame((t) => { last = t; frame(t); });
   } catch (err) {
     console.error(err);

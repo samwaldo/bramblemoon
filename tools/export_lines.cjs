@@ -29,7 +29,8 @@ for (const [id, a] of Object.entries(NEST_LINES.arrive)) a.forEach((t) => add(id
 // kindness Moments: every line is [who, text]
 for (const m of Object.values(MOMENT_LINES)) for (const [who, t] of Object.values(m)) add(who, t);
 // the tea party: the storyteller, each host's welcome and toast
-[...TEA_LINES.call, ...TEA_LINES.end].forEach((t) => add('narrator', t));
+TEA_LINES.end.forEach((t) => add('narrator', t));
+Object.values(TEA_LINES.host).forEach((t) => add('clementine', t));
 for (const k of ['welcome', 'cheers']) for (const [id, a] of Object.entries(TEA_LINES[k])) a.forEach((t) => add(id, t));
 const out = {};
 for (const [id, r] of Object.entries(roles)) {

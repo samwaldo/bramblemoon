@@ -10,8 +10,6 @@
   "Good morning, Bramblemoon!": "narrator/8d5edce679ff.mp3",
   "Down, down, down to the dungeon!": "narrator/588217c239a0.mp3",
   "Shh... we are in the dungeon now.": "narrator/ee2fb4183add.mp3",
-  "Tea party time! Everyone to the meadow!": "narrator/cfda472a3c61.mp3",
-  "Who wants tea? Come to the tea party in the meadow!": "narrator/db64997bce25.mp3",
   "The tea party is over. Thank you for coming!": "narrator/eb4c4cfe7d6f.mp3",
   "All done! Time to tidy up the tea party.": "narrator/ef3c57808933.mp3",
   "A tiny castle! Just like ours!": "narrator/1ce2022370ec.mp3",
@@ -31,7 +29,14 @@
   "Sit together.": "narrator/80d280b1d1cb.mp3",
   "Clementine wants a turn on the throne, but Tindra is sitting on it.": "narrator/cbcb2ed856b3.mp3",
   "Shout, it's mine!": "narrator/904689d043cf.mp3",
-  "How could Clementine make it better?": "narrator/a2cc180c978f.mp3"
+  "How could Clementine make it better?": "narrator/a2cc180c978f.mp3",
+  "Invite them too.": "narrator/0857e83ee7d2.mp3",
+  "Someone feels left out. What should Clementine do?": "narrator/ed4c3c5327f3.mp3",
+  "Not this time.": "narrator/5e277236ea7a.mp3",
+  "The sunrise gown.": "narrator/e27b6c185742.mp3",
+  "The rose gown.": "narrator/dd46b383d231.mp3",
+  "The starry gown.": "narrator/18fd8b2e40ed.mp3",
+  "The spooky gown.": "narrator/c8a14c8fe2fe.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -216,7 +221,10 @@
   "I think I'll go to my room.": "isla/0e4b6333be03.mp3",
   "Off to the secret tower!": "isla/0e648e770791.mp3",
   "To the secret tower I go!": "isla/0c8196eef5b2.mp3",
-  "The secret tower? Lovely!": "isla/2058f439b359.mp3"
+  "The secret tower? Lovely!": "isla/2058f439b359.mp3",
+  "Okay... maybe next time.": "isla/456126cf8dce.mp3",
+  "Yay! Thank you, Clementine!": "isla/319746002a54.mp3",
+  "Oh... I wasn't invited to the tea party.": "isla/b96fc03fcc08.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -388,7 +396,10 @@
   "Bats and pink cushions. Darling, I approve.": "nocturna/2737e0edcc7d.mp3",
   "A secret tower. How deliciously mysterious.": "nocturna/c7cd29c11dd2.mp3",
   "To the secret tower! Away!": "nocturna/8279cdf20dec.mp3",
-  "The secret tower? How delightfully dramatic.": "nocturna/48e8b17d5454.mp3"
+  "The secret tower? How delightfully dramatic.": "nocturna/48e8b17d5454.mp3",
+  "Hmph. Nobody invited me to the tea party.": "nocturna/f4cf4029c5d8.mp3",
+  "How kind. I shall bring my very best manners.": "nocturna/289f3124555a.mp3",
+  "Very well. I shall have tea with my bats.": "nocturna/1ee34871946a.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -528,7 +539,10 @@
   "Mmm... Stardust looks sad.": "mochi/bf6e4a323b3c.mp3",
   "Sorry, Stardust. The next cupcake is all yours.": "mochi/e4eca1297960.mp3",
   "Mmm. Cake is not so nice when your friend is sad.": "mochi/bca4963fe7b8.mp3",
-  "The secret tower. Okay.": "mochi/22eba4bfbf87.mp3"
+  "The secret tower. Okay.": "mochi/22eba4bfbf87.mp3",
+  "Mmm... no tea party for Mochi?": "mochi/1d3275b5f1b3.mp3",
+  "Mmm. Thank you. Is there cake?": "mochi/a4ad1fe123b4.mp3",
+  "Mmm. Okay. Maybe next time.": "mochi/9eb52b777feb.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -652,7 +666,10 @@
   "Thank you, Mochi. Friends again!": "stardust/f2649d5e05e4.mp3",
   "I think I'll go to the stable.": "stardust/b5c3ba2a5009.mp3",
   "Giddy-up! To the secret tower!": "stardust/7e83c90318ec.mp3",
-  "Race you to the secret tower!": "stardust/772da1af216b.mp3"
+  "Race you to the secret tower!": "stardust/772da1af216b.mp3",
+  "Aww. I wasn't invited to the tea party.": "stardust/48818be43efc.mp3",
+  "Neigh! Thank you, Clementine!": "stardust/8db500943f85.mp3",
+  "Okay... maybe next time.": "stardust/456126cf8dce.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -757,7 +774,10 @@
   "Hee hee! The bubbles tickle!": "iris/4e4c18543b80.mp3",
   "Sparkly secret tower! Hee hee!": "iris/5d3138bc1822.mp3",
   "Look at all the fairy lights!": "iris/8d2ebb5ac0c4.mp3",
-  "Whee! To the secret tower!": "iris/9147077d9a03.mp3"
+  "Whee! To the secret tower!": "iris/9147077d9a03.mp3",
+  "Oh... I wanted to come to the tea party too.": "iris/361175ea9115.mp3",
+  "Yay yay yay! Thank you!": "iris/1663947f2847.mp3",
+  "Okay... maybe next time.": "iris/456126cf8dce.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -928,7 +948,10 @@
   "Clementine, sweetie, your room is fabulous.": "julia/827a6d46748a.mp3",
   "Oh, a magic mirror. Hello, gorgeous.": "julia/13ac404543b0.mp3",
   "The secret tower? Make way!": "julia/85fa98d1eb0d.mp3",
-  "The secret tower. Time for an entrance.": "julia/2e8427be73f5.mp3"
+  "The secret tower. Time for an entrance.": "julia/2e8427be73f5.mp3",
+  "Thank you, sweetie. How thoughtful.": "julia/81f67c637e48.mp3",
+  "A tea party, and the queen wasn't invited? Darling!": "julia/c9a4f8ec386d.mp3",
+  "Well. Maybe next time, sweetie.": "julia/89982f588559.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1071,7 +1094,14 @@
   "I'm sorry, Tindra. Let's take turns.": "clementine/f170034d90ae.mp3",
   "Hmm. It's not as fun on my own.": "clementine/cbf5b34eb7c1.mp3",
   "Race you to the secret tower!": "clementine/772da1af216b.mp3",
-  "To the secret tower! Follow me!": "clementine/b4b54b7b731f.mp3"
+  "To the secret tower! Follow me!": "clementine/b4b54b7b731f.mp3",
+  "Which dress should I wear?": "clementine/578847c51df0.mp3",
+  "Come and join us! There's room for everyone!": "clementine/a0c23ecb4a93.mp3",
+  "Hmm. Maybe my party would be nicer with everyone.": "clementine/848f39900da3.mp3",
+  "Ta-da! Do you like my dress?": "clementine/7f1c9b05158c.mp3",
+  "Tea party time! Everybody come to the meadow!": "clementine/b4d9982d4aed.mp3",
+  "Who should I invite to my tea party?": "clementine/cc519111d24a.mp3",
+  "Tea party time! Come to the meadow, friends!": "clementine/9bc485c249a4.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -1123,6 +1153,7 @@
   "Welcome, Stardust! Mind the bats. They are only pretend.": "mirror/a27199c3d829.mp3",
   "Welcome, Iris! Mind the bats. They are only pretend.": "mirror/78e6676904bb.mp3",
   "Welcome, Julia! Mind the bats. They are only pretend.": "mirror/653c5c9b0020.mp3",
-  "Welcome, Clementine! Mind the bats. They are only pretend.": "mirror/f9f3d97c7097.mp3"
+  "Welcome, Clementine! Mind the bats. They are only pretend.": "mirror/f9f3d97c7097.mp3",
+  "Ooh! Simply stunning, princess!": "mirror/42587ae04a6b.mp3"
  }
 }
