@@ -1,6 +1,6 @@
 # Bramblemoon Castle: design notes
 
-The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 21 ("Julia borrows from the wardrobe"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
+The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 22 ("Julia's gown portraits"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
 
 ## What it is
 An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seven friends follow a four-part daily schedule. You can pick any friend and send them to any room, and the day runs on its own or can be scrubbed along the sky ribbon. There is no score, no fail state and no inventory.
@@ -60,13 +60,14 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 - Version 19: the fairytale castle top. The outside view (the Castle top button, or O) is now a showpiece fairytale palace seen from far away, standing on the castle's footprint but not tied to the rooms: thick ramparts with battlements, big round corner and side towers, a grand arched gatehouse over the drawbridge, a white terrace, the palace with its great hall, wings, rose window and balcony, and a keep with the tallest spire, about 30 units up. Turrets with blue and pink cones, gold finials and pennants at every level, and windows that glow at night. The game opens with the top on behind the title card, and opening the gates lifts it off to show the rooms; Look inside, or zooming in, lifts it off too.
 - Version 20: Queen Julia's gown is rainbow, from a painting Sam chose: rainbow sequins in broad bands that spiral down her mermaid gown, long rainbow sleeves down to her gold bangles, and a gold neckline (`build_julia.py`). Her portrait is that painting (a rainbow sequined gown with a red cape by her throne), and her tray face is cut from it. Nocturna now says "And I adore the rainbow dress, darling."
 - Version 21: Queen Julia shares Clementine's closet. Clicking the wardrobe in the Secret Tower first asks who is dressing up (Clementine or Queen Julia, as two face cards). Julia walks up to stand beside the wardrobe and borrows any of Clementine's four gowns (sunrise gold with black lace, crimson with black thorn vines and roses, violet with gold stars, black with glowing green swirls), painted onto her own mermaid gown and sleeves (`juliaDress`), or puts her rainbow gown back on. If Clementine is in the room she says "Mommy, you look so pretty!"; otherwise the Magic Mirror might. A borrowed dress stays on until the next morning, when Julia goes back to her rainbow gown; the time of day never changes her dress. Her portrait card keeps the rainbow painting for now.
+- Version 22: Julia has a painted portrait in each borrowed gown (`julia-0`..`julia-3`), repainted from Sam's rainbow painting with only the gown changed, so her face, pose and throne room stay the same. Her portrait card, tray face and the wardrobe's picture cards follow what she's wearing. `tools/portraits.py` can now repaint from a reference picture (`EDITS`, OpenAI's edits endpoint).
 - Version 8 also adds portrait mode: picking a friend slides in a framed storybook card with a large portrait, their name and title. Painted portraits (listed in `assets/portraits/index.json`, made by `tools/portraits.py` with OpenAI's gpt-image-2 in a 1950s fairy-tale film meets watercolour animation style) replace the 3D renders; all seven friends have one, and Clementine has one per gown that follows what she's wearing.
 
 ## Ideas for the next pass
 - Clementine's feedback first: favourite friend, favourite room, any confusion.
 - Arrange mode: drag furniture onto snap points.
 - More of the cast (the original plan had about 20), plus renaming friends.
-- A wardrobe for Clementine: pick her dress instead of it changing with the time of day (done in version 18; Julia borrows from it since version 21). Other friends may get outfits later, and Julia could get painted portraits in each borrowed gown.
+- A wardrobe for Clementine: pick her dress instead of it changing with the time of day (done in version 18; Julia borrows from it since version 21). Other friends may get outfits later.
 - A Talk button for Claude-written lines between two friends, with canned fallbacks.
 - Replacing procedural models with sculpted ones if these start to feel thin.
 

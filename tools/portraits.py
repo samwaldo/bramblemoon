@@ -1,5 +1,6 @@
 # Paints the storybook portraits shown on the portrait card (assets/portraits/) with an image model, and keeps
-# assets/portraits/index.json ({ key: file }) in sync. Keys are friend ids, plus clementine-0..3 for her four gowns.
+# assets/portraits/index.json ({ key: file }) in sync. Keys are friend ids, plus clementine-0..3 for her four gowns and
+# julia-0..3 for Queen Julia in each of them (repainted from her own portrait, see EDITS; OpenAI only).
 # Needs an API credential in the cloud environment settings (the key is never written in this repo):
 #   --provider openai  (default) api.openai.com, header "Authorization: Bearer ...", model gpt-image-2 (--model to change)
 #   --provider gemini  generativelanguage.googleapis.com, header "x-goog-api-key", model gemini-2.5-flash-image
@@ -44,6 +45,16 @@ OUTFITS = [
 ]
 for k, o in enumerate(OUTFITS): CAST[f'clementine-{k}'] = CLEM + o
 CAST['clementine'] = CAST['clementine-0']
+# Julia borrowing Clementine's gowns: her own portrait (Sam's painting) with only the gown repainted
+JULIA_GOWNS = [
+    "a golden sequined gown with long sleeves, trimmed with black lace at the neckline, cuffs and hem",
+    "a crimson sequined gown with long sleeves, wound with black thorny vines, with a single red rose at the waist",
+    "a deep violet sequined gown with long sleeves, scattered with gold star sequins",
+    "a black sequined dark-fairy gown with long sleeves, glowing green trim and swirls of glowing green and violet",
+]
+EDITS = {f'julia-{k}': ('julia.webp', "Repaint this exact painting, changing only her gown: she now wears " + g + ". Keep everything else "
+                        "identical: her face, expression, hair, gold crown, hoop earrings, queen-bee brooch, pose, hands, deep red cape, "
+                        "the throne and background, the composition and the watercolour painting style.") for k, g in enumerate(JULIA_GOWNS)}
 
 def openai(prompt):
     # streamed, so the connection stays busy while a high-quality image paints (the sandbox proxy drops idle
@@ -60,6 +71,30 @@ def openai(prompt):
             ev = json.loads(data)
             if ev.get('type', '').endswith('completed') and ev.get('b64_json'): final = ev['b64_json']
             elif ev.get('type', '').endswith('partial_image') and ev.get('b64_json'): final = final or None
+            if ev.get('error'): raise RuntimeError(ev['error'])
+    if not final: raise RuntimeError('no finished image in the stream')
+    return base64.b64decode(final), 'png'
+
+def openai_edit(prompt, ref):
+    # the same streamed request, sent to the edits endpoint with the reference portrait as the image to repaint
+    import io, uuid
+    from PIL import Image
+    buf = io.BytesIO(); Image.open(os.path.join(OUT, ref)).convert('RGB').save(buf, 'PNG')
+    b = uuid.uuid4().hex; parts = []
+    for k, v in (('model', MODEL), ('prompt', prompt), ('size', '1024x1536'), ('quality', QUALITY), ('n', '1'), ('stream', 'true'), ('partial_images', '2')):
+        parts.append(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    parts.append(f'--{b}\r\nContent-Disposition: form-data; name="image[]"; filename="ref.png"\r\nContent-Type: image/png\r\n\r\n'.encode() + buf.getvalue() + b'\r\n')
+    parts.append(f'--{b}--\r\n'.encode())
+    req = urllib.request.Request('https://api.openai.com/v1/images/edits', data=b''.join(parts), headers={'Content-Type': f'multipart/form-data; boundary={b}', 'Accept': 'text/event-stream'})
+    final = None
+    with urllib.request.urlopen(req, timeout=600) as r:
+        for raw in r:
+            line = raw.decode('utf-8', 'ignore').strip()
+            if not line.startswith('data:'): continue
+            data = line[5:].strip()
+            if not data or data == '[DONE]': continue
+            ev = json.loads(data)
+            if ev.get('type', '').endswith('completed') and ev.get('b64_json'): final = ev['b64_json']
             if ev.get('error'): raise RuntimeError(ev['error'])
     if not final: raise RuntimeError('no finished image in the stream')
     return base64.b64decode(final), 'png'
@@ -92,10 +127,10 @@ paint = {'openai': openai, 'gemini': gemini}[provider]
 os.makedirs(OUT, exist_ok=True)
 idx_path = os.path.join(OUT, 'index.json')
 index = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
-for key in args or [k for k in CAST if k != 'clementine']:
+for key in args or [k for k in [*CAST, *EDITS] if k != 'clementine']:
     if key in index and '--redo' not in sys.argv: continue
     try:
-        data, ext = paint(f'{STYLE}\n\nCharacter: {CAST[key]}')
+        data, ext = openai_edit(EDITS[key][1], EDITS[key][0]) if key in EDITS else paint(f'{STYLE}\n\nCharacter: {CAST[key]}')
     except urllib.error.HTTPError as e:
         print(key, 'HTTP', e.code, e.read()[:300]); continue
     small = to_webp(data)

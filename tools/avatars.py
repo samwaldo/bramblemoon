@@ -16,6 +16,10 @@ CROPS = {
     'iris': (315, 320, 540),
     'isla': (285, 370, 540),
     'julia': (330, 192, 375),
+    'julia-0': (330, 192, 375),
+    'julia-1': (330, 192, 375),
+    'julia-2': (330, 192, 375),
+    'julia-3': (330, 192, 375),
     'mochi': (355, 420, 600),
     'nocturna': (335, 340, 560),
     'stardust': (320, 380, 600),
@@ -35,7 +39,7 @@ json.dump(faces, open(os.path.join(OUT, 'index.json'), 'w'), indent=1)
 print('wrote', len(CROPS), 'avatars')
 
 if '--sheet' in sys.argv:
-    keys = list(CROPS); sheet = Image.new('RGB', (SIZE * 5, SIZE * 2), (23, 19, 47))
+    keys = list(CROPS); sheet = Image.new('RGB', (SIZE * 5, SIZE * ((len(keys) + 4) // 5)), (23, 19, 47))
     mask = Image.new('L', (SIZE, SIZE), 0); ImageDraw.Draw(mask).ellipse((0, 0, SIZE - 1, SIZE - 1), fill=255)
     for i, k in enumerate(keys):
         sheet.paste(Image.open(os.path.join(OUT, k + '.webp')), ((i % 5) * SIZE, (i // 5) * SIZE), mask)
