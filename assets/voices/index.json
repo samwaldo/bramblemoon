@@ -36,7 +36,11 @@
   "The sunrise gown.": "narrator/e27b6c185742.mp3",
   "The rose gown.": "narrator/dd46b383d231.mp3",
   "The starry gown.": "narrator/18fd8b2e40ed.mp3",
-  "The spooky gown.": "narrator/c8a14c8fe2fe.mp3"
+  "The spooky gown.": "narrator/c8a14c8fe2fe.mp3",
+  "Who is dressing up?": "narrator/4d99e7d17f8b.mp3",
+  "Princess Clementine.": "narrator/199e72367fd4.mp3",
+  "Queen Julia.": "narrator/496f5f140e79.mp3",
+  "The rainbow gown.": "narrator/b748df395e55.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -951,7 +955,9 @@
   "The secret tower. Time for an entrance.": "julia/2e8427be73f5.mp3",
   "Thank you, sweetie. How thoughtful.": "julia/81f67c637e48.mp3",
   "A tea party, and the queen wasn't invited? Darling!": "julia/c9a4f8ec386d.mp3",
-  "Well. Maybe next time, sweetie.": "julia/89982f588559.mp3"
+  "Well. Maybe next time, sweetie.": "julia/89982f588559.mp3",
+  "Which dress shall I borrow, sweetie?": "julia/06ed665d4910.mp3",
+  "Ta-da! Fabulous, darling.": "julia/bc442668a0d5.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1101,7 +1107,8 @@
   "Ta-da! Do you like my dress?": "clementine/7f1c9b05158c.mp3",
   "Tea party time! Everybody come to the meadow!": "clementine/b4d9982d4aed.mp3",
   "Who should I invite to my tea party?": "clementine/cc519111d24a.mp3",
-  "Tea party time! Come to the meadow, friends!": "clementine/9bc485c249a4.mp3"
+  "Tea party time! Come to the meadow, friends!": "clementine/9bc485c249a4.mp3",
+  "Mommy, you look so pretty!": "clementine/eb58007cc241.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -1154,6 +1161,7 @@
   "Welcome, Iris! Mind the bats. They are only pretend.": "mirror/78e6676904bb.mp3",
   "Welcome, Julia! Mind the bats. They are only pretend.": "mirror/653c5c9b0020.mp3",
   "Welcome, Clementine! Mind the bats. They are only pretend.": "mirror/f9f3d97c7097.mp3",
-  "Ooh! Simply stunning, princess!": "mirror/42587ae04a6b.mp3"
+  "Ooh! Simply stunning, princess!": "mirror/42587ae04a6b.mp3",
+  "Ooh! Simply stunning, your majesty!": "mirror/9ea3733636b0.mp3"
  }
 }

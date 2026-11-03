@@ -61,7 +61,10 @@ for i, y in enumerate((1.052, 1.068)):
     s = tube(f'bee_stripe{i}', [Vector((math.sin(a) * 0.021, y, 0.118 + math.cos(a) * 0.014)) for a in np.linspace(-1.4, 1.4, 9)], 0.0035, PAINT, 5); flat_color(s, hexc('1a1418')); bee.append(s)
 for sx in (-1, 1):
     w = ellipsoid(f'bee_wing{sx}', (sx * 0.022, 1.078, 0.122), (0.017, 0.011, 0.004), PAINT, 12); flat_color(w, hexc('fff4e0')); bee.append(w)
-keep_parent(join([gown, hem, top_edge] + bee[1:], 'gown_mesh'), body); keep_parent(bee[0], body)
+# the gown itself is its own mesh ("gown_dress", with the sleeves "armskin_l"/"armskin_r"), so the game can repaint it
+# for the dresses Julia borrows from Clementine's wardrobe; the gold trims and the brooch stay as they are
+gown.name = 'gown_dress'; keep_parent(gown, body)
+keep_parent(join([hem, top_edge] + bee[1:], 'gown_trim'), body); keep_parent(bee[0], body)
 
 # ================= shoulders and neck =================
 def torso_sdf(P):

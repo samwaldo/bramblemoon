@@ -366,7 +366,7 @@ button { font-family: inherit; }
     <dt>Clementine's Secret Tower</dt><dd>Click the little purple door in the kitchen corner, or the tower next to it. Up there, click the magic mirror, the toy chest, the rocking horse and the tiny castle</dd>
     <dt>Be kind</dt><dd>Sometimes the friends need help deciding what to do. Pick a card, and kind choices put a heart in the Kindness Jar</dd>
     <dt>Have a tea party</dt><dd>Click Tea party (or press T), choose who Clementine invites, and they come to the table in the meadow. Click it again to finish</dd>
-    <dt>Dress up</dt><dd>Click the wardrobe in the Secret Tower and Clementine picks a dress</dd>
+    <dt>Dress up</dt><dd>Click the wardrobe in the Secret Tower, pick Clementine or Queen Julia, and she picks a dress</dd>
     <dt>Castle top</dt><dd>Puts the fairytale castle on, seen from far away (or press O). Look inside, or zooming in, lifts it off to show the rooms</dd>
     <dt>Follow a friend</dt><dd>Double-click them</dd>
     <dt>Explore</dt><dd>Click the drawbridge, fountain, torches, oven, chest, cauldron, music box, armour and ducks. Down in the dungeon, click Boo the ghost, Mr. Bones, the cell door, the mushrooms, the spider and the mouse</dd>
@@ -1282,7 +1282,7 @@ const SPOTS = [];
 function spot(room, x, z, o = {}) {
   const s = {
     id: SPOTS.length, room, pos: V3(x, o.y || 0, z), face: o.face ?? 0, verbs: o.verbs || ['idle'], sp: o.sp || 'hqf',
-    owner: o.owner || null, tea: !!o.tea, level: o.level || 0, hop: o.hop || 0, pose: o.pose || null, occupant: null, approach: null, _ap: o.approach || null,
+    owner: o.owner || null, tea: !!o.tea, onlyChosen: !!o.onlyChosen, level: o.level || 0, hop: o.hop || 0, pose: o.pose || null, occupant: null, approach: null, _ap: o.approach || null,
   };
   SPOTS.push(s); return s;
 }
@@ -2376,12 +2376,7 @@ function buildNest() {
   b.pop();
   NEST.posts.push([X - 0.25, -3.85, 0.85]);
   const wardHit = mesh(boxGeo(1.5, 2.4, 0.8), HIT_MAT, X - 0.25, 1.2, -3.85, g, { cast: false, receive: false });
-  addProp(wardHit, 'wardrobe', () => {   // Clementine comes to pick a dress (see Moments.wardrobe)
-    const c = ag('clementine');
-    if (c.spot === NEST.wardrobe && c.mode === 'act') { Moments.start('wardrobe'); return; }
-    c.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; c.goTo('nest', { verb: 'look', spot: NEST.wardrobe });
-    sayLine(c, pickLine('clementine', LINES.clementine.go, (t) => fillLine(t, null, 'nest')), 3);
-  });
+  addProp(wardHit, 'wardrobe', () => Moments.start('dressWho'));   // Clementine or Queen Julia comes to pick a dress (see Moments.wardrobe)
   // toy chest in the corner
   b.push(2.8, 0, -2.8, faceTo(2.8, -2.8, 0, 0));
   b.add(boxGeo(1.1, 0.55, 0.65), MAT.plain(0xff8fb8, { roughness: 0.6 }), 0, 0.28, 0); b.add(boxGeo(1.16, 0.06, 0.7), MAT.gold, 0, 0.12, 0);
@@ -2479,6 +2474,7 @@ function buildNest() {
   spot('nest', NT.x - 1.9, -1.9, { y: 0.66, face: faceTo(-1.9, -1.9, 0, 0), verbs: ['sleep', 'nap'], sp: 'hf', owner: 'clementine', approach: [NT.x - 1.0, -1.0], hop: 0.45, pose: 'bed' });
   spot('nest', NT.x + 1.55, -2.75, { face: Math.PI - 0.15, verbs: ['brush', 'look'], sp: 'hf' });
   NEST.wardrobe = spot('nest', NT.x - 0.25, -2.95, { face: Math.PI, verbs: ['look'], sp: 'hf', owner: 'clementine' });
+  NEST.wardrobeJulia = spot('nest', NT.x + 0.8, -2.85, { face: faceTo(0.8, -2.85, -0.25, -3.85), verbs: ['look'], sp: 'h', onlyChosen: true });   // Mommy borrows dresses too (only when the wardrobe sends her)
   spot('nest', NT.x + 2.05, -2.05, { face: faceTo(2.05, -2.05, 2.8, -2.8), verbs: ['play', 'look'], sp: 'hfq' });
   spot('nest', NT.x - 3.4, -1.3, { y: 0.32, face: Math.PI / 2, verbs: ['read', 'sit', 'nap'], sp: 'hf', approach: [NT.x - 2.5, -1.3], hop: 0.25, pose: 'bench' });
   spot('nest', NT.x + 2.1, 0.85, { face: faceTo(2.1, 0.85, 3.05, 1.25), verbs: ['play', 'look'], sp: 'hfq' });
@@ -3689,8 +3685,58 @@ function buildJulia() { return Models.has('julia') ? buildJuliaModel() : buildJu
 function buildJuliaModel() {
   const root = new THREE.Group(), model = ninModel('julia', 1.0); root.add(model);
   const get = (n) => model.getObjectByName(n), mic = get('mic'); mic.visible = false;
-  return { root, body: get('body'), head: get('head'), armL: get('arm_l'), armR: get('arm_r'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'),
+  const rig = { root, body: get('body'), head: get('head'), armL: get('arm_l'), armR: get('arm_r'), eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'),
     feet: [get('foot_l'), get('foot_r')], height: 2.0, species: 'h', props: { mic }, headC: V3(0, 0.18, 0), noOptimize: true, sitSink: 0.62 };   // her long gown sinks into the seat
+  // her dresses: her own rainbow gown (JULIA_HOME), or one of Clementine's four borrowed from the wardrobe, painted onto
+  // her mermaid gown and sleeves (meshes "gown_dress", "armskin_l", "armskin_r"; hands below the bangles keep their skin)
+  const parts = ['gown_dress', 'armskin_l', 'armskin_r'].map(get).filter((m) => m && m.isMesh && m.geometry.attributes.color);
+  if (parts.length) {
+    for (const m of parts) { m.geometry = m.geometry.clone(); m.userData.home = m.geometry.attributes.color.array.slice(); m.userData.sleeve = m.name !== 'gown_dress'; m.userData.cache = {}; }
+    rig.outfit = JULIA_HOME; rig.homeOutfit = JULIA_HOME;
+    rig.setOutfit = (k) => {
+      rig.outfit = k;
+      for (const m of parts) {
+        const col = m.geometry.attributes.color, pos = m.geometry.attributes.position;
+        if (k === JULIA_HOME) col.array.set(m.userData.home);
+        else {
+          if (!m.userData.cache[k]) {   // paint once, then reuse
+            col.array.set(m.userData.home);
+            for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (m.userData.sleeve && y < 0.946) continue; const c = juliaDress(k, pos.getX(i), y, pos.getZ(i)); col.setXYZ(i, c.r, c.g, c.b); }
+            m.userData.cache[k] = col.array.slice();
+          }
+          col.array.set(m.userData.cache[k]);
+        }
+        col.needsUpdate = true;
+      }
+    };
+  }
+  return rig;
+}
+// Clementine's four gowns (sunrise gold with black lace, crimson with black thorn vines and roses, violet with gold
+// stars, black with glowing green swirls) painted at a point on Julia's gown; 4 is her own rainbow gown
+const JULIA_HOME = 4;
+function juliaDress(k, x, y, z) {
+  const th = Math.atan2(x, z), t = clamp(1 - y / 1.27, 0, 1);   // 0 at the neckline, 1 at the hem
+  let h = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453; h -= Math.floor(h);   // fixed per point, like a sequin
+  const grad = (stops) => { const n = stops.length - 1, f = Math.min(n - 1e-6, t * n), i = Math.floor(f); return new THREE.Color(stops[i]).lerp(new THREE.Color(stops[i + 1]), f - i); };
+  let c;
+  if (k === 0) {
+    c = grad([0xffe58a, 0xf2b83a, 0xd88f22]);
+    if (y < 0.13 + 0.03 * Math.abs(Math.sin(th * 12))) c = new THREE.Color(h > 0.8 ? 0xf2b83a : 0x241624);   // black lace hem
+    else if (Math.abs(((y * 9) % 1) - 0.5) < 0.05) c.lerp(new THREE.Color(0xa05a14), 0.35);                  // scalloped rows
+  } else if (k === 1) {
+    c = grad([0xe8385a, 0xb0183a, 0x7a0c26]);
+    if (Math.abs(Math.sin(th * 5 + y * 9 + Math.sin(y * 21) * 0.4)) < 0.11 && y < 1.0) c = new THREE.Color(0x1c0f16);   // thorn vines
+    else if (h > 0.985) c = new THREE.Color(0xff9ab0);                                                                   // roses
+  } else if (k === 2) {
+    c = grad([0x8a5ad8, 0x4a2a9a, 0x221450]);
+    if (h > 0.93 || y < 0.06) c = new THREE.Color(0xffd96a);   // gold stars and hem
+  } else {
+    c = grad([0x3a1a4e, 0x1c0e28, 0x0c0814]);
+    if (y < 0.08) c = new THREE.Color(0x5aff9a);
+    else if (Math.abs(Math.sin(th * 7 - y * 11)) < 0.07 && y < 0.9) c = new THREE.Color(Math.sin(th * 3) > 0 ? 0x5aff9a : 0xa05aff);   // glowing swirls
+  }
+  return c.multiplyScalar(0.9 + h * 0.18);
 }
 function buildJuliaShapes() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
@@ -4578,6 +4624,14 @@ const MOMENT_LINES = {
     g3: ['narrator', 'The spooky gown.'],
     tada: ['clementine', 'Ta-da! Do you like my dress?'],
     mirror: ['mirror', 'Ooh! Simply stunning, princess!'],
+    who: ['narrator', 'Who is dressing up?'],
+    whoClem: ['narrator', 'Princess Clementine.'],
+    whoJulia: ['narrator', 'Queen Julia.'],
+    askJulia: ['julia', 'Which dress shall I borrow, sweetie?'],
+    g4: ['narrator', 'The rainbow gown.'],
+    tadaJulia: ['julia', 'Ta-da! Fabulous, darling.'],
+    clemMommy: ['clementine', 'Mommy, you look so pretty!'],
+    mirrorJulia: ['mirror', 'Ooh! Simply stunning, your majesty!'],
   },
   throne: {
     intro: ['narrator', 'Clementine wants a turn on the throne, but Tindra is sitting on it.'],
@@ -4735,7 +4789,7 @@ function chooseSpot(agent, room, verb) {
   let best = null, bs = -1e9;
   const sp = agent.def.species, v = resolveVerb(sp, verb);
   for (const s of SPOTS) {
-    if (s.room !== room || !s.sp.includes(sp) || s.tea) continue;
+    if (s.room !== room || !s.sp.includes(sp) || s.tea || s.onlyChosen) continue;   // tea seats and onlyChosen spots are only used when picked on purpose
     if (s.occupant && s.occupant !== agent) continue;
     let sc = Math.random() * 0.6;
     if (v && (s.verbs.includes(v) || s.verbs.includes(verb))) sc += 3;
@@ -5072,7 +5126,8 @@ const Chat = { busy: false, until: 0, safety: null };
 const nowS = () => performance.now() / 1000;
 function endChat(pause = 5) { Chat.busy = false; Chat.until = nowS() + pause; clearTimeout(Chat.safety); }
 function onArrive(a) {
-  if (a.id === 'clementine' && a.spot === NEST.wardrobe) { setTimeout(() => Moments.start('wardrobe'), 400); a.announceArrival = false; return; }
+  if (a.id === 'clementine' && a.spot === NEST.wardrobe) { setTimeout(() => Moments.start('wardrobe', 'clementine'), 400); a.announceArrival = false; return; }
+  if (a.id === 'julia' && a.spot === NEST.wardrobeJulia) { setTimeout(() => Moments.start('wardrobe', 'julia'), 400); a.announceArrival = false; return; }
   if (a.spot && a.spot.tea) { if (!Chat.busy && (a.announceArrival || Math.random() < 0.35)) sayLine(a, pickLine(a.id, LINES[a.id].verb.tea), 1); a.announceArrival = false; return; }
   const now = nowS();
   const others = AGENTS.filter((o) => o !== a && o.room === a.room && o.mode === 'act');
@@ -5361,14 +5416,29 @@ const Moments = {
       Tea.invited.add(f.id); f.goTo('meadow', { verb: 'tea', spot: TEA.seats[f.id] }); Kind.add(c);
     } else { await talk(L['sad_' + f.id]); f.sadT = 50; await wait(1.2); await talk(L.clemLesson); }
   },
-  // dressing up: Clementine picks one of her four gowns at the wardrobe in her Secret Tower; it stays on until the next morning
-  async wardrobe() {
-    const W = MOMENT_LINES.wardrobe, c = ag('clementine'), icons = ['🌅', '🌹', '🌙', '🦇'];
-    const face = (k) => Portrait.faces['clementine-' + k] || Portrait.painted['clementine-' + k];
-    const k = await this.ask(W.ask, [0, 1, 2, 3].map((i) => ({ key: i, icon: face(i) ? `<img src="${face(i)}" alt="">` : icons[i], line: W['g' + i] })));
+  // who is dressing up? Clementine, or Queen Julia borrowing from her closet; they walk to the wardrobe (or start at once)
+  async dressWho() {
+    const W = MOMENT_LINES.wardrobe, img = (k) => { const f = Portrait.faces[k] || Portrait.painted[k]; return f ? `<img src="${f}" alt="">` : '👗'; };
+    const who = await this.ask(W.who, [{ key: 'clementine', icon: img('clementine-' + ag('clementine').rig.outfit), line: W.whoClem }, { key: 'julia', icon: img('julia'), line: W.whoJulia }]);
+    const a = ag(who), sp = who === 'julia' ? NEST.wardrobeJulia : NEST.wardrobe;
+    if (a.spot === sp && a.mode === 'act') { setTimeout(() => Moments.start('wardrobe', who), 300); return; }
+    a.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; a.goTo('nest', { verb: 'look', spot: sp });
+    sayLine(a, pickLine(who, LINES[who].go, (t) => fillLine(t, null, 'nest')), 3);
+  },
+  // dressing up: Clementine picks one of her four gowns at the wardrobe in her Secret Tower, or Julia borrows one (or
+  // puts her rainbow gown back on); it stays on until the next morning
+  async wardrobe(who = 'clementine') {
+    const W = MOMENT_LINES.wardrobe, c = ag(who), mom = who === 'julia', icons = ['🌅', '🌹', '🌙', '🦇', '🌈'];
+    const face = (k) => (mom && Portrait.faces['julia-' + k]) || Portrait.faces['clementine-' + k] || Portrait.painted['clementine-' + k];
+    const choices = [0, 1, 2, 3].map((i) => ({ key: i, icon: face(i) ? `<img src="${face(i)}" alt="">` : icons[i], line: W['g' + i] }));
+    if (mom) choices.push({ key: JULIA_HOME, icon: Portrait.faces.julia ? `<img src="${Portrait.faces.julia}" alt="">` : icons[4], line: W.g4 });
+    const k = await this.ask(mom ? W.askJulia : W.ask, choices);
     c.rig.setOutfit(k); c.outfitHold = true; Portrait.trayFace(c); if (Portrait.cur === c) Portrait.show(c);
     FX.burst('sparkle', c.root.position.clone().add(V3(0, 1.0, 0)), 34); FX.burst('heart', c.root.position.clone().add(V3(0, 1.6, 0)), 5); AudioSys.sparkle(); AudioSys.twirl(); c.doGreet();
-    await talk(W.tada); if (Math.random() < 0.7) await talk(W.mirror);
+    if (!mom) { await talk(W.tada); if (Math.random() < 0.7) await talk(W.mirror); return; }
+    await talk(W.tadaJulia);
+    const cl = ag('clementine');
+    if (cl.room === 'nest' && cl.mode === 'act') { cl.lookAtAgent(c); await talk(W.clemMommy); } else if (Math.random() < 0.7) await talk(W.mirrorJulia);
   },
   // taking turns: Clementine wants the throne while Tindra is sitting on it
   async throne() {
@@ -6282,7 +6352,8 @@ const Game = {
 function onSlotChange(slot, { scrub = false } = {}) {
   UI.banner(slot); AudioSys.slotCue(slot);
   for (const a of AGENTS) if (slot === 0) a.outfitHold = false;   // a dress picked at the wardrobe stays on until the next morning
-  for (const a of AGENTS) if (a.rig.setOutfit && a.rig.outfit !== slot && !a.outfitHold) { a.rig.setOutfit(slot); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
+  for (const a of AGENTS) if (slot === 0 && a.rig.homeOutfit != null && a.rig.outfit !== a.rig.homeOutfit) { a.rig.setOutfit(a.rig.homeOutfit); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); }
+  for (const a of AGENTS) if (a.rig.setOutfit && a.rig.homeOutfit == null && a.rig.outfit !== slot && !a.outfitHold) { a.rig.setOutfit(slot); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
   Speech.narrate(pick(NARRATION[slot]), 2);
   applySchedule(slot, { stagger: !scrub, force: scrub });
   const outside = () => AGENTS.some((a) => ['bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'));
@@ -6361,7 +6432,7 @@ function start(data = {}) {
     TexPack.applyNormals();
     DEFS.forEach((d) => AGENTS.push(new Agent(d)));
     placeAtSchedule(3);
-    for (const a of AGENTS) if (a.rig.setOutfit) a.rig.setOutfit(3);
+    for (const a of AGENTS) if (a.rig.setOutfit && a.rig.homeOutfit == null) a.rig.setOutfit(3);
     const portraits = renderPortraits();
     UI.build(portraits); paintPortraitTextures(portraits); Portrait.init(); Kind.load();
     initInput();
