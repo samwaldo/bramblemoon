@@ -31,8 +31,8 @@ CAST = {
     'iris': "Iris, a tiny rainbow fairy of about six, pink hair in two round buns, big green eyes, a crown of rainbow beads, a striped "
             "rainbow dress, shimmering iridescent butterfly wings, holding a glowing wand; sparkles and flowers.",
     'julia': "Queen Julia, a glamorous, confident, beautiful East Asian woman with long straight glossy black hair and a side-swept fringe, "
-             "red lipstick and a playful knowing smile, gold hoop earrings, a fitted red sequined mermaid gown with a small gold "
-             "queen-bee brooch, poised like a queen bee who runs the castle; red velvet and gold throne room glow.",
+             "red lipstick and a playful knowing smile, gold hoop earrings, a fitted rainbow sequined gown with long sleeves, a gold "
+             "neckline and a small gold queen-bee brooch, a deep red cape, poised like a queen bee who runs the castle; red velvet and gold throne room glow.",
 }
 CLEM = ("Princess Clementine, a spirited little girl of about four with long curly brown ringlets, big warm brown eyes, rosy cheeks and a "
         "mischievous grin, a little princess with a spooky side, wearing ")

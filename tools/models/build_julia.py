@@ -1,6 +1,6 @@
 # Queen Julia, in the Mario Kart / Princess Peach style (think Pauline): tall and slim, long glossy black hair with
-# a side-swept fringe, painted almond eyes with a winged liner, red lips, a red sequined mermaid gown with a gold
-# queen-bee brooch, gold hoops, a gold crown, and a golden microphone for singing (hidden until she sings).
+# a side-swept fringe, painted almond eyes with a winged liner, red lips, a rainbow sequined mermaid gown with long
+# rainbow sleeves, a gold neckline and a gold queen-bee brooch, gold hoops, a gold crown, and a golden microphone for singing (hidden until she sings).
 # Node pivots match the game's human rig: body > head (eye_l, eye_r, mouth), arm_l, arm_r (mic), foot_l, foot_r.
 # Materials: "paint" (vertex colours), "gold", "eye_decal". Output: assets/models/julia.glb
 # Run: python tools/models/build_julia.py [--preview out.png]
@@ -36,15 +36,25 @@ def gown_pt(u, v):
     kz = 0.8 + 0.2 * flare
     return Vector((math.sin(th) * r, y, math.cos(th) * r * kz))
 gown = grid('gown', 120, 60, gown_pt, PAINT, cap_start=False, cap_end=True); solidify(gown, 0.008)
-rng = random.Random(7)
-def gown_paint(p, n):
-    c = mix(RED_HI, RED, ss(1.25, 0.9, p.y) * 0.3 + 0.7); c = mix(c, RED_DK, ss(0.4, 0.0, p.y) * 0.5)
-    th = math.atan2(p.x, p.z); c = tuple(ch * (1 + 0.08 * math.sin(10 * th) * ss(0.45, 0.05, p.y)) for ch in c)
-    if rng.random() < 0.03: c = mix(c, hexc('ffb0bc'), 0.35)         # a scattering of sequin glints
+# rainbow sequins (Sam's painting): broad bands of red, orange, gold, green, blue, violet and pink that spiral down
+# the skirt, with every sequin a little lighter or darker and a scattering of bright glints
+RAINBOW = [hexc(h) for h in ('e0182c', 'ff6a14', 'ffbe1a', '2fae4a', '1e6fdc', '6a34d0', 'e0359a')]
+def rainbow(s):
+    s = (s % 1.0) * len(RAINBOW); i = int(s); t = ss(0.25, 0.75, s - i)
+    return mix(RAINBOW[i], RAINBOW[(i + 1) % len(RAINBOW)], t)
+def sequins(c, p):   # a random-looking but fixed value per point, so shared vertices stay shared (smaller file)
+    h = math.sin(p.x * 12.9898 + p.y * 78.233 + p.z * 37.719) * 43758.5453; h -= math.floor(h)
+    c = tuple(ch * (0.82 + 0.3 * h) for ch in c)
+    if h > 0.95: c = mix(c, hexc('fff2c0'), 0.55)         # glints
     return c
+def gown_paint(p, n):
+    th = math.atan2(p.x, p.z)
+    c = rainbow(th / math.tau * 1.4 + p.y * 0.9)
+    c = mix(c, tuple(ch * 0.55 for ch in c), ss(0.4, 0.0, p.y) * 0.4)   # a little deeper towards the hem
+    return sequins(c, p)
 vertex_colors(gown, gown_paint)
-hem = tube('hem', [gown_pt(i / 140, 1.0) + Vector((0, 0.012, 0)) for i in range(140)], 0.012, PAINT, 6, closed=True); flat_color(hem, RED_DK)
-top_edge = tube('topedge', [gown_pt(i / 90, 0.0) for i in range(90)], 0.007, PAINT, 6, closed=True); flat_color(top_edge, RED_DK)
+hem = tube('hem', [gown_pt(i / 140, 1.0) + Vector((0, 0.012, 0)) for i in range(140)], 0.012, PAINT, 6, closed=True); flat_color(hem, hexc('a8761a'))
+top_edge = tube('topedge', [gown_pt(i / 90, 0.0) for i in range(90)], 0.007, PAINT, 6, closed=True); flat_color(top_edge, hexc('e8b23c'))   # gold neckline
 # the queen-bee brooch at her waist
 bee = [ellipsoid('bee_body', (0, 1.06, 0.118), (0.02, 0.026, 0.013), GOLD, 16)]
 for i, y in enumerate((1.052, 1.068)):
@@ -145,8 +155,12 @@ for side, sx, arm in (('l', 1, arm_l), ('r', -1, arm_r)):
         d = smin(d, sd_ellipsoid(P, tuple(wr + np.array([0, -0.035, 0.005])), (0.022, 0.036, 0.013)), 0.012)
         return smin(d, sd_ellipsoid(P, tuple(wr + np.array([-sx * 0.017, -0.022, 0.012])), (0.008, 0.016, 0.008)), 0.006)
     v, f = sdf_mesh(arm_sdf, sh + np.array([-0.06, -0.46, -0.05]), sh + np.array([0.06, 0.05, 0.08]), 0.004)
-    a = mesh_from(f'armskin_{side}', v, f, PAINT); relax(a, 3, 0.5); decimate(a, 0.3); smooth(a); flat_color(a, SKIN)
+    a = mesh_from(f'armskin_{side}', v, f, PAINT); relax(a, 3, 0.5); decimate(a, 0.3); smooth(a)
     wr = Vector(sh) + Vector((sx * 0.024, -0.35, 0.024))
+    def sleeve_paint(p, n, wy=wr.y, sx=sx):   # long rainbow sleeves down to the gold bangle, then her hand
+        if p.y < wy - 0.004: return SKIN
+        return sequins(rainbow((1.3 - p.y) * 2.2 + (0.3 if sx > 0 else 0.75) + math.atan2(p.x - sh[0], p.z) * 0.05), p)
+    vertex_colors(a, sleeve_paint)
     bangle = tube(f'bangle_{side}', [wr + Vector((math.cos(t) * 0.026, 0, math.sin(t) * 0.026)) for t in np.linspace(0, math.tau, 20, endpoint=False)], 0.005, GOLD, 6, closed=True)
     keep_parent(a, arm); keep_parent(bangle, arm)
 hand = Vector((-0.179, 0.895, 0.03))

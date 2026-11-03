@@ -3677,10 +3677,11 @@ function buildIrisShapes() {
   const ws = new THREE.Sprite(glowMat(0xfff2a0, 0.95)); ws.position.set(0, 0, 0.26); ws.scale.setScalar(0.2); wand.add(ws);
   return { root, body, head, armL, armR, eyes, mouth, feet, wings, height: 1.2, species: 'f', props: { wandGlow: ws } };
 }
-// ---------- Julia, the queen bee (red gown, long black hair) ----------
+// ---------- Julia, the queen bee (rainbow sequined gown, long black hair) ----------
 CTEX.julia = dressTex((g, w, h) => {
-  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ff3b4e'); gr.addColorStop(0.6, '#d8172f'); gr.addColorStop(1, '#8e0c22'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  const r = mulberry32(41); for (let i = 0; i < 420; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,215,215,0.55)' : 'rgba(255,120,130,0.5)'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 1.6, 0, TAU); g.fill(); }
+  const cols = ['#e0182c', '#ff6a14', '#ffbe1a', '#2fae4a', '#1e6fdc', '#6a34d0', '#e0359a'];
+  g.save(); g.translate(w / 2, h / 2); g.rotate(-0.5); for (let i = -14; i < 14; i++) { g.fillStyle = cols[((i % 7) + 7) % 7]; g.fillRect(i * 30, -h, 31, h * 2); } g.restore();
+  const r = mulberry32(41); for (let i = 0; i < 420; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,245,215,0.5)' : 'rgba(0,0,0,0.12)'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 1.6, 0, TAU); g.fill(); }
   g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 6; for (let x = -40; x < w; x += 46) { g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 30, h * 0.5, x + 8, h); g.stroke(); }
 });
 function buildJulia() { return Models.has('julia') ? buildJuliaModel() : buildJuliaShapes(); }
@@ -4425,7 +4426,7 @@ LINES.clementine = {
 const PAIRS = {
   'julia>clementine': ['Clementine, sweetie! Twirl for me!', 'Watch, Mommy! Twirl!'],
   'clementine>julia': ['Mommy! Look at my dress!', 'Gorgeous, sweetie. Just like me.'],
-  'julia>nocturna': ['Nocturna. Love the horns.', 'And I adore the red dress, darling.'],
+  'julia>nocturna': ['Nocturna. Love the horns.', 'And I adore the rainbow dress, darling.'],
   'nocturna>julia': ['Julia! Such drama. I approve.', 'Drama is my middle name, darling.'],
   'julia>isla': ['Tindra, darling, that tiara is perfect.', 'Thank you, Julia!'],
   'isla>julia': ['Julia! Will you sit with me?', 'Of course, darling. Scoot over.'],
