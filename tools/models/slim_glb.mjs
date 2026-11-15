@@ -1,0 +1,86 @@
+// Slims a character model for the game: fewer triangles, same shape, same painted colours, same node names.
+// The Blender build scripts subdivide heavily (Clementine came out at 200,000 triangles); the game's budget is about
+// 20,000 per friend so it runs on a phone. Run this on every model a build script writes, before it goes in assets/models.
+//
+// Setup: `npm install` in tools/ once. Usage:
+//   node tools/models/slim_glb.mjs in.glb out.glb [--ratio 0.2] [--error 0.01] [--min 500] [--color 2] [--normal 0.5]
+//     --ratio   fraction of each mesh's triangles to keep (default 0.2)
+//     --error   how far the surface may move, as a fraction of the mesh's size (default 0.01)
+//     --min     meshes with fewer triangles than this are left alone (eyes, mouths, little trims)
+//     --color   how strongly painted vertex colours are protected (patterns on gowns keep their edges)
+//     --keep    comma-separated mesh name beginnings to leave alone (default: eyedecal, the painted eyes)
+//     --set     per-mesh ratios, e.g. --set hair=0.12,gown_0=0.3 (a name matches meshes that start with it)
+//     --force   slim a file that is already slimmed, or lighter than --skip-under (default 12000 triangles)
+// The simplifier (meshoptimizer) is told about the painted colours and normals, so it thins flat-coloured areas hard
+// and keeps triangles where a pattern or a crease is. Bones, skin weights, textures and node extras are untouched.
+import { NodeIO } from '@gltf-transform/core';
+import { weldPrimitive, compactPrimitive } from '@gltf-transform/functions';
+import { MeshoptSimplifier } from 'meshoptimizer';
+import fs from 'fs';
+
+const argv = process.argv.slice(2), files = argv.filter((a, i) => !a.startsWith('--') && !(argv[i - 1] || '').startsWith('--'));
+const opt = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
+const [src, dst] = files;
+if (!src || !dst) { console.error('usage: node slim_glb.mjs in.glb out.glb [--ratio 0.2]'); process.exit(1); }
+const RATIO = +opt('ratio', 0.2), ERROR = +opt('error', 0.01), MIN = +opt('min', 500), WC = +opt('color', 2), WN = +opt('normal', 0.5);
+const KEEP = String(opt('keep', 'eyedecal')).split(',').filter(Boolean);
+const SET = Object.fromEntries(String(opt('set', '')).split(',').filter(Boolean).map((s) => { const [k, v] = s.split('='); return [k, +v]; }));
+
+await MeshoptSimplifier.ready;
+const io = new NodeIO();
+const doc = await io.read(src);
+const root = doc.getRoot();
+const nodeNames = () => root.listNodes().map((n) => n.getName()).sort().join('|');
+const namesBefore = nodeNames();
+// a file is only slimmed once (running this twice would thin it twice), and light files are left alone
+const slimmed = !!(root.getExtras() || {}).slimmed;
+const total = root.listMeshes().flatMap((m) => m.listPrimitives()).reduce((t, p) => t + (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3, 0);
+if (!argv.includes('--force') && (slimmed || total < +opt('skip-under', 12000))) {
+  console.log(`${src}: ${Math.round(total)} triangles, ${slimmed ? 'already slimmed' : 'light enough'}; left as it is (--force to slim anyway)`);
+  if (src !== dst) fs.copyFileSync(src, dst);
+  process.exit(0);
+}
+root.setExtras({ ...(root.getExtras() || {}), slimmed: true });
+const sizeBefore = fs.statSync(src).size;
+let before = 0, after = 0;
+const rows = [];
+for (const mesh of root.listMeshes()) {
+  // a mesh is named after the node that holds it when it has no name of its own
+  const name = mesh.getName() || (mesh.listParents().find((p) => p.propertyType === 'Node') || { getName: () => '' }).getName();
+  for (const prim of mesh.listPrimitives()) {
+    if (prim.getMode() !== 4) continue;   // triangles only
+    weldPrimitive(prim);
+    const pos = prim.getAttribute('POSITION'), idx = prim.getIndices();
+    const indices = new Uint32Array(idx.getArray()), tris = indices.length / 3;
+    before += tris;
+    const setKey = Object.keys(SET).find((k) => name.startsWith(k));
+    const ratio = setKey ? SET[setKey] : RATIO;
+    if (tris < MIN || KEEP.some((k) => name.startsWith(k)) || ratio >= 1) { after += tris; rows.push([name, tris, tris]); continue; }
+    const n = pos.getCount(), positions = new Float32Array(n * 3), el = [];
+    for (let i = 0; i < n; i++) { pos.getElement(i, el); positions[i * 3] = el[0]; positions[i * 3 + 1] = el[1]; positions[i * 3 + 2] = el[2]; }
+    // attributes the simplifier should respect: normals (creases) and painted colours (patterns)
+    const nor = prim.getAttribute('NORMAL'), col = prim.getAttribute('COLOR_0');
+    const stride = (nor ? 3 : 0) + (col ? 3 : 0), attrs = new Float32Array(n * Math.max(stride, 1)), weights = [];
+    if (nor) weights.push(WN, WN, WN); if (col) weights.push(WC, WC, WC);
+    for (let i = 0; i < n; i++) {
+      let o = i * stride;
+      if (nor) { nor.getElement(i, el); attrs[o++] = el[0]; attrs[o++] = el[1]; attrs[o++] = el[2]; }
+      if (col) { col.getElement(i, el); attrs[o++] = el[0]; attrs[o++] = el[1]; attrs[o++] = el[2]; }
+    }
+    const target = Math.max(3, Math.floor(tris * ratio) * 3);
+    const [out] = stride
+      ? MeshoptSimplifier.simplifyWithAttributes(indices, positions, 3, attrs, stride, weights, null, target, ERROR, [])
+      : MeshoptSimplifier.simplify(indices, positions, 3, target, ERROR, []);
+    idx.setArray(new Uint32Array(out));
+    compactPrimitive(prim);
+    const left = prim.getIndices().getCount() / 3;
+    after += left; rows.push([name, tris, left]);
+  }
+}
+// unused accessors left behind by welding and compacting
+for (const a of root.listAccessors()) if (a.listParents().length <= 1) a.dispose();
+if (nodeNames() !== namesBefore) { console.error('node names changed; not writing'); process.exit(1); }
+await io.write(dst, doc);
+rows.sort((a, b) => b[1] - a[1]);
+for (const [name, a, b] of rows.slice(0, 14)) console.log(`  ${String(a).padStart(7)} -> ${String(b).padStart(6)}  ${name}`);
+console.log(`${src}: ${before} -> ${after} triangles, ${(sizeBefore / 1e6).toFixed(2)} MB -> ${(fs.statSync(dst).size / 1e6).toFixed(2)} MB`);

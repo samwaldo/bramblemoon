@@ -114,6 +114,18 @@ def export(path, objects=None):
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
                               export_skins=True, export_animations=False, export_normals=True, export_texcoords=True,
                               export_vertex_color='ACTIVE', export_materials='EXPORT', export_extras=True)
+    slim(path)
+
+def slim(path):
+    """The scripts subdivide heavily so the painted vertex colours have detail to sit on; the exported file is then
+    slimmed to the game's triangle budget (about 20,000 per friend) by tools/models/slim_glb.mjs, which keeps the
+    painted patterns, node names and bones. Needs `npm install` in tools/ once."""
+    import os, subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        subprocess.run(['node', os.path.join(here, 'slim_glb.mjs'), path, path], check=True)
+    except Exception as e:
+        print('!! NOT SLIMMED:', path, '(' + str(e) + '). Run: node tools/models/slim_glb.mjs', path, path)
 
 def preview(path, target=(0, 0.5, 0), dist=3.2, size=640, yaw=35, pitch=22, lens=50):
     """Cycles CPU render for checking a model before it goes in the game."""

@@ -1,6 +1,6 @@
 # Bramblemoon Castle: design notes
 
-The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 22 ("Julia's gown portraits"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
+The game is a single self-contained HTML file, `index.html` at the root of this repository, and the repository is the source of truth. It is currently version 23 ("the cool-down"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
 
 ## What it is
 An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seven friends follow a four-part daily schedule. You can pick any friend and send them to any room, and the day runs on its own or can be scrubbed along the sky ribbon. There is no score, no fail state and no inventory.
@@ -36,6 +36,8 @@ Three.js r169, loaded from jsdelivr through an import map (the post-processing p
 
 Rendering goes through a post-processing chain: ambient occlusion (GTAO, half resolution on Retina screens) for contact shadows, bloom so flames, windows and magic glow, then tone mapping and a colour grade with a vignette. The sky is drawn inside WebGL so the effects cover the whole picture. The `SKY` table sets lighting, bloom and grade per time of day. If frames slow, the game first lowers the render resolution, then turns off ambient occlusion, then bloom.
 
+Keeping it cool (version 23): the picture is drawn at most 60 times a second, and 30 once nobody has touched anything for 20 seconds (`QUALITY`, `Pace`); shadows are redrawn about 30 times a second. Phones and tablets start on a lighter picture (`QUALITY.lite`: no ambient occlusion, a 2048 shadow map, fewer pixels); `?lite` and `?full` in the address force either. Every device has a pixel budget, so a very large window isn't drawn at full Retina sharpness. Character models are slimmed to a triangle budget by `tools/models/slim_glb.mjs` (see the roadmap below).
+
 ## Change log
 - Version 1: first playable.
 - Version 2: the clock toggle became a labelled "Time moves / Time stays" button.
@@ -61,6 +63,7 @@ Rendering goes through a post-processing chain: ambient occlusion (GTAO, half re
 - Version 20: Queen Julia's gown is rainbow, from a painting Sam chose: rainbow sequins in broad bands that spiral down her mermaid gown, long rainbow sleeves down to her gold bangles, and a gold neckline (`build_julia.py`). Her portrait is that painting (a rainbow sequined gown with a red cape by her throne), and her tray face is cut from it. Nocturna now says "And I adore the rainbow dress, darling."
 - Version 21: Queen Julia shares Clementine's closet. Clicking the wardrobe in the Secret Tower first asks who is dressing up (Clementine or Queen Julia, as two face cards). Julia walks up to stand beside the wardrobe and borrows any of Clementine's four gowns (sunrise gold with black lace, crimson with black thorn vines and roses, violet with gold stars, black with glowing green swirls), painted onto her own mermaid gown and sleeves (`juliaDress`), or puts her rainbow gown back on. If Clementine is in the room she says "Mommy, you look so pretty!"; otherwise the Magic Mirror might. A borrowed dress stays on until the next morning, when Julia goes back to her rainbow gown; the time of day never changes her dress. Her portrait card keeps the rainbow painting for now.
 - Version 22: Julia has a painted portrait in each borrowed gown (`julia-0`..`julia-3`), repainted from Sam's rainbow painting with only the gown changed, so her face, pose and throne room stay the same. Her portrait card, tray face and the wardrobe's picture cards follow what she's wearing. `tools/portraits.py` can now repaint from a reference picture (`EDITS`, OpenAI's edits endpoint).
+- Version 23: the cool-down, the first step of the architecture roadmap below. Nothing should look different, but the game does far less work: one frame went from about 2.6 million triangles to about 0.8 million, and the download before the gates open from 23.7 MB to 9 MB. The friends' models are slimmed to about a quarter of their triangles with the painted patterns kept (Clementine 200,000 to 49,000 across her four gowns, Julia 124,000 to 39,000), the picture is capped at 60 frames a second and eases to 30 when you're only watching, shadows refresh at 30 a second, phones and tablets get a lighter picture, the unused old Nocturna is no longer downloaded, and the gate button says "Getting the castle ready…" until the castle has loaded. Fixed: when everyone was sent to a crowded room (the stable, the gallery), the last friend was sometimes given a spot nobody could walk to and stayed behind. New tools: a smoke test that walks every friend between every pair of rooms (`tools/smoke.mjs`), close-up pictures of every friend (`tools/shoot_friends.mjs`), and `tools/package.json` so the tools run in place.
 - Version 8 also adds portrait mode: picking a friend slides in a framed storybook card with a large portrait, their name and title. Painted portraits (listed in `assets/portraits/index.json`, made by `tools/portraits.py` with OpenAI's gpt-image-2 in a 1950s fairy-tale film meets watercolour animation style) replace the 3D renders; all seven friends have one, and Clementine has one per gown that follows what she's wearing.
 
 ## Ideas for the next pass
@@ -146,3 +149,21 @@ Sam wants the game to help Clementine practise playing nice, sharing and treatin
 
 ## Future direction: letter learning
 Once the game grows past "send a friend to a room", turn it toward learning letters. Clementine can't read yet but follows the speech, so letters should always be spoken as well as shown. To design later.
+
+## Architecture roadmap (agreed November 2026)
+Sam wants Bramblemoon to grow for years: a village, a forest, caves and mountains, a ballroom, Unicorn Island, visiting kingdoms, missions, a story, rich dress-up, and choose-your-own-adventure stories set in the same world. A code review after version 22 found the game well made as one castle but built as only one castle, and far heavier on the graphics chip than it needed to be. Decisions:
+
+- **Devices:** it should run on an iPad or iPhone, not only a Mac. Budgets: about 15,000 to 20,000 triangles showing per friend, one texture of at most 1024 pixels per model, and a frame of well under a million triangles in total.
+- **Stay 3D, with set Blender models.** Not sprites: the camera turns (four angles for every frame), and dress-up would need every piece redrawn for every angle and frame. One set model per friend, built or finished in Blender, can make stills, video and the game. The game was heavy because the models were five to ten times too dense and nothing was rationed, not because it is 3D.
+- **Voices:** stop recording every line in every combination of friend, room and time of day (1,143 clips so far, and it multiplies with each new friend or place). Keep generic greetings and a few hand-picked lines that name someone; put the effort into longer pieces of dialogue for a scene or a mission. Clementine can't read yet, so everything important is still spoken. Surprises stay welcome.
+
+Order of work:
+1. Cool-down pass and model diet (done in version 23).
+2. Split `index.html` into separate files the browser loads directly (still no build step): engine in one folder, content in another. Dialogue becomes data files.
+3. Places: each place (castle, dungeon, Secret Tower, later the ballroom, village, forest, Unicorn Island) becomes a self-contained unit with its own floor map, spots, lighting, camera limits, list of assets, and doorways to other places, loaded on first visit. Today the dungeon and Secret Tower are parked at x = 200 and x = 300 and recognised by `x > 100`, with about 175 special cases; convert those two first as proof, then build the ballroom as the first new place.
+4. Friends as data: one small file per friend (name, model, voice, colours, schedule, outfits), one shared skeleton, the old code-built fallback shapes retired. Dress-up then works in slots (hair, crown, dress, cape, shoes, wings, held item).
+5. One save file (missions, story progress, outfits), and a general version of the kindness Moments scripts for missions, the ball and story beats.
+6. A world bible kept as data in this repo (each friend's personality, voice, look and portrait references, each place, the style guide), read by the game and by the chat-based stories.
+7. Then features: click-to-point, the ballroom and grand ball, dress-up, the village, missions, the forest and the dragon with a thorn in its paw.
+
+Still open: the single art style. Three coexist today (glossy Nintendo-style Blender figurines, the darker Meshy Nocturna, storybook watercolour portraits). Sam likes the idea of flexible but set models; decide the look before the cast is rebuilt.

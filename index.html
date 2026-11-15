@@ -1,8 +1,16 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bramblemoon Castle</title>
+<meta name="description" content="A dollhouse castle full of royals, magic and one very sleepy capybara, in the kingdom of Bramblemoon.">
+<meta name="theme-color" content="#2b2468">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Uncial+Antiqua&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <style>
 :root {
   color-scheme: dark;
@@ -253,6 +261,7 @@ button { font-family: inherit; }
   box-shadow: 0 6px 0 var(--gilt-deep), 0 14px 34px rgba(255, 200, 100, .35); transition: transform .1s, box-shadow .1s;
 }
 #gateBtn:hover { transform: translateY(-1px); }
+#gateBtn:disabled { opacity: .7; cursor: progress; transform: none; }
 #gateBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--gilt-deep), 0 8px 20px rgba(255, 200, 100, .3); }
 .how { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .how div {
@@ -309,6 +318,8 @@ button { font-family: inherit; }
   #banner, #start, .bubble, .room-label { transition: none; }
 }
 </style>
+</head>
+<body>
 
 <div id="sky"></div>
 <canvas id="stars"></canvas>
@@ -380,7 +391,7 @@ button { font-family: inherit; }
   <div class="card">
     <h1>Bramblemoon Castle</h1>
     <p class="sub">A castle full of royals, magic and one very sleepy capybara, in the kingdom of Bramblemoon. Tell them where to go.</p>
-    <button id="gateBtn" type="button">Open the gates</button>
+    <button id="gateBtn" type="button" disabled>Getting the castle ready…</button>
     <div class="how">
       <div><b>1</b>Pick a friend</div>
       <div><b>2</b>Pick a room</div>
@@ -434,11 +445,24 @@ const faceTo = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);   // rotation.y tha
 
 // ---------- renderer & scene ----------
 const viewEl = document.getElementById('view');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// ---------- quality: how hard the picture works the graphics chip ----------
+// Phones and tablets (touch screens with no mouse) start on the lighter picture: no ambient occlusion, a smaller
+// shadow map and fewer pixels. Add ?lite or ?full to the address to try either on any device. Every device also has
+// a pixel budget, so a huge window isn't drawn at full Retina sharpness, and watchPerf still lowers things further
+// if frames are slow.
+const QUALITY = (() => {
+  const q = new URLSearchParams(location.search);
+  const lite = q.has('lite') || (!q.has('full') && window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
+  return { lite, maxPixels: lite ? 2.6e6 : 8e6, shadow: lite ? 2048 : 4096, ao: !lite, fps: 60, idleFps: 30, idleAfter: 20 };
+})();
+const basePixelRatio = () => Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(QUALITY.maxPixels / Math.max(1, innerWidth * innerHeight))));
+// antialiasing is done on the post-processing buffer (Post.init), so the canvas itself doesn't need it
+const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+renderer.setPixelRatio(basePixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;   // shadows are redrawn about 30 times a second, not every frame (see frame)
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.setClearColor(0x6b7fd0, 1);
@@ -1311,16 +1335,36 @@ function wanderSpot(room) {
     return { room, pos: p, face: rand(-Math.PI, Math.PI), verbs: ['idle'], sp: 'hqf', level: 0, hop: 0, approach: p.clone(), temp: true };
   }
   if (room === 'tower') { const a = rand(-70, 115) * DEG; const p = polarT(a, rand(1.3, 2.2), TW.top); return { room, pos: p, face: a + Math.PI, verbs: ['idle'], sp: 'hqf', level: 1, hop: 0, approach: p.clone(), temp: true }; }
-  for (let tries = 0; tries < 80; tries++) {
-    const r = (Math.random() * GH) | 0, c = (Math.random() * GW) | 0;
-    if (!walkable(r, c) || !regs.includes(REGIONS[grid[cid(r, c)]])) continue;
-    if (REGIONS[grid[cid(r, c)]] === 'bridge') continue;
-    const p = V3(cellX(c), 0, cellZ(r));
-    if (!pointClear(p.x, p.z)) continue;
-    if (AGENTS.some((a) => a.spot && a.spot.pos.distanceTo(p) < 1.1)) continue;
-    return { room, pos: p, face: rand(-Math.PI, Math.PI), verbs: ['idle'], sp: 'hqf', level: 0, hop: 0, approach: p.clone(), temp: true };
+  // every cell of the room a friend can stand on and walk to (worked out once per room, after the world is built).
+  // Picking from this list, rather than trying cells at random, means an order to a crowded room is never dropped
+  // because the cell chosen happened to be walled in (a stable stall) or eighty random tries all missed the room.
+  const cells = WANDER_CELLS[room] || (WANDER_CELLS[room] = wanderCells(regs));
+  if (!cells.length) return null;
+  const taken = (p) => AGENTS.some((a) => (a.spot && a.spot.pos.distanceTo(p) < 1.1) || (a.dest && a.dest.pos.distanceTo(p) < 1.1));
+  const free = cells.filter((p) => !taken(p));
+  const p = pick(free.length ? free : cells).clone();   // a full room: stand close to someone rather than not go
+  return { room, pos: p, face: rand(-Math.PI, Math.PI), verbs: ['idle'], sp: 'hqf', level: 0, hop: 0, approach: p.clone(), temp: true };
+}
+const WANDER_CELLS = {};
+let REACHABLE = null;
+function wanderCells(regs) {
+  if (!REACHABLE) {   // flood fill from the courtyard: every cell a friend can actually walk to
+    REACHABLE = new Uint8Array(GW * GH);
+    const s = nearestWalkable(toRow(5.2), toCol(0)), stack = s ? [s] : [];
+    if (s) REACHABLE[cid(s[0], s[1])] = 1;
+    while (stack.length) {
+      const [r, c] = stack.pop();
+      for (const [dr, dc] of DIRS) { const nr = r + dr, nc = c + dc; if (!inGrid(nr, nc) || REACHABLE[cid(nr, nc)] || !stepOK(r, c, dr, dc)) continue; REACHABLE[cid(nr, nc)] = 1; stack.push([nr, nc]); }
+    }
   }
-  return null;
+  const out = [];
+  for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) {
+    const reg = REGIONS[grid[cid(r, c)]];
+    if (!REACHABLE[cid(r, c)] || !regs.includes(reg) || reg === 'bridge') continue;
+    const x = cellX(c), z = cellZ(r);
+    if (pointClear(x, z)) out.push(V3(x, 0, z));
+  }
+  return out;
 }
 
 // =====================================================================
@@ -5563,7 +5607,7 @@ const Day = {
 const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x7d6a58, 1.0); scene.add(hemi);
 const amb = new THREE.AmbientLight(0xffffff, 0.2); scene.add(amb);
 const sun = new THREE.DirectionalLight(0xffffff, 2.6);
-sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+sun.castShadow = true; sun.shadow.mapSize.set(QUALITY.shadow, QUALITY.shadow);
 Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 160 });
 sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; sun.shadow.radius = 3;
 sun.target.position.set(0, 0, 3); scene.add(sun); scene.add(sun.target);
@@ -5806,14 +5850,15 @@ const Post = {
   ok: false, composer: null, ao: null, bloom: null, gradePass: null,
   init() {
     try {
-      const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+      // 4x antialiasing on ordinary screens; on Retina-density screens the pixels are small enough that 2x looks the same
+      const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: QUALITY.lite || renderer.getPixelRatio() >= 1.75 ? 2 : 4 });
       const c = this.composer = new EffectComposer(renderer, rt);
       c.setPixelRatio(renderer.getPixelRatio()); c.setSize(innerWidth, innerHeight);
       c.addPass(new RenderPass(scene, Cam.cam));
       const ao = this.ao = new SoftAOPass(scene, Cam.cam, innerWidth, innerHeight);
       ao.updateGtaoMaterial({ radius: 1.8, distanceExponent: 1.6, thickness: 2.5, scale: 2.4, samples: 16, distanceFallOff: 1, screenSpaceRadius: false });
       ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 9, rings: 2, samples: 16 });
-      ao.blendIntensity = 1;
+      ao.blendIntensity = 1; ao.enabled = QUALITY.ao;
       c.addPass(ao);
       this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0.55, 0.92);
       c.addPass(this.bloom);
@@ -6062,7 +6107,7 @@ const UI = {
     this.setDungeonBtn();
     $('teaBtn').onclick = () => Tea.toggle();
     this.setTeaBtn();
-    $('gateBtn').onclick = () => Game.start();
+    $('gateBtn').onclick = () => Game.start(); $('gateBtn').disabled = false; $('gateBtn').textContent = 'Open the gates';
     // ribbon scrubbing
     const rib = $('ribbon');
     const setFromX = (x) => { const r = rib.getBoundingClientRect(); Day.t = clamp((x - r.left) / r.width, 0, 0.9999) * 4; };
@@ -6406,14 +6451,25 @@ function watchPerf(raw) {
   if (Perf.pr > 1) { Perf.pr = Math.max(1, Perf.pr - 0.25); renderer.setPixelRatio(Perf.pr); renderer.setSize(innerWidth, innerHeight); Post.setSize(); Perf.cool = 2.5; }
   else if (Post.shed()) Perf.cool = 2.5;
 }
+// Pacing: the picture is drawn at most 60 times a second however fast the screen refreshes (a 120 Hz screen would
+// otherwise double the work for nothing), and 30 times a second once nobody has touched anything for a while, since
+// then you're just watching the friends potter about. Any touch, key or mouse move brings it straight back to 60.
+const Pace = { drawn: 0, touched: performance.now(), idle: false };
+for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, () => { Pace.touched = performance.now(); }, { passive: true, capture: true });
 function frame(now) {
-  const raw = Math.max(0, (now - last) / 1000); watchPerf(raw);
+  requestAnimationFrame(frame);
+  const idle = now - Pace.touched > QUALITY.idleAfter * 1000 && !Cam.follow && !View.busy;
+  if (idle !== Pace.idle) { Pace.idle = idle; Perf.acc = Perf.n = 0; }
+  if (now - Pace.drawn < 1000 / (idle ? QUALITY.idleFps : QUALITY.fps) - 3) return;   // 3 ms of slack so a 60 Hz screen never skips a beat
+  Pace.drawn = now;
+  const raw = Math.max(0, (now - last) / 1000); if (!idle) watchPerf(raw);
   const dt = Math.min(0.05, raw) * DEBUG.speed; last = now; FRAMES++;
   step(dt);
+  renderer.shadowMap.needsUpdate = idle || (FRAMES & 1) === 0;   // shadows at about 30 a second either way
   Post.render(dt);
-  requestAnimationFrame(frame);
 }
 function onResize() {
+  Perf.pr = Math.min(Perf.pr, basePixelRatio()); renderer.setPixelRatio(Perf.pr);
   renderer.setSize(innerWidth, innerHeight);
   Post.setSize();
   drawStars();
@@ -6423,7 +6479,7 @@ function showFatal(msg) {
   if (card) card.innerHTML = `<h1>Bramblemoon Castle</h1><p class="sub">${msg}</p>`;
 }
 let booted = false;
-function start(data = {}) {
+function start() {
   if (booted) return; booted = true;
   try {
     Voices.load();
@@ -6437,13 +6493,11 @@ function start(data = {}) {
     UI.build(portraits); paintPortraitTextures(portraits); Portrait.init(); Kind.load();
     initInput();
     Cam.home(); if (View.outside) { Cam.goal.y = 7; Cam.viewGoal = Math.max(Cam.viewGoal, 58); } Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal);
-    if (data && typeof data.az === 'number') { Cam.az = Cam.azT = data.az; }
     Post.init();
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    try { window.claude?.hot?.snapshot?.(() => ({ az: Cam.azT })); } catch (e) { /* optional */ }
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) Post.render(h); return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, TexPack, TEX, ROOFS };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, TexPack, TEX, ROOFS };
     requestAnimationFrame((t) => { last = t; frame(t); });
   } catch (err) {
     console.error(err);
@@ -6452,10 +6506,8 @@ function start(data = {}) {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', 'clementine', 'julia', 'isla', 'nocturna', 'nocturna_meshy', 'iris', 'stardust']), TexPack.load()]), new Promise((r) => setTimeout(r, 10000))]); } catch (e) { /* built-in shapes */ }
-  const hot = window.claude?.hot;
-  if (hot && hot.ready) { try { hot.ready(start); } catch (e) { /* fall through */ } setTimeout(() => start(hot.data ?? {}), 1500); }
-  else start(hot?.data ?? {});
+  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', 'clementine', 'julia', 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust']), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
+  start();
 })();
 
 </script>

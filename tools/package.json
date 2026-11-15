@@ -1,0 +1,19 @@
+{
+  "name": "bramblemoon-tools",
+  "private": true,
+  "description": "Helper scripts for Bramblemoon: screenshots, the smoke test and model slimming. Run `npm install` in this folder once. Not part of the game or the public site.",
+  "type": "module",
+  "scripts": {
+    "serve": "cd .. && python3 -m http.server 8768",
+    "shoot": "node shoot.mjs http://localhost:8768/index.html shot",
+    "friends": "node shoot_friends.mjs http://localhost:8768/index.html friends",
+    "smoke": "node smoke.mjs http://localhost:8768/index.html"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.2.0",
+    "@gltf-transform/extensions": "^4.2.0",
+    "@gltf-transform/functions": "^4.2.0",
+    "meshoptimizer": "^1.3.0",
+    "three": "0.169.0"
+  }
+}

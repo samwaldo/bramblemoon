@@ -5,7 +5,7 @@ An isometric 3D dollhouse castle in the kingdom of Bramblemoon (the game was fir
 ## Play it
 
 - **Online:** https://starbramble.netlify.app/ updates automatically whenever `main` changes.
-- **On your computer:** download `index.html` and double-click it. It needs an internet connection, because it loads Three.js and the fonts from the web.
+- **On your computer:** the models and voices only load from a web address, so double-clicking `index.html` shows the older built-in shapes. To see the real thing, run `python3 -m http.server 8768` in this folder and open http://localhost:8768/. It needs an internet connection, because it loads Three.js and the fonts from the web.
 
 ## What's in here
 
@@ -15,7 +15,7 @@ An isometric 3D dollhouse castle in the kingdom of Bramblemoon (the game was fir
 | `docs/design-notes.md` | Cast, schedule, rooms, controls, change log and ideas for next time |
 | `CLAUDE.md` | Working notes that Claude reads at the start of each session |
 | `audition/` | Voice audition page (https://starbramble.netlify.app/audition/) for picking each friend's voice |
-| `tools/` | Helper scripts: screenshots and voice generation |
+| `tools/` | Helper scripts: screenshots, the smoke test, voice generation, portraits, textures and models (run `npm install` in `tools/` once for the ones ending in `.mjs`) |
 | `netlify.toml` | Netlify settings: publish only the game and the audition page, not the notes |
 
 ## How changes happen
