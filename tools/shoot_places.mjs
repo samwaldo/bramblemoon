@@ -20,9 +20,10 @@ for (const id of places) {
   if (only.length && !only.includes(id)) continue;
   await p.evaluate((id) => {
     const c = window.__castle;
-    // the same three friends walk in each time, so the picture also checks the way in
-    for (const who of ['clementine', 'mochi', 'iris']) c.commandTo(c.AGENTS.find((a) => a.id === who), id, { quiet: true });
-    for (let t = 0; t < 120 && !c.AGENTS.filter((a) => ['clementine', 'mochi', 'iris'].includes(a.id)).every((a) => a.mode === 'act'); t += 2) c.sim(2, 1 / 10, true);
+    // the same three friends walk in each time, so the picture also checks the way in (not Clementine or Julia:
+    // the wardrobe in the Secret Tower opens its picture cards for them)
+    for (const who of ['isla', 'mochi', 'iris']) c.commandTo(c.AGENTS.find((a) => a.id === who), id, { quiet: true });
+    for (let t = 0; t < 120 && !c.AGENTS.filter((a) => ['isla', 'mochi', 'iris'].includes(a.id)).every((a) => a.mode === 'act'); t += 2) c.sim(2, 1 / 10, true);
     c.View.set(id); c.DEBUG.speed = 0; c.sim(1.5, 1 / 10);
   }, id);
   await p.screenshot({ path: `${OUT}/${prefix}-${id}.png` });

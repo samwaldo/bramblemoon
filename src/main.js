@@ -12,6 +12,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { DEG, TAU, V3, clamp, damp, dampAngle, faceTo, lerp, mulberry32, pick, rand, smoothstep, srand, srange, wrapAngle } from './engine/util.js';
 import { QUALITY, basePixelRatio, renderer, scene, viewEl } from './engine/renderer.js';
+import { LOOK } from './engine/look.js';
 import { TEX, bannerTex, canvasTex, star5, textTex } from './engine/textures.js';
 import { MAT, TOON_GRAD, glowMat, std, toon } from './engine/materials.js';
 import { Models, TexPack } from './engine/assets.js';
@@ -1608,6 +1609,7 @@ function buildOutdoors() {
   }
   const stemI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 4), MAT.leafDark, heads.length);
   const headI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 7, 5), std({ roughness: 0.8 }), heads.length);
+  stemI.userData.noAO = headI.userData.noAO = true;   // too small for contact shadows or ink lines (they turn into black specks)
   heads.forEach(([x, z, c], i) => { stemI.setMatrixAt(i, xform(x, 0.15, z)); headI.setMatrixAt(i, xform(x, 0.32, z, 0, 0, 0, 1, 0.7, 1)); headI.setColorAt(i, new THREE.Color(c)); });
   world.add(stemI); world.add(headI);
   // lily pads
@@ -3436,11 +3438,11 @@ const amb = new THREE.AmbientLight(0xffffff, 0.2); scene.add(amb);
 const sun = new THREE.DirectionalLight(0xffffff, 2.6);
 sun.castShadow = true; sun.shadow.mapSize.set(QUALITY.shadow, QUALITY.shadow);
 Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 160 });
-sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; sun.shadow.radius = 3;
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; sun.shadow.radius = LOOK.ink ? 1.5 : 3;   // crisper shadow shapes in the ink look
 sun.target.position.set(0, 0, 3); scene.add(sun); scene.add(sun.target);
 const C = (h) => new THREE.Color(h);
 // bl/bt = bloom strength/threshold, sat/con = saturation/contrast, lift = tint added to shadows, gain = tint multiplied into highlights (display space)
-const SKY = [
+const SKY_CLASSIC = [
   { t: 0.0, top: C('#6b7fd0'), bot: C('#ffc4a8'), sun: C('#ffc6a0'), sI: 1.5, hs: C('#cdd3f5'), hg: C('#6e5a66'), hI: 0.85, a: 0.2, n: 0.3, el: 10, az: 95, exp: 1.02, bt: 1.3, bl: 0.45, sat: 1.16, con: 1.06, lift: [0.035, 0.0, 0.05], gain: [1.03, 0.97, 0.92], vig: 0.35 },
   { t: 0.5, top: C('#78bff2'), bot: C('#ffe9c8'), sun: C('#fff0d6'), sI: 2.7, hs: C('#d6e9ff'), hg: C('#7d6a58'), hI: 1.0, a: 0.2, n: 0.0, el: 33, az: 70, exp: 0.97, bt: 1.6, bl: 0.3, sat: 1.2, con: 1.08, lift: [0.01, 0.01, 0.045], gain: [1.03, 1.0, 0.95], vig: 0.3 },
   { t: 1.5, top: C('#4fa9f0'), bot: C('#cfefff'), sun: C('#ffffff'), sI: 3.0, hs: C('#e4f2ff'), hg: C('#80745f'), hI: 1.15, a: 0.22, n: 0.0, el: 62, az: 15, exp: 0.94, bt: 1.8, bl: 0.25, sat: 1.2, con: 1.08, lift: [0.0, 0.015, 0.05], gain: [1.02, 1.0, 0.96], vig: 0.28 },
@@ -3448,12 +3450,24 @@ const SKY = [
   { t: 3.0, top: C('#27245f'), bot: C('#9a5d95'), sun: C('#b9a8ff'), sI: 1.0, hs: C('#7d78c8'), hg: C('#2a1d40'), hI: 0.65, a: 0.18, n: 0.85, el: 24, az: -40, exp: 1.15, bt: 0.85, bl: 0.75, sat: 1.06, con: 1.05, lift: [0.02, 0.0, 0.07], gain: [0.98, 0.97, 1.04], vig: 0.45 },
   { t: 3.5, top: C('#0b0e2c'), bot: C('#2b2468'), sun: C('#aec0ff'), sI: 1.15, hs: C('#5664b4'), hg: C('#1b1436'), hI: 0.6, a: 0.16, n: 1.0, el: 48, az: 20, exp: 1.22, bt: 0.8, bl: 0.85, sat: 1.04, con: 1.06, lift: [0.0, 0.01, 0.06], gain: [0.95, 0.98, 1.06], vig: 0.5 },
 ];
+// The storybook look (see src/engine/look.js): skies that run from teal to cream or amber, moonlit teal nights that
+// stay readable, warm light with teal in the shadows, and quieter colour than the classic table above.
+const SKY_INK = [
+  { t: 0.0, top: C('#7fb6bd'), bot: C('#f6cfae'), sun: C('#ffd2a8'), sI: 1.5, hs: C('#cfe3df'), hg: C('#5a665f'), hI: 0.85, a: 0.2, n: 0.3, el: 10, az: 95, exp: 1.02, bt: 1.3, bl: 0.4, sat: 1.04, con: 1.06, lift: [0.0, 0.02, 0.03], gain: [1.04, 0.99, 0.92], vig: 0.35 },
+  { t: 0.5, top: C('#86c6cf'), bot: C('#f7e6c4'), sun: C('#fff0d6'), sI: 2.6, hs: C('#d9ece6'), hg: C('#6f6a58'), hI: 1.0, a: 0.2, n: 0.0, el: 33, az: 70, exp: 0.97, bt: 1.6, bl: 0.28, sat: 1.06, con: 1.07, lift: [0.0, 0.018, 0.028], gain: [1.03, 1.0, 0.94], vig: 0.3 },
+  { t: 1.5, top: C('#6fbccd'), bot: C('#eef0d8'), sun: C('#fffaf0'), sI: 2.9, hs: C('#e2f1ea'), hg: C('#76705c'), hI: 1.12, a: 0.22, n: 0.0, el: 62, az: 15, exp: 0.94, bt: 1.8, bl: 0.22, sat: 1.06, con: 1.07, lift: [0.0, 0.02, 0.03], gain: [1.03, 1.0, 0.95], vig: 0.28 },
+  { t: 2.5, top: C('#3f8794'), bot: C('#f3b77a'), sun: C('#ffb878'), sI: 2.0, hs: C('#f6d2ad'), hg: C('#3f4f50'), hI: 0.85, a: 0.18, n: 0.4, el: 17, az: -70, exp: 1.02, bt: 1.2, bl: 0.45, sat: 1.05, con: 1.06, lift: [0.0, 0.02, 0.035], gain: [1.06, 0.97, 0.88], vig: 0.38 },
+  { t: 3.0, top: C('#1f5a6a'), bot: C('#5fa0a0'), sun: C('#bfe6e4'), sI: 1.0, hs: C('#6fb0b4'), hg: C('#15343c'), hI: 0.68, a: 0.18, n: 0.85, el: 24, az: -40, exp: 1.15, bt: 0.85, bl: 0.7, sat: 0.98, con: 1.05, lift: [0.0, 0.02, 0.035], gain: [0.96, 1.0, 1.02], vig: 0.45 },
+  { t: 3.5, top: C('#0f3d4c'), bot: C('#3f8a96'), sun: C('#cdeeee'), sI: 1.2, hs: C('#4f9aa2'), hg: C('#0f2a32'), hI: 0.64, a: 0.16, n: 1.0, el: 48, az: 20, exp: 1.2, bt: 0.8, bl: 0.8, sat: 0.98, con: 1.06, lift: [0.0, 0.015, 0.03], gain: [0.95, 1.0, 1.03], vig: 0.5 },
+];
+const SKY = LOOK.ink ? SKY_INK : SKY_CLASSIC;
 SKY.push({ ...SKY[0], t: 4.0 });
 const starsEl = document.getElementById('stars');
 const L = { top: C('#fff'), bot: C('#fff'), sun: C('#fff'), hs: C('#fff'), hg: C('#fff') };
-const WATER_DAY = { deep: C('#2f86c4'), shallow: C('#7fd3ea'), glint: C('#ffffff') }, WATER_NIGHT = { deep: C('#141f4d'), shallow: C('#2c4a8a'), glint: C('#c7d6ff') };
-const WIN_DAY = C('#9cc6ea'), WIN_NIGHT = C('#2a2c55');
-const CLOUD_DAY = C('#ffffff'), CLOUD_NIGHT = C('#48508a');
+const WATER_DAY = LOOK.ink ? { deep: C('#2b8a96'), shallow: C('#8fd3ca'), glint: C('#ffffff') } : { deep: C('#2f86c4'), shallow: C('#7fd3ea'), glint: C('#ffffff') };
+const WATER_NIGHT = LOOK.ink ? { deep: C('#0d3a48'), shallow: C('#2f7482'), glint: C('#d2f2ee') } : { deep: C('#141f4d'), shallow: C('#2c4a8a'), glint: C('#c7d6ff') };
+const WIN_DAY = C(LOOK.ink ? '#a6d2cf' : '#9cc6ea'), WIN_NIGHT = C(LOOK.ink ? '#16404c' : '#2a2c55');
+const CLOUD_DAY = C(LOOK.ink ? '#fff7e6' : '#ffffff'), CLOUD_NIGHT = C(LOOK.ink ? '#5f9aa0' : '#48508a');
 function applyLighting(t) {
   let i = 0; while (i < SKY.length - 2 && SKY[i + 1].t <= t) i++;
   const A = SKY[i], B = SKY[i + 1], k = smoothstep(0, 1, (t - A.t) / (B.t - A.t));
@@ -3647,6 +3661,54 @@ class SoftAOPass extends GTAOPass {
   // on high-density screens the AO buffers run at half resolution
   setSize(w, h) { const k = renderer.getPixelRatio() > 1.2 ? 0.5 : 1; super.setSize(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); }
 }
+// ---------- ink outlines (the storybook look; see src/engine/look.js) ----------
+// Draws a dark ink line wherever one shape ends and another begins. It reads the depth and surface direction of every
+// pixel (the same pictures the ambient-occlusion pass makes; when that pass is off, this one draws them itself) and
+// inks a pixel when its neighbours are at a different depth (the outline of a shape) or face a different way (a
+// crease, a corner). Glows, water, sparkles and see-through things aren't in those pictures, so they get no lines.
+const InkShader = {
+  uniforms: {
+    tDiffuse: { value: null }, tDepth: { value: null }, tNormal: { value: null },
+    uTexel: { value: new THREE.Vector2(1, 1) }, uRange: { value: 399 }, uNear: { value: 1 }, uFocus: { value: 150 },
+    uInk: { value: new THREE.Vector3(0.012, 0.03, 0.045) }, uStrength: { value: 0.92 }, uFade: { value: new THREE.Vector2(42, 96) }, uZoom: { value: 30 },
+  },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform sampler2D tNormal;
+    uniform vec2 uTexel; uniform float uRange; uniform float uNear; uniform float uFocus; uniform vec3 uInk; uniform float uStrength; uniform vec2 uFade; uniform float uZoom; varying vec2 vUv;
+    float dist(vec2 uv){ return uNear + texture2D(tDepth, uv).x * uRange; }   // the camera is orthographic, so depth is a plain distance
+    vec3 nrm(vec2 uv){ return normalize(texture2D(tNormal, uv).xyz * 2.0 - 1.0); }
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      vec2 dx = vec2(uTexel.x, 0.0), dy = vec2(0.0, uTexel.y);
+      float d0 = dist(vUv), dl = dist(vUv - dx), dr = dist(vUv + dx), du = dist(vUv + dy), dd = dist(vUv - dy);
+      // a flat surface, however steeply it tilts away, changes depth evenly, so this is zero on it and jumps at an edge
+      float bend = abs(dl + dr - 2.0 * d0) + abs(du + dd - 2.0 * d0);
+      float outline = smoothstep(0.05, 0.22, bend);
+      vec3 n0 = nrm(vUv);
+      float turn = max(max(1.0 - dot(n0, nrm(vUv - dx)), 1.0 - dot(n0, nrm(vUv + dx))), max(1.0 - dot(n0, nrm(vUv + dy)), 1.0 - dot(n0, nrm(vUv - dy))));
+      // seen from far away (few screen pixels to a step), small things like battlements would clot into black beads:
+      // creases fade out and the outlines go lighter
+      float close = smoothstep(9.0, 26.0, uZoom);
+      float crease = smoothstep(0.45, 0.95, turn) * 0.8 * close;
+      float nearest = min(d0, min(min(dl, dr), min(du, dd)));
+      float fade = 1.0 - smoothstep(uFade.x, uFade.y, abs(nearest - uFocus));
+      float ink = max(outline, crease) * fade * uStrength * mix(0.5, 1.0, close);
+      gl_FragColor = vec4(mix(c.rgb, uInk, ink), c.a);
+    }`,
+};
+class InkPass extends ShaderPass {
+  constructor(ao, cam) { super(InkShader); this.ao = ao; this.cam = cam; }
+  render(renderer, writeBuffer, readBuffer, dt, mask) {
+    const ao = this.ao, rt = ao.normalRenderTarget, u = this.uniforms;
+    if (!ao.enabled) { ao.overrideVisibility(); ao.renderOverride(renderer, ao.normalMaterial, rt, 0x7777ff, 1.0); ao.restoreVisibility(); }   // nobody else has drawn the depth and direction pictures this frame
+    u.tDepth.value = rt.depthTexture; u.tNormal.value = rt.texture;
+    const wide = renderer.getPixelRatio() > 1.2 ? 1.15 : 1.7;
+    u.uTexel.value.set(wide / rt.width, wide / rt.height);
+    u.uNear.value = this.cam.near; u.uRange.value = this.cam.far - this.cam.near;
+    u.uZoom.value = Cam.pxPerUnit / renderer.getPixelRatio();   // screen pixels to one step of the world
+    super.render(renderer, writeBuffer, readBuffer, dt, mask);
+  }
+}
 const GradeShader = {
   uniforms: {
     tDiffuse: { value: null }, uLift: { value: new THREE.Vector3() }, uGain: { value: new THREE.Vector3(1, 1, 1) },
@@ -3669,7 +3731,7 @@ const GradeShader = {
     }`,
 };
 const Post = {
-  ok: false, composer: null, ao: null, bloom: null, gradePass: null,
+  ok: false, composer: null, ao: null, ink: null, bloom: null, gradePass: null,
   init() {
     try {
       // 4x antialiasing on ordinary screens; on Retina-density screens the pixels are small enough that 2x looks the same
@@ -3682,6 +3744,11 @@ const Post = {
       ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 9, rings: 2, samples: 16 });
       ao.blendIntensity = 1; ao.enabled = QUALITY.ao;
       c.addPass(ao);
+      if (LOOK.ink) {
+        const ink = this.ink = new InkPass(ao, Cam.cam), L = LOOK.line;
+        ink.uniforms.uInk.value.set(...L.color); ink.uniforms.uStrength.value = L.strength; ink.uniforms.uFade.value.set(L.fadeNear, L.fadeFar);
+        c.addPass(ink);
+      }
       this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0.55, 0.92);
       c.addPass(this.bloom);
       c.addPass(new OutputPass());
@@ -4309,7 +4376,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, TexPack, TEX, ROOFS, PLACES };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, TexPack, TEX, ROOFS, PLACES, LOOK };
     requestAnimationFrame((t) => { last = t; frame(t); });
   } catch (err) {
     console.error(err);

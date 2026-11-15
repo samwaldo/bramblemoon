@@ -6,6 +6,7 @@
 :root {
   color-scheme: dark;
   --ink: #17132f;
+  --panel-rgb: 27, 21, 56;
   --panel: rgba(27, 21, 56, 0.80);
   --panel-hi: rgba(44, 34, 88, 0.92);
   --line: rgba(240, 195, 90, 0.55);
@@ -19,6 +20,19 @@
   --ui: 'Andika', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
   --shadow: 0 8px 26px rgba(8, 4, 30, 0.45);
 }
+/* the storybook ink look (src/engine/look.js): panels in deep teal ink instead of plum, the same gold */
+html.ink {
+  --ink: #0b2730;
+  --panel-rgb: 12, 42, 51;
+  --panel: rgba(12, 42, 51, 0.84);
+  --panel-hi: rgba(22, 66, 78, 0.94);
+  --muted: #c3e0db;
+  --plum: #11343e;
+  --text: #fdf8ea;
+  --shadow: 0 8px 26px rgba(2, 18, 24, 0.45);
+}
+html.ink #veil { background: radial-gradient(circle at 50% 55%, #12414d, #03131a 75%); }
+html.ink #start { background: radial-gradient(ellipse at 50% 55%, rgba(8, 36, 44, .22), rgba(8, 36, 44, .78)); }
 html, body { height: 100%; }
 body {
   margin: 0; overflow: hidden; background: var(--ink); color: var(--text);
@@ -135,7 +149,7 @@ button { font-family: inherit; }
 .room-label {
   position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 7px; white-space: nowrap;
   padding: 6px 14px 6px 8px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--text);
-  background: rgba(27, 21, 56, .86); border: 1.5px solid var(--line); box-shadow: 0 6px 16px rgba(10, 5, 30, .35);
+  background: rgba(var(--panel-rgb), .86); border: 1.5px solid var(--line); box-shadow: 0 6px 16px rgba(10, 5, 30, .35);
   opacity: 0; pointer-events: none; transition: opacity .25s, background .15s, color .15s; will-change: transform;
 }
 .room-label svg { width: 22px; height: 22px; flex: none; }
@@ -164,7 +178,7 @@ button { font-family: inherit; }
 }
 .tag {
   position: absolute; left: 0; top: 0; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
-  background: rgba(27, 21, 56, .85); border: 1.5px solid var(--tc, #f0c35a); opacity: 0; transition: opacity .15s; white-space: nowrap;
+  background: rgba(var(--panel-rgb), .85); border: 1.5px solid var(--tc, #f0c35a); opacity: 0; transition: opacity .15s; white-space: nowrap;
 }
 .tag.show { opacity: 1; }
 #ghost {
@@ -257,7 +271,7 @@ button { font-family: inherit; }
 .how { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .how div {
   display: flex; align-items: center; gap: 8px; padding: 7px 13px 7px 8px; border-radius: 999px; font-size: 14.5px; font-weight: 700;
-  background: rgba(27, 21, 56, .72); border: 1.5px solid rgba(255, 255, 255, .16);
+  background: rgba(var(--panel-rgb), .72); border: 1.5px solid rgba(255, 255, 255, .16);
 }
 .how b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--gilt); color: var(--plum); font-size: 13px; }
 

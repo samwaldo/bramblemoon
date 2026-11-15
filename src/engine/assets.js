@@ -4,6 +4,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import * as THREE from 'three';
 import { TEX } from './textures.js';
 import { MAX_ANISO } from './renderer.js';
+import { LOOK } from './look.js';
 
 // ---------- models made in Blender (assets/models/*.glb, built by tools/models/) ----------
 // Loaded before the world is built. Anything that fails to load (or a page opened from disk) falls back
@@ -31,8 +32,9 @@ const TexPack = {
     if (location.protocol === 'file:') return;
     try { const r = await fetch('assets/textures/index.json'); if (!r.ok) return; this.index = await r.json(); } catch (e) { return; }
     const img = (u) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = u; });
+    // the storybook ink look has its own recoloured copy of each texture (tools/ink_textures.py); normal maps are shared
     await Promise.all(Object.entries(this.index).map(async ([k, e]) => {
-      this.imgs[k] = await img(`assets/textures/${k}.webp`);
+      this.imgs[k] = (LOOK.ink && await img(`assets/textures/ink/${k}.webp`)) || await img(`assets/textures/${k}.webp`);
       if (e.normal) this.imgs[k + '_n'] = await img(`assets/textures/${k}_n.webp`);
     }));
   },

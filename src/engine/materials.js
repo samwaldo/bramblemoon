@@ -1,6 +1,7 @@
 // Shared materials (MAT) and the helpers that make them.
 import * as THREE from 'three';
 import { TEX } from './textures.js';
+import { LOOK } from './look.js';
 
 // ---------- materials ----------
 const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
@@ -49,5 +50,8 @@ const MAT = {
   trunk: std({ color: 0x7a5238, roughness: 1 }),
 };
 const glowMat = (color, opacity = 1) => new THREE.SpriteMaterial({ map: TEX.glow, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+
+// the storybook look: sage and teal-green leaves and peach blossom instead of bright green and candy pink
+if (LOOK.ink) { MAT.leaf.color.set(0x6fa58a); MAT.leafDark.color.set(0x2f6e66); MAT.blossom.color.set(0xf2b8a2); MAT.trunk.color.set(0x6b4a36); }
 
 export { MAT, TOON_GRAD, glowMat, std, toon };
