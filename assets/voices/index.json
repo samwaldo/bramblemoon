@@ -40,7 +40,12 @@
   "Who is dressing up?": "narrator/4d99e7d17f8b.mp3",
   "Princess Clementine.": "narrator/199e72367fd4.mp3",
   "Queen Julia.": "narrator/496f5f140e79.mp3",
-  "The rainbow gown.": "narrator/b748df395e55.mp3"
+  "The rainbow gown.": "narrator/b748df395e55.mp3",
+  "Welcome to the grand ballroom!": "narrator/2818a61eab6f.mp3",
+  "Ooh! The ballroom. Shall we dance?": "narrator/fe12b028dff2.mp3",
+  "The grand ball begins! Everybody dance!": "narrator/0a114e8fb21d.mp3",
+  "It's time for the ball! Come one, come all!": "narrator/77b532ad0f6b.mp3",
+  "The ball is over. What a lovely dance!": "narrator/d86cdef02298.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -228,7 +233,12 @@
   "The secret tower? Lovely!": "isla/2058f439b359.mp3",
   "Okay... maybe next time.": "isla/456126cf8dce.mp3",
   "Yay! Thank you, Clementine!": "isla/319746002a54.mp3",
-  "Oh... I wasn't invited to the tea party.": "isla/b96fc03fcc08.mp3"
+  "Oh... I wasn't invited to the tea party.": "isla/b96fc03fcc08.mp3",
+  "May I have this dance?": "isla/dd57e9df6dce.mp3",
+  "A ball! I shall twirl like a snowflake!": "isla/0efd7cfe1ee1.mp3",
+  "Off to the ballroom!": "isla/76d3f59909e6.mp3",
+  "To the ballroom I go!": "isla/70b4b6f4cf3a.mp3",
+  "The ballroom? Lovely!": "isla/a912d5683ffe.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -403,7 +413,11 @@
   "Hmph. Nobody invited me to the tea party.": "nocturna/f4cf4029c5d8.mp3",
   "How kind. I shall bring my very best manners.": "nocturna/289f3124555a.mp3",
   "Very well. I shall have tea with my bats.": "nocturna/1ee34871946a.mp3",
-  "And I adore the rainbow dress, darling.": "nocturna/f5cf1c655750.mp3"
+  "And I adore the rainbow dress, darling.": "nocturna/f5cf1c655750.mp3",
+  "A ball. I do love a grand entrance.": "nocturna/f1539f34efe6.mp3",
+  "Watch my cape swirl, darling.": "nocturna/4d29849ffbdb.mp3",
+  "To the ballroom! Away!": "nocturna/9ac6731f1e1d.mp3",
+  "The ballroom? How delightfully dramatic.": "nocturna/75644e904382.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -546,7 +560,10 @@
   "The secret tower. Okay.": "mochi/22eba4bfbf87.mp3",
   "Mmm... no tea party for Mochi?": "mochi/1d3275b5f1b3.mp3",
   "Mmm. Thank you. Is there cake?": "mochi/a4ad1fe123b4.mp3",
-  "Mmm. Okay. Maybe next time.": "mochi/9eb52b777feb.mp3"
+  "Mmm. Okay. Maybe next time.": "mochi/9eb52b777feb.mp3",
+  "Is there cake at a ball?": "mochi/9434a7af7f9f.mp3",
+  "A ball. I will dance... slowly.": "mochi/6b5ee9051441.mp3",
+  "The ballroom. Okay.": "mochi/07dfc6eeda24.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -673,7 +690,11 @@
   "Race you to the secret tower!": "stardust/772da1af216b.mp3",
   "Aww. I wasn't invited to the tea party.": "stardust/48818be43efc.mp3",
   "Neigh! Thank you, Clementine!": "stardust/8db500943f85.mp3",
-  "Okay... maybe next time.": "stardust/456126cf8dce.mp3"
+  "Okay... maybe next time.": "stardust/456126cf8dce.mp3",
+  "A ball! I can prance in circles!": "stardust/23d6db3fa92b.mp3",
+  "Clip clop! Look at the shiny floor!": "stardust/8236d5f6fbd9.mp3",
+  "Giddy-up! To the ballroom!": "stardust/3ac2a45ba5ca.mp3",
+  "Race you to the ballroom!": "stardust/d333e745c6e2.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -781,7 +802,10 @@
   "Whee! To the secret tower!": "iris/9147077d9a03.mp3",
   "Oh... I wanted to come to the tea party too.": "iris/361175ea9115.mp3",
   "Yay yay yay! Thank you!": "iris/1663947f2847.mp3",
-  "Okay... maybe next time.": "iris/456126cf8dce.mp3"
+  "Okay... maybe next time.": "iris/456126cf8dce.mp3",
+  "Sparkly lights! I love the ballroom!": "iris/efbcafdc528d.mp3",
+  "I will dance in the air! Hee hee!": "iris/05c0a8a18481.mp3",
+  "Whee! To the ballroom!": "iris/b723ebdd0b66.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -957,7 +981,11 @@
   "A tea party, and the queen wasn't invited? Darling!": "julia/c9a4f8ec386d.mp3",
   "Well. Maybe next time, sweetie.": "julia/89982f588559.mp3",
   "Which dress shall I borrow, sweetie?": "julia/06ed665d4910.mp3",
-  "Ta-da! Fabulous, darling.": "julia/bc442668a0d5.mp3"
+  "Ta-da! Fabulous, darling.": "julia/bc442668a0d5.mp3",
+  "Now this is a ballroom. Music, please!": "julia/06cd1000aa92.mp3",
+  "A queen never misses a ball.": "julia/b145abe97347.mp3",
+  "The ballroom? Make way!": "julia/8e9af67c48f0.mp3",
+  "The ballroom. Time for an entrance.": "julia/9c9352daa844.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1108,7 +1136,11 @@
   "Tea party time! Everybody come to the meadow!": "clementine/b4d9982d4aed.mp3",
   "Who should I invite to my tea party?": "clementine/cc519111d24a.mp3",
   "Tea party time! Come to the meadow, friends!": "clementine/9bc485c249a4.mp3",
-  "Mommy, you look so pretty!": "clementine/eb58007cc241.mp3"
+  "Mommy, you look so pretty!": "clementine/eb58007cc241.mp3",
+  "I want to dance with everybody!": "clementine/67c64106e993.mp3",
+  "Look at me twirl!": "clementine/329d61bbee77.mp3",
+  "To the ballroom! Follow me!": "clementine/4b322ff5aa13.mp3",
+  "Race you to the ballroom!": "clementine/d333e745c6e2.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",

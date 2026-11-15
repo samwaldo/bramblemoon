@@ -293,4 +293,21 @@ const NARRATION = [
   ["It's midnight. Shh... time for sleep.", 'The moon is up. Goodnight, castle.'],
 ];
 
-export { DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES };
+// the ballroom (version 27): the storyteller on the first visit, when the grand ball starts and ends, and what each
+// friend says on walking in
+const BALLROOM_LINES = {
+  narrator: ['Welcome to the grand ballroom!', 'Ooh! The ballroom. Shall we dance?'],
+  ball: ['The grand ball begins! Everybody dance!', "It's time for the ball! Come one, come all!"],
+  over: ['The ball is over. What a lovely dance!'],
+  arrive: {
+    isla: ['A ball! I shall twirl like a snowflake!', 'May I have this dance?'],
+    nocturna: ['A ball. I do love a grand entrance.', 'Watch my cape swirl, darling.'],
+    mochi: ['A ball. I will dance... slowly.', 'Is there cake at a ball?'],
+    stardust: ['A ball! I can prance in circles!', 'Clip clop! Look at the shiny floor!'],
+    iris: ['Sparkly lights! I love the ballroom!', 'I will dance in the air! Hee hee!'],
+    julia: ['Now this is a ballroom. Music, please!', 'A queen never misses a ball.'],
+    clementine: ['I want to dance with everybody!', 'Look at me twirl!'],
+  },
+};
+
+export { BALLROOM_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES };

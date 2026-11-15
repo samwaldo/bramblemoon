@@ -41,6 +41,7 @@ const NEST = definePlace({
     return true;
   },
   bottom: null, stair: [], foot: null,   // where friends appear below the hatch, the stair up through it, and the first point on the floor (set in buildNest)
+  build() { buildNest(); buildNestDoor(); },
 });
 const NW = (lx, y, lz) => V3(NT.x + lx, y, lz);
 const KDOOR = { out: V3(16.1, 0, -10.15), in: V3(16.1, 0, -10.9) };
@@ -249,4 +250,4 @@ function buildNestDoor() {
   addProp(tHit, 'nestTower', () => View.go('nest'));
 }
 
-export { NEST, buildNest, buildNestDoor, useKit };
+export { NEST, useKit };

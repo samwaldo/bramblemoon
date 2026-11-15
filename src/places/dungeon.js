@@ -50,6 +50,7 @@ const DUNGEON = definePlace({
     return true;
   },
   door: null, stair: [], foot: null,   // its own door at the top of its stair, the stair, and the first point on the floor (set in buildDungeon)
+  build() { buildStairwell(); buildDungeon(); },
 });
 const DW = (lx, y, lz) => V3(DG.x + lx, y, lz);
 
@@ -363,4 +364,4 @@ function buildDungeon() {
   });
 }
 
-export { DUNGEON, SW, buildDungeon, buildStairwell, inStairwell, useKit };
+export { DUNGEON, SW, inStairwell, useKit };

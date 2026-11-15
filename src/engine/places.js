@@ -22,6 +22,8 @@
 //     entrance(x, z): true where a click in the castle means this place (its stairwell, its door)
 //     overlay(mat, castleGroup): adds the room-highlight shapes
 //     onArrive(friend): a friend has just arrived; return true if it said something
+//     music:      a mood for the music while the camera is here (see AudioSys.MOODS; left out: the time of day's)
+//     build():    builds the place (called once, when the world is built)
 //   })
 // The build function fills in: group (everything drawn there), walls (that sink when they face the camera), posts
 // ([x, z, radius] obstacles), hub and wander (open points on the floor), and
@@ -44,7 +46,7 @@ function definePlace(def) {
   else if (x == null) { x = 2 * PLOT; while (taken.includes(x)) x += PLOT; }
   const place = {
     name: def.id, floor: 0, group: null, walls: [], posts: [], wander: [], hub: null, portal: null,
-    camera: null, labelAt: null, button: null, key: null, light: null, narration: null, entrance: null, overlay: null, onArrive: null,
+    camera: null, labelAt: null, button: null, key: null, light: null, narration: null, entrance: null, overlay: null, onArrive: null, music: null, build: null,
     ...def, x,
   };
   PLACES[place.id] = place; PLACE_LIST.push(place);

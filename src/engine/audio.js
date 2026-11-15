@@ -36,6 +36,7 @@ const AudioSys = {
     this.muted = m;
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.08);
   },
+  mood: null,   // a place's own music while the camera is there (set in View.set)
   daySlot: () => 0,   // set by the game (see Day) so the music follows the time of day
   musicLevel() { return this.daySlot() === 3 ? 0.13 : 0.17; },
   duck(on) { if (!this.ok) return; this.music.gain.setTargetAtTime(on ? 0.06 : this.musicLevel(), this.ctx.currentTime, on ? 0.12 : 0.6); },
@@ -160,11 +161,14 @@ const AudioSys = {
     if (!this.ok || this.muted) { if (this.ok) this.nextBeat = Math.max(this.nextBeat, this.ctx.currentTime + 0.1); return; }
     const ctx = this.ctx;
     while (this.nextBeat < ctx.currentTime + 0.25) {
-      const mood = this.MOODS[this.daySlot()] || this.MOODS[0], spb = 60 / mood.bpm / 2;   // eighth notes
-      const at = this.nextBeat - ctx.currentTime, st = this.step % 32, bar = Math.floor(this.step / 8) % 4, chord = mood.prog[bar];
-      if (st % 8 === 0) { chord.forEach((n) => this.inst('pad', mood.root + n - 12, at, 1, spb * 8)); this.inst('bass', mood.root + chord[0] - 24, at, 1, spb * 7); }
-      if (Math.random() < mood.dens) { const n = chord[(st + (st % 3)) % 3] + (st % 8 >= 4 ? 12 : 0); this.inst(mood.arp, mood.root + n, at, 0.8 + Math.random() * 0.3); }
-      if (st % 4 === 0 && Math.random() < 0.55) {
+      // `mood` is set by the place the camera is in when it has music of its own (the ballroom's waltz); otherwise
+      // the time of day picks one. `per` is how many eighth notes make a bar: 8 normally, 6 for a waltz.
+      const mood = this.mood || this.MOODS[this.daySlot()] || this.MOODS[0], per = mood.per || 8, spb = 60 / mood.bpm / 2;   // eighth notes
+      const at = this.nextBeat - ctx.currentTime, st = this.step % (per * 4), bar = Math.floor(st / per) % 4, chord = mood.prog[bar], beat = st % per;
+      if (beat === 0) { chord.forEach((n) => this.inst('pad', mood.root + n - 12, at, 1, spb * per)); this.inst('bass', mood.root + chord[0] - 24, at, 1, spb * (per - 1)); }
+      if (mood.waltz && (beat === 2 || beat === 4)) chord.forEach((n) => this.inst('harp', mood.root + n, at, 0.5));   // oom-pah-pah
+      if (Math.random() < mood.dens) { const n = chord[(st + (st % 3)) % 3] + (beat >= per / 2 ? 12 : 0); this.inst(mood.arp, mood.root + n, at, 0.8 + Math.random() * 0.3); }
+      if (beat % (mood.waltz ? 2 : 4) === 0 && Math.random() < 0.55) {
         this.melody = clamp(this.melody + pick([-2, -1, 1, 1, 2, 0]), 2, this.SCALE.length - 1);
         this.inst(mood.lead, mood.root + 12 + this.SCALE[this.melody], at, 0.9, spb * 3);
       }

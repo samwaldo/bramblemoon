@@ -24,8 +24,9 @@ import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
 import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeOf, portalIn, portalOut } from './engine/places.js';
 import { CASTLE } from './places/castle.js';
-import { DUNGEON, SW, buildDungeon, buildStairwell, inStairwell, useKit as useDungeonKit } from './places/dungeon.js';
-import { NEST, buildNest, buildNestDoor, useKit as useNestKit } from './places/nest.js';
+import { DUNGEON, SW, inStairwell, useKit as useDungeonKit } from './places/dungeon.js';
+import { NEST, useKit as useNestKit } from './places/nest.js';
+import { useKit as useBallroomKit } from './places/ballroom.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -669,7 +670,7 @@ function decorateCurtain() {
   T('S', 2.9, 2.0); T('S', -2.9, 2.0);
   Wn('S', 13.5, 1.3, 0.85, 1.5); T('S', 10.3, 2.1);
   // --- west: gallery end, bedroom
-  T('W', -1.0, 2.0); Wn('W', 2.3, 1.3, 0.8, 1.45); Wn('W', 9.0, 1.3, 0.8, 1.45); Bn('W', 5.5, 3.2, bIce, 0.95, 1.4); T('W', 7.6, 2.1);
+  Wn('W', 2.3, 1.3, 0.8, 1.45); Wn('W', 9.0, 1.3, 0.8, 1.45); Bn('W', 5.5, 3.2, bIce, 0.95, 1.4); T('W', 7.6, 2.1);
 }
 
 // ---------- corner towers & gatehouse (fade when in front) ----------
@@ -1685,7 +1686,7 @@ function buildWorld() {
   cornerTower(17.8, -12.3, TEX.shinglePink ? std({ map: TEX.shinglePink, roughness: 0.7 }) : MAT.roofBlue, 0x9a4ae0);   // the Secret Tower is up in this one cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
   buildGatehouse(); buildWitchTower();
   buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOutdoors(); buildBeyond(); buildRoofs();
-  buildStairwell(); buildDungeon(); buildNest(); buildNestDoor();
+  for (const pl of PLACE_LIST) if (pl.build) pl.build();   // every other place: the dungeon, the Secret Tower, the ballroom...
   SB.build(world);
   buildOverlays();
   finalizeSpots();
@@ -3590,6 +3591,7 @@ const View = {
     const from = this.place;
     const follow = Cam.follow && placeOf(Cam.follow.pos.x) === place ? Cam.follow : null;
     this.place = place; for (const pl of PLACE_LIST) if (pl.group) pl.group.visible = pl.id === place;   // only the place the camera is in is drawn
+    AudioSys.mood = PLACES[place].music;
     Cam.home(); Cam.follow = follow;
     if (focus && placeOf(focus.pos.x) === place) { Cam.goal.copy(focus.pos); Cam.clampGoal(); Cam.viewGoal = Math.min(Cam.viewGoal, 17); }
     Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal); Cam.target.y += PLACES[place].floor < PLACES[from].floor ? 3 : -2;
@@ -3755,6 +3757,8 @@ function toScreen(v) { _sp.copy(v).project(Cam.cam); return [(_sp.x + 1) / 2 * i
 // made by tools/portraits.py); until one exists the card shows a large render of the 3D model.
 // ---------- the scroll: a checklist of things to try, ticked by hand and kept in this browser ----------
 const TODO = [
+  'Send a friend through the golden doors to the ballroom',
+  'Click the piano in the ballroom to start the grand ball',
   'Have a tea party in the meadow',
   'Leave someone out of the tea party, then help Clementine make it right',
   "Pick a dress at Clementine's wardrobe in her Secret Tower",
@@ -4322,5 +4326,6 @@ function start() {
 // Hands each place file the parts of the game it uses that are still in this file (see useKit in src/places/*.js).
 function installKits() {
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
+  useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
 }
