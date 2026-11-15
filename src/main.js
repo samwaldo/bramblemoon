@@ -12,17 +12,20 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { DEG, TAU, V3, clamp, damp, dampAngle, faceTo, lerp, mulberry32, pick, rand, smoothstep, srand, srange, wrapAngle } from './engine/util.js';
 import { QUALITY, basePixelRatio, renderer, scene, viewEl } from './engine/renderer.js';
-import { TEX, bannerTex, canvasTex, rrect, star5, textTex } from './engine/textures.js';
+import { TEX, bannerTex, canvasTex, star5, textTex } from './engine/textures.js';
 import { MAT, TOON_GRAD, glowMat, std, toon } from './engine/materials.js';
 import { Models, TexPack } from './engine/assets.js';
 import { Batch, G, arcPts, archWindowShape, bakeKey, bakedMat, boxGeo, cylGeo, extrudeXZ, mergeGeos, mesh, portalGeo, roundedRectPts, shapeFromXZ, taperTube, xform } from './engine/geometry.js';
 import { AudioSys } from './engine/audio.js';
 import { ROOMS, ROOM_IDS, roomWord } from './content/rooms.js';
 import { DEFS } from './content/cast.js';
-import { DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
+import { LINES, MOMENT_LINES, NARRATION, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
-import { PLACES, PLACE_LIST, definePlace, openFloorWalk, openFloorWander, placeAt, placeOf, portalIn, portalOut } from './engine/places.js';
+import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeOf, portalIn, portalOut } from './engine/places.js';
+import { CASTLE } from './places/castle.js';
+import { DUNGEON, SW, buildDungeon, buildStairwell, inStairwell, useKit as useDungeonKit } from './places/dungeon.js';
+import { NEST, buildNest, buildNestDoor, useKit as useNestKit } from './places/nest.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -33,16 +36,6 @@ const cellX = (c) => GX0 + c + 0.5, cellZ = (r) => GZ0 + r + 0.5;
 const toCol = (x) => Math.floor(x - GX0), toRow = (z) => Math.floor(z - GZ0);
 const inGrid = (r, c) => r >= 0 && c >= 0 && r < GH && c < GW;
 const TW = { x: -12.5, z: -6.9, R: 3.9, rin: 3.95, rout: 4.4, top: 3.2, H: 6.3 };   // the witch's tower
-// Places (src/engine/places.js): the castle, and every other place on its own plot far off to the east so the castle
-// camera never sees it. The castle is the hub the others open off. Each place's record is defined next to its build
-// function (DUNGEON, NEST); nothing else should need to know a place by name.
-const CASTLE = definePlace({ id: 'castle', name: 'Castle', camera: { home: [-0.2, 0, 1.0], zoom: 1, min: 24, max: 64, bounds: [-34, 34, -26, 44] } });
-// The dungeon's floor is at y = 0, centred on (DG.x, 0); the Secret Tower's room is the same idea at NT.x.
-const DG = { x: 200, W: 16, D: 11, H: 4.0 };
-const NT = { x: 300, R: 4.6, H: 3.6 };
-// the stairwell down to it: a hole in the Throne Room floor, two cells wide and three long, stepping down northward
-const SW = { x0: -7, x1: -5, z0: -7.5, z1: -4.5, depth: 1.5 };
-const inStairwell = (x, z) => x > SW.x0 && x < SW.x1 && z > SW.z0 && z < SW.z1;
 
 const REGIONS = ['void', 'tower', 'throne', 'kitchen', 'gallery', 'bedroom', 'wclo', 'court', 'eclo', 'stable', 'gate', 'bridge', 'meadow'];
 const RID = {}; REGIONS.forEach((n, i) => { RID[n] = i; });
@@ -223,10 +216,6 @@ function topArc(from, to) {   // walk around the cauldron on the upper floor
   pts.push({ p: to.clone() });
   return pts;
 }
-
-// the stairwell: from the top step in the Throne Room down six steps to the dark doorway at the bottom
-const DSTAIR = { top: V3(-6, 0, -3.95), down: [] };
-for (let i = 0; i < 6; i++) DSTAIR.down.push(V3(-6, -(i + 1) * SW.depth / 6, SW.z1 - 0.25 - i * 0.5));
 const REGION_ROOM = { tower: 'tower', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow' };
 function roomAt(x, z, y = 0) {
   const here = placeOf(x); if (here !== 'castle') return here;
@@ -939,580 +928,12 @@ function buildWitchTower() {
   s = P(155, 1.55); spot('tower', s.x, s.z, { y: T, level: 1, face: faceIn(155), verbs: ['sleep', 'idle', 'eat'], sp: 'q' });
   s = P(-5, 1.6); spot('tower', s.x, s.z, { y: T, level: 1, face: faceIn(-5), verbs: ['idle', 'dance', 'magic'], sp: 'hqf' });
 }
-
-// ---------- the dungeon ----------
-// Down the stairwell in the Throne Room floor. Built at DG.x (see the map notes) and shown only when the camera is
-// down there. Two residents live in it: Boo the friendly ghost and Mr. Bones, a skeleton who likes his cell.
-const DUNGEON = definePlace({
-  id: 'dungeon', name: 'Dungeon', floor: -1, x: DG.x, key: 'g',
-  camera: { home: [DG.x, 0, 0.9], zoom: 0.5, min: 14, max: 40, bounds: [DG.x - 9, DG.x + 9, -7, 8] },
-  labelAt: [DG.x, 4.6, -0.5],
-  button: { icon: 'ghost', label: 'Dungeon', go: 'Go down to the dungeon', back: 'Go back up to the castle' },
-  // dim violet light from above, warm torches, glowing mushrooms: the same at any time of day
-  light: { sun: 0xa898ff, sunI: 1.0, sky: 0x7a6ab8, ground: 0x2a1d38, hemiI: 0.6, amb: 0.12, exposure: 1.12, fog: 0x1a1328, env: 0.06,
-    top: '#2a1f45', bot: '#0c0915', lift: [0.035, 0.0, 0.07], gain: [1.05, 0.97, 1.02], sat: 1.12, con: 1.08, vig: 0.55, bl: 0.75, bt: 0.8 },
-  narration: DUNGEON_LINES.narrator,
-  entrance: (x, z) => inStairwell(x, z),   // the stairwell in the Throne Room floor
-  overlay(mat, castleGrp) {   // over the stairwell in the castle, and over the whole dungeon floor down there
-    const sw = new THREE.PlaneGeometry(SW.x1 - SW.x0, SW.z1 - SW.z0); sw.rotateX(-Math.PI / 2);
-    mesh(sw, mat, (SW.x0 + SW.x1) / 2, 0.05, (SW.z0 + SW.z1) / 2, castleGrp, { cast: false, receive: false }).renderOrder = 3;
-    const fl = new THREE.PlaneGeometry(DG.W, DG.D); fl.rotateX(-Math.PI / 2);
-    mesh(fl, mat, DG.x, 0.03, 0, this.group, { cast: false, receive: false }).renderOrder = 3;
-  },
-  onArrive(a) {   // Boo often says hello back
-    sayLine(a, pickLine(a.id, DUNGEON_LINES.arrive[a.id]), 1, { onEnd: () => { if (Math.random() < 0.6) residentSay('ghost', pickLine('ghost', DUNGEON_LINES.ghostHi, (t) => fillLine(t, a, null)), 1); } });
-    return true;
-  },
-  door: null, stair: [], foot: null,   // its own door at the top of its stair, the stair, and the first point on the floor (set in buildDungeon)
-});
-const DW = (lx, y, lz) => V3(DG.x + lx, y, lz);
 const RESIDENTS = {
   ghost: { def: { name: 'Boo the Ghost', short: 'Boo', color: '#d6ecff', c2: '#5d6fb8' }, anchor: V3() },
   bones: { def: { name: 'Mr. Bones', short: 'Mr. Bones', color: '#f4e9cf', c2: '#6d5a86' }, anchor: V3() },
 };
 function residentSay(id, text, pri = 2, onEnd) { const r = RESIDENTS[id]; return Speech.say({ id, def: r.def, anchor: r.anchor }, text, pri, onEnd); }
 const residentTalking = (id) => !!(Speech.cur && Speech.cur.who && Speech.cur.who.id === id);
-
-// the stairwell in the Throne Room: a hole with six steps down to a dark doorway, a stone lip and a ghost-sign lantern
-function buildStairwell() {
-  const b = SB, cx = (SW.x0 + SW.x1) / 2, w = SW.x1 - SW.x0, len = SW.z1 - SW.z0, bot = -1.85;
-  for (let i = 0; i < 6; i++) {
-    const top = -(i + 1) * SW.depth / 6, z1 = SW.z1 - i * 0.5;
-    b.add(boxGeo(w, top - bot, 0.5), MAT.stoneCap, cx, (top + bot) / 2, z1 - 0.25);
-  }
-  for (const [x, z, sx, sz] of [[SW.x0 + 0.05, (SW.z0 + SW.z1) / 2, 0.1, len], [SW.x1 - 0.05, (SW.z0 + SW.z1) / 2, 0.1, len], [cx, SW.z0 + 0.05, w, 0.1]]) b.add(boxGeo(sx, 1.9, sz), MAT.stoneDark, x, -0.95, z);
-  const arch = mesh(new THREE.ShapeGeometry(archWindowShape(1.3, 1.45), 10), new THREE.MeshBasicMaterial({ color: 0x0b0814 }), cx, -SW.depth, SW.z0 + 0.11, world, { cast: false });
-  arch.userData.noAO = true;
-  for (const [x, z, sx, sz] of [[SW.x0 - 0.08, (SW.z0 + SW.z1) / 2, 0.16, len], [SW.x1 + 0.08, (SW.z0 + SW.z1) / 2, 0.16, len], [cx, SW.z0 - 0.08, w + 0.32, 0.16]]) b.add(boxGeo(sx, 0.14, sz), MAT.stoneCap, x, 0.07, z);
-  // a lantern with a little ghost on its sign, so everyone knows what's down there
-  const lx = -7.5, lz = -4.0;
-  b.add(cylGeo(0.06, 0.08, 1.7, 8), MAT.iron, lx, 0.85, lz); b.add(cylGeo(0.2, 0.24, 0.1, 10), MAT.iron, lx, 0.05, lz);
-  b.add(boxGeo(0.5, 0.05, 0.05), MAT.iron, lx + 0.22, 1.66, lz);
-  const lan = mesh(boxGeo(0.22, 0.3, 0.22), MAT.plain(0x9cffd0, { emissive: 0x4dffa8, emissiveIntensity: 1.2 }), lx + 0.42, 1.45, lz, world, { cast: false });
-  lan.userData.noAO = true;
-  b.add(boxGeo(0.28, 0.05, 0.28), MAT.iron, lx + 0.42, 1.62, lz); b.add(boxGeo(0.28, 0.05, 0.28), MAT.iron, lx + 0.42, 1.28, lz);
-  Glow.add(V3(lx + 0.42, 1.45, lz), 0x7dffc0, 1.0, 0.6);
-  const signTex = canvasTex(128, 96, (g, W, H) => {
-    g.fillStyle = '#3a2a4a'; rrect(g, 0, 0, W, H, 14); g.fill(); g.fillStyle = '#6b4a7a'; rrect(g, 6, 6, W - 12, H - 12, 10); g.fill();
-    g.fillStyle = '#f4f8ff'; g.beginPath(); g.moveTo(40, 80); g.lineTo(40, 42); g.arc(64, 42, 24, Math.PI, 0); g.lineTo(88, 80);
-    for (let i = 0; i < 4; i++) g.lineTo(88 - (i + 0.5) * 12, i % 2 ? 80 : 72); g.closePath(); g.fill();
-    g.fillStyle = '#2a1d3a'; g.beginPath(); g.ellipse(56, 44, 4, 6, 0, 0, TAU); g.ellipse(72, 44, 4, 6, 0, 0, TAU); g.fill();
-  }, { repeat: false });
-  const sign = mesh(new THREE.BoxGeometry(0.5, 0.38, 0.04), [MAT.woodDark, MAT.woodDark, MAT.woodDark, MAT.woodDark, std({ map: signTex, roughness: 0.8 }), std({ map: signTex, roughness: 0.8 })], lx, 1.15, lz + 0.09, world);
-  sign.rotation.y = 0.2;
-  blockAt(lx, lz);
-  block(SW.x0, SW.z0, SW.x1, SW.z1);
-  const hit = mesh(boxGeo(w, 0.5, len), HIT_MAT, cx, 0.1, (SW.z0 + SW.z1) / 2, world, { cast: false, receive: false });
-  addProp(hit, 'stairs', () => View.go('dungeon'));
-}
-
-function buildDungeon() {
-  const g = new THREE.Group(); scene.add(g); g.visible = false; DUNGEON.group = g;
-  const X = DG.x, hw = DG.W / 2, hd = DG.D / 2, H = DG.H;
-  const b = new Batch(); b.push(X, 0, 0);
-  const dStone = std({ map: TEX.stone, color: 0xa69cbf, roughness: 0.95 });
-  const dCap = std({ map: TEX.stone, color: 0xc4bad6, roughness: 0.9 });
-  const dFloor = std({ map: TEX.flag, color: 0x958ca8, roughness: 0.9 });
-  const bone = std({ color: 0xf2e8d2, roughness: 0.55 });
-  // the floor and the lump of rock it sits in, hanging in the dark
-  b.add(boxGeo(DG.W, 0.1, DG.D), dFloor, 0, -0.05, 0);
-  b.add(boxGeo(DG.W + 1.1, 1.4, DG.D + 1.1), MAT.earth, 0, -0.8, 0);
-  const cone = new THREE.ConeGeometry(1, 1, 12, 4, true); cone.rotateX(Math.PI);
-  const cp = cone.attributes.position, rr = mulberry32(31);
-  for (let i = 0; i < cp.count; i++) { const y = cp.getY(i); if (y < 0.49) { cp.setX(i, cp.getX(i) * (1 + (rr() - 0.5) * 0.3)); cp.setZ(i, cp.getZ(i) * (1 + (rr() - 0.5) * 0.3)); } }
-  cone.computeVertexNormals();
-  mesh(cone, MAT.rockDark, X, -1.5 - 3.5, 0, g, { cast: false }).scale.set(hw * 1.45, 7, hd * 1.5);
-  // walls: each sinks out of the way when it's between the camera and the room
-  const wall = (n, x, z, len, ry) => {
-    const grp = new THREE.Group(); grp.position.set(X + x, 0, z); g.add(grp);
-    const wb = new Batch();
-    wb.add(boxGeo(len, H, 0.5), dStone, 0, H / 2, 0, 0, ry, 0);
-    wb.add(boxGeo(len, 0.4, 0.66), MAT.stoneDark, 0, 0.2, 0, 0, ry, 0);
-    wb.add(boxGeo(len, 0.18, 0.62), dCap, 0, H - 0.078, 0, 0, ry, 0);
-    wb.build(grp);
-    const w = { group: grp, n, k: 1, deco: [] }; DUNGEON.walls.push(w); return w;
-  };
-  const wN = wall(V3(0, 0, -1), 0, -hd - 0.25, DG.W + 1, 0), wS = wall(V3(0, 0, 1), 0, hd + 0.25, DG.W + 1, 0);
-  const wW = wall(V3(-1, 0, 0), -hw - 0.25, 0, DG.D, Math.PI / 2), wE = wall(V3(1, 0, 0), hw + 0.25, 0, DG.D, Math.PI / 2);
-  g.updateMatrixWorld(true);
-  const deco = (w, o) => { w.group.add(o); o.position.x -= w.group.position.x; o.position.z -= w.group.position.z; w.deco.push(o); return o; };   // o placed in dungeon coordinates
-  // torches on every wall, with two warm lights between them
-  const torch = (w, lx, y, lz, ang) => { const before = w.group.children.length; const t = addTorch(w.group, lx + X - w.group.position.x, y, lz - w.group.position.z, ang); t.wall = w; w.deco.push(...w.group.children.slice(before)); };
-  torch(wN, 0.6, 2.7, -hd, 0); torch(wN, 4.2, 3.0, -hd, 0); torch(wE, hw, 2.7, 1.4, -Math.PI / 2); torch(wS, -1.6, 2.7, hd, Math.PI); torch(wW, -hw, 2.7, 4.0, Math.PI / 2);
-  const light = (x, y, z, color, base, dist, fl = true) => { const l = new THREE.PointLight(color, 0, dist, 1.5); l.position.set(X + x, y, z); g.add(l); LIGHTS.push({ l, base, day: 1, flicker: fl, phase: Math.random() * 10 }); return l; };
-  light(0.5, 2.6, -3.6, 0xffa560, 9, 10); light(5.2, 2.6, 2.2, 0xffa560, 8, 10);
-  // ---- the stair down from the doorway (top right of the back wall) ----
-  b.add(boxGeo(1.8, 1.8, 1.3), dCap, 7.1, 0.9, -hd + 0.65);
-  for (let i = 0; i < 5; i++) { const top = 1.5 - i * 0.3; b.add(boxGeo(0.6, top, 1.3), dCap, 5.9 - i * 0.6, top / 2, -hd + 0.65); }
-  const doorDark = mesh(new THREE.ShapeGeometry(archWindowShape(1.25, 1.75), 10), new THREE.MeshBasicMaterial({ color: 0x07050c }), X + 7.1, 1.8, -hd + 0.015, g, { cast: false }); doorDark.userData.noAO = true; deco(wN, doorDark);
-  deco(wN, mesh(archFrameGeo(1.25, 1.75, 0.16, 0.12), dCap, X + 7.1, 1.8, -hd, g));
-  DUNGEON.door = DW(7.1, 1.8, -hd + 0.45);
-  DUNGEON.stair = [DW(6.5, 1.8, -hd + 0.65), ...[0, 1, 2, 3, 4].map((i) => DW(5.9 - i * 0.6, 1.5 - i * 0.3, -hd + 0.65))];
-  DUNGEON.foot = DW(2.6, 0, -hd + 0.95);
-  // the way in: to the top of the stairwell in the Throne Room, down its steps, through the dark doorway, down the dungeon's own stair
-  DUNGEON.portal = { outside: DSTAIR.top, castleSide: DSTAIR.down, arrive: DUNGEON.door, placeSide: DUNGEON.stair, foot: DUNGEON.foot };
-  const upHit = mesh(boxGeo(5.6, 1.9, 1.4), HIT_MAT, X + 5.4, 0.95, -hd + 0.65, g, { cast: false, receive: false });
-  addProp(upHit, 'stairsUp', () => View.go('castle'));
-  // ---- two jail cells along the left wall ----
-  const barX = -4.6, cellA = [-hd, -1.45], cellB = [-1.45, 2.65];
-  b.add(boxGeo(hw + barX, 2.7, 0.3), dStone, (-hw + barX) / 2, 1.35, cellA[1]); b.add(boxGeo(hw + barX, 2.7, 0.3), dStone, (-hw + barX) / 2, 1.35, cellB[1]);
-  b.add(boxGeo(hw + barX + 0.1, 0.12, 0.42), dCap, (-hw + barX) / 2, 2.76, cellA[1]); b.add(boxGeo(hw + barX + 0.1, 0.12, 0.42), dCap, (-hw + barX) / 2, 2.76, cellB[1]);
-  const bars = (bb, z0, z1, x = 0) => {
-    for (let z = z0 + 0.16; z < z1 - 0.05; z += 0.3) bb.add(G.cylLo, MAT.iron, x, 1.25, z, 0, 0, 0, 0.04, 2.5, 0.04);
-    for (const y of [0.12, 1.25, 2.42]) bb.add(boxGeo(0.06, 0.08, z1 - z0), MAT.iron, x, y, (z0 + z1) / 2);
-  };
-  b.pop(); b.push(X + barX, 0, 0);
-  bars(b, -hd, -3.3); bars(b, -2.1, 0.1); bars(b, 1.3, cellB[1]);
-  b.pop(); b.push(X, 0, 0);
-  const cellDoor = (z0, z1, ang) => {   // hinged at z1, swinging into the room
-    const d = new THREE.Group(); d.position.set(X + barX, 0, z1); g.add(d);
-    const db = new Batch(); bars(db, -(z1 - z0), 0); db.add(cylGeo(0.07, 0.07, 2.55, 8), MAT.iron, 0, 1.27, -0.02); db.build(d);
-    d.add(mesh(boxGeo(0.1, 0.16, 0.12), MAT.gold, 0.02, 1.25, -(z1 - z0) + 0.12, null));
-    d.rotation.y = ang; return d;
-  };
-  const doorA = cellDoor(-3.3, -2.1, 0), doorB = cellDoor(0.1, 1.3, Math.PI - 0.05); doorB.position.x += 0.1;
-  let doorOpen = 0, doorWant = 0;
-  addProp(doorA, 'cellDoor', () => {
-    doorWant = doorWant ? 0 : 1; AudioSys.creak(); bonesWave = 2.2;
-    if (doorWant) residentSay('bones', pick(DUNGEON_LINES.bonesDoor), 2);
-  });
-  // straw bed in the open cell
-  b.add(G.sph, MAT.hay, -6.5, 0.05, 0.6, 0, 0.3, 0, 0.95, 0.28, 0.75);
-  for (let i = 0; i < 14; i++) b.add(boxGeo(0.3, 0.02, 0.03), MAT.hay, -6.5 + rand(-1.3, 1.3), 0.02, 0.6 + rand(-1.4, 1.4), 0, rand(0, TAU), 0);
-  // ---- Mr. Bones on his bench in the closed cell ----
-  b.add(boxGeo(0.55, 0.45, 1.5), MAT.woodDark, -7.45, 0.225, -3.4);
-  const sk = new THREE.Group(); sk.position.set(X - 7.25, 0, -3.4); sk.rotation.y = Math.PI / 2; g.add(sk);
-  const sb = (geo, x, y, z, sx, sy, sz, parent = sk, mat = bone) => { const m = mesh(geo, mat, x, y, z, parent); m.scale.set(sx, sy, sz); return m; };
-  sb(G.sph, 0, 0.56, 0.02, 0.19, 0.1, 0.13);
-  sb(G.cylLo, 0, 0.88, -0.02, 0.045, 0.66, 0.045);
-  for (const [y, r] of [[0.82, 0.17], [0.94, 0.19], [1.06, 0.18]]) { const rib = mesh(new THREE.TorusGeometry(r, 0.028, 6, 18), bone, 0, y, 0.02, sk); rib.rotation.x = Math.PI / 2; rib.scale.set(1, 0.8, 1); }
-  sb(boxGeo(0.06, 0.3, 0.04), 0, 0.95, 0.18, 1, 1, 1);
-  const bow = new THREE.Group(); bow.position.set(0, 1.2, 0.12); sk.add(bow);
-  const bowM = MAT.plain(0x8a3fd0, { roughness: 0.5 });
-  for (const sx of [-1, 1]) { const c = mesh(G.coneLo, bowM, sx * 0.07, 0, 0, bow); c.scale.set(0.06, 0.12, 0.06); c.rotation.z = sx * Math.PI / 2; }
-  sb(G.sphLo, 0, 0, 0.01, 0.035, 0.035, 0.035, bow, bowM);
-  const head = new THREE.Group(); head.position.set(0, 1.24, 0); sk.add(head);
-  sb(G.sph, 0, 0.2, 0, 0.25, 0.24, 0.26, head);
-  const dark = MAT.plain(0x1c1426, { roughness: 1 });
-  for (const sx of [-1, 1]) sb(G.sphLo, sx * 0.095, 0.22, 0.2, 0.07, 0.085, 0.05, head, dark);
-  sb(G.coneLo, 0, 0.12, 0.245, 0.03, 0.05, 0.02, head, dark).rotation.x = Math.PI;
-  const jaw = new THREE.Group(); jaw.position.set(0, 0.04, -0.04); head.add(jaw);
-  sb(boxGeo(0.28, 0.08, 0.24, 2), 0, 0, 0.1, 1, 1, 1, jaw);
-  sb(boxGeo(0.2, 0.012, 0.01), 0, 0.03, 0.225, 1, 1, 1, jaw, dark);
-  const limb = (parent, len, r = 0.035) => { const m = mesh(G.cylLo, bone, 0, -len / 2, 0, parent); m.scale.set(r, len, r); mesh(G.sphLo, bone, 0, -len, 0, parent).scale.setScalar(r * 1.5); return m; };
-  const arms = [];
-  for (const sx of [-1, 1]) {
-    const up = new THREE.Group(); up.position.set(sx * 0.22, 1.12, 0); sk.add(up); limb(up, 0.3);
-    const lo = new THREE.Group(); lo.position.set(0, -0.3, 0); up.add(lo); limb(lo, 0.28, 0.03); sb(G.sphLo, 0, -0.32, 0, 0.06, 0.04, 0.07, lo);
-    up.rotation.set(-0.35, 0, sx * 0.12); lo.rotation.x = -1.0; arms.push({ up, lo });
-  }
-  const feet = [];
-  for (const sx of [-1, 1]) {
-    const th = new THREE.Group(); th.position.set(sx * 0.1, 0.52, 0.02); th.rotation.x = -Math.PI / 2; sk.add(th); limb(th, 0.38, 0.04);
-    const sh = new THREE.Group(); sh.position.set(0, -0.38, 0); sh.rotation.x = Math.PI / 2; th.add(sh); limb(sh, 0.42, 0.035);
-    const ft = sb(boxGeo(0.1, 0.05, 0.18), 0, -0.45, 0.06, 1, 1, 1, sh); feet.push(ft);
-  }
-  let bonesWave = 0, bonesRattle = 0;
-  addProp(sk, 'bones', () => { bonesWave = 2.5; bonesRattle = 0.8; AudioSys.rattle(); residentSay('bones', pick(DUNGEON_LINES.bones)); });
-  // ---- glowing mushrooms by the back wall ----
-  const shroomCols = [[0x4fffd8, 0xb06bff, 0x7dff6a], [0xff7ad8, 0x6bb8ff, 0xffe066], [0x9b7bff, 0x4fffd8, 0xff9f5a]];
-  const shroomMats = [0, 1, 2].map((i) => std({ color: shroomCols[0][i], emissive: shroomCols[0][i], emissiveIntensity: 0.5, roughness: 0.4 }));
-  const shroom = new THREE.Group(); shroom.position.set(X - 2.3, 0, -hd + 0.55); g.add(shroom);
-  const shroomGlows = [];
-  for (const [x, z, s, m] of [[0, 0, 1, 0], [0.55, 0.2, 0.7, 1], [-0.5, 0.15, 0.6, 2], [0.95, -0.05, 0.45, 2], [-0.85, 0.3, 0.4, 1], [0.25, 0.5, 0.35, 0]]) {
-    mesh(cylGeo(0.07 * s, 0.1 * s, 0.6 * s, 8), MAT.plain(0xf3ead8), x, 0.3 * s, z, shroom);
-    const cap = mesh(new THREE.SphereGeometry(0.34 * s, 16, 8, 0, TAU, 0, Math.PI / 2), shroomMats[m], x, 0.58 * s, z, shroom); cap.scale.y = 0.75;
-    for (let k = 0; k < 3; k++) { const a = k * 2.1 + x; mesh(G.sphLo, MAT.plain(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.4 }), x + Math.cos(a) * 0.2 * s, 0.7 * s, z + Math.sin(a) * 0.2 * s, shroom, { cast: false }).scale.setScalar(0.04 * s); }
-    if (s > 0.55) { const gl = new THREE.Sprite(glowMat(shroomCols[0][m], 0.22)); gl.position.set(x, 0.65 * s, z); gl.scale.setScalar(1.6 * s); shroom.add(gl); shroomGlows.push({ gl, m }); }
-  }
-  const shroomLight = light(-2.3, 1.1, -hd + 1.3, 0x4fffd8, 5, 6, false);
-  let shroomSet = 0, shroomPuff = 0;
-  addProp(shroom, 'mushrooms', () => {
-    shroomSet = (shroomSet + 1) % shroomCols.length; shroomPuff = 1;
-    shroomMats.forEach((m, i) => { m.color.set(shroomCols[shroomSet][i]); m.emissive.set(shroomCols[shroomSet][i]); });
-    shroomGlows.forEach((s) => s.gl.material.color.set(shroomCols[shroomSet][s.m])); shroomLight.color.set(shroomCols[shroomSet][0]);
-    for (let i = 0; i < 24; i++) FX.emit('firefly', DW(-2.3 + rand(-0.8, 0.8), rand(0.4, 1.0), -hd + 0.6 + rand(-0.3, 0.5)), { color: pick(shroomCols[shroomSet]), lifeMul: 0.6 });
-    AudioSys.chime(shroomSet);
-  });
-  // ---- chains and shackles on the back wall ----
-  const chain = (lx, y0, n) => {
-    const cg = new THREE.Group(); cg.position.set(X + lx, 0, -hd + 0.08); g.add(cg);
-    for (let i = 0; i < n; i++) { const l = mesh(new THREE.TorusGeometry(0.07, 0.022, 6, 12), MAT.iron, 0, y0 - i * 0.12, 0, cg, { cast: false }); l.rotation.y = i % 2 ? Math.PI / 2 : 0; l.scale.y = 1.25; }
-    mesh(new THREE.TorusGeometry(0.11, 0.03, 6, 14), MAT.iron, 0, y0 - n * 0.12 - 0.06, 0.02, cg).rotation.x = Math.PI / 2;
-    mesh(boxGeo(0.12, 0.12, 0.06), MAT.iron, 0, y0 + 0.08, -0.04, cg);
-    deco(wN, cg);
-  };
-  chain(-3.5, 3.1, 8); chain(-1.1, 3.1, 8);
-  // ---- cobweb in the corner and a spider on a thread ----
-  const webTex = canvasTex(256, 256, (c, W) => {
-    c.strokeStyle = 'rgba(240,240,255,0.85)'; c.lineWidth = 2.2;
-    for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * W, Math.sin(a) * W); c.stroke(); }
-    c.lineWidth = 1.6; for (let r = 30; r < W; r += 32) { c.beginPath(); for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2, rr = r * (i % 2 ? 0.93 : 1); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); } c.stroke(); }
-  }, { repeat: false });
-  const webMat = new THREE.MeshBasicMaterial({ map: webTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0.75 });
-  const webGeo = new THREE.PlaneGeometry(1.5, 1.5); webGeo.translate(0.75, -0.75, 0); webGeo.rotateX(-Math.PI / 2);   // a quarter web spanning a top corner
-  for (const [w, x, z, ry] of [[wW, -hw, -hd, 0], [wN, hw, -hd, -Math.PI / 2]]) {
-    const web = mesh(webGeo, webMat, X + x, H - 0.12, z, g, { cast: false, receive: false });
-    web.rotation.set(0, ry, 0); web.userData.noAO = true; deco(w, web);
-  }
-  const spider = new THREE.Group(); deco(wW, spider); spider.position.set(X - 7.0 - wW.group.position.x, 2.8, -4.7);
-  const sMat = toon(0x2a1f3a);
-  mesh(G.sph, sMat, 0, 0, 0, spider).scale.set(0.14, 0.12, 0.16); mesh(G.sph, sMat, 0, 0.02, 0.15, spider).scale.setScalar(0.08);
-  for (const sx of [-1, 1]) { mesh(G.sphLo, MAT.plain(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.5 }), sx * 0.035, 0.05, 0.21, spider).scale.setScalar(0.025); for (let k = 0; k < 4; k++) { const leg = mesh(G.cylLo, sMat, sx * 0.15, -0.02, -0.08 + k * 0.07, spider); leg.scale.set(0.012, 0.24, 0.012); leg.rotation.z = sx * 1.0; } }
-  const thread = mesh(G.cylLo, new THREE.MeshBasicMaterial({ color: 0xe8e8ff, transparent: true, opacity: 0.7 }), 0, 0, 0, spider.parent, { cast: false, receive: false }); deco(wW, thread);
-  thread.userData.noAO = true;
-  let spiderDrop = 0;
-  addProp(spider, 'spider', () => { spiderDrop = 1; AudioSys.squeak(); });
-  // ---- a mouse hole and its mouse ----
-  const holeDark = mesh(new THREE.ShapeGeometry(archWindowShape(0.36, 0.3), 8), new THREE.MeshBasicMaterial({ color: 0x0b0814 }), X + 1.9, 0, -hd + 0.012, g, { cast: false }); holeDark.userData.noAO = true; deco(wN, holeDark);
-  const mouse = new THREE.Group(); g.add(mouse); mouse.position.set(X + 1.9, 0, -hd - 0.3);
-  const mGrey = toon(0xb3a9b8), mPink = toon(0xff9fc0);
-  mesh(G.sph, mGrey, 0, 0.09, 0, mouse).scale.set(0.1, 0.08, 0.14); mesh(G.sph, mGrey, 0, 0.11, 0.13, mouse).scale.set(0.07, 0.065, 0.08);
-  for (const sx of [-1, 1]) { mesh(G.sphLo, mPink, sx * 0.05, 0.18, 0.11, mouse).scale.set(0.04, 0.045, 0.015); mesh(G.sphLo, MAT.plain(0x140c1c), sx * 0.03, 0.13, 0.2, mouse).scale.setScalar(0.014); }
-  mesh(G.sphLo, mPink, 0, 0.1, 0.21, mouse).scale.setScalar(0.018);
-  const tail = mesh(G.cylLo, mPink, 0, 0.05, -0.2, mouse); tail.scale.set(0.012, 0.22, 0.012); tail.rotation.x = 1.3;
-  let mouseT = 4, mouseRun = 0;
-  addProp(mouse, 'mouse', () => { if (mouseRun <= 0) { mouseRun = 3.2; AudioSys.squeak(); FX.burst('heart', mouse.position.clone().add(V3(0, 0.4, 0)), 3); } });
-  // ---- a table with a candle, a spell book and a grinning pumpkin ----
-  const tx = 4.6, tz = 2.4;
-  b.add(cylGeo(0.62, 0.62, 0.08, 18), MAT.woodDark, tx, 0.76, tz); b.add(cylGeo(0.08, 0.12, 0.72, 8), MAT.woodDark, tx, 0.36, tz); b.add(cylGeo(0.35, 0.4, 0.06, 12), MAT.woodDark, tx, 0.03, tz);
-  b.add(boxGeo(0.34, 0.07, 0.26), MAT.plain(0x6b3fa0), tx - 0.2, 0.84, tz + 0.15, 0, 0.4, 0); b.add(boxGeo(0.3, 0.05, 0.24), MAT.plain(0xfff4dc), tx - 0.2, 0.86, tz + 0.15, 0, 0.4, 0);
-  addCandles(g, X + tx + 0.22, 0.8, tz + 0.25, 1);
-  const pk = new THREE.Group(); pk.position.set(X + tx + 0.1, 0.8, tz - 0.2); pk.rotation.y = 0.6; g.add(pk);
-  const pkM = std({ color: 0xff8a2a, roughness: 0.6 });
-  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; const s = mesh(G.sph, pkM, Math.cos(a) * 0.07, 0.15, Math.sin(a) * 0.07, pk); s.scale.set(0.15, 0.14, 0.15); }
-  mesh(G.cylLo, MAT.leafDark, 0, 0.31, 0, pk).scale.set(0.025, 0.08, 0.025);
-  const faceM = new THREE.MeshBasicMaterial({ color: 0xffd36a, toneMapped: false });
-  const tri = new THREE.Shape([new THREE.Vector2(-0.04, -0.025), new THREE.Vector2(0.04, -0.025), new THREE.Vector2(0, 0.04)]);
-  for (const sx of [-1, 1]) mesh(new THREE.ShapeGeometry(tri), faceM, sx * 0.07, 0.19, 0.228, pk, { cast: false });
-  const grin = new THREE.Shape(); grin.moveTo(-0.1, 0.02); grin.quadraticCurveTo(0, -0.08, 0.1, 0.02); grin.quadraticCurveTo(0, -0.03, -0.1, 0.02);
-  mesh(new THREE.ShapeGeometry(grin, 8), faceM, 0, 0.1, 0.228, pk, { cast: false });
-  const pkGlow = new THREE.Sprite(glowMat(0xffa040, 0.35)); pkGlow.position.set(0, 0.17, 0.1); pkGlow.scale.setScalar(0.9); pk.add(pkGlow);
-  // ---- barrels and crates in the corner ----
-  barrel(b, -7.1, 3.7); barrel(b, -6.3, 4.6, 0.85); crate(b, -7.2, 4.75, 0.6, 0.3); crate(b, -5.6, 4.95, 0.5, -0.2);
-  // ---- a puddle that drips ----
-  const puddle = flatCircle(0.62, 0.012, std({ color: 0x3a4a80, roughness: 0.06, metalness: 0.3 }), X + 0.8, 3.7, g); puddle.scale.set(1, 1, 0.7);
-  let dripT = 1;
-  b.build(g);
-  // ---- Boo the ghost, floating around the middle of the room ----
-  const ghost = new THREE.Group(); g.add(ghost);
-  const prof = [[0.001, 1.0], [0.2, 0.97], [0.33, 0.88], [0.41, 0.72], [0.43, 0.55], [0.44, 0.35], [0.46, 0.15], [0.5, 0.0]].map(([x, y]) => new THREE.Vector2(x, y));
-  const gg = new THREE.LatheGeometry(prof, 36); const gp = gg.attributes.position;
-  for (let i = 0; i < gp.count; i++) { if (gp.getY(i) < 0.02) { const a = Math.atan2(gp.getZ(i), gp.getX(i)); gp.setY(i, gp.getY(i) + Math.sin(a * 7) * 0.06 - 0.03); } }
-  gg.computeVertexNormals();
-  const gMat = std({ color: 0xf6fbff, emissive: 0xcfe6ff, emissiveIntensity: 0.45, roughness: 0.35, transparent: true, opacity: 0.88, side: THREE.DoubleSide });
-  const gBody = mesh(gg, gMat, 0, 0, 0, ghost, { cast: false, receive: false });
-  const gDark = MAT.plain(0x1c1430, { roughness: 0.3 });
-  const gEyes = [];
-  for (const sx of [-1, 1]) { const e = mesh(G.sph, gDark, sx * 0.13, 0.64, 0.38, ghost, { cast: false }); e.scale.set(0.065, 0.095, 0.04); gEyes.push(e); mesh(G.sphLo, MAT.plain(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.6 }), sx * 0.13 - 0.02, 0.68, 0.415, ghost, { cast: false }).scale.setScalar(0.02); }
-  for (const sx of [-1, 1]) mesh(G.sphLo, MAT.plain(0xffa6c8, { transparent: true, opacity: 0.75 }), sx * 0.24, 0.52, 0.34, ghost, { cast: false }).scale.set(0.06, 0.035, 0.02);
-  const gMouth = mesh(G.sph, gDark, 0, 0.47, 0.42, ghost, { cast: false }); gMouth.scale.set(0.05, 0.04, 0.02);
-  for (const sx of [-1, 1]) mesh(G.sph, gMat, sx * 0.43, 0.42, 0.05, ghost, { cast: false, receive: false }).scale.set(0.13, 0.08, 0.1);
-  const gGlow = new THREE.Sprite(glowMat(0xbfe6ff, 0.32)); gGlow.position.y = 0.5; gGlow.scale.setScalar(2.4); ghost.add(gGlow);
-  const gLight = light(0, 1.5, 0, 0x9fd8ff, 3.5, 5, false);
-  let booSpin = 0, booFade = 8, ghostU = 0, ghostPause = 0;
-  addProp(ghost, 'ghost', () => { booSpin = 1; AudioSys.boo(); FX.burst('sparkle', ghost.position.clone().add(V3(0, 0.6, 0)), 18, { color: 0xcfe8ff }); residentSay('ghost', pick(DUNGEON_LINES.ghost)); });
-  // obstacles friends walk around, a middle to detour through, and free places to stand
-  DUNGEON.posts = [[X + tx, tz, 0.95], [X - 6.6, 4.3, 1.3], [X - 2.3, -hd + 0.5, 1.0]];
-  DUNGEON.hub = DW(0.6, 0, 0.6);
-  DUNGEON.wander = [DW(0.4, 0, -1.2), DW(-1.6, 0, 1.6), DW(2.6, 0, 0.1), DW(1.2, 0, 2.4), DW(-2.6, 0, -1.9), DW(3.2, 0, -2.4), DW(-0.6, 0, 3.6)];
-  // spots
-  const fx = (lx, lz, tx2, tz2) => faceTo(lx, lz, tx2, tz2);
-  spot('dungeon', X - 6.5, 0.6, { y: 0.24, face: Math.PI / 2, verbs: ['sleep', 'nap', 'sit'], sp: 'hq', approach: [X - 3.9, 0.7], hop: 0.25 });
-  spot('dungeon', X - 3.9, -3.7, { face: -Math.PI / 2, verbs: ['look', 'idle'], sp: 'hfq' });
-  spot('dungeon', X - 2.3, -3.5, { face: Math.PI, verbs: ['look', 'magic'], sp: 'hfq' });
-  for (const [lx, lz] of [[0.6, 0.2], [-1.3, 1.6], [2.2, -1.4]]) spot('dungeon', X + lx, lz, { face: fx(lx, lz, 0.6, 0.8), verbs: ['dance', 'magic', 'idle'], sp: 'hqf' });
-  spot('dungeon', X + 3.75, tz, { face: Math.PI / 2, verbs: ['read', 'eat', 'look'], sp: 'h' });
-  spot('dungeon', X + tx, tz + 1.05, { face: Math.PI, verbs: ['eat', 'idle'], sp: 'q' });
-  spot('dungeon', X + 0.8, 4.65, { face: Math.PI, verbs: ['drink', 'look', 'splash'], sp: 'qh' });
-  spot('dungeon', X - 0.4, -1.9, { face: 0.3, verbs: ['sparkle', 'magic', 'dance'], sp: 'f' });
-  spot('dungeon', X + 2.0, -3.4, { face: 0.4, verbs: ['idle', 'look'], sp: 'hfq' });
-  // ---- everything that moves down here ----
-  onTick((t, dt) => {
-    if (!View.down) return;
-    // Boo floats a lazy figure of eight, stops to look at whoever clicked, and now and then turns see-through
-    if (residentTalking('ghost')) ghostPause = 0.6; ghostPause = Math.max(0, ghostPause - dt);
-    if (ghostPause <= 0) ghostU += dt * 0.32;
-    const gx = X + 0.4 + Math.cos(ghostU) * 3.1, gz = 0.4 + Math.sin(ghostU * 2) * 1.7, gy = 1.15 + Math.sin(t * 1.9) * 0.12;
-    const hx = -Math.sin(ghostU) * 3.1, hz = Math.cos(ghostU * 2) * 3.4;
-    ghost.position.set(gx, gy, gz);
-    const faceAng = ghostPause > 0 ? Math.atan2(Math.sin(Cam.az), Math.cos(Cam.az)) : Math.atan2(hx, hz);
-    booSpin = Math.max(0, booSpin - dt * 0.9);
-    ghost.rotation.y = booSpin > 0 ? ghost.rotation.y + dt * 14 * booSpin : dampAngle(ghost.rotation.y, faceAng, 3, dt);
-    ghost.rotation.z = Math.sin(t * 1.3) * 0.08; ghost.scale.setScalar(1 + booSpin * 0.25);
-    booFade -= dt; if (booFade < -2.4) booFade = rand(9, 15);
-    const see = booFade < 0 ? 0.35 + 0.65 * Math.abs(Math.cos(-booFade / 2.4 * Math.PI)) : 1;
-    gMat.opacity = 0.88 * see; gGlow.material.opacity = 0.32 * see;
-    gMouth.scale.y = residentTalking('ghost') ? 0.04 + Math.abs(Math.sin(t * 15)) * 0.05 : 0.04;
-    for (const e of gEyes) e.scale.y = (Math.sin(t * 0.7) > 0.985 ? 0.015 : 0.095);
-    gLight.position.set(gx, gy + 0.6, gz);
-    RESIDENTS.ghost.anchor.set(gx, gy + 1.15, gz);
-    if (Math.random() < dt * 3) FX.emit('sparkle', V3(gx + rand(-0.3, 0.3), gy + rand(0, 0.3), gz + rand(-0.3, 0.3)), { color: 0xd6ecff, scale: 0.5, upMul: -0.3 });
-    // Mr. Bones taps his foot, nods along, waves when clicked and chatters while he talks
-    bonesWave = Math.max(0, bonesWave - dt); bonesRattle = Math.max(0, bonesRattle - dt);
-    const talk = residentTalking('bones');
-    jaw.rotation.x = talk ? Math.abs(Math.sin(t * 14)) * 0.35 : bonesRattle > 0 ? Math.abs(Math.sin(t * 30)) * 0.3 : 0;
-    head.rotation.set(Math.sin(t * 2.2) * 0.06, Math.sin(t * 0.5) * 0.3, Math.sin(t * 1.1) * 0.08);
-    const wv = bonesWave > 0;
-    arms[1].up.rotation.set(wv ? -2.6 : -0.35, 0, wv ? -0.4 + Math.sin(t * 10) * 0.35 : -0.12); arms[1].lo.rotation.x = wv ? -0.3 : -1.0;
-    feet[0].rotation.x = Math.max(0, Math.sin(t * 6)) * -0.4;
-    if (bonesRattle > 0) sk.position.x = X - 7.25 + Math.sin(t * 40) * 0.015;
-    RESIDENTS.bones.anchor.set(X - 7.0, 2.0, -3.4);
-    doorOpen = damp(doorOpen, doorWant, 4, dt); doorA.rotation.y = -doorOpen * 1.45;
-    // mushrooms breathe and let off the odd glowing spore
-    shroomPuff = Math.max(0, shroomPuff - dt);
-    shroomMats.forEach((m, i) => { m.emissiveIntensity = 0.45 + Math.sin(t * 1.6 + i * 2) * 0.12 + shroomPuff * 0.6; });
-    shroomLight.intensity = 3.5 * (0.85 + Math.sin(t * 1.6) * 0.15 + shroomPuff);
-    if (Math.random() < dt * 1.2) FX.emit('firefly', DW(-2.3 + rand(-0.9, 0.9), rand(0.5, 1.2), -hd + 0.6 + rand(-0.2, 0.5)), { color: pick(shroomCols[shroomSet]), scale: 0.6 });
-    // the spider drops on its thread when clicked and climbs back up
-    spiderDrop = Math.max(0, spiderDrop - dt * 0.35);
-    const sy = 2.8 - Math.sin(Math.min(1, spiderDrop * 1.4) * Math.PI / 2) * 1.5 + Math.sin(t * 1.5) * 0.05;
-    spider.position.y = sy; spider.rotation.y = Math.sin(t * 0.8) * 0.5;
-    thread.position.set(spider.position.x, (sy + H - 0.4) / 2, spider.position.z); thread.scale.set(0.006, H - 0.4 - sy, 0.006);
-    // the mouse peeks out of its hole, and when clicked runs a little loop and dives back in
-    mouseT -= dt; if (mouseT < -3) mouseT = rand(5, 9);
-    if (mouseRun > 0) {
-      mouseRun = Math.max(0, mouseRun - dt); const k = 1 - mouseRun / 3.2, a = k * TAU;
-      mouse.position.set(X + 1.9 + Math.sin(a) * 0.9, 0, -hd + 0.8 - Math.cos(a) * 0.7); mouse.rotation.y = Math.PI / 2 - a;
-    } else {
-      const out = mouseT < 0 ? Math.min(1, -mouseT * 2, (3 + mouseT) * 2) : 0;
-      mouse.position.set(X + 1.9, 0, -hd - 0.3 + out * 0.5); mouse.rotation.y = Math.sin(t * 3) * 0.2 * out;
-    }
-    // drips into the puddle
-    dripT -= dt; if (dripT <= 0) { dripT = rand(1.2, 2.6); FX.emit('drop', DW(0.8 + rand(-0.2, 0.2), H - 0.3, 3.7 + rand(-0.1, 0.1))); setTimeout(() => { if (View.down) AudioSys.drip(); }, 550); }
-  });
-}
-
-// ---------- rooms ----------
-// ---------- the Secret Tower: Clementine's spooky-cute playroom at the top of the north-east tower ----------
-// Like the dungeon it's its own little world far to the east (NT.x), shown on its own floor. Friends reach it by the
-// little door in the kitchen's north-east corner: they step through it (a warp) and come up a stair through a hatch.
-const NEST = definePlace({
-  id: 'nest', name: 'Secret Tower', floor: 1, x: NT.x,
-  camera: { home: [NT.x, 0.8, 0], zoom: 0.38, min: 12, max: 30, bounds: [NT.x - 6, NT.x + 6, -6, 6] },
-  labelAt: [NT.x, 4.4, -1.5],
-  button: { icon: 'bat', label: 'Secret Tower', go: 'Go up to the Secret Tower', back: 'Go back down to the castle' },
-  // warm pink light, the same at any time of day
-  light: { sun: 0xffd8f0, sunI: 1.5, sky: 0xffc8ec, ground: 0x4a2a58, hemiI: 0.85, amb: 0.2, exposure: 1.1, fog: 0x2a1a40, env: 0.12,
-    top: '#4a2a6a', bot: '#1a0f2a', lift: [0.03, 0.0, 0.05], gain: [1.06, 0.98, 1.04], sat: 1.1, con: 1.04, vig: 0.45, bl: 0.7, bt: 0.85 },
-  narration: NEST_LINES.narrator,
-  entrance: (x, z) => Math.hypot(x - 17.8, z + 12.3) < 1.8,   // the foot of the north-east tower
-  overlay(mat, castleGrp) {   // around the foot of the north-east tower, and over the tower room's floor up there
-    flatCircle(1.9, 0.05, mat, 17.8, -12.3, castleGrp).renderOrder = 3;
-    flatCircle(NT.R, 0.03, mat, NT.x, 0, this.group).renderOrder = 3;
-  },
-  onArrive(a) {   // the Magic Mirror sometimes answers
-    sayLine(a, pickLine(a.id, NEST_LINES.arrive[a.id]), 1, { onEnd: () => { if (Math.random() < 0.35 && !residentTalking('mirror')) residentSay('mirror', pickLine('mirror', NEST_LINES.mirrorHi, (t) => fillLine(t, a, null)), 1); } });
-    return true;
-  },
-  bottom: null, stair: [], foot: null,   // where friends appear below the hatch, the stair up through it, and the first point on the floor (set in buildNest)
-});
-const NW = (lx, y, lz) => V3(NT.x + lx, y, lz);
-const KDOOR = { out: V3(16.1, 0, -10.15), in: V3(16.1, 0, -10.9) };
-function buildNest() {
-  const g = new THREE.Group(); scene.add(g); g.visible = false; NEST.group = g;
-  const X = NT.x, A = NT.R, H = NT.H;
-  const b = new Batch(); b.push(X, 0, 0);
-  const wallM = std({ map: TEX.stone, color: 0xe8cdee, roughness: 0.9 }), capM = std({ map: TEX.stone, color: 0xfaeefc, roughness: 0.85 });
-  const floorM = std({ map: TEX.planks, color: 0xf2cfe8, roughness: 0.8 });
-  const purple = MAT.plain(0x5a2a86, { roughness: 0.7 }), black = MAT.plain(0x2a1838, { roughness: 0.6 }), pink = MAT.plain(0xff9fc8, { roughness: 0.6 }), lime = MAT.plain(0x7dffb0, { roughness: 0.4, emissive: 0x2a8a50, emissiveIntensity: 0.6 });
-  // octagonal floor with a hatch for the stair from below, sitting on the top of the tower
-  const ro = (A + 0.5) / Math.cos(TAU / 16), oct = [];
-  for (let i = 0; i < 8; i++) { const a = (i + 0.5) * TAU / 8; oct.push([Math.cos(a) * ro, Math.sin(a) * ro]); }
-  const hatch = [[-3.6, 0.4], [-2.6, 0.4], [-2.6, 2.2], [-3.6, 2.2]];
-  const fg = extrudeXZ(shapeFromXZ(oct, [hatch]), 0.14, 0.5); fg.translate(0, -0.14, 0); b.add(fg, floorM);
-  const drum = cylGeo(ro + 0.1, ro * 0.82, 5, 8); drum.rotateY(TAU / 16); b.add(drum, MAT.stone, 0, -2.64, 0);
-  const lip = cylGeo(ro + 0.25, ro + 0.1, 0.35, 8); lip.rotateY(TAU / 16); b.add(lip, capM, 0, -0.3, 0);
-  // the stair up through the hatch, and a little railing around it
-  const steps = [[-1.5, 2.3], [-1.1, 1.85], [-0.75, 1.4], [-0.4, 0.95], [-0.05, 0.55]];
-  for (const [y, z] of steps.slice(1)) b.add(boxGeo(0.95, 1.7 + y, 0.45), capM, -3.1, (y - 1.7) / 2, z);
-  b.add(boxGeo(1.0, 1.6, 1.9), MAT.stoneDark, -3.1, -2.5, 1.3);
-  for (const [x, z] of [[-2.55, 0.45], [-2.55, 1.3], [-2.55, 2.2], [-3.1, 2.25], [-3.65, 2.25]]) { b.add(cylGeo(0.035, 0.035, 0.8, 6), MAT.woodDark, x, 0.4, z); b.add(G.sphLo, MAT.gold, x, 0.82, z, 0, 0, 0, 0.05, 0.05, 0.05); }
-  b.add(boxGeo(0.06, 0.06, 1.8), MAT.woodDark, -2.55, 0.78, 1.32); b.add(boxGeo(1.12, 0.06, 0.06), MAT.woodDark, -3.1, 0.78, 2.25);
-  NEST.bottom = NW(-3.1, -1.5, 2.3);
-  NEST.stair = steps.slice(1).map(([y, z]) => NW(-3.1, y, z));
-  NEST.foot = NW(-3.1, 0, -0.15);
-  // the way in: to the little purple door in the kitchen corner, through it, and up the stair through the hatch
-  NEST.portal = { outside: KDOOR.out, castleSide: [KDOOR.in], arrive: NEST.bottom, placeSide: [...NEST.stair, NEST.foot], foot: NEST.foot };
-  // walls: an octagon, and the ones between the camera and the room sink like the dungeon's
-  const walls = [];
-  for (let i = 0; i < 8; i++) {
-    const th = i * TAU / 8, n = V3(Math.cos(th), 0, Math.sin(th)), len = 2 * (A + 0.25) * Math.tan(TAU / 16) + 0.2;
-    const grp = new THREE.Group(); grp.position.set(X + n.x * (A + 0.25), 0, n.z * (A + 0.25)); grp.rotation.y = Math.PI / 2 - th; g.add(grp);
-    const wb = new Batch();
-    wb.add(boxGeo(len, H, 0.5), wallM, 0, H / 2, 0); wb.add(boxGeo(len, 0.3, 0.64), MAT.stoneDark, 0, 0.15, 0); wb.add(boxGeo(len + 0.1, 0.18, 0.64), capM, 0, H - 0.078, 0);
-    for (const t of [-1, 0, 1]) wb.add(boxGeo(0.62, 0.45, 0.5), capM, t * len / 3, H + 0.22, 0);
-    wb.build(grp);
-    const w = { group: grp, n, k: 1, deco: [] }; NEST.walls.push(w); walls.push(w);
-  }
-  const onWall = (i, make) => { const w = walls[i], before = w.group.children.length; make(w.group); w.deco.push(...w.group.children.slice(before)); };
-  const night = std({ color: 0x2a2c66, emissive: 0x5a4ac8, emissiveIntensity: 0.7, roughness: 0.3 });
-  for (const i of [3, 5, 7]) onWall(i, (p) => addWindow(p, 0, 1.4, -0.26, Math.PI, 0.75, 1.35, { mat: night, frame: capM, sill: true, mull: true }));
-  onWall(4, (p) => {   // a big painted moon with a bat on the corner wall over the bed
-    const m = mesh(new THREE.CircleGeometry(0.5, 24), MAT.plain(0xfff2b0, { emissive: 0xffe08a, emissiveIntensity: 0.5 }), 0, 2.75, -0.26, p, { cast: false }); m.rotation.y = Math.PI;
-    const bat = new THREE.Shape(); bat.moveTo(-0.3, 0); bat.quadraticCurveTo(-0.15, 0.12, 0, 0.04); bat.quadraticCurveTo(0.15, 0.12, 0.3, 0); bat.quadraticCurveTo(0.15, -0.02, 0.1, -0.1); bat.lineTo(0, -0.05); bat.lineTo(-0.1, -0.1); bat.quadraticCurveTo(-0.15, -0.02, -0.3, 0);
-    const bm = mesh(new THREE.ShapeGeometry(bat), black, 0.15, 2.7, -0.27, p, { cast: false }); bm.rotation.y = Math.PI;
-  });
-  // fairy lights strung along the back walls
-  for (let i = 0; i <= 24; i++) {
-    const a = (100 + i * 7.5) * DEG, r = A - 0.05, sag = Math.sin((i % 6) / 6 * Math.PI) * 0.25;
-    Glow.add(NW(Math.cos(a) * r, H - 0.35 - sag, Math.sin(a) * r), [0xff9fd2, 0xc49bff, 0x7dffb0, 0xffe39a][i % 4], 0.35, 0.8);
-  }
-  // round rug with stars and little bats
-  const rugTex = canvasTex(512, 512, (c) => {
-    const grd = c.createRadialGradient(256, 256, 30, 256, 256, 256); grd.addColorStop(0, '#7a4ab0'); grd.addColorStop(0.85, '#4a2378'); grd.addColorStop(1, '#ff9fc8');
-    c.fillStyle = grd; c.beginPath(); c.arc(256, 256, 254, 0, TAU); c.fill();
-    c.strokeStyle = '#ffd36b'; c.lineWidth = 6; c.beginPath(); c.arc(256, 256, 215, 0, TAU); c.stroke();
-    c.fillStyle = '#ffe39a'; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; star5(c, 256 + Math.cos(a) * 160, 256 + Math.sin(a) * 160, 16, 7); }
-    c.fillStyle = '#ff9fc8'; star5(c, 256, 256, 44, 20);
-  }, { repeat: false });
-  const rug = mesh(new THREE.CircleGeometry(2.0, 40), std({ map: rugTex, roughness: 1 }), X + 0.2, 0.012, -0.2, g, { cast: false }); rug.rotation.x = -Math.PI / 2;
-  // four-poster bed in the back corner with a black canopy and pink trim
-  b.push(-2.35, 0, -2.35, faceTo(-2.35, -2.35, 0, 0));
-  b.add(boxGeo(1.35, 0.35, 2.1), MAT.woodDark, 0, 0.3, 0);
-  b.add(boxGeo(1.25, 0.18, 2.0), MAT.plain(0xfff6fa), 0, 0.55, 0);
-  b.add(boxGeo(1.3, 0.1, 1.35), purple, 0, 0.64, 0.3); b.add(boxGeo(1.32, 0.04, 0.12), pink, 0, 0.69, -0.4);
-  b.add(G.sph, MAT.plain(0xffffff), 0, 0.72, -0.72, 0, 0, 0, 0.42, 0.12, 0.22);
-  for (const [x, z] of [[-0.62, -1.0], [0.62, -1.0], [-0.62, 1.0], [0.62, 1.0]]) { b.add(cylGeo(0.06, 0.06, 2.3, 8), MAT.woodDark, x, 1.15, z); b.add(G.sphLo, MAT.gold, x, 2.33, z, 0, 0, 0, 0.08, 0.08, 0.08); }
-  for (const s of [-1, 1]) { b.add(boxGeo(0.04, 0.24, 2.15), black, s * 0.68, 2.16, 0); b.add(boxGeo(0.06, 0.05, 2.17), pink, s * 0.68, 2.03, 0); }
-  b.add(boxGeo(1.4, 0.24, 0.04), black, 0, 2.16, 1.03); b.add(boxGeo(1.44, 0.05, 0.06), pink, 0, 2.03, 1.04);
-  b.add(boxGeo(1.4, 0.24, 0.04), black, 0, 2.16, -1.03);
-  for (const s of [-1, 1]) for (const z of [-1.0, 1.0]) b.add(boxGeo(0.12, 1.5, 0.12), black, s * 0.68, 1.3, z * 0.98, 0, 0, s * 0.04);   // tied-back drapes
-  b.add(boxGeo(1.3, 0.9, 0.08), MAT.woodDark, 0, 0.8, -1.03);
-  b.pop();
-  NEST.posts.push([X - 2.35, -2.35, 1.25]);
-  // wardrobe against the back wall (for dressing up one day)
-  b.push(-0.25, 0, -3.85, 0);
-  b.add(boxGeo(1.4, 2.2, 0.6), purple, 0, 1.1, 0); b.add(boxGeo(1.5, 0.12, 0.66), MAT.gold, 0, 2.26, 0);
-  b.add(boxGeo(0.02, 1.9, 0.02), MAT.gold, 0, 1.1, 0.31); for (const s of [-1, 1]) b.add(G.sphLo, MAT.gold, s * 0.1, 1.15, 0.32, 0, 0, 0, 0.04, 0.04, 0.04);
-  b.add(new THREE.TorusGeometry(0.22, 0.03, 6, 20), pink, -0.35, 1.6, 0.31); b.add(new THREE.TorusGeometry(0.22, 0.03, 6, 20), pink, 0.35, 1.6, 0.31);
-  b.pop();
-  NEST.posts.push([X - 0.25, -3.85, 0.85]);
-  const wardHit = mesh(boxGeo(1.5, 2.4, 0.8), HIT_MAT, X - 0.25, 1.2, -3.85, g, { cast: false, receive: false });
-  addProp(wardHit, 'wardrobe', () => Moments.start('dressWho'));   // Clementine or Queen Julia comes to pick a dress (see Moments.wardrobe)
-  // toy chest in the corner
-  b.push(2.8, 0, -2.8, faceTo(2.8, -2.8, 0, 0));
-  b.add(boxGeo(1.1, 0.55, 0.65), MAT.plain(0xff8fb8, { roughness: 0.6 }), 0, 0.28, 0); b.add(boxGeo(1.16, 0.06, 0.7), MAT.gold, 0, 0.12, 0);
-  b.pop();
-  const lid = new THREE.Group(); lid.position.set(X + 2.8 + Math.cos(-faceTo(2.8, -2.8, 0, 0) - Math.PI / 2) * 0, 0.56, -2.8); lid.rotation.y = faceTo(2.8, -2.8, 0, 0); g.add(lid);
-  const lidHinge = new THREE.Group(); lidHinge.position.z = -0.32; lid.add(lidHinge);
-  mesh(boxGeo(1.14, 0.14, 0.68), MAT.plain(0xffb0d0, { roughness: 0.6 }), 0, 0.07, 0.33, lidHinge);
-  mesh(G.sphLo, MAT.gold, 0, 0.08, 0.68, lidHinge).scale.setScalar(0.06);
-  let lidT = 0;
-  onTick((t, dt) => { lidT = Math.max(0, lidT - dt); lidHinge.rotation.x = damp(lidHinge.rotation.x, lidT > 0 ? -1.3 : 0, 6, dt); });
-  const chestHit = mesh(boxGeo(1.3, 1.0, 0.9), HIT_MAT, X + 2.8, 0.5, -2.8, g, { cast: false, receive: false }); chestHit.rotation.y = faceTo(2.8, -2.8, 0, 0);
-  addProp(chestHit, 'toychest', () => { lidT = 2.5; AudioSys.boing(); const p = NW(2.8, 0.9, -2.8); FX.burst('star', p, 16, { color: 0xffe39a }); FX.burst('rainbow', p, 16); FX.burst('heart', p, 4); });
-  NEST.posts.push([X + 2.8, -2.8, 0.7]);
-  // magic mirror on a stand: it talks when clicked
-  const mir = new THREE.Group(); mir.position.set(X + 1.65, 0, -3.65); mir.rotation.y = -0.15; g.add(mir);
-  const mirB = new Batch();
-  mirB.add(cylGeo(0.3, 0.38, 0.08, 16), MAT.gold, 0, 0.04, 0); mirB.add(cylGeo(0.04, 0.05, 0.6, 8), MAT.gold, 0, 0.35, 0);
-  mirB.add(new THREE.TorusGeometry(0.5, 0.07, 8, 32), MAT.gold, 0, 1.35, 0, 0, 0, 0, 0.8, 1.15, 1);
-  for (let i = 0; i < 7; i++) { const a = Math.PI / 2 + (i - 3) * 0.32; mirB.add(G.sphLo, pink, Math.cos(a) * 0.42, 1.35 + Math.sin(a) * 0.6, 0.04, 0, 0, 0, 0.06, 0.06, 0.06); }
-  mirB.add(G.sphLo, MAT.gold, 0, 2.08, 0, 0, 0, 0, 0.1, 0.1, 0.05);
-  mirB.build(mir);
-  const glassM = std({ color: 0xbfe6ff, metalness: 0.9, roughness: 0.08, emissive: 0x7a5aff, emissiveIntensity: 0.15 });
-  const glass = mesh(new THREE.CircleGeometry(0.5, 32), glassM, 0, 1.35, 0.01, mir, { cast: false }); glass.scale.set(0.8, 1.15, 1);
-  // a sleepy painted face appears in the glass while the mirror talks
-  const faceTex = canvasTex(256, 256, (c) => {
-    c.strokeStyle = '#ffffff'; c.lineWidth = 9; c.lineCap = 'round';
-    c.beginPath(); c.arc(88, 110, 22, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); c.beginPath(); c.arc(168, 110, 22, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
-    c.beginPath(); c.arc(128, 150, 36, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
-    c.fillStyle = 'rgba(255,160,200,0.6)'; c.beginPath(); c.arc(70, 150, 16, 0, TAU); c.fill(); c.beginPath(); c.arc(186, 150, 16, 0, TAU); c.fill();
-  }, { repeat: false });
-  const faceM = new THREE.MeshBasicMaterial({ map: faceTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
-  const face = mesh(new THREE.PlaneGeometry(0.7, 0.7), faceM, 0, 1.35, 0.02, mir, { cast: false, receive: false }); face.userData.noAO = true;
-  RESIDENTS.mirror = { def: { name: 'Magic Mirror', short: 'Mirror', color: '#bfe6ff', c2: '#7a5aff' }, anchor: NW(1.55, 2.25, -3.55) };
-  onTick((t, dt) => { if (!g.visible) return; const talking = residentTalking('mirror'); faceM.opacity = damp(faceM.opacity, talking ? 0.9 : 0, 6, dt); face.scale.y = talking ? 1 + Math.abs(Math.sin(t * 14)) * 0.06 : 1; glassM.emissiveIntensity = 0.15 + faceM.opacity * 0.6 + Math.sin(t * 2) * 0.05; });
-  const mirHit = mesh(boxGeo(1.0, 2.2, 0.5), HIT_MAT, 0, 1.1, 0, mir, { cast: false, receive: false });
-  addProp(mirHit, 'mirror', () => { if (residentTalking('mirror')) return; FX.burst('sparkle', NW(1.6, 1.4, -3.4), 18, { color: 0xbfe6ff }); AudioSys.chime(2); residentSay('mirror', pick(NEST_LINES.mirror), 3); });
-  NEST.posts.push([X + 1.65, -3.65, 0.5]);
-  // reading nook: two big cushions and a pumpkin lantern
-  b.add(G.sph, MAT.cloth(0xc49bff), -3.55, 0.18, -1.3, 0, 0, 0, 0.55, 0.2, 0.5); b.add(G.sph, MAT.cloth(0xff9fc8), -3.9, 0.55, -1.3, 0, 0, 0.5, 0.2, 0.42, 0.5);
-  b.add(G.sph, MAT.plain(0xff8a2a, { roughness: 0.5 }), -3.7, 0.2, -2.3, 0, 0, 0, 0.24, 0.2, 0.24); b.add(cylGeo(0.03, 0.04, 0.1, 6), MAT.leafDark, -3.7, 0.42, -2.3);
-  Glow.add(NW(-3.6, 0.25, -2.15), 0xffa040, 0.9, 0.6);
-  NEST.posts.push([X - 3.6, -1.6, 0.7]);
-  // rocking horse: rocks when clicked or ridden
-  const horse = new THREE.Group(); horse.position.set(X - 0.8, 0, 3.0); horse.rotation.y = Math.PI / 2; g.add(horse);
-  const hz = new THREE.Group(); horse.add(hz);
-  const hb = new Batch();
-  const rocker = new THREE.TorusGeometry(1.3, 0.05, 6, 24, 1.1); rocker.rotateZ(-Math.PI / 2 - 0.55);
-  for (const s of [-1, 1]) hb.add(rocker, MAT.woodDark, s * 0.22, 1.33, 0, 0, Math.PI / 2, 0);
-  for (const [x, z] of [[-0.2, -0.3], [0.2, -0.3], [-0.2, 0.3], [0.2, 0.3]]) hb.add(cylGeo(0.04, 0.04, 0.3, 6), MAT.woodPale, x, 0.2, z);
-  hb.add(G.sph, MAT.plain(0xffffff, { roughness: 0.5 }), 0, 0.45, 0, 0, 0, 0, 0.24, 0.2, 0.45);
-  hb.add(G.sph, MAT.plain(0xffffff, { roughness: 0.5 }), 0, 0.72, 0.42, 0.6, 0, 0, 0.13, 0.22, 0.15);
-  hb.add(G.sph, MAT.plain(0xffffff, { roughness: 0.5 }), 0, 0.82, 0.58, 0, 0, 0, 0.1, 0.09, 0.15);
-  hb.add(G.sph, MAT.plain(0xc49bff), 0, 0.82, 0.32, 0.4, 0, 0, 0.05, 0.18, 0.14);
-  hb.add(G.sph, MAT.plain(0xc49bff), 0, 0.5, -0.48, -0.8, 0, 0, 0.05, 0.08, 0.2);
-  hb.add(boxGeo(0.3, 0.04, 0.3), pink, 0, 0.64, 0);
-  for (const s of [-1, 1]) hb.add(G.sphLo, black, s * 0.08, 0.86, 0.68, 0, 0, 0, 0.02, 0.02, 0.02);
-  hb.build(hz);
-  let rockT = 0;
-  const rockSpot = spot('nest', NT.x - 0.8, 3.0, { y: 0.55, face: Math.PI / 2, verbs: ['play'], sp: 'hf', approach: [NT.x - 0.8, 2.0], hop: 0.35, pose: 'rock' });
-  onTick((t, dt) => { rockT = Math.max(0, rockT - dt); const on = rockT > 0 || (rockSpot.occupant && rockSpot.occupant.mode === 'act'); hz.rotation.x = damp(hz.rotation.x, on ? Math.sin(t * 3.2) * 0.22 : 0, 5, dt); });
-  const horseHit = mesh(boxGeo(0.6, 1.0, 1.4), HIT_MAT, 0, 0.5, 0, horse, { cast: false, receive: false });
-  addProp(horseHit, 'rockinghorse', () => { rockT = 4; AudioSys.neigh(); FX.burst('sparkle', NW(-0.8, 1.0, 3.0), 10, { color: 0xc49bff }); });
-  NEST.posts.push([X - 0.8, 3.0, 0.65]);
-  // a tiny castle dollhouse on a low table: a castle inside the castle
-  b.push(3.05, 0, 1.25, -Math.PI / 2 - 0.3);
-  b.add(cylGeo(0.62, 0.62, 0.06, 20), MAT.woodPale, 0, 0.42, 0); b.add(cylGeo(0.06, 0.08, 0.4, 8), MAT.woodPale, 0, 0.2, 0);
-  b.add(boxGeo(0.7, 0.36, 0.45), MAT.stoneCap, 0, 0.63, 0);
-  for (const [x, z] of [[-0.35, -0.22], [0.35, -0.22], [-0.35, 0.22], [0.35, 0.22]]) { b.add(cylGeo(0.08, 0.08, 0.5, 10), MAT.stoneCap, x, 0.7, z); b.add(new THREE.ConeGeometry(0.11, 0.2, 10), MAT.roofBlue, x, 1.05, z); }
-  b.add(boxGeo(0.14, 0.18, 0.02), MAT.woodDark, 0, 0.54, 0.23);
-  b.pop();
-  const dhHit = mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.2, 10), HIT_MAT, X + 3.05, 0.6, 1.25, g, { cast: false, receive: false });
-  addProp(dhHit, 'dollhouse', () => { FX.burst('sparkle', NW(3.05, 1.1, 1.25), 20, { color: 0xffe39a }); AudioSys.chime(1); Speech.narrate(pick(NEST_LINES.dollhouse), 3); });
-  NEST.posts.push([X + 3.05, 1.25, 0.75]);
-  // Mochi's basket
-  b.add(cylGeo(0.55, 0.45, 0.22, 16, 0.5, true), MAT.hay, 1.5, 0.11, 3.0); b.add(cylGeo(0.5, 0.5, 0.08, 16), MAT.cloth(0xffac5a), 1.5, 0.06, 3.0);
-  // a bat mobile floating over the rug
-  const mob = new THREE.Group(); mob.position.set(X + 0.2, 3.0, -0.2); g.add(mob);
-  mesh(cylGeo(0.012, 0.012, 1.2, 4), MAT.gold, 0, 0, 0, mob).rotation.z = Math.PI / 2; mesh(cylGeo(0.012, 0.012, 1.2, 4), MAT.gold, 0, 0, 0, mob).rotation.x = Math.PI / 2;
-  const batShape = new THREE.Shape(); batShape.moveTo(-0.22, 0); batShape.quadraticCurveTo(-0.1, 0.1, 0, 0.03); batShape.quadraticCurveTo(0.1, 0.1, 0.22, 0); batShape.quadraticCurveTo(0.1, -0.02, 0.06, -0.08); batShape.lineTo(0, -0.04); batShape.lineTo(-0.06, -0.08); batShape.quadraticCurveTo(-0.1, -0.02, -0.22, 0);
-  const batGeo = new THREE.ShapeGeometry(batShape);
-  for (const [x, z, c] of [[0.6, 0, black], [-0.6, 0, purple], [0, 0.6, black], [0, -0.6, purple]]) {
-    mesh(cylGeo(0.005, 0.005, 0.4, 3), MAT.gold, x, -0.2, z, mob, { cast: false });
-    const bt = mesh(batGeo, new THREE.MeshStandardMaterial({ color: c.color, side: THREE.DoubleSide, roughness: 0.6 }), x, -0.42, z, mob); bt.rotation.y = Math.atan2(x, z);
-  }
-  mesh(G.sphLo, MAT.gold, 0, 0.12, 0, mob).scale.setScalar(0.07);
-  onTick((t) => { if (g.visible) mob.rotation.y = t * 0.4; });
-  b.pop(); b.build(g);
-  // a warm pink light and a cool moonlight
-  const light = (x, y, z, color, base, dist) => { const l = new THREE.PointLight(color, 0, dist, 1.5); l.position.set(X + x, y, z); g.add(l); LIGHTS.push({ l, base, day: 1, flicker: false, phase: 0 }); };
-  light(0.5, 3.0, 0.5, 0xffc0e0, 9, 11); light(-2.5, 2.5, -2.5, 0xb8a8ff, 5, 7);
-  // the way back down: click the hatch
-  const downHit = mesh(boxGeo(1.2, 1.0, 2.0), HIT_MAT, X - 3.1, 0.3, 1.3, g, { cast: false, receive: false });
-  addProp(downHit, 'hatch', () => View.go('castle'));
-  // spots
-  spot('nest', NT.x - 1.9, -1.9, { y: 0.66, face: faceTo(-1.9, -1.9, 0, 0), verbs: ['sleep', 'nap'], sp: 'hf', owner: 'clementine', approach: [NT.x - 1.0, -1.0], hop: 0.45, pose: 'bed' });
-  spot('nest', NT.x + 1.55, -2.75, { face: Math.PI - 0.15, verbs: ['brush', 'look'], sp: 'hf' });
-  NEST.wardrobe = spot('nest', NT.x - 0.25, -2.95, { face: Math.PI, verbs: ['look'], sp: 'hf', owner: 'clementine' });
-  NEST.wardrobeJulia = spot('nest', NT.x + 0.8, -2.85, { face: faceTo(0.8, -2.85, -0.25, -3.85), verbs: ['look'], sp: 'h', onlyChosen: true });   // Mommy borrows dresses too (only when the wardrobe sends her)
-  spot('nest', NT.x + 2.05, -2.05, { face: faceTo(2.05, -2.05, 2.8, -2.8), verbs: ['play', 'look'], sp: 'hfq' });
-  spot('nest', NT.x - 3.4, -1.3, { y: 0.32, face: Math.PI / 2, verbs: ['read', 'sit', 'nap'], sp: 'hf', approach: [NT.x - 2.5, -1.3], hop: 0.25, pose: 'bench' });
-  spot('nest', NT.x + 2.1, 0.85, { face: faceTo(2.1, 0.85, 3.05, 1.25), verbs: ['play', 'look'], sp: 'hfq' });
-  for (const [x, z] of [[0.5, -0.6], [-0.9, 0.5], [0.9, 0.9]]) spot('nest', NT.x + x, z, { face: rand(-Math.PI, Math.PI), verbs: ['dance', 'magic', 'idle'], sp: 'hfq' });
-  spot('nest', NT.x + 1.5, 3.0, { y: 0.08, face: -Math.PI * 0.75, verbs: ['sleep', 'idle'], sp: 'q', owner: 'mochi' });
-  spot('nest', NT.x + 0.1, 1.9, { face: Math.PI, verbs: ['idle', 'sleep'], sp: 'q' });
-  NEST.hub = NW(0.2, 0, 0.4);
-  NEST.wander = [NW(0.3, 0, 0.2), NW(-1.5, 0, 1.0), NW(1.4, 0, -0.9), NW(0.4, 0, 2.1), NW(-0.6, 0, -1.5), NW(-1.4, 0, -0.2)];
-}
-// the little door in the kitchen's north-east corner, and a glow in the tower window above it, show the way up
-function buildNestDoor() {
-  const door = new THREE.Group(); door.position.set(KDOOR.in.x, 0, -11.13); world.add(door); door.userData.keep = true;
-  mesh(new THREE.ShapeGeometry(archWindowShape(0.78, 1.55), 10), MAT.woodDark, 0, 0, 0.01, door, { cast: false });
-  mesh(archFrameGeo(0.78, 1.55, 0.1, 0.08), MAT.plain(0x6a2a8a, { roughness: 0.6 }), 0, 0, 0, door, { cast: false });
-  for (const y of [0.4, 1.0]) mesh(boxGeo(0.7, 0.05, 0.03), MAT.iron, 0, y, 0.03, door, { cast: false });
-  mesh(G.sphLo, MAT.gold, 0.25, 0.75, 0.05, door).scale.setScalar(0.045);
-  const heart = new THREE.Shape(); heart.moveTo(0, -0.08); heart.bezierCurveTo(-0.16, 0.02, -0.08, 0.14, 0, 0.06); heart.bezierCurveTo(0.08, 0.14, 0.16, 0.02, 0, -0.08);
-  mesh(new THREE.ShapeGeometry(heart), MAT.plain(0xff9fc8, { emissive: 0xff5a9a, emissiveIntensity: 0.6 }), 0, 1.22, 0.04, door, { cast: false });
-  const hit = mesh(boxGeo(1.0, 1.7, 0.4), HIT_MAT, 0, 0.85, 0.15, door, { cast: false, receive: false });
-  addProp(hit, 'nestDoor', () => View.go('nest'));
-  Glow.add(V3(KDOOR.in.x, 1.2, -11.0), 0xff9fd2, 0.6, 0.45);
-  // clicking the tower itself goes up too
-  const tHit = mesh(new THREE.CylinderGeometry(1.8, 1.8, 6, 10), HIT_MAT, 17.8, 3, -12.3, world, { cast: false, receive: false });
-  addProp(tHit, 'nestTower', () => View.go('nest'));
-}
 function buildThroneRoom() {
   const b = SB;
   b.add(boxGeo(5.4, 0.28, 2.0), MAT.stoneCap, 0, 0.14, -10.15);
@@ -3649,7 +3070,7 @@ const Tea = {
     for (const a of AGENTS) {
       if (a.id === 'clementine') continue;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pick';
-      const face = Portrait.faces[a.id] || UI.portraits[a.id];
+      const face = Portrait.face(a);
       b.innerHTML = `<span class="ic">${face ? `<img src="${face}" alt="">` : '💌'}</span><span>${a.def.short}</span>`;
       b.addEventListener('click', () => { if (chosen.has(a.id)) chosen.delete(a.id); else chosen.add(a.id); b.classList.toggle('off', !chosen.has(a.id)); AudioSys.select(); });
       box.appendChild(b);
@@ -4380,20 +3801,43 @@ const Todo = {
   },
 };
 const Portrait = {
-  el: null, painted: {}, faces: {}, cur: null,
+  el: null, painted: {}, faces: {}, cur: null, settled: false, renders: null,
   init() {
     this.el = document.getElementById('portrait');
-    if (location.protocol === 'file:') return;
+    const noArt = () => { this.settled = true; this.useRenders(); };
+    if (location.protocol === 'file:') { noArt(); return; }
+    // the big paintings: only the addresses are kept here; each picture is downloaded the first time its card shows
     fetch('assets/portraits/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => {
-      for (const [key, file] of Object.entries(m || {})) { const img = new Image(); img.src = 'assets/portraits/' + file; this.painted[key] = img.src; }
+      for (const [key, file] of Object.entries(m || {})) this.painted[key] = 'assets/portraits/' + file;
       if (this.cur) this.show(this.cur);
     }).catch(() => { /* no painted portraits yet */ });
-    // round crops of the painted portraits for the friends tray (made by tools/avatars.py)
-    fetch('assets/portraits/faces/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => {
-      for (const [key, file] of Object.entries(m || {})) this.faces[key] = 'assets/portraits/' + file;
+    // round crops of the painted portraits (made by tools/avatars.py): the friends tray, the picture cards, the drag
+    // ghost and the paintings in the Long Gallery all use them
+    fetch('assets/portraits/faces/index.json').then((r) => (r.ok ? r.json() : null)).then((m) => {
+      if (!m || !Object.keys(m).length) { noArt(); return; }
+      for (const [key, file] of Object.entries(m)) this.faces[key] = 'assets/portraits/' + file;
+      this.settled = true;
       for (const a of AGENTS) this.trayFace(a);
-    }).catch(() => { /* keep the 3D renders */ });
+      paintPortraitTextures(this.faces);
+    }).catch(noArt);
   },
+  // 3D renders of the friends (renderPortraits). They take a second or so and a second WebGL context, so they are
+  // only made if a painted picture is missing: a friend with no painting yet, or the page opened from disk.
+  render(id, big = false) {
+    if (!this.settled) return '';
+    this.renders = this.renders || renderPortraits();
+    return (big && this.renders['big:' + id]) || this.renders[id] || '';
+  },
+  useRenders() {
+    for (const a of AGENTS) {
+      const b = UI.friendEls[a.id], src = this.render(a.id); if (!b || !src || b.querySelector('.medal img')) continue;
+      const img = document.createElement('img'); img.alt = ''; img.src = src; b.querySelector('.medal').appendChild(img);
+    }
+    paintPortraitTextures(this.renders || {});
+    if (this.cur) this.show(this.cur);
+  },
+  // a small picture of a friend's face: the painted one (in the gown she's wearing, if she changes gowns), else a 3D render
+  face(a) { return (a.rig.setOutfit && this.faces[`${a.id}-${a.rig.outfit}`]) || this.faces[a.id] || this.render(a.id); },
   trayFace(a) {   // the tray shows the painted face (Clementine's follows her gown), else the 3D render
     const art = (a.rig.setOutfit && this.faces[`${a.id}-${a.rig.outfit}`]) || this.faces[a.id], b = UI.friendEls[a.id];
     if (!art || !b) return;
@@ -4404,7 +3848,7 @@ const Portrait = {
   show(a) {
     this.cur = a; const el = this.el; if (!el) return;
     const art = (a.rig.setOutfit && this.painted[`${a.id}-${a.rig.outfit}`]) || this.painted[a.id];
-    const img = el.querySelector('img'); img.src = art || UI.portraits['big:' + a.id] || UI.portraits[a.id] || ''; img.classList.toggle('painted', !!art);
+    const img = el.querySelector('img'); img.src = art || this.render(a.id, true); img.classList.toggle('painted', !!art);
     el.style.setProperty('--p1', a.def.color); el.style.setProperty('--p2', a.def.c2);
     el.querySelector('.pn').textContent = a.def.name; el.querySelector('.pt').textContent = a.def.title || '';
     el.classList.add('on');
@@ -4414,8 +3858,7 @@ const Portrait = {
 
 const UI = {
   hoverRoom: null, selected: null, group: [], dragging: null, hoverAgent: null, labels: {}, bubbles: new Map(), friendEls: {}, statusT: 0, portraits: {},
-  build(portraits) {
-    this.portraits = portraits;
+  build() {
     document.getElementById('crest').innerHTML = `<span style="color:#f0c35a">${ICON.castle}</span><span class="nm">Bramblemoon Castle</span>`;
     const segs = document.querySelectorAll('.seg');
     segs.forEach((s, i) => { s.innerHTML = `${ICON[SLOT_ICONS[i]]}<span>${SLOT_NAMES[i]}</span>`; });
@@ -4426,7 +3869,7 @@ const UI = {
       const b = document.createElement('button'); b.className = 'friend'; b.type = 'button'; b.id = 'friend-' + a.id;
       b.style.setProperty('--c1', a.def.color); b.style.setProperty('--c2', a.def.c2);
       b.setAttribute('aria-label', a.def.name);
-      b.innerHTML = `<span class="medal"><span class="key">${i + 1}</span>${portraits[a.id] ? `<img alt="" src="${portraits[a.id]}">` : ''}</span><span class="nm">${a.def.short}</span><span class="doing"></span>`;
+      b.innerHTML = `<span class="medal"><span class="key">${i + 1}</span></span><span class="nm">${a.def.short}</span><span class="doing"></span>`;
       tray.appendChild(b); this.friendEls[a.id] = b;
       b.addEventListener('pointerdown', (e) => { if (!Game.started || e.button !== 0) return; e.preventDefault(); Ptr.begin(e, 'tray', a); });
       b.addEventListener('dblclick', () => { this.select(a); Cam.follow = a; });
@@ -4661,7 +4104,7 @@ const Ptr = {
 };
 const ghost = document.getElementById('ghost');
 function startDrag(a) {
-  UI.dragging = a; if (!UI.group.includes(a)) UI.select(a); ghost.querySelector('img').src = UI.portraits[a.id] || '';
+  UI.dragging = a; if (!UI.group.includes(a)) UI.select(a); ghost.querySelector('img').src = Portrait.face(a);
   ghost.style.background = `radial-gradient(circle at 50% 35%, ${a.def.color}, ${a.def.c2})`; ghost.classList.add('on'); viewEl.classList.add('grab');
 }
 function endDrag() { UI.dragging = null; ghost.classList.remove('on'); viewEl.classList.remove('grab'); }
@@ -4770,6 +4213,7 @@ function onSlotChange(slot, { scrub = false } = {}) {
   else if (slot === 3) setTimeout(() => { if (Day.slot === 3 && BRIDGE.want && !outside()) { setBridge(false); AudioSys.chain(3.0); } }, 9000);
   if (slot === 1) setRainbow('meadow', 30);
 }
+// the paintings on easels in the Long Gallery: each friend's face on a wash of their colours
 function paintPortraitTextures(portraits) {
   for (const a of AGENTS) {
     const src = portraits[a.id]; if (!src || !PORTRAITS[a.id]) continue;
@@ -4846,6 +4290,7 @@ let booted = false;
 function start() {
   if (booted) return; booted = true;
   try {
+    installKits();
     Voices.load();
     TexPack.applyImages();
     buildWorld();
@@ -4853,8 +4298,7 @@ function start() {
     DEFS.forEach((d) => AGENTS.push(new Agent(d)));
     placeAtSchedule(3);
     for (const a of AGENTS) if (a.rig.setOutfit && a.rig.homeOutfit == null) a.rig.setOutfit(3);
-    const portraits = renderPortraits();
-    UI.build(portraits); paintPortraitTextures(portraits); Portrait.init(); Kind.load();
+    UI.build(); Portrait.init(); Kind.load();   // Portrait.init fetches the painted faces and hangs them in the Long Gallery
     initInput();
     Cam.home(); if (View.outside) { Cam.goal.y = 7; Cam.viewGoal = Math.max(Cam.viewGoal, 58); } Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal);
     Post.init();
@@ -4874,3 +4318,9 @@ function start() {
   start();
 })();
 
+
+// Hands each place file the parts of the game it uses that are still in this file (see useKit in src/places/*.js).
+function installKits() {
+  useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
+  useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
+}

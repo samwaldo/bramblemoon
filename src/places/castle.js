@@ -1,0 +1,7 @@
+// The castle: the hub every other place opens off. Its rooms, walls and furniture are still built in main.js.
+import { definePlace } from '../engine/places.js';
+
+// The camera's home, zoom limits and how far it can pan. Other places are defined in the files beside this one.
+const CASTLE = definePlace({ id: 'castle', name: 'Castle', camera: { home: [-0.2, 0, 1.0], zoom: 1, min: 24, max: 64, bounds: [-34, 34, -26, 44] } });
+
+export { CASTLE };
