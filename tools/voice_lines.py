@@ -1,7 +1,7 @@
 # Records the game's spoken lines with ElevenLabs into assets/voices/ and keeps assets/voices/index.json
 # ({ role: { line text: file } }) in sync. The game plays a recording when one exists for a line, and
 # falls back to the browser's speech otherwise.
-# Lines come from tools/export_lines.cjs: fixed lines first, then every filled-in variant of the lines
+# Lines come from tools/export_lines.mjs: fixed lines first, then every filled-in variant of the lines
 # that drop in a name, room or time of day. Recordings of lines that no longer exist are deleted.
 # The API key is not in this file: the cloud environment's "ElevenLabs" API credential adds the xi-api-key
 # header for api.elevenlabs.io. Existing recordings are skipped, so re-running only records what's new.
@@ -58,7 +58,7 @@ def record(text, voice_id, stability, path):
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 fixed_only = '--fixed-only' in sys.argv
-lines = json.loads(subprocess.check_output(['node', os.path.join(ROOT, 'tools', 'export_lines.cjs')]))
+lines = json.loads(subprocess.check_output(['node', os.path.join(ROOT, 'tools', 'export_lines.mjs')]))
 idx_path = os.path.join(OUT, 'index.json')
 index = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
 roles = args or [r for r in CAST if r in lines]

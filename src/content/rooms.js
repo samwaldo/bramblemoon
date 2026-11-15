@@ -1,0 +1,20 @@
+// The rooms friends can be sent to: display name, icon and where the label floats. Pure data (the voice tools read it too).
+
+// ---------- rooms ----------
+const ROOMS = {
+  tower: { name: "Witch's Tower", icon: 'tower', label: [-12.5, 7.4, -6.9] },
+  throne: { name: 'Throne Room', icon: 'crown', label: [0, 3.6, -7.0] },
+  kitchen: { name: 'Kitchen', icon: 'pot', label: [12.5, 3.2, -6.5] },
+  gallery: { name: 'Long Gallery', icon: 'frame', label: [-2.6, 3.0, -1.0] },
+  bedroom: { name: "Tindra's Bedroom", icon: 'bed', label: [-12, 3.0, 6.5] },
+  court: { name: 'Courtyard', icon: 'fountain', label: [0, 3.4, 5.2] },
+  stable: { name: 'Unicorn Stable', icon: 'horseshoe', label: [12, 3.0, 6.0] },
+  meadow: { name: 'Meadow', icon: 'flower', label: [0, 2.4, 20.5] },
+  dungeon: { name: 'Dungeon', icon: 'ghost', label: [-6, 1.7, -6.0] },
+  nest: { name: 'Secret Tower', icon: 'bat', label: [17.8, 7.6, -12.3] },   // up in the north-east tower; in the tower, over its middle   // over the stairwell; in the dungeon, over its middle
+};
+const ROOM_IDS = Object.keys(ROOMS);
+// how friends say a room's name ("Off to the kitchen!"); tools/export_lines.cjs uses this too
+const roomWord = (id) => ROOMS[id].name.replace("Tindra's ", '').replace('Unicorn ', '').toLowerCase();
+
+export { ROOMS, ROOM_IDS, roomWord };

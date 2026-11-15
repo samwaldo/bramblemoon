@@ -1,7 +1,8 @@
 // Shared by the screenshot and test scripts: opens the game in headless Chromium.
 // Playwright comes from this folder's node_modules if it is installed there, otherwise from the copy that the cloud
-// sandbox already has (/opt/node-tools). Three.js is fetched from a CDN by the game; the sandbox can't reach it, so
-// those requests are answered from tools/node_modules/three (or THREE_DIR).
+// sandbox already has (/opt/node-tools). The game loads three.js from vendor/three in the repo. Older copies of the
+// game fetched it from a CDN the sandbox can't reach, so those requests are still answered from
+// tools/node_modules/three (or THREE_DIR); that only matters when testing a version from before the split.
 import { createRequire } from 'module';
 import fs from 'fs';
 const require = createRequire(import.meta.url);

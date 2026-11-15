@@ -4,7 +4,6 @@
 // Usage: node tools/shoot.mjs http://localhost:8768/index.html <prefix> [width height dpr]
 //   ONLY=midday,midnight  limits the time-of-day shots; AO_ONLY=1 shows the ambient-occlusion buffer instead;
 //   OUT=dir sets the output folder (default ./shots); THREE_DIR overrides where three is served from.
-// The page's CDN requests (three and its addons) are served from the local copy (see browser.mjs).
 // Software rendering is slow (well under 1 fps with post effects), so a full run takes a few minutes.
 import fs from 'fs';
 import { openGame } from './browser.mjs';
@@ -12,7 +11,8 @@ const [,, file, prefix, W = 1440, H = 900, DPR = 1] = process.argv;
 const { browser: b, page: p, errors: errs } = await openGame(file, { width: W, height: H, dpr: DPR });
 fs.mkdirSync(process.env.OUT || 'shots', { recursive: true });
 await p.evaluate(() => { if (window.__castle.Post) window.__castle.Post.shed = () => false; document.getElementById('gateBtn').click(); }); await p.waitForTimeout(1500);
-await p.evaluate(() => { const c = window.__castle; c.UI.setPlaying(false); document.getElementById('start').hidden = true; });
+// stop the clock, lift the castle top off and let it finish, so the first picture isn't caught mid-lift
+await p.evaluate(() => { const c = window.__castle; c.UI.setPlaying(false); document.getElementById('start').hidden = true; c.UI.setOutside(false); c.sim(4, 1 / 10, true); });
 const ALL = [['morning', 0.45], ['midday', 1.5], ['evening', 2.5], ['midnight', 3.5]];
 const only = (process.env.ONLY || '').split(',').filter(Boolean);
 const shots = only.length ? ALL.filter(([n]) => only.includes(n)) : ALL;

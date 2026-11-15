@@ -1,5 +1,6 @@
-# Netlify settings. Only the game, its recorded voices (assets/) and the voice audition
-# page go on the public site; the notes in docs/, README.md and CLAUDE.md stay in the repo.
+# Netlify settings. Only the game (index.html, css/, src/, vendor/, assets/) and the voice audition page go on the
+# public site; the notes in docs/, the tools, README.md and CLAUDE.md stay in the repo.
+# If the game gains a new top-level folder it must be added to the copy command below, or the live site will break.
 [build]
-  command = "mkdir -p dist && cp index.html dist/ && cp -r audition assets dist/"
+  command = "mkdir -p dist && cp index.html dist/ && cp -r css src vendor audition assets dist/"
   publish = "dist"

@@ -1,15 +1,12 @@
-// Prints every spoken line in index.html as JSON:
+// Prints every spoken line in the game as JSON:
 //   { role: { fixed: [...], templated: [...], expanded: [...] } }
 // `expanded` is every text the game can produce from the templated lines, filled in exactly the way
 // fillLine() does (friend short names, SLOT_WORD, room names), never using the speaker's own name.
-// Usage: node tools/export_lines.cjs > lines.json
-const fs = require('fs'), path = require('path');
-const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const grab = (start, end) => { const i = src.indexOf(start); if (i < 0) throw new Error('missing ' + start); return src.slice(i, src.indexOf(end, i) + end.length); };
-const code = [grab('const ROOMS = {', '\n};'), grab('const roomWord = ', ';\n'), grab('const DEFS = [', '\n];'), grab('const SLOT_WORD = ', ';'), grab('const LINES = {', '\n};'), grab('LINES.julia = {', '\n};'),
-  grab('LINES.clementine = {', '\n};'), grab('const PAIRS = {', '\n};'), grab('const SLEEPING_LINES = ', ';'), grab('const PORTRAIT_LINES = {', '\n};'), grab('const DUNGEON_LINES = {', '\n};'), grab('const NEST_LINES = {', '\n};'), grab('const MOMENT_LINES = {', '\n};'), grab('const TEA_LINES = {', '\n};'), grab('const NARRATION = [', '\n];')].join('\n');
-const V3 = () => null;
-const { ROOMS, roomWord, DEFS, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, DUNGEON_LINES, NEST_LINES, MOMENT_LINES, TEA_LINES, NARRATION } = new Function('V3', code + '\nreturn { ROOMS, roomWord, DEFS, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, DUNGEON_LINES, NEST_LINES, MOMENT_LINES, TEA_LINES, NARRATION };')(V3);
+// The lines, cast and rooms are plain data modules under src/content/, imported here directly.
+// Usage: node tools/export_lines.mjs > lines.json
+import { ROOMS, roomWord } from '../src/content/rooms.js';
+import { DEFS } from '../src/content/cast.js';
+import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, DUNGEON_LINES, NEST_LINES, MOMENT_LINES, TEA_LINES, NARRATION } from '../src/content/lines.js';
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
 for (const [id, L] of Object.entries(LINES)) for (const [k, v] of Object.entries(L)) (k === 'verb' ? Object.values(v).flat() : v).forEach((t) => add(id, t));
