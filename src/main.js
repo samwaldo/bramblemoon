@@ -22,6 +22,7 @@ import { DEFS } from './content/cast.js';
 import { DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
+import { PLACES, PLACE_LIST, definePlace, openFloorWalk, openFloorWander, placeAt, placeOf, portalIn, portalOut } from './engine/places.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -32,13 +33,13 @@ const cellX = (c) => GX0 + c + 0.5, cellZ = (r) => GZ0 + r + 0.5;
 const toCol = (x) => Math.floor(x - GX0), toRow = (z) => Math.floor(z - GZ0);
 const inGrid = (r, c) => r >= 0 && c >= 0 && r < GH && c < GW;
 const TW = { x: -12.5, z: -6.9, R: 3.9, rin: 3.95, rout: 4.4, top: 3.2, H: 6.3 };   // the witch's tower
-// The dungeon is its own little world, built far off to the east so the castle camera never sees it; the Dungeon
-// button (or following a friend down) moves the camera there. Its floor is at y = 0, centred on (DG.x, 0).
+// Places (src/engine/places.js): the castle, and every other place on its own plot far off to the east so the castle
+// camera never sees it. The castle is the hub the others open off. Each place's record is defined next to its build
+// function (DUNGEON, NEST); nothing else should need to know a place by name.
+const CASTLE = definePlace({ id: 'castle', name: 'Castle', camera: { home: [-0.2, 0, 1.0], zoom: 1, min: 24, max: 64, bounds: [-34, 34, -26, 44] } });
+// The dungeon's floor is at y = 0, centred on (DG.x, 0); the Secret Tower's room is the same idea at NT.x.
 const DG = { x: 200, W: 16, D: 11, H: 4.0 };
-const NT = { x: 300, R: 4.6, H: 3.6 };   // the Secret Tower's room, upstairs in the north-east tower, built far to the east like the dungeon
-// which floor a point is on: the castle, the dungeon, or the Secret Tower (each extra floor is its own little world off to the east)
-const placeOf = (x) => (x > 250 ? 'nest' : x > 100 ? 'dungeon' : 'castle');
-const inDungeon = (x) => placeOf(x) === 'dungeon', inNest = (x) => x > 250, offWorld = (x) => x > 100;
+const NT = { x: 300, R: 4.6, H: 3.6 };
 // the stairwell down to it: a hole in the Throne Room floor, two cells wide and three long, stepping down northward
 const SW = { x0: -7, x1: -5, z0: -7.5, z1: -4.5, depth: 1.5 };
 const inStairwell = (x, z) => x > SW.x0 && x < SW.x1 && z > SW.z0 && z < SW.z1;
@@ -228,8 +229,8 @@ const DSTAIR = { top: V3(-6, 0, -3.95), down: [] };
 for (let i = 0; i < 6; i++) DSTAIR.down.push(V3(-6, -(i + 1) * SW.depth / 6, SW.z1 - 0.25 - i * 0.5));
 const REGION_ROOM = { tower: 'tower', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow' };
 function roomAt(x, z, y = 0) {
-  if (inNest(x) || Math.hypot(x - 17.8, z + 12.3) < 1.8) return 'nest';
-  if (inDungeon(x) || inStairwell(x, z)) return 'dungeon';
+  const here = placeOf(x); if (here !== 'castle') return here;
+  for (const pl of PLACE_LIST) if (pl.entrance && pl.entrance(x, z)) return pl.id;   // its stairwell or door in the castle
   if (y > 2.2 && Math.hypot(x - TW.x, z - TW.z) < TW.rout + 0.2) return 'tower';
   return REGION_ROOM[regionAt(x, z)] || null;
 }
@@ -246,7 +247,7 @@ function spot(room, x, z, o = {}) {
 function finalizeSpots() {
   for (const s of SPOTS) {
     if (s.level === 1) { s.approach = s._ap ? V3(s._ap[0], TW.top, s._ap[1]) : V3(s.pos.x, TW.top, s.pos.z); continue; }
-    if (offWorld(s.pos.x)) { s.approach = s._ap ? V3(s._ap[0], 0, s._ap[1]) : V3(s.pos.x, 0, s.pos.z); continue; }
+    if (placeOf(s.pos.x) !== 'castle') { s.approach = s._ap ? V3(s._ap[0], 0, s._ap[1]) : V3(s.pos.x, 0, s.pos.z); continue; }
     if (s._ap) { s.approach = V3(s._ap[0], 0, s._ap[1]); continue; }
     if (s.pos.y < 0.05 && pointClear(s.pos.x, s.pos.z)) { s.approach = V3(s.pos.x, 0, s.pos.z); continue; }
     const regs = Object.keys(REGION_ROOM).filter((k) => REGION_ROOM[k] === s.room);
@@ -257,16 +258,7 @@ function finalizeSpots() {
 // a free, walkable fallback spot in a room when all named spots are busy
 function wanderSpot(room) {
   const regs = Object.keys(REGION_ROOM).filter((k) => REGION_ROOM[k] === room);
-  if (room === 'nest') {
-    const free = NEST.wander.filter((p) => !AGENTS.some((a) => a.spot && a.spot.pos.distanceTo(p) < 1.1));
-    const p = pick(free.length ? free : NEST.wander).clone();
-    return { room, pos: p, face: rand(-Math.PI, Math.PI), verbs: ['idle'], sp: 'hqf', level: 0, hop: 0, approach: p.clone(), temp: true };
-  }
-  if (room === 'dungeon') {
-    const free = DUNGEON.wander.filter((p) => !AGENTS.some((a) => a.spot && a.spot.pos.distanceTo(p) < 1.1));
-    const p = pick(free.length ? free : DUNGEON.wander).clone();
-    return { room, pos: p, face: rand(-Math.PI, Math.PI), verbs: ['idle'], sp: 'hqf', level: 0, hop: 0, approach: p.clone(), temp: true };
-  }
+  if (PLACES[room] && PLACES[room] !== CASTLE) return openFloorWander(PLACES[room], room, (p) => AGENTS.some((a) => a.spot && a.spot.pos.distanceTo(p) < 1.1));
   if (room === 'tower') { const a = rand(-70, 115) * DEG; const p = polarT(a, rand(1.3, 2.2), TW.top); return { room, pos: p, face: a + Math.PI, verbs: ['idle'], sp: 'hqf', level: 1, hop: 0, approach: p.clone(), temp: true }; }
   // every cell of the room a friend can stand on and walk to (worked out once per room, after the world is built).
   // Picking from this list, rather than trying cells at random, means an order to a crowded room is never dropped
@@ -304,7 +296,7 @@ function wanderCells(regs) {
 //  WORLD: floating island, moat, curtain walls, towers, gatehouse,
 //  drawbridge, the witch's tower, rooms, furniture and props
 // =====================================================================
-const world = new THREE.Group(); scene.add(world);
+const world = new THREE.Group(); scene.add(world); CASTLE.group = world;
 const TORCHES = [], CANDLES = [], FLAGS = [], PROPS = [], PROP_HITS = [], FADERS = [], LIGHTS = [], TICKS = [];
 const SIDES = {}, OVERLAYS = {}, PORTRAITS = {}, WINDOW_MATS = [];
 const onTick = (fn) => TICKS.push(fn);
@@ -951,7 +943,28 @@ function buildWitchTower() {
 // ---------- the dungeon ----------
 // Down the stairwell in the Throne Room floor. Built at DG.x (see the map notes) and shown only when the camera is
 // down there. Two residents live in it: Boo the friendly ghost and Mr. Bones, a skeleton who likes his cell.
-const DUNGEON = { group: null, walls: [], posts: [], hub: null, door: null, stair: [], foot: null, wander: [] };
+const DUNGEON = definePlace({
+  id: 'dungeon', name: 'Dungeon', floor: -1, x: DG.x, key: 'g',
+  camera: { home: [DG.x, 0, 0.9], zoom: 0.5, min: 14, max: 40, bounds: [DG.x - 9, DG.x + 9, -7, 8] },
+  labelAt: [DG.x, 4.6, -0.5],
+  button: { icon: 'ghost', label: 'Dungeon', go: 'Go down to the dungeon', back: 'Go back up to the castle' },
+  // dim violet light from above, warm torches, glowing mushrooms: the same at any time of day
+  light: { sun: 0xa898ff, sunI: 1.0, sky: 0x7a6ab8, ground: 0x2a1d38, hemiI: 0.6, amb: 0.12, exposure: 1.12, fog: 0x1a1328, env: 0.06,
+    top: '#2a1f45', bot: '#0c0915', lift: [0.035, 0.0, 0.07], gain: [1.05, 0.97, 1.02], sat: 1.12, con: 1.08, vig: 0.55, bl: 0.75, bt: 0.8 },
+  narration: DUNGEON_LINES.narrator,
+  entrance: (x, z) => inStairwell(x, z),   // the stairwell in the Throne Room floor
+  overlay(mat, castleGrp) {   // over the stairwell in the castle, and over the whole dungeon floor down there
+    const sw = new THREE.PlaneGeometry(SW.x1 - SW.x0, SW.z1 - SW.z0); sw.rotateX(-Math.PI / 2);
+    mesh(sw, mat, (SW.x0 + SW.x1) / 2, 0.05, (SW.z0 + SW.z1) / 2, castleGrp, { cast: false, receive: false }).renderOrder = 3;
+    const fl = new THREE.PlaneGeometry(DG.W, DG.D); fl.rotateX(-Math.PI / 2);
+    mesh(fl, mat, DG.x, 0.03, 0, this.group, { cast: false, receive: false }).renderOrder = 3;
+  },
+  onArrive(a) {   // Boo often says hello back
+    sayLine(a, pickLine(a.id, DUNGEON_LINES.arrive[a.id]), 1, { onEnd: () => { if (Math.random() < 0.6) residentSay('ghost', pickLine('ghost', DUNGEON_LINES.ghostHi, (t) => fillLine(t, a, null)), 1); } });
+    return true;
+  },
+  door: null, stair: [], foot: null,   // its own door at the top of its stair, the stair, and the first point on the floor (set in buildDungeon)
+});
 const DW = (lx, y, lz) => V3(DG.x + lx, y, lz);
 const RESIDENTS = {
   ghost: { def: { name: 'Boo the Ghost', short: 'Boo', color: '#d6ecff', c2: '#5d6fb8' }, anchor: V3() },
@@ -1036,6 +1049,8 @@ function buildDungeon() {
   DUNGEON.door = DW(7.1, 1.8, -hd + 0.45);
   DUNGEON.stair = [DW(6.5, 1.8, -hd + 0.65), ...[0, 1, 2, 3, 4].map((i) => DW(5.9 - i * 0.6, 1.5 - i * 0.3, -hd + 0.65))];
   DUNGEON.foot = DW(2.6, 0, -hd + 0.95);
+  // the way in: to the top of the stairwell in the Throne Room, down its steps, through the dark doorway, down the dungeon's own stair
+  DUNGEON.portal = { outside: DSTAIR.top, castleSide: DSTAIR.down, arrive: DUNGEON.door, placeSide: DUNGEON.stair, foot: DUNGEON.foot };
   const upHit = mesh(boxGeo(5.6, 1.9, 1.4), HIT_MAT, X + 5.4, 0.95, -hd + 0.65, g, { cast: false, receive: false });
   addProp(upHit, 'stairsUp', () => View.go('castle'));
   // ---- two jail cells along the left wall ----
@@ -1272,7 +1287,26 @@ function buildDungeon() {
 // ---------- the Secret Tower: Clementine's spooky-cute playroom at the top of the north-east tower ----------
 // Like the dungeon it's its own little world far to the east (NT.x), shown on its own floor. Friends reach it by the
 // little door in the kitchen's north-east corner: they step through it (a warp) and come up a stair through a hatch.
-const NEST = { group: null, foot: null, stair: [], bottom: null, hub: null, wander: [], posts: [] };
+const NEST = definePlace({
+  id: 'nest', name: 'Secret Tower', floor: 1, x: NT.x,
+  camera: { home: [NT.x, 0.8, 0], zoom: 0.38, min: 12, max: 30, bounds: [NT.x - 6, NT.x + 6, -6, 6] },
+  labelAt: [NT.x, 4.4, -1.5],
+  button: { icon: 'bat', label: 'Secret Tower', go: 'Go up to the Secret Tower', back: 'Go back down to the castle' },
+  // warm pink light, the same at any time of day
+  light: { sun: 0xffd8f0, sunI: 1.5, sky: 0xffc8ec, ground: 0x4a2a58, hemiI: 0.85, amb: 0.2, exposure: 1.1, fog: 0x2a1a40, env: 0.12,
+    top: '#4a2a6a', bot: '#1a0f2a', lift: [0.03, 0.0, 0.05], gain: [1.06, 0.98, 1.04], sat: 1.1, con: 1.04, vig: 0.45, bl: 0.7, bt: 0.85 },
+  narration: NEST_LINES.narrator,
+  entrance: (x, z) => Math.hypot(x - 17.8, z + 12.3) < 1.8,   // the foot of the north-east tower
+  overlay(mat, castleGrp) {   // around the foot of the north-east tower, and over the tower room's floor up there
+    flatCircle(1.9, 0.05, mat, 17.8, -12.3, castleGrp).renderOrder = 3;
+    flatCircle(NT.R, 0.03, mat, NT.x, 0, this.group).renderOrder = 3;
+  },
+  onArrive(a) {   // the Magic Mirror sometimes answers
+    sayLine(a, pickLine(a.id, NEST_LINES.arrive[a.id]), 1, { onEnd: () => { if (Math.random() < 0.35 && !residentTalking('mirror')) residentSay('mirror', pickLine('mirror', NEST_LINES.mirrorHi, (t) => fillLine(t, a, null)), 1); } });
+    return true;
+  },
+  bottom: null, stair: [], foot: null,   // where friends appear below the hatch, the stair up through it, and the first point on the floor (set in buildNest)
+});
 const NW = (lx, y, lz) => V3(NT.x + lx, y, lz);
 const KDOOR = { out: V3(16.1, 0, -10.15), in: V3(16.1, 0, -10.9) };
 function buildNest() {
@@ -1298,6 +1332,8 @@ function buildNest() {
   NEST.bottom = NW(-3.1, -1.5, 2.3);
   NEST.stair = steps.slice(1).map(([y, z]) => NW(-3.1, y, z));
   NEST.foot = NW(-3.1, 0, -0.15);
+  // the way in: to the little purple door in the kitchen corner, through it, and up the stair through the hatch
+  NEST.portal = { outside: KDOOR.out, castleSide: [KDOOR.in], arrive: NEST.bottom, placeSide: [...NEST.stair, NEST.foot], foot: NEST.foot };
   // walls: an octagon, and the ones between the camera and the room sink like the dungeon's
   const walls = [];
   for (let i = 0; i < 8; i++) {
@@ -1307,7 +1343,7 @@ function buildNest() {
     wb.add(boxGeo(len, H, 0.5), wallM, 0, H / 2, 0); wb.add(boxGeo(len, 0.3, 0.64), MAT.stoneDark, 0, 0.15, 0); wb.add(boxGeo(len + 0.1, 0.18, 0.64), capM, 0, H - 0.078, 0);
     for (const t of [-1, 0, 1]) wb.add(boxGeo(0.62, 0.45, 0.5), capM, t * len / 3, H + 0.22, 0);
     wb.build(grp);
-    const w = { group: grp, n, k: 1, deco: [] }; DUNGEON.walls.push(w); walls.push(w);
+    const w = { group: grp, n, k: 1, deco: [] }; NEST.walls.push(w); walls.push(w);
   }
   const onWall = (i, make) => { const w = walls[i], before = w.group.children.length; make(w.group); w.deco.push(...w.group.children.slice(before)); };
   const night = std({ color: 0x2a2c66, emissive: 0x5a4ac8, emissiveIntensity: 0.7, roughness: 0.3 });
@@ -1477,16 +1513,6 @@ function buildNestDoor() {
   const tHit = mesh(new THREE.CylinderGeometry(1.8, 1.8, 6, 10), HIT_MAT, 17.8, 3, -12.3, world, { cast: false, receive: false });
   addProp(tHit, 'nestTower', () => View.go('nest'));
 }
-function nestLighting() {
-  sun.color.set(0xffd8f0); sun.intensity = 1.5;
-  sun.position.set(NT.x - 22, 60, 30); sun.target.position.set(NT.x, 0, 0);
-  hemi.color.set(0xffc8ec); hemi.groundColor.set(0x4a2a58); hemi.intensity = 0.85; amb.intensity = 0.2;
-  renderer.toneMappingExposure = 1.1;
-  SkyBG.set(NMOOD.top, NMOOD.bot, 0);
-  scene.fog.color.set(0x2a1a40); scene.environmentIntensity = 0.12;
-  Post.grade(NMOOD, NMOOD, 0);
-}
-
 function buildThroneRoom() {
   const b = SB;
   b.add(boxGeo(5.4, 0.28, 2.0), MAT.stoneCap, 0, 0.14, -10.15);
@@ -2218,14 +2244,8 @@ function buildOverlays() {
   for (const room of ROOM_IDS) {
     const mat = new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
     const grp = new THREE.Group(); world.add(grp); grp.userData.keep = true;
-    if (room === 'dungeon') {   // over the stairwell in the castle, and over the whole dungeon floor down there
-      const sw = new THREE.PlaneGeometry(SW.x1 - SW.x0, SW.z1 - SW.z0); sw.rotateX(-Math.PI / 2);
-      mesh(sw, mat, (SW.x0 + SW.x1) / 2, 0.05, (SW.z0 + SW.z1) / 2, grp, { cast: false, receive: false }).renderOrder = 3;
-      const fl = new THREE.PlaneGeometry(DG.W, DG.D); fl.rotateX(-Math.PI / 2);
-      mesh(fl, mat, DG.x, 0.03, 0, DUNGEON.group, { cast: false, receive: false }).renderOrder = 3;
-    } else if (room === 'nest') {   // around the foot of the north-east tower, and over the tower room's floor up there
-      flatCircle(1.9, 0.05, mat, 17.8, -12.3, grp).renderOrder = 3;
-      flatCircle(NT.R, 0.03, mat, NT.x, 0, NEST.group).renderOrder = 3;
+    if (PLACES[room] && PLACES[room].overlay) {
+      PLACES[room].overlay(mat, grp);
     } else if (room === 'tower') {
       flatCircle(3.9, TW.top + 0.03, mat, TW.x, TW.z, grp).renderOrder = 3;
       flatCircle(3.9, 0.05, mat, TW.x, TW.z, grp).renderOrder = 3;
@@ -2258,7 +2278,7 @@ function buildWorld() {
   for (const c of CLOUDS) flattenInto(c.c);
   flattenInto(world);
   for (const k in SIDES) SIDES[k].texK = keepTexScale(SIDES[k].group);
-  for (const w of DUNGEON.walls) w.texK = keepTexScale(w.group);
+  for (const pl of PLACE_LIST) for (const w of pl.walls) w.texK = keepTexScale(w.group);
   for (const f of FADERS) f.texK = keepTexScale(f.root, f.roofMats || []);
 }
 
@@ -3177,65 +3197,22 @@ function sayLine(a, text, pri = 1, opts = {}) {
 }
 
 // ---------- routes ----------
-// Between the castle and the dungeon: walk to the stairwell, down its steps, through the dark doorway at the bottom
-// (a `warp` jumps to the dungeon's own door), then down the dungeon stair; the reverse on the way up. The steps
-// between the two floors are marked `transit` so a new order never strands anyone halfway.
-function dungeonWalk(a, b, R = DUNGEON) {   // the dungeon floor (or the Secret Tower's) is open apart from a few round obstacles: go straight, or via one open place
-  const clear = (p, q) => R.posts.every(([x, z, r]) => segPointDist(p.x, p.z, q.x, q.z, x, z) > r);
-  if (clear(a, b)) return [{ p: b.clone() }];
-  let via = R.hub, best = 1e9;
-  for (const w of [R.hub, ...R.wander]) { const d = a.distanceTo(w) + w.distanceTo(b); if (d < best && clear(a, w) && clear(w, b)) { best = d; via = w; } }
-  return [{ p: via.clone() }, { p: b.clone() }];
-}
-function segPointDist(ax, az, bx, bz, px, pz) {
-  const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = l2 ? clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0, 1) : 0;
-  return Math.hypot(ax + dx * t - px, az + dz * t - pz);
-}
+// Between the castle and another place (see src/engine/places.js): walk to the place's door in the castle, through its
+// portal (the steps either side are marked `transit` so a new order never strands anyone halfway, and one `warp`
+// jumps between the two plots), then across its open floor; the reverse on the way out. The castle is the hub, so a
+// trip between two other places goes out of one, across the castle and into the other.
 function planRoute(start, level, spot) {
-  const out = [], ap = spot.approach, D = DUNGEON, fromD = inDungeon(start.x), toD = inDungeon(spot.pos.x);
-  // the Secret Tower: through the little kitchen door (a warp), then up the stair through the hatch; the reverse on the way down
-  const fromN = inNest(start.x), toN = inNest(spot.pos.x), N = NEST;
-  if (fromN || toN) {
-    if (fromN && toN) out.push(...dungeonWalk(start, ap, N));
-    else if (fromN) {
-      out.push(...dungeonWalk(start, N.foot, N));
-      for (let i = N.stair.length - 1; i >= 0; i--) out.push({ p: N.stair[i].clone(), transit: true });
-      out.push({ p: N.bottom.clone(), transit: true });
-      out.push({ p: KDOOR.in.clone(), warp: true, transit: true });
-      out.push({ p: KDOOR.out.clone() });
-      const r = planRoute(KDOOR.out, 0, spot); if (!r) return null;
+  const out = [], ap = spot.approach, from = placeAt(start.x), to = placeAt(spot.pos.x);
+  if (from !== CASTLE || to !== CASTLE) {
+    if (from === to) out.push(...openFloorWalk(start, ap, to));
+    else if (from !== CASTLE) {   // out to the castle, then carry on from the door
+      out.push(...openFloorWalk(start, from.portal.foot, from), ...portalOut(from));
+      const r = planRoute(from.portal.outside, 0, spot); if (!r) return null;
       out.push(...r); return out;
-    } else {
-      const r = planRoute(start, level, { level: 0, approach: KDOOR.out, pos: KDOOR.out }); if (!r) return null;
-      out.push(...r);
-      out.push({ p: KDOOR.in.clone(), transit: true });
-      out.push({ p: N.bottom.clone(), warp: true, transit: true });
-      for (const p of N.stair) out.push({ p: p.clone(), transit: true });
-      out.push({ p: N.foot.clone(), transit: true });
-      out.push(...dungeonWalk(N.foot, ap, N));
+    } else {   // across the castle to the door, then in
+      const r = planRoute(start, level, { level: 0, approach: to.portal.outside, pos: to.portal.outside }); if (!r) return null;
+      out.push(...r, ...portalIn(to), ...openFloorWalk(to.portal.foot, ap, to));
     }
-    if (spot.pos.distanceTo(ap) > 0.02) out.push({ p: spot.pos.clone(), hop: spot.hop || 0.001 });
-    return out;
-  }
-  if (fromD || toD) {
-    if (!fromD) {
-      const r = planRoute(start, level, { level: 0, approach: DSTAIR.top, pos: DSTAIR.top }); if (!r) return null;
-      out.push(...r);
-      for (const p of DSTAIR.down) out.push({ p: p.clone(), transit: true });
-      out.push({ p: D.door.clone(), warp: true, transit: true });
-      for (const p of D.stair) out.push({ p: p.clone(), transit: true });
-      out.push(...dungeonWalk(D.foot, ap));
-    } else if (!toD) {
-      out.push(...dungeonWalk(start, D.foot));
-      for (let i = D.stair.length - 1; i >= 0; i--) out.push({ p: D.stair[i].clone(), transit: true });
-      out.push({ p: D.door.clone(), transit: true });
-      const n = DSTAIR.down.length;
-      out.push({ p: DSTAIR.down[n - 1].clone(), warp: true, transit: true });
-      for (let i = n - 2; i >= 0; i--) out.push({ p: DSTAIR.down[i].clone(), transit: true });
-      out.push({ p: DSTAIR.top.clone() });
-      const r = planRoute(DSTAIR.top, 0, spot); if (!r) return null;
-      out.push(...r); return out;
-    } else out.push(...dungeonWalk(start, ap));
     if (spot.pos.distanceTo(ap) > 0.02) out.push({ p: spot.pos.clone(), hop: spot.hop || 0.001 });
     return out;
   }
@@ -3613,14 +3590,8 @@ function onArrive(a) {
     const b = others[0];
     if (now - (a.lastGreet[b.id] || -99) > 35) { greet(a, b); return; }
   }
-  if (a.room === 'nest' && (a.announceArrival || Math.random() < 0.6) && !Chat.busy) {
-    sayLine(a, pickLine(a.id, NEST_LINES.arrive[a.id]), 1, { onEnd: () => { if (Math.random() < 0.35 && !residentTalking('mirror')) residentSay('mirror', pickLine('mirror', NEST_LINES.mirrorHi, (t) => fillLine(t, a, null)), 1); } });
-    a.announceArrival = false; return;
-  }
-  if (a.room === 'dungeon' && (a.announceArrival || Math.random() < 0.6) && !Chat.busy) {   // Boo often says hello back
-    sayLine(a, pickLine(a.id, DUNGEON_LINES.arrive[a.id]), 1, { onEnd: () => { if (Math.random() < 0.6) residentSay('ghost', pickLine('ghost', DUNGEON_LINES.ghostHi, (t) => fillLine(t, a, null)), 1); } });
-    a.announceArrival = false; return;
-  }
+  const here = PLACES[a.room];   // a place with something to say when a friend walks in
+  if (here && here.onArrive && (a.announceArrival || Math.random() < 0.6) && !Chat.busy && here.onArrive(a)) { a.announceArrival = false; return; }
   if (a.announceArrival || Math.random() < 0.4) {
     const pool = LINES[a.id].verb[a.verb];
     if (pool && !Chat.busy) sayLine(a, pickLine(a.id, pool), 1);
@@ -4082,21 +4053,20 @@ function applyLighting(t) {
   for (const w of WINDOW_MATS) { w.mat.color.lerpColors(WIN_DAY, WIN_NIGHT, n); w.mat.emissive.copy(w.glow); w.mat.emissiveIntensity = n * 1.7; }
   if (CLOUD_MAT.m) { CLOUD_MAT.m.color.lerpColors(CLOUD_DAY, CLOUD_NIGHT, n); CLOUD_MAT.m.emissiveIntensity = 0.25 * (1 - n); CLOUD_MAT.m.opacity = 0.95 - n * 0.35; }
   sun.target.position.set(0, 0, 3);
-  if (View.place === 'dungeon') { dungeonLighting(); return 1; }
-  if (View.place === 'nest') { nestLighting(); return 1; }
+  if (PLACES[View.place].light) { placeLighting(PLACES[View.place]); return 1; }
   return n;
 }
-// The dungeon looks the same at any time of day: dim violet light from above, warm torches, glowing mushrooms.
-const NMOOD = { top: C('#4a2a6a'), bot: C('#1a0f2a'), lift: [0.03, 0.0, 0.05], gain: [1.06, 0.98, 1.04], sat: 1.1, con: 1.04, vig: 0.45, bl: 0.7, bt: 0.85 };
-const DMOOD = { top: C('#2a1f45'), bot: C('#0c0915'), lift: [0.035, 0.0, 0.07], gain: [1.05, 0.97, 1.02], sat: 1.12, con: 1.08, vig: 0.55, bl: 0.75, bt: 0.8 };
-function dungeonLighting() {
-  sun.color.set(0xa898ff); sun.intensity = 1.0;
-  sun.position.set(DG.x - 22, 60, 30); sun.target.position.set(DG.x, 0, 0);
-  hemi.color.set(0x7a6ab8); hemi.groundColor.set(0x2a1d38); hemi.intensity = 0.6; amb.intensity = 0.12;
-  renderer.toneMappingExposure = 1.12;
-  SkyBG.set(DMOOD.top, DMOOD.bot, 0);
-  scene.fog.color.set(0x1a1328); scene.environmentIntensity = 0.06;
-  Post.grade(DMOOD, DMOOD, 0);
+// A place with a `light` record on it (see src/engine/places.js) looks the same at any time of day: these are the same
+// settings the SKY table gives the castle, as one fixed set. The sun sits up and to the side of the place's plot.
+function placeLighting(pl) {
+  const m = pl.light; if (!m.topC) { m.topC = C(m.top); m.botC = C(m.bot); }
+  sun.color.set(m.sun); sun.intensity = m.sunI;
+  sun.position.set(pl.x - 22, 60, 30); sun.target.position.set(pl.x, 0, 0);
+  hemi.color.set(m.sky); hemi.groundColor.set(m.ground); hemi.intensity = m.hemiI; amb.intensity = m.amb;
+  renderer.toneMappingExposure = m.exposure;
+  SkyBG.set(m.topC, m.botC, 0);
+  scene.fog.color.set(m.fog); scene.environmentIntensity = m.env;
+  Post.grade(m, m, 0);
 }
 const _fm = new THREE.Matrix4(), _fp = new THREE.Vector3(), _fq = new THREE.Quaternion(), _fs = new THREE.Vector3();
 function flicker(t, dt, n) {
@@ -4135,9 +4105,8 @@ const Cam = {
   az: 45 * DEG, azT: 45 * DEG, elev: 36 * DEG, target: V3(0, 0, 1.5), goal: V3(0, 0, 1.5), view: 30, viewGoal: 30, follow: null, pxPerUnit: 30,
   defaultView() { const a = innerWidth / innerHeight, usable = Math.max(0.45, (innerHeight - 250) / innerHeight); return clamp(Math.max(22.5 / usable, 42 / a), 24, 64); },
   home() {
-    if (View.place === 'dungeon') { this.goal.set(DG.x, 0, 0.9); this.viewGoal = clamp(this.defaultView() * 0.5, 14, 40); }
-    else if (View.place === 'nest') { this.goal.set(NT.x, 0.8, 0); this.viewGoal = clamp(this.defaultView() * 0.38, 12, 30); }
-    else { this.goal.set(-0.2, 0, 1.0); this.viewGoal = this.defaultView(); }
+    const c = PLACES[View.place].camera;
+    this.goal.set(...c.home); this.viewGoal = clamp(this.defaultView() * c.zoom, c.min, c.max);
     this.follow = null;
   },
   right() { return V3(Math.cos(this.az), 0, -Math.sin(this.az)); },
@@ -4160,9 +4129,8 @@ const Cam = {
     this.goal.set(a.pos.x, a.pos.y, a.pos.z); this.clampGoal(); this.viewGoal = Math.min(this.viewGoal, 17);
   },
   clampGoal() {
-    if (View.place === 'dungeon') { this.goal.x = clamp(this.goal.x, DG.x - 9, DG.x + 9); this.goal.z = clamp(this.goal.z, -7, 8); }
-    else if (View.place === 'nest') { this.goal.x = clamp(this.goal.x, NT.x - 6, NT.x + 6); this.goal.z = clamp(this.goal.z, -6, 6); }
-    else { this.goal.x = clamp(this.goal.x, -34, 34); this.goal.z = clamp(this.goal.z, -26, 44); }
+    const [x0, x1, z0, z1] = PLACES[View.place].camera.bounds;
+    this.goal.x = clamp(this.goal.x, x0, x1); this.goal.z = clamp(this.goal.z, z0, z1);
     this.goal.y = clamp(this.goal.y, 0, View.outside ? 7 : 4);
   },
   update(dt) {
@@ -4183,31 +4151,28 @@ const Cam = {
 // ---------- castle or dungeon: which one the camera shows ----------
 // Going down (or up) draws a dark curtain over the screen, swaps which world is drawn and moves the camera, then
 // lifts the curtain while the camera glides the last few steps down (or up).
-// which floor the camera shows: 'castle', 'dungeon' (down the stairwell) or 'nest' (up in the Secret Tower).
+// which place the camera shows: 'castle' or any other place's id ('dungeon' down the stairwell, 'nest' up in the Secret Tower).
 // Only that floor is drawn; switching goes behind a dark curtain, like The Sims going up or down a floor.
-const FLOOR_Y = { dungeon: -1, castle: 0, nest: 1 };
 const View = {
   place: 'castle', busy: false, visited: {}, outside: true,
   get down() { return this.place === 'dungeon'; },
   go(place, focus = null) {
-    if (typeof place === 'boolean') place = place ? 'dungeon' : 'castle';
     if (this.busy || place === this.place) return;
     this.busy = true; const veil = document.getElementById('veil'); veil.classList.add('on');
-    if (FLOOR_Y[place] < FLOOR_Y[this.place]) AudioSys.descend(); else AudioSys.ascend();
+    if (PLACES[place].floor < PLACES[this.place].floor) AudioSys.descend(); else AudioSys.ascend();
     setTimeout(() => {
       this.set(place, focus); veil.classList.remove('on'); this.busy = false;
-      if (place !== 'castle' && !this.visited[place]) { this.visited[place] = true; Speech.narrate(pick(place === 'dungeon' ? DUNGEON_LINES.narrator : NEST_LINES.narrator), 2); }
+      if (PLACES[place].narration && !this.visited[place]) { this.visited[place] = true; Speech.narrate(pick(PLACES[place].narration), 2); }
     }, 340);
   },
   set(place, focus = null) {
-    if (typeof place === 'boolean') place = place ? 'dungeon' : 'castle';
     const from = this.place;
     const follow = Cam.follow && placeOf(Cam.follow.pos.x) === place ? Cam.follow : null;
-    this.place = place; world.visible = place === 'castle'; DUNGEON.group.visible = place === 'dungeon'; NEST.group.visible = place === 'nest';
+    this.place = place; for (const pl of PLACE_LIST) if (pl.group) pl.group.visible = pl.id === place;   // only the place the camera is in is drawn
     Cam.home(); Cam.follow = follow;
     if (focus && placeOf(focus.pos.x) === place) { Cam.goal.copy(focus.pos); Cam.clampGoal(); Cam.viewGoal = Math.min(Cam.viewGoal, 17); }
-    Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal); Cam.target.y += FLOOR_Y[place] < FLOOR_Y[from] ? 3 : -2;
-    UI.setDungeonBtn();
+    Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal); Cam.target.y += PLACES[place].floor < PLACES[from].floor ? 3 : -2;
+    UI.setPlaceBtns();
   },
 };
 // ---------- sky backdrop, haze and soft reflections ----------
@@ -4353,7 +4318,7 @@ function updateWalls(dt) {
   }
   const rt = focus ? 0.08 : nearest ? 0.35 : 1;
   WT.roof.cur = damp(WT.roof.cur, rt, 4, dt); fadeMats(WT.roof.mats, WT.roof.cur); WT.roof.group.visible = ROOFS.k < 0.5;
-  for (const w of DUNGEON.walls) {   // the dungeon's walls nearest the camera sink the same way
+  for (const pl of PLACE_LIST) for (const w of pl.walls) {   // other places' walls nearest the camera sink the same way
     w.k = damp(w.k, w.n.dot(d) > 0.1 ? 0.2 : 1, 4, dt); w.group.scale.y = w.k; w.texK.value = w.k;
     for (const o of w.deco) o.visible = w.k > 0.6;
   }
@@ -4496,10 +4461,14 @@ const UI = {
     $('rotL').onclick = () => Cam.rotate(-1); $('rotR').onclick = () => Cam.rotate(1);
     $('zoomIn').onclick = () => Cam.zoomAt(0.8); $('zoomOut').onclick = () => Cam.zoomAt(1.25);
     $('homeBtn').onclick = () => { if (View.place !== 'castle') View.go('castle'); else Cam.home(); };
-    $('dunBtn').onclick = () => View.go(View.place === 'dungeon' ? 'castle' : 'dungeon');
-    $('nestBtn').onclick = () => View.go(View.place === 'nest' ? 'castle' : 'nest');
+    // a camera button for every place that wants one, upstairs places above downstairs ones
+    for (const pl of PLACE_LIST.filter((q) => q.button).sort((a, b) => b.floor - a.floor)) {
+      const b = document.createElement('button'); b.className = 'iconbtn placebtn'; b.type = 'button'; b.id = 'place-' + pl.id;
+      b.onclick = () => View.go(View.place === pl.id ? 'castle' : pl.id);
+      $('camctl').insertBefore(b, $('teaBtn'));
+    }
     $('outBtn').onclick = () => UI.setOutside(!View.outside);
-    this.setDungeonBtn();
+    this.setPlaceBtns();
     $('teaBtn').onclick = () => Tea.toggle();
     this.setTeaBtn();
     $('gateBtn').onclick = () => Game.start(); $('gateBtn').disabled = false; $('gateBtn').textContent = 'Open the gates';
@@ -4523,14 +4492,14 @@ const UI = {
     b.setAttribute('aria-label', p ? 'Time moves. Click to stay at this time' : 'Time stays. Click to let the day move again');
     document.getElementById('clock').classList.toggle('stopped', !p);
   },
-  // the floor buttons: each says Castle while you're on its floor
-  setDungeonBtn() {
-    const b = document.getElementById('dunBtn'), d = View.place === 'dungeon';
-    b.innerHTML = `${ICON[d ? 'castle' : 'ghost']}<span>${d ? 'Castle' : 'Dungeon'}</span>`;
-    b.setAttribute('aria-label', d ? 'Go back up to the castle' : 'Go down to the dungeon');
-    const n = document.getElementById('nestBtn'), up = View.place === 'nest';
-    n.innerHTML = `${ICON[up ? 'castle' : 'bat']}<span>${up ? 'Castle' : 'Secret Tower'}</span>`;
-    n.setAttribute('aria-label', up ? 'Go back down to the castle' : 'Go up to the Secret Tower');
+  // the place buttons: each says Castle while you're there
+  setPlaceBtns() {
+    for (const pl of PLACE_LIST) {
+      const b = document.getElementById('place-' + pl.id); if (!b) continue;
+      const here = View.place === pl.id;
+      b.innerHTML = `${ICON[here ? 'castle' : pl.button.icon]}<span>${here ? 'Castle' : pl.button.label}</span>`;
+      b.setAttribute('aria-label', here ? pl.button.back : pl.button.go);
+    }
     document.getElementById('outBtn').hidden = View.place !== 'castle';
     this.setOutside(View.outside);
   },
@@ -4611,7 +4580,7 @@ const UI = {
       const el = this.labels[r], away = View.place !== 'castle' && r !== View.place;
       el.classList.toggle('away', away);
       if (showRooms && !away) {
-        const p = r === View.place ? (r === 'dungeon' ? V3(DG.x, 4.6, -0.5) : V3(NT.x, 4.4, -1.5)) : V3(...ROOMS[r].label); if (r === 'tower' && !WT.focus) p.y += 3.5;
+        const p = r === View.place ? V3(...PLACES[r].labelAt) : V3(...ROOMS[r].label); if (r === 'tower' && !WT.focus) p.y += 3.5;
         const [x, y] = toScreen(p);
         el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
         el.classList.toggle('hot', hot === r);
@@ -4770,7 +4739,7 @@ function initInput() {
     else if (['arrowleft', 'a'].includes(k)) Cam.pan(90, 0); else if (['arrowright', 'd'].includes(k)) Cam.pan(-90, 0);
     else if (['arrowup', 'w'].includes(k)) Cam.pan(0, 90); else if (['arrowdown', 's'].includes(k)) Cam.pan(0, -90);
     else if (k === 'h' || k === '?') { const h = document.getElementById('help'); h.hidden = !h.hidden; }
-    else if (k === 'g') View.go(View.place === 'castle' ? 'dungeon' : 'castle');
+    else if (PLACE_LIST.some((q) => q.key === k)) View.go(View.place === 'castle' ? PLACE_LIST.find((q) => q.key === k).id : 'castle');
     else if (k === 't') Tea.toggle();
     else if (k === 'o') UI.setOutside(!View.outside);
   });
@@ -4880,7 +4849,7 @@ function start() {
     Voices.load();
     TexPack.applyImages();
     buildWorld();
-    TexPack.applyNormals([scene, DUNGEON.group, NEST.group]);
+    TexPack.applyNormals([scene]);
     DEFS.forEach((d) => AGENTS.push(new Agent(d)));
     placeAtSchedule(3);
     for (const a of AGENTS) if (a.rig.setOutfit && a.rig.homeOutfit == null) a.rig.setOutfit(3);
@@ -4892,7 +4861,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, TexPack, TEX, ROOFS };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, TexPack, TEX, ROOFS, PLACES };
     requestAnimationFrame((t) => { last = t; frame(t); });
   } catch (err) {
     console.error(err);
