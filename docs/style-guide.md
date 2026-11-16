@@ -77,7 +77,6 @@ What the first try showed:
 - **Her hat hides her face from the game's camera,** which looks down from above, when her head is level. With her head tipped up about 25 degrees she looks out from under the brim and reads well. She should stand that way in the game and look ahead only while walking.
 - **Her eyes came out dark grey, not amber,** and her skin pink rather than cool. Both can be repainted in the texture.
 - Her bones are named `Hips`, `Spine02`, `Spine01`, `Spine`, `neck`, `Head`, then the arms and legs as in Mixamo. Nocturna's older Meshy model uses `mixamorig:` names with `Spine`, `Spine1`, `Spine2`, `Neck`, so the game code that drives a Meshy character needs both sets of names.
-- Meshy's model faces the same way as Nocturna's.
 
 ## How the game draws it (versions 28 and 29)
 
