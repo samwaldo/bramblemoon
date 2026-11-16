@@ -16,6 +16,7 @@ const ICON = {
   rotR: svg('<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M20 3.8v4.7h-4.7"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
   minus: svg('<path d="M5 12h14"/>'),
+  house: svg('<path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M5.5 10v10.5h13V10"/><path d="M10 20.5v-5.5h4v5.5"/>'),
   castle: svg('<path d="M3.5 20.5V9.5h2.5v2h2v-2h2.5v2H12V5.5l1.5-2 1.5 2v6h1.5v-2h2.5v2h2v-2h.5v11h-6v-3.5a2.5 2.5 0 0 0-5 0v3.5z"/>'),
   help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.8v.6"/><path d="M12 17.2v.3"/>'),
   tower: svg('<path d="M12 2.5 16.5 9h-9z"/><path d="M8.5 9h7v11.5h-7z"/><path d="M11 20.5v-3a1 1 0 0 1 2 0v3M11.2 12.5h1.6"/>'),

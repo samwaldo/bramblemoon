@@ -12,6 +12,7 @@ const ROOMS = {
   meadow: { name: 'Meadow', icon: 'flower', label: [0, 2.4, 20.5] },
   dungeon: { name: 'Dungeon', icon: 'ghost', label: [-6, 1.7, -6.0] },
   ballroom: { name: 'Ballroom', icon: 'music', label: [-16.3, 3.5, -1.0] },   // over the golden doors at the west end of the Long Gallery
+  village: { name: 'Village', icon: 'house', label: [7.5, 2.6, 37.6] },   // over the east path by the signpost; in the village, over the inn
   nest: { name: 'Secret Tower', icon: 'bat', label: [17.8, 7.6, -12.3] },   // up in the north-east tower; in the tower, over its middle   // over the stairwell; in the dungeon, over its middle
 };
 const ROOM_IDS = Object.keys(ROOMS);

@@ -15,14 +15,15 @@
 //     labelAt:    [x, y, z] where the room label floats while you are there
 //     button:     { icon, label, go, back }   the camera button; left out, the place has no button
 //     key:        keyboard shortcut for the button
-//     light:      fixed lighting for this place, the same at any time of day (left out: the castle's time-of-day
-//                 lighting): { sun, sunI, sky, ground, hemiI, amb, exposure, fog, env } for the lights and
+//     light:      fixed lighting for this place, the same at any time of day (left out, for a place outdoors: the
+//                 castle's time-of-day lighting, with the sun moved over to this place's plot): { sun, sunI, sky, ground, hemiI, amb, exposure, fog, env } for the lights and
 //                 { top, bot, lift, gain, sat, con, vig, bl, bt } for the backdrop, colour grade and bloom
 //     narration:  lines the storyteller picks from on the first visit
 //     entrance(x, z): true where a click in the castle means this place (its stairwell, its door)
 //     overlay(mat, castleGroup): adds the room-highlight shapes
 //     onArrive(friend): a friend has just arrived; return true if it said something
 //     music:      a mood for the music while the camera is here (see AudioSys.MOODS; left out: the time of day's)
+//     models:     names of the files in assets/models this place needs; they are loaded when the game starts
 //     build():    builds the place (called once, when the world is built)
 //   })
 // The build function fills in: group (everything drawn there), walls (that sink when they face the camera), posts

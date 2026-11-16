@@ -28,6 +28,7 @@ import { CASTLE } from './places/castle.js';
 import { DUNGEON, SW, inStairwell, useKit as useDungeonKit } from './places/dungeon.js';
 import { NEST, useKit as useNestKit } from './places/nest.js';
 import { useKit as useBallroomKit } from './places/ballroom.js';
+import { useKit as useVillageKit } from './places/village.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -2771,8 +2772,10 @@ class Agent {
     const wp = this.path[this.pi];
     if (this.level === 0 && !wp.hop) {
       const here = regionAt(this.pos.x, this.pos.z), there = regionAt(wp.p.x, wp.p.z);
-      const out = (r) => r === 'bridge' || r === 'meadow';
-      if (out(here) !== out(there) || here === 'bridge' || there === 'bridge') {
+      // outside the walls: the bridge, the meadow, and the road beyond it (which is off the castle's floor plan)
+      const out = (r, p) => r === 'bridge' || r === 'meadow' || p.z > GZ0 + GH;
+      const onPlot = placeOf(this.pos.x) === 'castle' && placeOf(wp.p.x) === 'castle';
+      if (onPlot && (out(here, this.pos) !== out(there, wp.p) || here === 'bridge' || there === 'bridge')) {
         if (!bridgeOpen()) {
           if (!BRIDGE.want) { setBridge(true); AudioSys.chain(3.2); }
           this.mode = 'wait'; this.faceTarget = Math.atan2(wp.p.x - this.pos.x, wp.p.z - this.pos.z); return;
@@ -3491,7 +3494,9 @@ function applyLighting(t) {
   u.uDeep.value.lerpColors(WATER_DAY.deep, WATER_NIGHT.deep, n); u.uShallow.value.lerpColors(WATER_DAY.shallow, WATER_NIGHT.shallow, n); u.uGlint.value.lerpColors(WATER_DAY.glint, WATER_NIGHT.glint, n);
   for (const w of WINDOW_MATS) { w.mat.color.lerpColors(WIN_DAY, WIN_NIGHT, n); w.mat.emissive.copy(w.glow); w.mat.emissiveIntensity = n * 1.7; }
   if (CLOUD_MAT.m) { CLOUD_MAT.m.color.lerpColors(CLOUD_DAY, CLOUD_NIGHT, n); CLOUD_MAT.m.emissiveIntensity = 0.25 * (1 - n); CLOUD_MAT.m.opacity = 0.95 - n * 0.35; }
-  sun.target.position.set(0, 0, 3);
+  // an outdoor place (one with no lighting of its own) has the same sun, moved over to its own plot
+  const px = PLACES[View.place].x || 0;
+  sun.position.x += px; sun.target.position.set(px, 0, 3);
   if (PLACES[View.place].light) { placeLighting(PLACES[View.place]); return 1; }
   return n;
 }
@@ -3838,6 +3843,8 @@ const TODO = [
   "Pick a dress at Clementine's wardrobe in her Secret Tower",
   'Put the fairytale castle top on, then lift it off again',
   'Find the signpost where the road splits in the woods',
+  'Send a friend down the road to the village',
+  'Ring the bell in the village',
   'At a tea party, help Mochi and Stardust with the last cupcake',
   'Send Clementine to the Throne Room while Tindra sits on the throne',
   'Fill the Kindness Jar with hearts',
@@ -4392,7 +4399,7 @@ function start() {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', 'clementine', 'julia', 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust']), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
+  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', 'clementine', 'julia', 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust', ...PLACE_LIST.flatMap((pl) => pl.models || [])]), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
   start();
 })();
 
@@ -4401,5 +4408,6 @@ function start() {
 function installKits() {
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
+  useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
 }

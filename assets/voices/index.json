@@ -45,7 +45,9 @@
   "Ooh! The ballroom. Shall we dance?": "narrator/fe12b028dff2.mp3",
   "The grand ball begins! Everybody dance!": "narrator/0a114e8fb21d.mp3",
   "It's time for the ball! Come one, come all!": "narrator/77b532ad0f6b.mp3",
-  "The ball is over. What a lovely dance!": "narrator/d86cdef02298.mp3"
+  "The ball is over. What a lovely dance!": "narrator/d86cdef02298.mp3",
+  "Welcome to the village!": "narrator/4663046b4b46.mp3",
+  "Here is the village. Look at all the colourful roofs!": "narrator/89d5e565027c.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -238,7 +240,12 @@
   "A ball! I shall twirl like a snowflake!": "isla/0efd7cfe1ee1.mp3",
   "Off to the ballroom!": "isla/76d3f59909e6.mp3",
   "To the ballroom I go!": "isla/70b4b6f4cf3a.mp3",
-  "The ballroom? Lovely!": "isla/a912d5683ffe.mp3"
+  "The ballroom? Lovely!": "isla/a912d5683ffe.mp3",
+  "What a sweet little village!": "isla/0e665179f438.mp3",
+  "Hello, village! I brought snowflakes!": "isla/90a500740b67.mp3",
+  "Off to the village!": "isla/67bc22ce23ac.mp3",
+  "To the village I go!": "isla/6358c7ec292e.mp3",
+  "The village? Lovely!": "isla/46d13b32ccf8.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -417,7 +424,11 @@
   "A ball. I do love a grand entrance.": "nocturna/f1539f34efe6.mp3",
   "Watch my cape swirl, darling.": "nocturna/4d29849ffbdb.mp3",
   "To the ballroom! Away!": "nocturna/9ac6731f1e1d.mp3",
-  "The ballroom? How delightfully dramatic.": "nocturna/75644e904382.mp3"
+  "The ballroom? How delightfully dramatic.": "nocturna/75644e904382.mp3",
+  "A village. How charmingly small.": "nocturna/4845207e084a.mp3",
+  "Mwa-ha-ha! Do they sell moon cookies here?": "nocturna/e8489fad9c13.mp3",
+  "To the village! Away!": "nocturna/31e59106d46c.mp3",
+  "The village? How delightfully dramatic.": "nocturna/8ef7c3bbdde8.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -563,7 +574,10 @@
   "Mmm. Okay. Maybe next time.": "mochi/9eb52b777feb.mp3",
   "Is there cake at a ball?": "mochi/9434a7af7f9f.mp3",
   "A ball. I will dance... slowly.": "mochi/6b5ee9051441.mp3",
-  "The ballroom. Okay.": "mochi/07dfc6eeda24.mp3"
+  "The ballroom. Okay.": "mochi/07dfc6eeda24.mp3",
+  "A village. A good place for a nap.": "mochi/91aef5312722.mp3",
+  "Mmm. The inn smells like soup.": "mochi/c509f980770d.mp3",
+  "The village. Okay.": "mochi/d439912f2dc5.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -694,7 +708,11 @@
   "A ball! I can prance in circles!": "stardust/23d6db3fa92b.mp3",
   "Clip clop! Look at the shiny floor!": "stardust/8236d5f6fbd9.mp3",
   "Giddy-up! To the ballroom!": "stardust/3ac2a45ba5ca.mp3",
-  "Race you to the ballroom!": "stardust/d333e745c6e2.mp3"
+  "Race you to the ballroom!": "stardust/d333e745c6e2.mp3",
+  "Clip clop! Cobbles are fun!": "stardust/9728fbd12dc1.mp3",
+  "Is that a stable? Neigh!": "stardust/249d1fb53599.mp3",
+  "Race you to the village!": "stardust/79b88eeced23.mp3",
+  "Giddy-up! To the village!": "stardust/65526c5b721e.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -805,7 +823,10 @@
   "Okay... maybe next time.": "iris/456126cf8dce.mp3",
   "Sparkly lights! I love the ballroom!": "iris/efbcafdc528d.mp3",
   "I will dance in the air! Hee hee!": "iris/05c0a8a18481.mp3",
-  "Whee! To the ballroom!": "iris/b723ebdd0b66.mp3"
+  "Whee! To the ballroom!": "iris/b723ebdd0b66.mp3",
+  "So many colours! I love it here!": "iris/2e6b2846a79a.mp3",
+  "Hee hee! Rainbow roofs!": "iris/35bf80013e2d.mp3",
+  "Whee! To the village!": "iris/051d42b1a8f2.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -985,7 +1006,11 @@
   "Now this is a ballroom. Music, please!": "julia/06cd1000aa92.mp3",
   "A queen never misses a ball.": "julia/b145abe97347.mp3",
   "The ballroom? Make way!": "julia/8e9af67c48f0.mp3",
-  "The ballroom. Time for an entrance.": "julia/9c9352daa844.mp3"
+  "The ballroom. Time for an entrance.": "julia/9c9352daa844.mp3",
+  "Good day, village! Your queen is here.": "julia/87ddb4edc3d1.mp3",
+  "What a lovely market. Is there music?": "julia/7c3a4766f917.mp3",
+  "The village? Make way!": "julia/f8b3cf3bd524.mp3",
+  "The village. Time for an entrance.": "julia/021cc8c03380.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1140,7 +1165,11 @@
   "I want to dance with everybody!": "clementine/67c64106e993.mp3",
   "Look at me twirl!": "clementine/329d61bbee77.mp3",
   "To the ballroom! Follow me!": "clementine/4b322ff5aa13.mp3",
-  "Race you to the ballroom!": "clementine/d333e745c6e2.mp3"
+  "Race you to the ballroom!": "clementine/d333e745c6e2.mp3",
+  "Can we go to the inn? Please?": "clementine/38f271bb5e08.mp3",
+  "I want to see everything!": "clementine/c8b0fdf2f7d9.mp3",
+  "To the village! Follow me!": "clementine/7c2fc1f7bae5.mp3",
+  "Race you to the village!": "clementine/79b88eeced23.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",

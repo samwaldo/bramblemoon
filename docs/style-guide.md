@@ -104,7 +104,7 @@ Not in the style yet:
 - **The friends.** They are cel-shaded and outlined, but they are still the old figurine models. They need rebuilding from the storybook art (below).
 - **Line quality.** The line is even. The art's line is looser and varies in weight.
 - **Code-coloured scenery.** The fairytale castle top, props and furniture keep their old colours wherever those are set in code rather than by a texture.
-- **Home base.** There is no village or inn yet, and the palette principle says that is where colour should sing.
+- **Villagers and the inn's inside.** The village exists since version 31 (rainbow roofs, the inn, a market), built from Quaternius's Medieval Village pack recoloured from the palette, but nobody lives there yet and the inn cannot be entered.
 
 ## Making characters with Meshy in this style
 
