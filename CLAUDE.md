@@ -46,6 +46,10 @@ Sam directs and Claude executes. Sam is new to git, so explain version-control s
 - `node tools/models/obj_kit.mjs <folder of .obj files> out.glb` packs a library's models into one small file whose parts are named after their materials, for the game to colour from the palette (the village is built this way). `node tools/shoot_glb.mjs model.glb sheet.png` pictures any model on its own.
 - Used since version 31: the Quaternius Medieval Village pack (Drive folder `18T92VcNldHG0ugWo1u0hSJGDLua-n7o5`: an inn, four houses, a mill, a stable, a blacksmith, a bell tower, market stands, a well and more, as OBJ with seven named materials each) Recoloured to the palette, the buildings take the ink lines with no other work. About 7,800 triangles for the Inn. Its props were not fetched: small files come back through the Drive connector into the conversation and not to disk, which is costly, so fetch only files over about 100 KB that way.
 
+## Skills
+- `.claude/skills/` holds five skills written from this work, which Claude Code loads by itself: `art-to-game-character` (a drawing to a rigged Meshy character, as Moth was made), `free-model-kit` (a free model pack to a recolourable kit, as the village was built), `storybook-ink-look`, `bramblemoon-add-a-place` and `bramblemoon-ship-a-change`. Keep them true when the way of working changes.
+- Copies are in Sam's Google Drive, folder `Bramblemoon/Skills` (id `19j7eJJz1ptZWhvxSk779T1Mw3FcnvVqs`), for Sam's other assistants: each skill as an installable `.skill` file (with the tools it describes bundled in) and as a plain `SKILL.md`. After changing a skill, run `python3 tools/pack_skills.py <folder>` and replace the copies there.
+
 ## ElevenLabs
 - The environment has an "ElevenLabs" API credential that adds the `xi-api-key` header to requests for api.elevenlabs.io. Call the API without a key; never ask Sam to paste one or write one into a file.
 - Check the allowance with `GET /v1/user/subscription`. Voices Sam designs on the ElevenLabs website can be used by ID.

@@ -1,0 +1,65 @@
+---
+name: bramblemoon-ship-a-change
+description: The routine for finishing any change to Bramblemoon Castle and putting it on the live site - test in headless Chromium, compare pictures, update the change log and version, commit and push the session branch, and (only when Sam says yes) squash-merge into main without the original art files so Netlify deploys it. Also covers how to work with Sam - plain language, git handled for them, what needs their yes. Use this at the end of every piece of Bramblemoon work, whenever Sam says "ship it", "put it live", "merge" or "yes" to going live, and whenever unsure what needs asking first.
+---
+
+# Shipping a change to Bramblemoon Castle
+
+Sam directs and Claude executes. Sam is new to git: do the version-control steps yourself and say what happened in
+plain words ("saved on the session branch", "now on the live site").
+
+The game is `index.html`, `css/style.css`, `src/` and `vendor/three/`, with no build step. `main` is the good copy and
+Netlify publishes it to https://starbramble.netlify.app/ the moment it changes.
+
+## What needs Sam's yes, every time
+
+- Merging into `main` (it goes live).
+- Spending Meshy credits, or buying anything.
+- Making a new character playable, or redesigning the cast. Sam judges how characters look.
+
+Recording missing voice lines and painting pictures with the environment's OpenAI and ElevenLabs credentials is
+routine, but say what was used. Never ask Sam for a key or write one into a file; the environment adds them.
+
+## For each change
+
+1. **Edit** in `src/` (markup in `index.html`, styles in `css/style.css`).
+2. **Test.** Once per session: `cd tools && npm install`, and serve the repository with
+   `python3 -m http.server 8768` from its root (models and voices do not load from a file path).
+   - `node tools/smoke.mjs http://localhost:8768/index.html`: every friend walks between every pair of rooms; fails
+     on any error, missing model or dropped order. Run it for every change.
+   - `node tools/shoot.mjs http://localhost:8768/index.html <prefix>`: all four times of day and a close-up, with
+     console errors. Compare before and after for anything visual.
+   - `node tools/shoot_friends.mjs ...` for model or material changes; `node tools/shoot_places.mjs ...` for places.
+   - Check `?look=classic` too when the look changed.
+3. **Log.** Add a line to the change log in `docs/design-notes.md`, bump the version there, and keep the notes, the
+   style guide and `CLAUDE.md` true to the code.
+4. **Dialogue changed?** Run `python3 tools/voice_lines.py` so new lines get recordings and removed lines lose theirs.
+5. **Commit** only the files of this change, with a short message saying what changed for the player, and push the
+   session branch. One version, one commit.
+6. **Show Sam**: pictures first, then a few plain sentences, then the decision needed.
+
+## Going live (after Sam's yes)
+
+`assets/incoming/` holds the big originals (Meshy files, model packs) and must never reach `main`. So the merge is a
+squash that leaves it out:
+
+```bash
+git fetch origin main
+git checkout -B main origin/main
+git merge --squash <session branch>
+git rm -r -q --cached assets/incoming
+rm -rf assets/incoming
+```
+
+Then run the smoke test on this merged copy, commit with a message naming the versions, `git push -u origin main`,
+and switch back to the session branch. Tell Sam it is live and ask them to look: the live address may not be
+reachable from the sandbox to check.
+
+A new top-level folder the game needs must be in the copy command in `netlify.toml` first, or the live site breaks.
+
+## Reporting to Sam
+
+- Lead with what changed for the player and what it looks like.
+- Say plainly what is not done and what was spent.
+- End with the one or two decisions that are Sam's, and a recommendation.
+- If a test picture looks wrong, find out whether the fault is in the game or in the test before reporting it.

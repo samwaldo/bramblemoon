@@ -3,6 +3,7 @@
 # docs/style-guide.md). It repaints from Sam's own art, given as reference pictures, so the character stays the same.
 # Uses OpenAI's image model through the environment's credential, streamed like tools/portraits.py.
 # Usage: python3 tools/char_sheet.py <character> <out.png> [--quality high] [--view front|side|back] [--also front.png]
+#   Characters are the keys of CAST below (moth, girl, mum, princess, stableboy, mochi, stardust, tindra, iris, clementine, julia, nocturna).
 #   Paint the front first, look at it, then paint the side and back with --also <front picture> so they match it.
 #   Look at the result before spending Meshy credits on it.
 import base64, io, json, os, sys, urllib.error, urllib.request, uuid
@@ -12,24 +13,37 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STYLE_DIR = os.path.join(ROOT, 'docs', 'style')
 
 POSE = {
-    'front': "Draw her whole body from head to boots, seen straight from the front, facing the viewer squarely, standing upright and "
-             "symmetrical in a relaxed A-pose: both arms held straight and away from her sides at about 40 degrees with open hands, "
-             "legs a little apart, both feet flat and fully visible.",
+    'front': "Draw the whole figure from head to feet, seen straight from the front, facing the viewer squarely, standing upright and "
+             "symmetrical in a relaxed A-pose: both arms held straight and away from the sides at about 40 degrees with open, empty "
+             "hands, legs a little apart, both feet flat and fully visible. Nothing is held or carried.",
     'side': "The last picture is the approved front view of this character: draw exactly the same character, outfit, colours and "
-            "proportions, now seen exactly from her left side in profile, facing left, standing upright with the near arm "
-            "hanging straight down a little away from her body and legs together, both feet flat and fully visible.",
+            "proportions, now seen exactly from the left side in profile, facing left, standing upright with the near arm "
+            "hanging straight down a little away from the body and legs together, both feet flat and fully visible.",
     'back': "The last picture is the approved front view of this character: draw exactly the same character, outfit, colours and "
-            "proportions. Draw her whole body from head to boots, seen straight from behind, standing upright and symmetrical in a relaxed "
-            "A-pose: both arms held straight and away from her sides at about 40 degrees with open hands, legs a little apart, "
-            "both feet flat and fully visible.",
+            "proportions. Draw the whole figure from head to feet, seen straight from behind, standing upright and symmetrical in a "
+            "relaxed A-pose: both arms held straight and away from the sides at about 40 degrees with open hands, legs a little "
+            "apart, both feet flat and fully visible.",
+    # four-legged friends: Meshy needs to see the face and all four legs, so a three-quarter view standing square
+    'quad': "Draw the whole animal standing still and square on all four legs on level ground, seen from the front left at a "
+            "three-quarter angle and slightly above, head level and turned a little towards the viewer, all four legs straight, "
+            "apart and fully visible, none hidden behind another, tail visible.",
 }
-COMMON = ("Keep the art style of the reference pictures exactly: a hand-inked storybook illustration with a dark, slightly loose ink "
-          "outline and flat colour fills with only one simple shadow tone, no soft airbrushed shading, no gradients on the figure. "
-          "Plain, flat, pale cream background, evenly lit, no ground, no cast shadow, no text, no numbers, no border, no other "
-          "figures. The whole figure, including the very tip of her hat and the soles of her boots, fits inside the picture with a "
-          "margin all round.")
+COMMON = ("Keep the art style of the storybook reference exactly: a hand-inked storybook illustration with a dark, slightly loose ink "
+          "outline and clean flat colour fills with only one simple shadow tone, no soft airbrushed shading, no gradients, no "
+          "scratchy hatching, no dry-brush streaks and no sparkles or glitter on the figure. Plain, flat, pale cream background, "
+          "evenly lit, no ground, no cast shadow, no text, no numbers, no border, no other figures. The whole figure, from the very "
+          "top of the head, hat or crown to the soles of the feet, fits inside the picture with a margin all round.")
 
-# Each character: the reference pictures (file in docs/style, optional crop box) and who she is.
+# A storybook picture that shows the drawing style on a plain background. Characters whose only picture is in another
+# style (the castle friends' painted portraits) are given this as well, so the new picture comes out in Sam's style.
+STYLE_REF = ('village-girl-outfits.jpg', (190, 20, 445, 885))
+RESTYLE = ("The first picture shows the character as she or he is now, painted in a soft, sparkly, painterly style that must NOT "
+           "be copied: keep who the character is (face, hair, colours, costume) and redraw her or him in the drawing style of the "
+           "last reference picture, which shows a different character and is only a guide to the style: ink line, flat colour, "
+           "round face with soft cheeks, a button nose, big dark eyes with lashes and a highlight, and a small closed smile. ")
+
+# Each character: the reference pictures (a file in docs/style, or a path from the repo root, with an optional crop box),
+# who it is, and optionally 'pose': 'quad' for a four-legged friend and 'restyle': True for a painted portrait.
 CAST = {
     'moth': {
         'refs': [('moth-portrait.jpg', None), ('moth-outfits.jpg', (205, 25, 445, 850))],
@@ -48,12 +62,108 @@ CAST = {
                "pale blue striped stockings; dark ankle boots. Fill every part with clean flat colour: no scratchy hatching, "
                "no dry-brush streaks and no texture marks on the clothes or hat.",
     },
+    # ---- the storybook cast, from Sam's own pictures ----
+    'girl': {
+        'refs': [('village-girl-walking.jpg', None), ('village-girl-outfits.jpg', (190, 20, 445, 885))],
+        'who': "This is the village girl, about seven, the heroine of the storybook. The first picture is the authority for her face "
+               "and outfit: a round face with soft full cheeks, freckles across her nose and cheeks, big dark eyes with lashes, a "
+               "button nose and a wry closed-mouth half-smile; auburn-orange hair in a big messy bun on top of her head tied with a "
+               "red ribbon, with loose strands round her face. She is a small child: draw her about four heads tall, with a large "
+               "head, a small body and short arms and legs. She wears a mustard-yellow scarf knotted at the neck with short ends, a "
+               "cream blouse with the sleeves rolled to the elbow, a dark teal-green pinafore dress to the knee with a rope belt "
+               "and one mustard patch pocket, bare knees and sturdy brown ankle boots. No satchel and no bag.",
+    },
+    'mum': {
+        'refs': [('mum-innkeeper.jpg', None), STYLE_REF],
+        'who': "This is Mum, the innkeeper, a woman in her early forties: warm, amused and in command. The first picture is the "
+               "authority for her face and hair: strong dark brows, dark eyes, a knowing closed-mouth smile, small pearl drop "
+               "earrings, and black hair pinned up loosely on top of her head with one silver-white streak at the front and loose "
+               "strands. She is a grown woman but drawn in the same friendly storybook proportions: about five and a half heads "
+               "tall. She wears a deep red dress with a small stand collar, buttons down the front and wide sleeves rolled to the "
+               "elbow, the skirt falling to her ankles, a cream apron tied at the waist, and dark brown boots. The second picture "
+               "shows a different character and is only a guide to how a whole standing figure is drawn in this style.",
+    },
+    'princess': {
+        'refs': [('princess.jpg', None), STYLE_REF],
+        'who': "This is the princess, about eight, bookish and serious. The first picture is the authority for her face: a round face "
+               "with warm light-brown skin, a few freckles, very large dark eyes behind big round gold-rimmed glasses, thick brows, "
+               "a button nose and a small closed, thoughtful mouth; long black hair half fallen out of a formal braided updo with "
+               "loose strands, and a small gold tiara slipping sideways. She is a child: draw her about four heads tall, with a "
+               "large head and a small body. She wears a pale lilac-white gown with short puffed sleeves and a ruffled collar, the "
+               "full skirt ending at her ankles so that both feet in flat cream slippers show. No book. The second picture shows a "
+               "different character and is only a guide to how a whole standing figure is drawn in this style.",
+    },
+    'stableboy': {
+        'refs': [('stable-boy.jpg', None), STYLE_REF],
+        'who': "This is the stable boy, about eight, timid and gentle with animals. The first picture is the authority for his face: "
+               "a round face with warm brown skin, very large amber-brown eyes, thick brows, a button nose and a small closed, "
+               "uncertain mouth, under a big mop of dark brown curls. He is a child: draw him about four heads tall, with a large "
+               "head and a small body. He wears the castle's livery: a soft blue jacket to the hip with a stand collar and gold "
+               "braid frogging down the front and gold stripes on the cuffs, cream breeches to below the knee, pale stockings and "
+               "brown ankle boots. No bird. The second picture shows a different character and is only a guide to how a whole "
+               "standing figure is drawn in this style.",
+    },
+    # ---- the castle's friends, redrawn from their painted portraits (first drafts: their design is Sam's to lead) ----
+    'mochi': {
+        'refs': [('assets/portraits/mochi.webp', None), STYLE_REF], 'pose': 'quad', 'restyle': True,
+        'who': "This is Mochi, a capybara: chubby and barrel-shaped, soft warm brown, with a big blunt square muzzle, small round "
+               "ears, heavy-lidded, smug, contented eyes and a small closed smile, short sturdy legs and no tail. A whole "
+               "clementine with one green leaf sits on top of his head like a hat.",
+    },
+    'stardust': {
+        'refs': [('assets/portraits/stardust.webp', None), STYLE_REF], 'pose': 'quad', 'restyle': True,
+        'who': "This is Stardust, a young unicorn: a small, round, cream-white pony foal with a big head, big violet eyes with "
+               "lashes, pink cheeks and a small closed smile, a spiralled gold horn, a long wavy mane and tail in soft rainbow "
+               "stripes (pink, peach, yellow, mint, sky blue, lilac), a few small gold stars on the flank and gold hooves.",
+    },
+    'tindra': {
+        'refs': [('assets/portraits/isla.webp', None), STYLE_REF], 'restyle': True,
+        'who': "This is Princess Tindra, the ice princess, a girl of about eight: a round face with pale skin, pink cheeks and big "
+               "blue eyes, a wavy chin-length bob of pale lavender-white hair, and a silver tiara of ice crystals with one tall "
+               "crystal at the front. She is a child: about four heads tall. She wears a periwinkle-blue winter dress to the knee "
+               "with long sleeves, white fur trim at the collar, cuffs and hem and a few white snowflakes on the skirt, a short "
+               "matching cape, white stockings and pale blue ankle boots with fur tops. No wand.",
+    },
+    'iris': {
+        'refs': [('assets/portraits/iris.webp', None), STYLE_REF], 'restyle': True,
+        'who': "This is Iris, the rainbow fairy, a girl of about six: a round face with freckles, pink cheeks and big green eyes, "
+               "bright pink hair in two round buns on top of her head with a band of rainbow beads across the front. She is a "
+               "small child: about three and a half heads tall. She wears a short dress with puffed sleeves and a full petal skirt "
+               "in rainbow bands (red, orange, yellow, green, blue, violet from top to bottom), bare legs and little gold slippers. "
+               "No wings and no wand: those are added separately.",
+    },
+    'clementine': {
+        'refs': [('assets/portraits/clementine-0.webp', None), STYLE_REF], 'restyle': True,
+        'who': "This is Princess Clementine, a little princess of about five: a round face with warm light-tan skin, rosy cheeks, big "
+               "brown eyes and a small closed, cheeky smile, and a great cloud of long, curly dark brown hair to her waist, with a "
+               "small gold tiara set with pink gems. She is a small child: about three and a half heads tall. She wears a golden "
+               "yellow ball gown with big puffed sleeves, black lace trim at the neckline, cuffs and hem and a black bow at the "
+               "waist, the full skirt ending just above her ankles so that both feet in gold slippers show.",
+    },
+    'julia': {
+        'refs': [('assets/portraits/julia.webp', None), STYLE_REF], 'restyle': True,
+        'who': "This is Queen Julia, a glamorous grown-up queen: warm tan skin, dark almond eyes with lashes, red lips in a confident "
+               "closed smile, very long, straight, glossy black hair to her hips, gold hoop earrings and a small gold crown with "
+               "red gems. She is an adult, drawn about six heads tall. She wears a fitted mermaid gown in bold flat rainbow bands "
+               "(red, orange, yellow, green, blue, violet) with long fitted rainbow sleeves, a gold neckline and a gold bee "
+               "brooch at the shoulder; the gown flares at the knee and ends at the ankles so that the toes of gold shoes show. "
+               "No cape, no sceptre and no sequins or glitter: flat colour bands only.",
+    },
+    'nocturna': {
+        'refs': [('assets/portraits/nocturna.webp', None), STYLE_REF], 'restyle': True,
+        'who': "This is Nocturna, the castle's night witch: a tall, dramatic, grown-up enchantress with pale lilac-grey skin, arched "
+               "dark brows, violet eyelids, dark plum lips in a sly closed smile and long black hair. She wears a black-violet "
+               "two-horned headdress with a small gold moon jewel on the brow, a high pointed stand-up collar, and long deep "
+               "purple robes with wide sleeves, a few small gold stars and moons on the cloth and a gold moon pendant; the robes "
+               "end at the ankles so that the toes of pointed dark boots show. She is an adult, drawn about six heads tall. "
+               "No staff.",
+    },
 }
 
 
-def paint(prompt, images, quality):
+def paint(prompt, images, quality, size='1024x1536'):
     b = uuid.uuid4().hex; parts = []
-    for k, v in (('model', 'gpt-image-2'), ('prompt', prompt), ('size', '1024x1536'), ('quality', quality), ('n', '1'), ('stream', 'true'), ('partial_images', '2')):
+    for k, v in (('model', 'gpt-image-2'), ('prompt', prompt), ('size', size), ('quality', quality), ('n', '1'), ('stream', 'true'), ('partial_images', '2')):
         parts.append(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
     for i, im in enumerate(images):
         buf = io.BytesIO(); im.convert('RGB').save(buf, 'PNG')
@@ -80,15 +190,17 @@ quality, view = opt('--quality', 'high'), opt('--view', 'front')
 args = [a for a in args if a not in (quality, view, opt('--also', ''))]
 who, out = args[0], args[1]
 c = CAST[who]
+if view == 'front' and c.get('pose') == 'quad': view = 'quad'
 images = []
 for fn, box in c['refs']:
-    im = Image.open(os.path.join(STYLE_DIR, fn))
+    im = Image.open(os.path.join(ROOT, fn) if '/' in fn else os.path.join(STYLE_DIR, fn))
     if box:
         im = im.crop(box); im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
     images.append(im)
 extra = [Image.open(p) for p in opt('--also', '').split(',') if p]
 try:
-    data = paint(f"{c['who']}\n\n{POSE[view]}\n\n{COMMON}", images + extra, quality)
+    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who']}\n\n{POSE[view]}\n\n{COMMON}", images + extra, quality,
+                 '1536x1024' if view == 'quad' else '1024x1536')
 except urllib.error.HTTPError as e:
     sys.exit(f'HTTP {e.code} {e.read()[:400]}')
 open(out, 'wb').write(data)

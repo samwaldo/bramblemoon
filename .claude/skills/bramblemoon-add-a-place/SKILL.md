@@ -1,0 +1,69 @@
+---
+name: bramblemoon-add-a-place
+description: Add a new place to Bramblemoon Castle that friends can walk to and the camera can visit - a village, forest, inn interior, beach or any new area, indoors or outdoors. Covers the place record, the way in from the castle, building scenery in batches or from a model kit, spots for friends, spoken lines and recordings, and the tests. Use this whenever a new area, room outside the castle, "somewhere new to go" or a change to how an existing place is reached or laid out is asked for.
+---
+
+# Adding a place to Bramblemoon Castle
+
+The castle is the hub. Every other place is a `definePlace({...})` record plus a build function in its own file under
+`src/places/`. Places sit on their own plots 100 units apart along x, and only the place the camera is in is drawn.
+
+Copy from the place most like the new one:
+
+- `src/places/ballroom.js`: indoors, built from shapes in code, fixed lighting.
+- `src/places/village.js`: outdoors, lit by the castle's time of day, built from a sourced model kit.
+
+Read "Architecture roadmap" and the place sections in `docs/design-notes.md` before starting.
+
+## Checklist
+
+1. **The file.** `src/places/<name>.js` with the record and the build code. It may import modules from `src/engine/`
+   and `src/content/` but never `main.js`. What it still needs from `main.js` arrives through a kit: module-level
+   variables filled by `useKit()`, usable only inside functions. Import the file in `main.js` and add its `useKit`
+   call to `installKits()`.
+2. **The record.** `id`, `name`, `floor`, `key` (keyboard shortcut), `models` (files to load at start), `button`
+   (the camera button: icon, label and the two tooltips), `narration` for the first visit, `entrance` (the patch of
+   castle ground that counts as its doorway), `overlay` (the highlight drawn on both sides), `onArrive` (what a friend
+   says on arriving) and `build`. Leave `x` out to get the next free plot; `camera` (home, zoom, bounds), `labelAt`
+   and `portal` are set just after the record because they use that `x`. Give `light` and `music` for an indoor
+   place; leave `light` out and the place has the castle's sky, sun and time of day.
+3. **The way in.** `portal` holds the walk on the castle side (`outside`, `castleSide` waypoints), where a friend
+   appears (`arrive`), the walk on the place's side (`placeSide`) and `foot`. The route planner adds these and one
+   warp. Friends outside the castle walls wait for the drawbridge on the way back.
+4. **The floor plan.** A place is an open floor with round obstacles (`posts`) and open points (`hub`, `wander`).
+   Anything tall between the camera and the action goes in `walls`, each with the direction it faces, so it sinks out
+   of the way like the castle's near walls.
+5. **Scenery.** Merge static scenery into batches (`Batch`) to keep draw calls down. Colours come from the style
+   guide's palette. Sourced buildings come through a kit file (see the `free-model-kit` skill). Window materials go
+   in `WINDOW_MATS` so they glow at night. Always include a plain fallback if a model fails to load.
+6. **Spots.** Add spots in the place's room so friends have somewhere to sit, play, eat or sleep, including one a
+   four-legged friend can use.
+7. **The room and its words.** Add the room to `src/content/rooms.js` (name, icon, label position), the narrator and
+   arrival lines to `src/content/lines.js`, the same lines to `tools/export_lines.mjs`, and an icon to
+   `src/ui/icons.js` if it needs one. Give every friend at least two arrival lines.
+8. **Things to do.** A place needs something to click: the village has a well that sparkles and a bell that rings.
+   Add an entry or two to the to-do scroll.
+9. **Voices.** `python3 tools/voice_lines.py` records every missing line with ElevenLabs, including each line that
+   names the new room. Check the allowance first (`GET /v1/user/subscription`). The credential is added by the
+   environment: never ask for a key.
+10. **Nothing outside the place's own file should name it,** apart from the import and kit call in `main.js`.
+
+## Testing
+
+- `node tools/smoke.mjs http://localhost:8768/index.html` walks every friend between every pair of rooms, including
+  the new one, and prints the frame's triangle count. Keep a frame well under a million triangles.
+- `node tools/shoot_places.mjs http://localhost:8768/index.html <prefix>` pictures every place. For one place by
+  hand: `__castle.View.set('<id>')` then `__castle.sim()`. Take day and night pictures of an outdoor place.
+- Send all seven friends there and look at where they stand.
+
+## What tends to go wrong
+
+- A place with no `light` has no shadows unless the sun follows the camera's plot (`applyLighting` does this now).
+- A new top-level folder the game needs must be added to the copy command in `netlify.toml`, or the live site breaks.
+- Model packs face one way (Quaternius's village faces +z): turn each building toward the square.
+- Buildings nearest the camera sink flat by the wall rule and can look like coloured slabs; place low things on the
+  camera side.
+- Screenshots time out in software rendering above about 1200 by 800.
+
+Then log and ship it with the `bramblemoon-ship-a-change` skill, and write a section for the place in
+`docs/design-notes.md`.

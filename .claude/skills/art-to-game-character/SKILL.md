@@ -1,0 +1,81 @@
+---
+name: art-to-game-character
+description: Turn a 2D character drawing into a rigged, animated, game-ready 3D character (.glb) with Meshy - paint a clean reference picture, build the model, thin it to a phone budget, fix its colours, rig it and join the walk and run clips. Use this whenever someone wants a character "made in 3D", "built with Meshy", "recreated like Moth", rebuilt from storybook or concept art, or asks why a Meshy character looks wrong (dull eyes, pink skin, streaky texture, hat hiding the face), even if they never say "pipeline".
+---
+
+# From a drawing to a game character
+
+This is the route that produced Moth for Bramblemoon Castle (November 2026), after five Meshy builds compared side by
+side. It gives one skinned mesh of about 18,500 triangles with one 1024 pixel texture, a 24-bone humanoid skeleton and
+`Walking` and `Running` clips, in a file of about 1.3 MB.
+
+The scripts are in `scripts/` beside this file. Inside the Bramblemoon repository use the originals instead
+(`tools/char_sheet.py`, `tools/shoot_glb.mjs` and `tools/models/*`), which may be newer. The `.mjs` scripts need
+`@gltf-transform/core`, `@gltf-transform/functions`, `@gltf-transform/extensions` and `meshoptimizer` from npm; the
+Python ones need Pillow and numpy.
+
+## Two rules before anything else
+
+- **Credits are the owner's money.** Nothing is generated in Meshy until the person has said yes to that spend, each
+  time. Checking the balance, `--help` and `--dry-run` are free. Prices seen: a textured model from a picture 30
+  credits, the low-poly "smart topology" model 15, rigging 5.
+- **The person judges likeness, not you.** Show every result beside the original art. A face "fixed" by hand in Blender
+  was rejected for losing the character's charm; a better reference picture is the fix that works.
+
+## The steps
+
+1. **Paint the reference picture** (no Meshy credits). `python3 scripts/char_sheet.py <character> front.png` repaints
+   the character from the owner's art with OpenAI's image model: whole body, straight from the front, A-pose with empty
+   open hands, flat colour, plain cream background. Add the character to `CAST` in that script first: which pictures
+   are the references and a description of who they are. Look at the picture, and show it to the person, before paying
+   for a model. This step decides the result more than any Meshy setting. What to ask for:
+   - Young proportions in numbers ("about four heads tall, large head, small body"). The style ages children.
+   - Colours that must survive, stated as unmistakable ("bright amber irises that fill most of each eye").
+   - Clean flat colour, no hatching or dry-brush marks: Meshy turns them into scratches on the model.
+   - Hats and hoods pushed well back, so nothing covers the face.
+   - Nothing held. Props, wings and pets are separate models.
+   - Four-legged characters: three-quarter view, standing square, all four legs visible (`'pose': 'quad'`).
+2. **Build the model.**
+   `meshy image-to-3d create --image-url front.png --model-type standard --should-texture true --enable-pbr false --texture-resolution 4k --pose-mode a-pose`
+   and leave Meshy's other settings at their defaults. It comes back at around 700,000 triangles. Download the `.glb`.
+3. **Shrink and thin.** `python3 scripts/shrink_glb.py raw.glb small.glb` cuts the texture to 1024 pixels. Then
+   `node scripts/slim_glb.mjs small.glb thin.glb --ratio <18500 / its triangle count> --error 0.03 --min 0`. The
+   slimmer protects the texture layout (`--uv`), without which thinned triangles smear across gaps in the texture.
+4. **Look at it.** `node scripts/shoot_glb.mjs thin.glb sheet.png` pictures the model from the front, three-quarter and
+   back with a head close-up, unlit (the true texture) and lit (the shape). It needs three.js served locally; see the
+   top of the script.
+5. **Retouch the colours.** Meshy warms cool skin to pink and dulls bright eyes.
+   `python3 scripts/retouch_glb.py thin.glb fixed.glb <preset> --sheet check.jpg` moves chosen colour ranges of the
+   texture toward a target. Add a preset for the character and check the sheet: keep the skin rule's saturation range
+   narrow or the cheek blush changes colour too.
+6. **Rig the thinned file.** `meshy rigging create --model-url fixed.glb --height-meters <height>` (5 credits). Rig
+   what the game will use: Meshy refuses models over 300,000 triangles anyway. It returns the rigged character and
+   separate walking and running files that each repeat the whole character. Rigging is for humanoids only; a
+   four-legged character needs its own skeleton (in Bramblemoon, `tools/models/quad.py` in Blender).
+7. **Join.** `node scripts/meshy_join.mjs rigged.glb out.glb Walking=walking.glb Running=running.glb` moves the clips
+   onto the rigged file's bones by name and drops the duplicates.
+8. **Record it.** Keep the originals apart from the game copy (in Bramblemoon: originals in `assets/incoming/<name>/`,
+   never merged into `main`; the game copy in `assets/models/`). Write the Meshy task ids and what was changed into the
+   credits file.
+
+## What the comparison showed
+
+| Build | Result |
+|---|---|
+| Standard, Meshy's defaults, a good front picture | The best face. Use this for main characters. |
+| `--image-enhancement false --remove-lighting false` | Brighter eyes but a lumpy, older face. Leave both on. |
+| `--model-type smart-topology --target-polycount 15000` | Half the price, arrives thin, face a little rougher. Good for supporting characters. It refuses the two settings above. |
+| `multi-image-to-3d` from front and back pictures | Harsh hair colour, no better face. One good front picture wins. |
+
+## Things that go wrong
+
+- **A hat brim hides the face** from a camera that looks down from above. Tip the head up about 25 degrees when
+  the character stands still.
+- **Eyes are about a dozen pixels wide** in a 1024 texture. For close-ups give the face its own small texture.
+- **Posing bones by hand:** turn them in their own space (`bone.rotateX`). three.js's `rotateOnWorldAxis` assumes an
+  unrotated parent and once bent an arm into the body, which looked like a missing arm.
+- **Bone names differ between Meshy versions:** `Hips, Spine02, Spine01, Spine, neck, Head ...` now, `mixamorig:` names
+  on older models. Code that drives the skeleton should accept both.
+
+Running Meshy from a cloud sandbox (sign-in, proxy settings, where files download from) is in
+`references/meshy-cli.md`.

@@ -89,6 +89,16 @@ What the two rounds showed (145 credits in all: 35 on the first build, 110 on th
 - Her bones are named `Hips`, `Spine02`, `Spine01`, `Spine`, `neck`, `Head`, then the arms and legs as in Mixamo. Nocturna's older Meshy model uses `mixamorig:` names with `Spine`, `Spine1`, `Spine2`, `Neck`, so the game code that drives a Meshy character needs both sets of names.
 - When posing her bones by hand, turn them in their own space (`bone.rotateX`) or work out the turn through the parent's rotation. three.js's `rotateOnWorldAxis` assumes an unrotated parent and bent one of her arms into her body in the first test picture.
 
+### Reference pictures for the rest of the cast (16 November 2026)
+
+Sam asked for every character to be made the way Moth was. Step one is done for eleven of them: `python3 tools/char_sheet.py <name> out.png` painted a front-view reference picture of each, kept in `assets/incoming/<name>/reference-front.png`. None has been built in Meshy yet; that waits for Sam's approval of each picture and of the credits.
+
+- From Sam's storybook pictures: `girl` (the village girl), `mum`, `princess`, `stableboy`.
+- From the castle friends' painted portraits, redrawn in the storybook style as first drafts (their design is Sam's to lead): `clementine` (gold gown), `julia` (rainbow gown), `tindra`, `iris` (no wings: the game adds those), `nocturna`, and the four-legged `mochi` and `stardust` in a three-quarter view.
+- Meshy's rigging is for humanoids only, so Mochi and Stardust will need the game's own four-legged skeleton (`tools/models/quad.py`) fitted to their Meshy models in Blender.
+- Julia's mermaid gown and the floor-length gowns hide the legs; expect the walk to stretch the skirt, and judge it after rigging.
+- Clementine's other three gowns would each be a model of their own (one model per outfit, as below).
+
 ## How the game draws it (versions 28 and 29)
 
 The look is a switch, `LOOK` in `src/engine/look.js`. The ink look is the default; `?look=classic` in the address shows the candy-coloured look the game had before.
