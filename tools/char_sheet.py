@@ -88,8 +88,8 @@ CAST = {
         'who': "This is the princess, about eight, bookish and serious. The first picture is the authority for her face: a round face "
                "with warm light-brown skin, a few freckles, very large dark eyes behind big round gold-rimmed glasses, thick brows, "
                "a button nose and a small closed, thoughtful mouth; long black hair half fallen out of a formal braided updo with "
-               "loose strands, and a small gold tiara slipping sideways. She is a child: draw her about four heads tall, with a "
-               "large head and a small body. She wears a pale lilac-white gown with short puffed sleeves and a ruffled collar, the "
+               "loose strands, and a small gold tiara slipping sideways. She is a child of ordinary build: draw her about four and a half heads tall, with her "
+               "head no larger for her body than the head of the girl in the second picture. She wears a pale lilac-white gown with short puffed sleeves and a ruffled collar, the "
                "full skirt ending at her ankles so that both feet in flat cream slippers show. No book. The second picture shows a "
                "different character and is only a guide to how a whole standing figure is drawn in this style.",
     },
@@ -135,7 +135,9 @@ CAST = {
     'clementine': {
         'refs': [('assets/portraits/clementine-0.webp', None), STYLE_REF], 'restyle': True,
         'who': "This is Princess Clementine, a little princess of about five: a round face with warm light-tan skin, rosy cheeks, big "
-               "brown eyes and a small closed, cheeky smile, and a great cloud of long, curly dark brown hair to her waist, with a "
+               "brown eyes and a small closed, cheeky smile, and long dark brown hair in loose, soft waves (gently wavy, not curly: no ringlets and no tight curls), tucked behind her "
+               "ears and falling straight down her back behind her shoulders to her waist, so that from the front only a little hair "
+               "shows beside her neck and her shoulders and arms are completely clear of hair; the hair is no wider than her head, with a "
                "small gold tiara set with pink gems. She is a small child: about three and a half heads tall. She wears a golden "
                "yellow ball gown with big puffed sleeves, black lace trim at the neckline, cuffs and hem and a black bow at the "
                "waist, the full skirt ending just above her ankles so that both feet in gold slippers show.",

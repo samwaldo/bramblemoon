@@ -68,7 +68,7 @@ Before she came to the game, another of Sam's assistants (Hermes) made three hea
 
 1. `python3 tools/char_sheet.py moth front.png` paints the reference: front view, arms out, flat colours, from the portrait and the outfit sheet. Look at it. (`--view side` and `--view back` with `--also front.png` paint matching views.)
 2. Meshy `image-to-3d create --image-url front.png --model-type standard --should-texture true --enable-pbr false --texture-resolution 4k --pose-mode a-pose`, with Meshy's other settings left alone (30 credits). The model comes back at about 720,000 triangles.
-3. `python3 tools/models/shrink_glb.py` (texture to 1024), then `node tools/models/slim_glb.mjs in.glb out.glb --ratio <18500 / its triangles> --error 0.03 --min 0`. `node tools/shoot_glb.mjs model.glb sheet.png` pictures any model on its own.
+3. `python3 tools/models/shrink_glb.py` (texture to 1024), then `node tools/models/slim_glb.mjs in.glb out.glb --ratio <18500 / its triangles> --error 0.03 --min 0` (since the rest of the cast: add `--uv 0` and then repaint with `rebake_glb.py`, see below). `node tools/shoot_glb.mjs model.glb sheet.png` pictures any model on its own.
 4. `python3 tools/models/retouch_glb.py in.glb out.glb moth --sheet check.jpg` repaints her skin cooler and her eyes a brighter amber (Meshy turns cool skin pink).
 5. Meshy `rigging create --model-url <the thinned file> --height-meters 1.25` (5 credits). Meshy refuses models over 300,000 triangles, and rigging the thinned file means the game gets exactly what was rigged.
 6. `node tools/models/meshy_join.mjs rigged.glb moth.glb Walking=walking.glb Running=running.glb` joins the clips into one file.
@@ -89,15 +89,27 @@ What the two rounds showed (145 credits in all: 35 on the first build, 110 on th
 - Her bones are named `Hips`, `Spine02`, `Spine01`, `Spine`, `neck`, `Head`, then the arms and legs as in Mixamo. Nocturna's older Meshy model uses `mixamorig:` names with `Spine`, `Spine1`, `Spine2`, `Neck`, so the game code that drives a Meshy character needs both sets of names.
 - When posing her bones by hand, turn them in their own space (`bone.rotateX`) or work out the turn through the parent's rotation. three.js's `rotateOnWorldAxis` assumes an unrotated parent and bent one of her arms into her body in the first test picture.
 
-### Reference pictures for the rest of the cast (16 November 2026)
+### The rest of the cast (16 November 2026)
 
-Sam asked for every character to be made the way Moth was. Step one is done for eleven of them: `python3 tools/char_sheet.py <name> out.png` painted a front-view reference picture of each, kept in `assets/incoming/<name>/reference-front.png`. None has been built in Meshy yet; that waits for Sam's approval of each picture and of the credits.
+Sam asked for every character to be made the way Moth was, and set the budget: spend what is needed but keep 200 credits. Eleven were built in one round (410 credits; 520 left). Nine are rigged, in `assets/models/storybook/<name>.glb`, each about 18,500 triangles with one 1024 pixel texture, 24 bones and `Walking` and `Running` clips. None is in the game yet.
 
-- From Sam's storybook pictures: `girl` (the village girl), `mum`, `princess`, `stableboy`.
-- From the castle friends' painted portraits, redrawn in the storybook style as first drafts (their design is Sam's to lead): `clementine` (gold gown), `julia` (rainbow gown), `tindra`, `iris` (no wings: the game adds those), `nocturna`, and the four-legged `mochi` and `stardust` in a three-quarter view.
-- Meshy's rigging is for humanoids only, so Mochi and Stardust will need the game's own four-legged skeleton (`tools/models/quad.py`) fitted to their Meshy models in Blender.
-- Julia's mermaid gown and the floor-length gowns hide the legs; expect the walk to stretch the skirt, and judge it after rigging.
-- Clementine's other three gowns would each be a model of their own (one model per outfit, as below).
+| Character | From | Rigged | Notes |
+|---|---|---|---|
+| `girl` (the village girl), `mum`, `princess`, `stableboy` | Sam's storybook pictures | yes | The princess was repainted once with a slightly smaller face and glasses. |
+| `tindra`, `iris`, `nocturna` | their painted portraits, redrawn in the storybook style | yes | Iris has no wings: the game adds those. |
+| `julia` | her rainbow-gown portrait | yes | Her mermaid gown stretches between her feet as she walks; a shorter stride would suit her. |
+| `clementine` (gold gown) | her portrait | yes | Third reference: Sam asked for less curly hair, and the hair had to move behind her shoulders before Meshy could rig her (below). |
+| `mochi`, `stardust` | their portraits, three-quarter view | no | Meshy rigs only people. Their clean models are in `assets/incoming/<name>/clean-unrigged.glb`, waiting for the game's four-legged skeleton (`tools/models/quad.py`) to be fitted in Blender. |
+
+Each reference picture is `assets/incoming/<name>/reference-front.png`, painted by `python3 tools/char_sheet.py <name> out.png`; the castle friends are first drafts whose design is Sam's to lead. The clean model before rigging is `clean-unrigged.glb` beside it. The full-detail originals (36 to 89 MB each) are not in the repository or in Drive (the Drive connector takes about 3 MB a call); they can be fetched again from Meshy by the task ids in `assets/CREDITS.md` for as long as Meshy keeps them.
+
+What this round added to the method (the steps above, with two new tools):
+
+- **Repaint after thinning** (`tools/models/rebake_glb.py`). These builds arrived at one to three million triangles, and thinning that far left dark streaks: Meshy's texture is a patchwork of thousands of tiny pieces and thinned triangles stretch across several. The tool gives the thinned mesh a fresh layout and paints it from the original, with the head drawn larger so the face gets about three times the pixels. Thin with `--uv 0` first (shape only), then `python3 tools/models/rebake_glb.py thin.glb original.glb clean.glb --head-from 0.66` (where the head starts, as a fraction of the height: about 0.66 for a child, 0.8 for an adult, 0 for an animal). Rig the result.
+- **Hair over the arms defeats the rigging.** Clementine's cloud of hair covered her shoulders and upper arms and Meshy fitted her skeleton sideways, twice. With the hair behind her shoulders it fitted first time. Keep shoulders and arms clear in the reference picture.
+- **Meshy sometimes changes the model it rigs** (Clementine: colours dulled, surface faceted, a few triangles dropped). `node tools/models/reskin_glb.mjs rigged.glb clean.glb out.glb` keeps the bones and clips and puts the clean model back on them.
+- **Check the walk, not just the stand.** `node tools/shoot_glb.mjs model.glb out.png --clip Walking --at 0.3` poses a model mid-stride. Knee-length skirts walk well; ankle-length gowns stretch a little; nobody in a long gown should use the running clip, which pulls the skirt apart.
+- **A repeated `--operation-id` submits nothing** and returns the earlier answer, which protects against paying twice but hides a retry. Use a new id for a real retry.
 
 ## How the game draws it (versions 28 and 29)
 

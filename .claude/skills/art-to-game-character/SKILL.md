@@ -6,13 +6,13 @@ description: Turn a 2D character drawing into a rigged, animated, game-ready 3D 
 # From a drawing to a game character
 
 This is the route that produced Moth for Bramblemoon Castle (November 2026), after five Meshy builds compared side by
-side. It gives one skinned mesh of about 18,500 triangles with one 1024 pixel texture, a 24-bone humanoid skeleton and
+side, and then eleven more characters in one round (nine people rigged). It gives one skinned mesh of about 18,500 triangles with one 1024 pixel texture, a 24-bone humanoid skeleton and
 `Walking` and `Running` clips, in a file of about 1.3 MB.
 
 The scripts are in `scripts/` beside this file. Inside the Bramblemoon repository use the originals instead
 (`tools/char_sheet.py`, `tools/shoot_glb.mjs` and `tools/models/*`), which may be newer. The `.mjs` scripts need
 `@gltf-transform/core`, `@gltf-transform/functions`, `@gltf-transform/extensions` and `meshoptimizer` from npm; the
-Python ones need Pillow and numpy.
+Python ones need Pillow and numpy, and `rebake_glb.py` also scipy and xatlas.
 
 ## Two rules before anything else
 
@@ -39,22 +39,32 @@ Python ones need Pillow and numpy.
    `meshy image-to-3d create --image-url front.png --model-type standard --should-texture true --enable-pbr false --texture-resolution 4k --pose-mode a-pose`
    and leave Meshy's other settings at their defaults. It comes back at around 700,000 triangles. Download the `.glb`.
 3. **Shrink and thin.** `python3 scripts/shrink_glb.py raw.glb small.glb` cuts the texture to 1024 pixels. Then
-   `node scripts/slim_glb.mjs small.glb thin.glb --ratio <18500 / its triangle count> --error 0.03 --min 0`. The
-   slimmer protects the texture layout (`--uv`), without which thinned triangles smear across gaps in the texture.
-4. **Look at it.** `node scripts/shoot_glb.mjs thin.glb sheet.png` pictures the model from the front, three-quarter and
-   back with a head close-up, unlit (the true texture) and lit (the shape). It needs three.js served locally; see the
-   top of the script.
-5. **Retouch the colours.** Meshy warms cool skin to pink and dulls bright eyes.
-   `python3 scripts/retouch_glb.py thin.glb fixed.glb <preset> --sheet check.jpg` moves chosen colour ranges of the
+   `node scripts/slim_glb.mjs small.glb thin.glb --ratio <18500 / its triangle count> --error 0.03 --min 0 --uv 0`
+   thins it for shape alone.
+4. **Repaint a clean texture.** Meshy's texture is a patchwork of thousands of tiny pieces, and a mesh thinned from
+   a million triangles to 18,000 stretches triangles across several of them: dark streaks on plain cloth.
+   `python3 scripts/rebake_glb.py thin.glb raw.glb clean.glb --head-from 0.66` gives the thin mesh a fresh layout and
+   paints it from the original, with the head drawn larger so the face gets about three times the pixels.
+   `--head-from` is where the head starts as a fraction of the height: about 0.66 for a child, 0.8 for an adult,
+   0 for an animal. (Needs `pip install scipy xatlas`.)
+5. **Look at it.** `node scripts/shoot_glb.mjs clean.glb sheet.png` pictures the model from the front, three-quarter
+   and back with a head close-up, unlit (the true texture) and lit (the shape). It needs three.js served locally; see
+   the top of the script.
+6. **Retouch the colours if they drifted.** Meshy can warm cool skin to pink and dull bright eyes.
+   `python3 scripts/retouch_glb.py clean.glb fixed.glb <preset> --sheet check.jpg` moves chosen colour ranges of the
    texture toward a target. Add a preset for the character and check the sheet: keep the skin rule's saturation range
-   narrow or the cheek blush changes colour too.
-6. **Rig the thinned file.** `meshy rigging create --model-url fixed.glb --height-meters <height>` (5 credits). Rig
-   what the game will use: Meshy refuses models over 300,000 triangles anyway. It returns the rigged character and
-   separate walking and running files that each repeat the whole character. Rigging is for humanoids only; a
-   four-legged character needs its own skeleton (in Bramblemoon, `tools/models/quad.py` in Blender).
-7. **Join.** `node scripts/meshy_join.mjs rigged.glb out.glb Walking=walking.glb Running=running.glb` moves the clips
-   onto the rigged file's bones by name and drops the duplicates.
-8. **Record it.** Keep the originals apart from the game copy (in Bramblemoon: originals in `assets/incoming/<name>/`,
+   narrow or the cheek blush changes colour too. Most characters need nothing here.
+7. **Rig the clean file.** `meshy rigging create --model-url clean.glb --height-meters <height>` (5 credits). Meshy
+   refuses models over 300,000 triangles. It returns the rigged character and separate walking and running files
+   that each repeat the whole character. Rigging is for humanoids only; a four-legged character needs its own
+   skeleton (in Bramblemoon, `tools/models/quad.py` in Blender). Then
+   `node scripts/meshy_join.mjs rigged.glb out.glb Walking=walking.glb Running=running.glb` moves the clips onto the
+   rigged file's bones by name and drops the duplicates.
+8. **Check the walk.** `node scripts/shoot_glb.mjs out.glb walk.png --clip Walking --at 0.3` poses the model
+   mid-stride. If Meshy handed the model back changed (dull colours, a faceted surface, a different triangle count),
+   `node scripts/reskin_glb.mjs out.glb clean.glb final.glb` keeps the bones and clips and puts the clean model back
+   on them.
+9. **Record it.** Keep the originals apart from the game copy (in Bramblemoon: originals in `assets/incoming/<name>/`,
    never merged into `main`; the game copy in `assets/models/`). Write the Meshy task ids and what was changed into the
    credits file.
 
@@ -69,6 +79,15 @@ Python ones need Pillow and numpy.
 
 ## Things that go wrong
 
+- **Hair or clothes over the arms defeat the rigging.** A cloud of hair covering the shoulders and upper arms made
+  Meshy fit the skeleton sideways, the same way on every try. Repainting the reference with the hair behind the
+  shoulders fixed it. Do not pay for a second try of the same file.
+- **Long gowns:** knee-length skirts walk well, ankle-length ones stretch a little, a tight mermaid gown stretches
+  between the feet, and the running clip pulls any long skirt apart. Give gowned characters the walk only.
+- **A repeated `--operation-id` submits nothing** and returns the earlier answer. That prevents paying twice, and it
+  also means a retry needs a new id.
+- **Originals are big** (36 to 89 MB each). Record the Meshy task ids so they can be fetched again; do not put them in
+  the game's published folders.
 - **A hat brim hides the face** from a camera that looks down from above. Tip the head up about 25 degrees when
   the character stands still.
 - **Eyes are about a dozen pixels wide** in a 1024 texture. For close-ups give the face its own small texture.
