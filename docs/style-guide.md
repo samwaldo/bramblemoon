@@ -6,8 +6,8 @@ Reference art is in `docs/style/`.
 
 | | | |
 |---|---|---|
-| ![](style/village-girl-walking.jpg) | ![](style/girl-meets-nocturna.jpg) | ![](style/nocturna-rooftop.jpg) |
-| ![](style/village-girl-outfits.jpg) | ![](style/nocturna-outfits.jpg) | ![](style/nocturna-portrait.jpg) |
+| ![](style/village-girl-walking.jpg) | ![](style/girl-meets-moth.jpg) | ![](style/moth-rooftop.jpg) |
+| ![](style/village-girl-outfits.jpg) | ![](style/moth-outfits.jpg) | ![](style/moth-portrait.jpg) |
 | ![](style/mum-innkeeper.jpg) | ![](style/princess.jpg) | ![](style/stable-boy.jpg) |
 
 ## The look in words
@@ -37,7 +37,7 @@ Principles, from Sam's notes:
 - **Home base should sing.** The village and the inn get the brightest, most primary-leaning colours. The style pulls everything toward teal, so this takes effort.
 - **Each quest region can have its own hue,** the way Mario worlds or Zelda regions do. In the game the dungeon is violet, the Secret Tower pink and the ballroom rose and gold; that fits.
 - **Put colour on objects, not on the whole picture.** "A yellow scarf" works where "a primary palette" does not.
-- **Warm against cool reads at once.** The village girl is warm (auburn, yellow, teal-blue); Nocturna is cool (blue-white, midnight, amber eyes).
+- **Warm against cool reads at once.** The village girl is warm (auburn, yellow, teal-blue); Moth is cool (blue-white, midnight, amber eyes).
 - **Oxblood red is being kept for the Bramble** and its watching eyes, so that red means danger or deep magic (an idea, not yet tested).
 
 ## The storybook cast
@@ -49,9 +49,18 @@ Principles, from Sam's notes:
 | The princess | About eight, bookish. Long dark hair half out of a formal updo, a gold tiara slipping sideways, round gold glasses, pale gown. |
 | The stable boy | About eight, timid and gentle with animals. Curly brown hair, castle livery in blue with gold frogging, a bird on his finger. |
 | The capybara | Chubby, soft brown, heavy-lidded and smug, a whole clementine with a green leaf on his head. |
-| Nocturna | Young. Pale blue-white hair, amber eyes, a tall pointed hat with a silver crescent moon, midnight-blue cloak. Aloof, guarded, secretly interested. Has a black cat. |
+| Tansy Morrow, called Moth | A young witch. Pale blue-white hair, amber eyes, a tall pointed hat with a silver crescent moon, midnight-blue cloak. Aloof, guarded, secretly interested. Has a black cat. The portrait `style/moth-portrait.jpg` is the authority for her face: round cheeks, a compact chin and short lower face, very large amber eyes, a tiny nose, a small closed mouth. |
+| Nocturna | The castle's night witch, as she already is in the game: grown-up, dramatic, a Maleficent type. Probably a relative of Moth's. Not the young witch in the pictures above (the notes confused the two until 16 November 2026). |
 
-Decided (16 November 2026): **everyone stays.** The storybook cast joins the game, and every friend the game already has stays in one form or another. The capybara and Nocturna carry straight over. Sam put a lot of thought into the storybook characters and regards the castle's cast as first-thought; Sam wants to develop the castle cast (Tindra, Iris, Stardust and the rest) into something less generic and more engaging. That is Sam's creative work to lead; do not redesign them unasked.
+Decided (16 November 2026): **everyone stays.** The storybook cast joins the game, and every friend the game already has stays in one form or another. The capybara carries straight over. Moth is a new friend; Nocturna stays as she is. Sam put a lot of thought into the storybook characters and regards the castle's cast as first-thought; Sam wants to develop the castle cast (Tindra, Iris, Stardust and the rest) into something less generic and more engaging. That is Sam's creative work to lead; do not redesign them unasked.
+
+### Moth's earlier 3D work
+
+Before she came to the game, another of Sam's assistants (Hermes) made three head-and-shoulders models of Moth in Meshy for close-up stills: a gentle neutral, a quietly pleased and a worried one. They are in Sam's Google Drive in the folder `Moth` (the `README.md` there lists every file), with the reports. What they taught:
+
+- They are busts of three to four and a half million triangles with no body, so the game cannot use them. The game's Moth is a separate full-body model.
+- Meshy made her face longer, narrower and more doll-like than the portrait. Sam judges likeness, and rejected a face that was rebuilt by hand in Blender as losing her charm. Always show Sam the result beside the portrait.
+- Look at the reference picture before paying for the 3D model from it.
 
 ## How the game draws it (versions 28 and 29)
 
