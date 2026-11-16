@@ -51,9 +51,9 @@ Principles, from Sam's notes:
 | The capybara | Chubby, soft brown, heavy-lidded and smug, a whole clementine with a green leaf on his head. |
 | Nocturna | Young. Pale blue-white hair, amber eyes, a tall pointed hat with a silver crescent moon, midnight-blue cloak. Aloof, guarded, secretly interested. Has a black cat. |
 
-Open, for Sam: how the game's cast and the storybook cast become one. The capybara and Nocturna carry straight over. The storybook has a village girl, Mum, a princess and a stable boy; the game has Queen Julia, Princess Clementine, Princess Tindra, Iris and Stardust (the last three are "parked" in Sam's notes).
+Decided (16 November 2026): **everyone stays.** The storybook cast joins the game, and every friend the game already has stays in one form or another. The capybara and Nocturna carry straight over. Sam put a lot of thought into the storybook characters and regards the castle's cast as first-thought; Sam wants to develop the castle cast (Tindra, Iris, Stardust and the rest) into something less generic and more engaging. That is Sam's creative work to lead; do not redesign them unasked.
 
-## How the game draws it (version 28)
+## How the game draws it (versions 28 and 29)
 
 The look is a switch, `LOOK` in `src/engine/look.js`. The ink look is the default; `?look=classic` in the address shows the candy-coloured look the game had before.
 
@@ -61,11 +61,11 @@ The look is a switch, `LOOK` in `src/engine/look.js`. The ink look is the defaul
 - **Palette** (`SKY_INK` in `src/main.js`): skies from teal to cream or amber, teal moonlit nights with warm windows, warm light with teal shadows, less saturation.
 - **Textures** (`tools/ink_textures.py`, `assets/textures/ink/`): each texture in Sam's pack keeps its pattern and takes its colours from a short ramp in the palette: cream stone with teal mortar, sandy cobbles, sage grass, teal slate and terracotta roofs, midnight teal for the witch's tower, amber for the Secret Tower.
 - **Interface** (`html.ink` in `css/style.css`): panels in deep teal ink instead of plum, with the same gold.
+- **Cel-shaded characters** (`celMat` in `src/engine/materials.js`, version 29): the friends are lit in two flat tones, lit and shadow, instead of shaded smoothly, with the ink line round them. The world stays painted. This is how cel animation works: flat characters over painted backgrounds. Any character material made through `glossMat` gets it, including Meshy models.
 
 Not in the style yet:
 
-- **The friends.** They are still glossy toy figurines; the ink pass outlines them, which helps, but they need rebuilding from the storybook art (below).
-- **Flat fills.** Surfaces are still smoothly lit. A cel shader with two or three bands of light would bring walls, props and the new characters closer to the art.
+- **The friends.** They are cel-shaded and outlined, but they are still the old figurine models. They need rebuilding from the storybook art (below).
 - **Line quality.** The line is even and a little stepped up close. The art's line is looser and varies in weight.
 - **Code-coloured scenery.** The fairytale castle top, props and furniture keep their old colours wherever those are set in code rather than by a texture.
 - **Home base.** There is no village or inn yet, and the palette principle says that is where colour should sing.
@@ -76,6 +76,22 @@ Not in the style yet:
 2. **Image to 3D in Meshy,** then Meshy's rigging, so every character has the same skeleton (the game already drives it; see `meshyPose`). Keep the rig.
 3. **Budget:** 15,000 to 20,000 triangles and one 1024 pixel texture per character. Export `.glb`.
 4. **Put the files in `assets/incoming/`** on a session branch. `tools/models/shrink_glb.py` shrinks the textures.
-5. **In the game** the model's own painted texture gives the flat colours, and the ink pass draws the lines. A cel shader for these models is the next piece to build.
+5. **In the game** the model's own painted texture gives the flat colours, the cel material gives it one clean shadow shape, and the ink pass draws the lines. Textures with soft painted shading baked in fight the flat look, so ask Meshy for flat colour where there is a choice.
 
 For dress-up, the simplest route with Meshy is one model per outfit on the same skeleton, swapped whole. Mix-and-match pieces (scarf, cape, hat, boots as separate parts) need the pieces separated in Blender, which is slower; start with whole outfits.
+
+## Sourcing assets
+
+From Sam's research debrief of November 2026 ("Asset Libraries, Visual Fidelity, and Expressive Character Production"), adapted to this style. Source good existing assets first and art-direct them; keep bespoke effort for the main cast.
+
+- **Scenery, vegetation, generic props:** source freely. Prefer one coordinated family over unrelated attractive models.
+- **Supporting characters:** prefer assets that already come rigged.
+- **Main characters:** keep the approved look; custom work goes here.
+- **Style fit matters more than detail.** This is an inked, flat-colour style, so silhouette and palette count and fine surface detail mostly does not. Stylised low or mid-poly families suit it; photoreal scanned materials and 4K textures do not. Everything sourced gets recoloured to the palette above, and the ink pass draws its lines.
+- **Licences:** the game's files are served publicly, so anyone can download them. Use CC0, or CC-BY with the credit recorded. Avoid non-commercial and no-derivatives licences, and marketplace licences that forbid easily extracted game files.
+- **Record every asset** in `assets/CREDITS.md` when the first one comes in: title, creator, source address, licence, date, what was changed.
+- **Keep originals and game copies apart:** originals in `assets/incoming/` (never merged into `main`), optimised copies in `assets/`.
+- **Budgets:** as in `CLAUDE.md` (about 15,000 to 20,000 triangles per character, 1024 pixel textures, a frame well under a million triangles).
+- **Faces:** the game's camera is far from the friends, so a full facial rig is not worth buying for the game. Blinks and a few expressions as swapped face textures suit both the distance and the drawn style. Facial rigs matter for Blender stills and video, and can wait until a character's neutral look is approved.
+- **Spending:** nothing is bought and no generation credits are spent without Sam saying so each time.
+

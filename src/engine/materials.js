@@ -51,7 +51,27 @@ const MAT = {
 };
 const glowMat = (color, opacity = 1) => new THREE.SpriteMaterial({ map: TEX.glow, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
 
+// ---------- cel shading (the storybook look's characters) ----------
+// Classic cel animation: characters are flat colour with one clean shadow shape, over painted backgrounds. A cel
+// material lights a surface in two flat tones (lit where it faces the light, shadow where it turns away) instead of
+// shading it smoothly, and the ink pass draws the line round it. Sky and ground light is made even all over, so it
+// tints the colour without adding a soft gradient back.
+const CEL_GRAD = (() => {
+  const n = 16, d = new Uint8Array(n * 4);
+  for (let i = 0; i < n; i++) { const v = i < 9 ? 150 : 255; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }   // shadow up to just past the terminator, then full light
+  const t = new THREE.DataTexture(d, n, 1); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;   // linear, so the edge of the shadow is one soft step, not a staircase
+})();
+function celMat({ roughness, metalness, ...o } = {}) {
+  const m = new THREE.MeshToonMaterial({ gradientMap: CEL_GRAD, ...o });
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>',
+      THREE.ShaderChunk.lights_fragment_begin.replace('getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal )', 'getHemisphereLightIrradiance( hemisphereLights[ i ], vec3( 0.0 ) )'));
+  };
+  m.customProgramCacheKey = () => 'cel';
+  return m;
+}
+
 // the storybook look: sage and teal-green leaves and peach blossom instead of bright green and candy pink
 if (LOOK.ink) { MAT.leaf.color.set(0x6fa58a); MAT.leafDark.color.set(0x2f6e66); MAT.blossom.color.set(0xf2b8a2); MAT.trunk.color.set(0x6b4a36); }
 
-export { MAT, TOON_GRAD, glowMat, std, toon };
+export { MAT, TOON_GRAD, celMat, glowMat, std, toon };

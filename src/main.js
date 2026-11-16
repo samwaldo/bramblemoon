@@ -14,7 +14,7 @@ import { DEG, TAU, V3, clamp, damp, dampAngle, faceTo, lerp, mulberry32, pick, r
 import { QUALITY, basePixelRatio, renderer, scene, viewEl } from './engine/renderer.js';
 import { LOOK } from './engine/look.js';
 import { TEX, bannerTex, canvasTex, star5, textTex } from './engine/textures.js';
-import { MAT, TOON_GRAD, glowMat, std, toon } from './engine/materials.js';
+import { MAT, TOON_GRAD, celMat, glowMat, std, toon } from './engine/materials.js';
 import { Models, TexPack } from './engine/assets.js';
 import { Batch, G, arcPts, archWindowShape, bakeKey, bakedMat, boxGeo, cylGeo, extrudeXZ, mergeGeos, mesh, portalGeo, roundedRectPts, shapeFromXZ, taperTube, xform } from './engine/geometry.js';
 import { AudioSys } from './engine/audio.js';
@@ -2222,6 +2222,7 @@ function buildClementine() { return Models.has('clementine') ? buildClementineMo
 // sleeve_r_k, crown_k) and pivots named after the human rig the animation code drives
 // Nintendo-style character shading: smooth light with a soft sheen and a warm rim light round the edges, no ink outlines
 function glossMat(o = {}) {
+  if (LOOK.ink) return celMat(o);   // the storybook look: flat cel shading instead of a glossy toy finish (src/engine/materials.js)
   const m = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0, ...o });
   m.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
