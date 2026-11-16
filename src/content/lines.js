@@ -310,4 +310,18 @@ const BALLROOM_LINES = {
   },
 };
 
-export { BALLROOM_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES };
+// The village (version 31): the storyteller on the first visit, and what each friend says on arriving.
+const VILLAGE_LINES = {
+  narrator: ['Welcome to the village!', 'Here is the village. Look at all the colourful roofs!'],
+  arrive: {
+    isla: ['What a sweet little village!', 'Hello, village! I brought snowflakes!'],
+    nocturna: ['A village. How charmingly small.', 'Mwa-ha-ha! Do they sell moon cookies here?'],
+    mochi: ['Mmm. The inn smells like soup.', 'A village. A good place for a nap.'],
+    stardust: ['Clip clop! Cobbles are fun!', 'Is that a stable? Neigh!'],
+    iris: ['So many colours! I love it here!', 'Hee hee! Rainbow roofs!'],
+    julia: ['Good day, village! Your queen is here.', 'What a lovely market. Is there music?'],
+    clementine: ['I want to see everything!', 'Can we go to the inn? Please?'],
+  },
+};
+
+export { BALLROOM_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

@@ -28,6 +28,7 @@ import { CASTLE } from './places/castle.js';
 import { DUNGEON, SW, inStairwell, useKit as useDungeonKit } from './places/dungeon.js';
 import { NEST, useKit as useNestKit } from './places/nest.js';
 import { useKit as useBallroomKit } from './places/ballroom.js';
+import { useKit as useVillageKit } from './places/village.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -953,7 +954,7 @@ function buildThroneRoom() {
   b.add(G.sph, MAT.plain(0xff3d6e, { emissive: 0x7a0024, emissiveIntensity: 0.6, roughness: 0.2 }), 0, 2.55, -0.27, 0, 0, 0, 0.14, 0.14, 0.08);
   b.pop();
   b.add(runnerGeo(2.4, 6.6), MAT.carpet, 0, 0.03, -5.85);
-  for (const x of [-4.5, 4.5]) for (const z of [-9.0, -5.0]) pillar(b, x, z, 3.9, 0.33);
+  for (const x of [-4.5, 4.5]) for (const z of [-9.0, -5.0]) pillar(b, x, z, 3.0, 0.3);   // shorter and slimmer since version 30, so they hide less of the room
   const bR = bannerTex('#b8284e', '#f3c653', 'star'), bB = bannerTex('#3450a8', '#f3c653', 'crown');
   for (const x of [-4.5, 4.5]) for (const [z, tex] of [[-9.0, bR], [-5.0, bB]]) addBanner(world, x - Math.sign(x) * 0.36, 3.3, z, x < 0 ? Math.PI / 2 : -Math.PI / 2, tex, 0.6, 1.4);
   for (const x of [-3.3, 3.3]) {
@@ -2771,8 +2772,10 @@ class Agent {
     const wp = this.path[this.pi];
     if (this.level === 0 && !wp.hop) {
       const here = regionAt(this.pos.x, this.pos.z), there = regionAt(wp.p.x, wp.p.z);
-      const out = (r) => r === 'bridge' || r === 'meadow';
-      if (out(here) !== out(there) || here === 'bridge' || there === 'bridge') {
+      // outside the walls: the bridge, the meadow, and the road beyond it (which is off the castle's floor plan)
+      const out = (r, p) => r === 'bridge' || r === 'meadow' || p.z > GZ0 + GH;
+      const onPlot = placeOf(this.pos.x) === 'castle' && placeOf(wp.p.x) === 'castle';
+      if (onPlot && (out(here, this.pos) !== out(there, wp.p) || here === 'bridge' || there === 'bridge')) {
         if (!bridgeOpen()) {
           if (!BRIDGE.want) { setBridge(true); AudioSys.chain(3.2); }
           this.mode = 'wait'; this.faceTarget = Math.atan2(wp.p.x - this.pos.x, wp.p.z - this.pos.z); return;
@@ -3451,15 +3454,17 @@ const SKY_CLASSIC = [
   { t: 3.0, top: C('#27245f'), bot: C('#9a5d95'), sun: C('#b9a8ff'), sI: 1.0, hs: C('#7d78c8'), hg: C('#2a1d40'), hI: 0.65, a: 0.18, n: 0.85, el: 24, az: -40, exp: 1.15, bt: 0.85, bl: 0.75, sat: 1.06, con: 1.05, lift: [0.02, 0.0, 0.07], gain: [0.98, 0.97, 1.04], vig: 0.45 },
   { t: 3.5, top: C('#0b0e2c'), bot: C('#2b2468'), sun: C('#aec0ff'), sI: 1.15, hs: C('#5664b4'), hg: C('#1b1436'), hI: 0.6, a: 0.16, n: 1.0, el: 48, az: 20, exp: 1.22, bt: 0.8, bl: 0.85, sat: 1.04, con: 1.06, lift: [0.0, 0.01, 0.06], gain: [0.95, 0.98, 1.06], vig: 0.5 },
 ];
-// The storybook look (see src/engine/look.js): skies that run from teal to cream or amber, moonlit teal nights that
-// stay readable, warm light with teal in the shadows, and quieter colour than the classic table above.
+// The storybook look (see src/engine/look.js): skies that run from bright teal-blue to cream or amber, moonlit teal
+// nights that stay readable, and warm light with a little teal in the shadows. Version 30 turned the colour back up
+// (it had been quieter than the classic table above): a small child's game should be bright, so the saturation is
+// about the classic look's and the days are sunnier, while the palette stays teal, cream and amber.
 const SKY_INK = [
-  { t: 0.0, top: C('#7fb6bd'), bot: C('#f6cfae'), sun: C('#ffd2a8'), sI: 1.5, hs: C('#cfe3df'), hg: C('#5a665f'), hI: 0.85, a: 0.2, n: 0.3, el: 10, az: 95, exp: 1.02, bt: 1.3, bl: 0.4, sat: 1.04, con: 1.06, lift: [0.0, 0.02, 0.03], gain: [1.04, 0.99, 0.92], vig: 0.35 },
-  { t: 0.5, top: C('#86c6cf'), bot: C('#f7e6c4'), sun: C('#fff0d6'), sI: 2.6, hs: C('#d9ece6'), hg: C('#6f6a58'), hI: 1.0, a: 0.2, n: 0.0, el: 33, az: 70, exp: 0.97, bt: 1.6, bl: 0.28, sat: 1.06, con: 1.07, lift: [0.0, 0.018, 0.028], gain: [1.03, 1.0, 0.94], vig: 0.3 },
-  { t: 1.5, top: C('#6fbccd'), bot: C('#eef0d8'), sun: C('#fffaf0'), sI: 2.9, hs: C('#e2f1ea'), hg: C('#76705c'), hI: 1.12, a: 0.22, n: 0.0, el: 62, az: 15, exp: 0.94, bt: 1.8, bl: 0.22, sat: 1.06, con: 1.07, lift: [0.0, 0.02, 0.03], gain: [1.03, 1.0, 0.95], vig: 0.28 },
-  { t: 2.5, top: C('#3f8794'), bot: C('#f3b77a'), sun: C('#ffb878'), sI: 2.0, hs: C('#f6d2ad'), hg: C('#3f4f50'), hI: 0.85, a: 0.18, n: 0.4, el: 17, az: -70, exp: 1.02, bt: 1.2, bl: 0.45, sat: 1.05, con: 1.06, lift: [0.0, 0.02, 0.035], gain: [1.06, 0.97, 0.88], vig: 0.38 },
-  { t: 3.0, top: C('#1f5a6a'), bot: C('#5fa0a0'), sun: C('#bfe6e4'), sI: 1.0, hs: C('#6fb0b4'), hg: C('#15343c'), hI: 0.68, a: 0.18, n: 0.85, el: 24, az: -40, exp: 1.15, bt: 0.85, bl: 0.7, sat: 0.98, con: 1.05, lift: [0.0, 0.02, 0.035], gain: [0.96, 1.0, 1.02], vig: 0.45 },
-  { t: 3.5, top: C('#0f3d4c'), bot: C('#3f8a96'), sun: C('#cdeeee'), sI: 1.2, hs: C('#4f9aa2'), hg: C('#0f2a32'), hI: 0.64, a: 0.16, n: 1.0, el: 48, az: 20, exp: 1.2, bt: 0.8, bl: 0.8, sat: 0.98, con: 1.06, lift: [0.0, 0.015, 0.03], gain: [0.95, 1.0, 1.03], vig: 0.5 },
+  { t: 0.0, top: C('#74c3d2'), bot: C('#ffd3b0'), sun: C('#ffd6ae'), sI: 1.6, hs: C('#d8ece8'), hg: C('#6a756a'), hI: 0.95, a: 0.22, n: 0.3, el: 10, az: 95, exp: 1.04, bt: 1.3, bl: 0.4, sat: 1.18, con: 1.04, lift: [0.0, 0.012, 0.02], gain: [1.04, 0.99, 0.93], vig: 0.3 },
+  { t: 0.5, top: C('#6ccbe2'), bot: C('#fbeecb'), sun: C('#fff2da'), sI: 2.7, hs: C('#e2f3ee'), hg: C('#857e68'), hI: 1.1, a: 0.22, n: 0.0, el: 33, az: 70, exp: 1.0, bt: 1.6, bl: 0.28, sat: 1.2, con: 1.05, lift: [0.0, 0.012, 0.018], gain: [1.03, 1.0, 0.95], vig: 0.26 },
+  { t: 1.5, top: C('#57c2e6'), bot: C('#f2f6dc'), sun: C('#fffbf2'), sI: 3.0, hs: C('#ebf7f1'), hg: C('#8c846c'), hI: 1.18, a: 0.24, n: 0.0, el: 62, az: 15, exp: 0.95, bt: 1.8, bl: 0.22, sat: 1.22, con: 1.05, lift: [0.0, 0.012, 0.02], gain: [1.03, 1.0, 0.96], vig: 0.24 },
+  { t: 2.5, top: C('#4a9fb2'), bot: C('#ffb877'), sun: C('#ffbb7c'), sI: 2.1, hs: C('#fbd8b4'), hg: C('#4f5f5e'), hI: 0.95, a: 0.2, n: 0.4, el: 17, az: -70, exp: 1.04, bt: 1.2, bl: 0.45, sat: 1.18, con: 1.04, lift: [0.0, 0.012, 0.025], gain: [1.06, 0.97, 0.89], vig: 0.32 },
+  { t: 3.0, top: C('#22687c'), bot: C('#66adae'), sun: C('#c6ecea'), sI: 1.05, hs: C('#7abdc0'), hg: C('#1b424b'), hI: 0.74, a: 0.2, n: 0.85, el: 24, az: -40, exp: 1.17, bt: 0.85, bl: 0.7, sat: 1.1, con: 1.04, lift: [0.0, 0.015, 0.03], gain: [0.97, 1.0, 1.02], vig: 0.4 },
+  { t: 3.5, top: C('#12475a'), bot: C('#4696a4'), sun: C('#d2f0f0'), sI: 1.25, hs: C('#5aa7af'), hg: C('#14343d'), hI: 0.7, a: 0.18, n: 1.0, el: 48, az: 20, exp: 1.24, bt: 0.8, bl: 0.8, sat: 1.1, con: 1.04, lift: [0.0, 0.012, 0.028], gain: [0.96, 1.0, 1.03], vig: 0.44 },
 ];
 const SKY = LOOK.ink ? SKY_INK : SKY_CLASSIC;
 SKY.push({ ...SKY[0], t: 4.0 });
@@ -3489,7 +3494,9 @@ function applyLighting(t) {
   u.uDeep.value.lerpColors(WATER_DAY.deep, WATER_NIGHT.deep, n); u.uShallow.value.lerpColors(WATER_DAY.shallow, WATER_NIGHT.shallow, n); u.uGlint.value.lerpColors(WATER_DAY.glint, WATER_NIGHT.glint, n);
   for (const w of WINDOW_MATS) { w.mat.color.lerpColors(WIN_DAY, WIN_NIGHT, n); w.mat.emissive.copy(w.glow); w.mat.emissiveIntensity = n * 1.7; }
   if (CLOUD_MAT.m) { CLOUD_MAT.m.color.lerpColors(CLOUD_DAY, CLOUD_NIGHT, n); CLOUD_MAT.m.emissiveIntensity = 0.25 * (1 - n); CLOUD_MAT.m.opacity = 0.95 - n * 0.35; }
-  sun.target.position.set(0, 0, 3);
+  // an outdoor place (one with no lighting of its own) has the same sun, moved over to its own plot
+  const px = PLACES[View.place].x || 0;
+  sun.position.x += px; sun.target.position.set(px, 0, 3);
   if (PLACES[View.place].light) { placeLighting(PLACES[View.place]); return 1; }
   return n;
 }
@@ -3672,10 +3679,11 @@ const InkShader = {
     tDiffuse: { value: null }, tDepth: { value: null }, tNormal: { value: null },
     uTexel: { value: new THREE.Vector2(1, 1) }, uRange: { value: 399 }, uNear: { value: 1 }, uFocus: { value: 150 },
     uInk: { value: new THREE.Vector3(0.012, 0.03, 0.045) }, uStrength: { value: 0.92 }, uFade: { value: new THREE.Vector2(42, 96) }, uZoom: { value: 30 },
+    uTint: { value: 0 }, uCrease: { value: 0.8 },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform sampler2D tNormal;
-    uniform vec2 uTexel; uniform float uRange; uniform float uNear; uniform float uFocus; uniform vec3 uInk; uniform float uStrength; uniform vec2 uFade; uniform float uZoom; varying vec2 vUv;
+    uniform vec2 uTexel; uniform float uRange; uniform float uNear; uniform float uFocus; uniform vec3 uInk; uniform float uStrength; uniform vec2 uFade; uniform float uZoom; uniform float uTint; uniform float uCrease; varying vec2 vUv;
     float dist(vec2 uv){ return uNear + texture2D(tDepth, uv).x * uRange; }   // the camera is orthographic, so depth is a plain distance
     vec3 nrm(vec2 uv){ return normalize(texture2D(tNormal, uv).xyz * 2.0 - 1.0); }
     void main(){
@@ -3690,20 +3698,22 @@ const InkShader = {
       // seen from far away (few screen pixels to a step), small things like battlements would clot into black beads:
       // creases fade out and the outlines go lighter
       float close = smoothstep(9.0, 26.0, uZoom);
-      float crease = smoothstep(0.45, 0.95, turn) * 0.8 * close;
+      float crease = smoothstep(0.45, 0.95, turn) * uCrease * close;
       float nearest = min(d0, min(min(dl, dr), min(du, dd)));
       float fade = 1.0 - smoothstep(uFade.x, uFade.y, abs(nearest - uFocus));
       float ink = max(outline, crease) * fade * uStrength * mix(0.5, 1.0, close);
-      gl_FragColor = vec4(mix(c.rgb, uInk, ink), c.a);
+      // the line's colour: the ink, pulled towards a deep shade of whatever it is drawn on
+      vec3 line = mix(uInk, min(c.rgb, vec3(1.0)) * c.rgb * 0.36 + uInk * 0.6, uTint);
+      gl_FragColor = vec4(mix(c.rgb, line, ink), c.a);
     }`,
 };
 class InkPass extends ShaderPass {
-  constructor(ao, cam) { super(InkShader); this.ao = ao; this.cam = cam; }
+  constructor(ao, cam) { super(InkShader); this.ao = ao; this.cam = cam; this.width = 1; }
   render(renderer, writeBuffer, readBuffer, dt, mask) {
     const ao = this.ao, rt = ao.normalRenderTarget, u = this.uniforms;
     if (!ao.enabled) { ao.overrideVisibility(); ao.renderOverride(renderer, ao.normalMaterial, rt, 0x7777ff, 1.0); ao.restoreVisibility(); }   // nobody else has drawn the depth and direction pictures this frame
     u.tDepth.value = rt.depthTexture; u.tNormal.value = rt.texture;
-    const wide = renderer.getPixelRatio() > 1.2 ? 1.15 : 1.7;
+    const wide = (renderer.getPixelRatio() > 1.2 ? 1.15 : 1.7) * this.width;
     u.uTexel.value.set(wide / rt.width, wide / rt.height);
     u.uNear.value = this.cam.near; u.uRange.value = this.cam.far - this.cam.near;
     u.uZoom.value = Cam.pxPerUnit / renderer.getPixelRatio();   // screen pixels to one step of the world
@@ -3748,6 +3758,7 @@ const Post = {
       if (LOOK.ink) {
         const ink = this.ink = new InkPass(ao, Cam.cam), L = LOOK.line;
         ink.uniforms.uInk.value.set(...L.color); ink.uniforms.uStrength.value = L.strength; ink.uniforms.uFade.value.set(L.fadeNear, L.fadeFar);
+        ink.uniforms.uTint.value = L.tint; ink.uniforms.uCrease.value = L.crease; ink.width = L.width;
         c.addPass(ink);
       }
       this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.3, 0.55, 0.92);
@@ -3832,6 +3843,8 @@ const TODO = [
   "Pick a dress at Clementine's wardrobe in her Secret Tower",
   'Put the fairytale castle top on, then lift it off again',
   'Find the signpost where the road splits in the woods',
+  'Send a friend down the road to the village',
+  'Ring the bell in the village',
   'At a tea party, help Mochi and Stardust with the last cupcake',
   'Send Clementine to the Throne Room while Tindra sits on the throne',
   'Fill the Kindness Jar with hearts',
@@ -4386,7 +4399,7 @@ function start() {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', 'clementine', 'julia', 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust']), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
+  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', 'clementine', 'julia', 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust', ...PLACE_LIST.flatMap((pl) => pl.models || [])]), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
   start();
 })();
 
@@ -4395,5 +4408,6 @@ function start() {
 function installKits() {
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
+  useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
 }
