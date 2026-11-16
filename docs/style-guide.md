@@ -64,19 +64,30 @@ Before she came to the game, another of Sam's assistants (Hermes) made three hea
 
 ### Moth's game model (16 November 2026)
 
-`assets/models/moth.glb`: her whole body in outfit 2 (capelet, pinafore, striped stockings, boots), 18,818 triangles, one 1024 pixel texture, a 24-bone skeleton and Walking and Running clips. It cost 35 Meshy credits. It is not in the game yet; Sam has still to judge it. How it was made, so the next character can be made the same way:
+`assets/models/moth.glb`: her whole body in outfit 2 (capelet, pinafore, striped stockings, boots), 18,464 triangles, one 1024 pixel texture, a 24-bone skeleton and Walking and Running clips. It is not in the game yet (Sam's decision: she is not a playable friend yet). It is the second build; Sam asked for a rebuild and for credits to be spent on finding out how good it could get. How it was made, so the next character can be made the same way:
 
-1. `python3 tools/char_sheet.py moth out.png` paints the reference: front view, arms out, flat colours, from the portrait and the outfit sheet. Look at it.
-2. Meshy `image-to-3d create --image-url out.png --model-type standard --should-texture true --enable-pbr false --texture-resolution 2k --pose-mode a-pose` (30 credits). The model comes back at about 720,000 triangles.
-3. `python3 tools/models/shrink_glb.py` (texture to 1024), then `node tools/models/slim_glb.mjs in.glb out.glb --ratio 0.026 --error 0.03 --min 0` (to about 18,000 triangles; the slimmer now protects the texture's layout). `node tools/shoot_glb.mjs model.glb sheet.png` pictures any model on its own.
-4. Meshy `rigging create --model-url <the thinned file> --height-meters 1.3` (5 credits). Meshy refuses models over 300,000 triangles, and rigging the thinned file means the game gets exactly what was rigged.
-5. `node tools/models/meshy_join.mjs rigged.glb moth.glb Walking=walking.glb Running=running.glb` joins the clips into one file.
+1. `python3 tools/char_sheet.py moth front.png` paints the reference: front view, arms out, flat colours, from the portrait and the outfit sheet. Look at it. (`--view side` and `--view back` with `--also front.png` paint matching views.)
+2. Meshy `image-to-3d create --image-url front.png --model-type standard --should-texture true --enable-pbr false --texture-resolution 4k --pose-mode a-pose`, with Meshy's other settings left alone (30 credits). The model comes back at about 720,000 triangles.
+3. `python3 tools/models/shrink_glb.py` (texture to 1024), then `node tools/models/slim_glb.mjs in.glb out.glb --ratio <18500 / its triangles> --error 0.03 --min 0`. `node tools/shoot_glb.mjs model.glb sheet.png` pictures any model on its own.
+4. `python3 tools/models/retouch_glb.py in.glb out.glb moth --sheet check.jpg` repaints her skin cooler and her eyes a brighter amber (Meshy turns cool skin pink).
+5. Meshy `rigging create --model-url <the thinned file> --height-meters 1.25` (5 credits). Meshy refuses models over 300,000 triangles, and rigging the thinned file means the game gets exactly what was rigged.
+6. `node tools/models/meshy_join.mjs rigged.glb moth.glb Walking=walking.glb Running=running.glb` joins the clips into one file.
 
-What the first try showed:
+What the two rounds showed (145 credits in all: 35 on the first build, 110 on the second round):
 
+| Build | Meshy settings | Credits | Result |
+|---|---|---|---|
+| First | one picture, standard | 30 | Good shape. Eyes dark grey, skin pink, taller and older-looking, scratchy marks from the reference's hatching. |
+| B2 (kept) | improved picture, standard, Meshy's defaults | 30 | The cleanest and most charming face, smooth shape, amber eyes. |
+| B1 | the same with `--image-enhancement false --remove-lighting false` | 30 | Brighter amber eyes, but a lumpy, older-looking lower face. Leave those two settings on. |
+| C | `--model-type smart-topology --target-polycount 15000` | 15 | Arrives at 14,000 triangles with no thinning needed, and half the price. Face a little rougher than B2. Worth using for supporting characters. It refuses the image-enhancement and remove-lighting settings. |
+| A | `multi-image-to-3d` from the front and back pictures | 30 | Hair turned a harsh cyan and the face was no better. One good front picture beats two views. |
+
+- **The reference picture matters most.** The second picture asked for a child about four heads tall, unmistakable amber irises, cool lilac skin, clean flat colour with no hatching, and the hat set far back. Each of those came through.
 - **Her hat hides her face from the game's camera,** which looks down from above, when her head is level. With her head tipped up about 25 degrees she looks out from under the brim and reads well. She should stand that way in the game and look ahead only while walking.
-- **Her eyes came out dark grey, not amber,** and her skin pink rather than cool. Both can be repainted in the texture.
+- **Her eyes are tiny in a 1024 pixel texture** (about a dozen pixels each), so they cannot carry much detail. If she is ever shown close up, give her face its own small texture.
 - Her bones are named `Hips`, `Spine02`, `Spine01`, `Spine`, `neck`, `Head`, then the arms and legs as in Mixamo. Nocturna's older Meshy model uses `mixamorig:` names with `Spine`, `Spine1`, `Spine2`, `Neck`, so the game code that drives a Meshy character needs both sets of names.
+- When posing her bones by hand, turn them in their own space (`bone.rotateX`) or work out the turn through the parent's rotation. three.js's `rotateOnWorldAxis` assumes an unrotated parent and bent one of her arms into her body in the first test picture.
 
 ## How the game draws it (versions 28 and 29)
 

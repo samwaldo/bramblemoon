@@ -2,7 +2,8 @@
 # the arms a little away from the body, flat colours, plain background (see "Making characters with Meshy" in
 # docs/style-guide.md). It repaints from Sam's own art, given as reference pictures, so the character stays the same.
 # Uses OpenAI's image model through the environment's credential, streamed like tools/portraits.py.
-# Usage: python3 tools/char_sheet.py <character> <out.png> [--quality high] [--view front|back]
+# Usage: python3 tools/char_sheet.py <character> <out.png> [--quality high] [--view front|side|back] [--also front.png]
+#   Paint the front first, look at it, then paint the side and back with --also <front picture> so they match it.
 #   Look at the result before spending Meshy credits on it.
 import base64, io, json, os, sys, urllib.error, urllib.request, uuid
 from PIL import Image
@@ -14,7 +15,11 @@ POSE = {
     'front': "Draw her whole body from head to boots, seen straight from the front, facing the viewer squarely, standing upright and "
              "symmetrical in a relaxed A-pose: both arms held straight and away from her sides at about 40 degrees with open hands, "
              "legs a little apart, both feet flat and fully visible.",
-    'back': "Draw her whole body from head to boots, seen straight from behind, standing upright and symmetrical in a relaxed "
+    'side': "The last picture is the approved front view of this character: draw exactly the same character, outfit, colours and "
+            "proportions, now seen exactly from her left side in profile, facing left, standing upright with the near arm "
+            "hanging straight down a little away from her body and legs together, both feet flat and fully visible.",
+    'back': "The last picture is the approved front view of this character: draw exactly the same character, outfit, colours and "
+            "proportions. Draw her whole body from head to boots, seen straight from behind, standing upright and symmetrical in a relaxed "
             "A-pose: both arms held straight and away from her sides at about 40 degrees with open hands, legs a little apart, "
             "both feet flat and fully visible.",
 }
@@ -28,16 +33,20 @@ COMMON = ("Keep the art style of the reference pictures exactly: a hand-inked st
 CAST = {
     'moth': {
         'refs': [('moth-portrait.jpg', None), ('moth-outfits.jpg', (205, 25, 445, 850))],
-        'who': "This is Tansy Morrow, called Moth, a young witch of about eight. The first picture is the approved portrait and is the "
+        'who': "This is Tansy Morrow, called Moth, a young witch of about seven. The first picture is the approved portrait and is the "
                "authority for her face and hat: keep her face exactly as charming as it is there, with a round head, full rounded "
-               "cheeks, a compact chin and short lower face, very large warm amber eyes with big dark pupils, lashes and thick dark "
-               "brows, a tiny softly drawn nose, a small closed gentle smile, a blush on her cheeks and pale skin with a cool tint; "
-               "pale blue-white wavy bobbed hair with loose strands. She has a child's proportions: a large head, a small body, "
-               "short limbs. The second picture shows the outfit to draw: a tall, pointed, dark teal witch's hat with a wide brim "
-               "and a silver crescent-moon pin on the band, worn pushed back on her head with the brim tilted up at the front so "
-               "her whole face and hair are open to view; a short dark midnight-blue capelet tied with a bow at the neck; a pale "
-               "blue blouse with the sleeves pushed up to the elbows; a teal-blue pinafore dress to the knee; pale blue striped "
-               "stockings; dark ankle boots.",
+               "cheeks, a compact chin and short lower face, thick dark brows and lashes, a tiny softly drawn nose, a small closed "
+               "gentle smile and a blush on her cheeks. Her eyes are very large and round, and the irises are a bright, glowing warm "
+               "amber-orange that fills most of each eye, with a dark pupil in the middle and a small white highlight; the amber "
+               "must be unmistakable. Her skin is pale and cool, a soft lilac-tinted porcelain, not pink or tan. Pale blue-white "
+               "wavy bobbed hair with loose strands. She is a small child: draw her about four heads tall, with a large head, a "
+               "small body and short arms and legs. The second picture shows the outfit to draw: a tall, pointed, dark teal "
+               "witch's hat with a wide brim and a silver crescent-moon pin on the band, worn far back on the back of her head, "
+               "with the front of the brim swept well up and back so that her whole face, fringe and forehead are completely "
+               "uncovered and nothing of the brim comes forward over her face; a short dark midnight-blue capelet tied with a bow "
+               "at the neck; a pale blue blouse with the sleeves pushed up to the elbows; a teal-blue pinafore dress to the knee; "
+               "pale blue striped stockings; dark ankle boots. Fill every part with clean flat colour: no scratchy hatching, "
+               "no dry-brush streaks and no texture marks on the clothes or hat.",
     },
 }
 
@@ -68,7 +77,7 @@ def paint(prompt, images, quality):
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 opt = lambda name, default: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 quality, view = opt('--quality', 'high'), opt('--view', 'front')
-args = [a for a in args if a not in (quality, view)]
+args = [a for a in args if a not in (quality, view, opt('--also', ''))]
 who, out = args[0], args[1]
 c = CAST[who]
 images = []
