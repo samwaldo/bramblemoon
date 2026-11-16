@@ -14,17 +14,19 @@ OUT = os.path.join(SRC, 'ink')
 
 # key: (colour stops from the darkest part of the texture to the lightest, how much of the original colour to keep)
 RAMPS = {
-    'stone':         (['#27474f', '#8fa59f', '#e9dcc2', '#f6ecd6'], 0.10),   # castle walls: pale cream stone, teal in the mortar
-    'flag':          (['#3a575b', '#b9b39c', '#f1e4ca'], 0.10),              # room floors: warm pale flagstones
-    'tiles':         (['#5e3324', '#c98a5c', '#f2cfa2'], 0.35),              # kitchen floor: terracotta, a little quieter
-    'cobble':        (['#6a7b74', '#cbb992', '#f1e0ba'], 0.12),              # courtyard: sandy cobbles
-    'grass':         (['#4f8c79', '#79ab8a', '#a2c497'], 0.12),              # meadow: sage green with teal shadows
-    'earth':         (['#26352f', '#7d6a4c', '#c7ab7e'], 0.20),
-    'shingleBlue':   (['#103741', '#2f7480', '#79b6bc'], 0.10),              # teal slate
-    'shingleRed':    (['#632416', '#b9552f', '#ea955e'], 0.25),              # terracotta
-    'shingleViolet': (['#08242f', '#1b5263', '#4a8c9b'], 0.10),              # the witch's tower: midnight teal, like Nocturna's hat
-    'shinglePink':   (['#8a561a', '#d99a35', '#f8d57e'], 0.15),              # the Secret Tower: amber, like the village girl's scarf
-    'road':          (['#5e5140', '#c2ad86', '#eedfbd'], 0.20),
+    # Version 30 brightened these: paler mortar so the brickwork stops shouting, fresher greens, and candy colours back
+    # on the two special towers. The darkest stop of each ramp is what the lines between bricks or cobbles become.
+    'stone':         (['#a3b1a2', '#d6ccae', '#efe2c4', '#f8eed6'], 0.08),   # castle walls: pale cream stone, soft sage in the mortar
+    'flag':          (['#aeb7a6', '#dcd2b6', '#f5ead2'], 0.08),              # room floors: warm pale flagstones
+    'tiles':         (['#9a5234', '#e09a68', '#fbdcb0'], 0.35),              # kitchen floor: terracotta
+    'cobble':        (['#b7b59c', '#dfcfa6', '#f7e9c6'], 0.10),              # courtyard: sandy cobbles
+    'grass':         (['#49a878', '#7ecb85', '#b9e69a'], 0.10),              # meadow: fresh spring green
+    'earth':         (['#4d5a44', '#9a8358', '#d9be8e'], 0.20),
+    'shingleBlue':   (['#1b6475', '#3aa3b4', '#95dbe0'], 0.10),              # bright teal slate
+    'shingleRed':    (['#93311d', '#e0623a', '#f9a878'], 0.25),              # terracotta
+    'shingleViolet': (['#3b2a78', '#6f55c0', '#b09bea'], 0.15),              # the witch's tower: violet, Nocturna's colour
+    'shinglePink':   (['#b3447f', '#f07fb2', '#ffc8de'], 0.20),              # the Secret Tower: pink
+    'road':          (['#8a795c', '#d6c198', '#f5e7c6'], 0.20),
 }
 # the road texture has grass along both edges, which must match the meadow: its green pixels take the grass ramp
 GREEN = {'road': 'grass'}

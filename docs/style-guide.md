@@ -93,16 +93,16 @@ What the two rounds showed (145 credits in all: 35 on the first build, 110 on th
 
 The look is a switch, `LOOK` in `src/engine/look.js`. The ink look is the default; `?look=classic` in the address shows the candy-coloured look the game had before.
 
-- **Ink lines** (`InkPass` in `src/main.js`): a pass over the finished picture that inks a pixel wherever its neighbours are at a different depth (the outline of a shape) or face a different way (a crease or corner). It works on anything solid, so a new model or a new place gets lines without any work. Lines fade out in the far haze and go lighter when the camera is far away.
-- **Palette** (`SKY_INK` in `src/main.js`): skies from teal to cream or amber, teal moonlit nights with warm windows, warm light with teal shadows, less saturation.
-- **Textures** (`tools/ink_textures.py`, `assets/textures/ink/`): each texture in Sam's pack keeps its pattern and takes its colours from a short ramp in the palette: cream stone with teal mortar, sandy cobbles, sage grass, teal slate and terracotta roofs, midnight teal for the witch's tower, amber for the Secret Tower.
+- **Ink lines** (`InkPass` in `src/main.js`, settings in `LOOK.line`): a pass over the finished picture that inks a pixel wherever its neighbours are at a different depth (the outline of a shape) or face a different way (a crease or corner). It works on anything solid, so a new model or a new place gets lines without any work. Lines fade out in the far haze and go lighter when the camera is far away. Since version 30 the line is thin, soft and coloured: it takes a deeper shade of whatever it is drawn on instead of being black, and creases get about a third of what outlines get. Sam's direction (16 November 2026): the game is for a small child who loves rainbows, so it should be as bright and cheerful as it can be while keeping some of the storybook's grown-up appeal; lines and stonework must never crowd out the friends.
+- **Palette** (`SKY_INK` in `src/main.js`): skies from bright blue-teal to cream or amber, teal moonlit nights with warm windows, warm light with a little teal in the shadows. Colour is as strong as in the classic look since version 30.
+- **Textures** (`tools/ink_textures.py`, `assets/textures/ink/`): each texture in Sam's pack keeps its pattern and takes its colours from a short ramp: pale cream stone with soft sage mortar, sandy cobbles, spring-green grass, bright teal slate and terracotta roofs, violet for the witch's tower and pink for the Secret Tower.
 - **Interface** (`html.ink` in `css/style.css`): panels in deep teal ink instead of plum, with the same gold.
 - **Cel-shaded characters** (`celMat` in `src/engine/materials.js`, version 29): the friends are lit in two flat tones, lit and shadow, instead of shaded smoothly, with the ink line round them. The world stays painted. This is how cel animation works: flat characters over painted backgrounds. Any character material made through `glossMat` gets it, including Meshy models.
 
 Not in the style yet:
 
 - **The friends.** They are cel-shaded and outlined, but they are still the old figurine models. They need rebuilding from the storybook art (below).
-- **Line quality.** The line is even and a little stepped up close. The art's line is looser and varies in weight.
+- **Line quality.** The line is even. The art's line is looser and varies in weight.
 - **Code-coloured scenery.** The fairytale castle top, props and furniture keep their old colours wherever those are set in code rather than by a texture.
 - **Home base.** There is no village or inn yet, and the palette principle says that is where colour should sing.
 
