@@ -62,6 +62,23 @@ Before she came to the game, another of Sam's assistants (Hermes) made three hea
 - Meshy made her face longer, narrower and more doll-like than the portrait. Sam judges likeness, and rejected a face that was rebuilt by hand in Blender as losing her charm. Always show Sam the result beside the portrait.
 - Look at the reference picture before paying for the 3D model from it.
 
+### Moth's game model (16 November 2026)
+
+`assets/models/moth.glb`: her whole body in outfit 2 (capelet, pinafore, striped stockings, boots), 18,818 triangles, one 1024 pixel texture, a 24-bone skeleton and Walking and Running clips. It cost 35 Meshy credits. It is not in the game yet; Sam has still to judge it. How it was made, so the next character can be made the same way:
+
+1. `python3 tools/char_sheet.py moth out.png` paints the reference: front view, arms out, flat colours, from the portrait and the outfit sheet. Look at it.
+2. Meshy `image-to-3d create --image-url out.png --model-type standard --should-texture true --enable-pbr false --texture-resolution 2k --pose-mode a-pose` (30 credits). The model comes back at about 720,000 triangles.
+3. `python3 tools/models/shrink_glb.py` (texture to 1024), then `node tools/models/slim_glb.mjs in.glb out.glb --ratio 0.026 --error 0.03 --min 0` (to about 18,000 triangles; the slimmer now protects the texture's layout). `node tools/shoot_glb.mjs model.glb sheet.png` pictures any model on its own.
+4. Meshy `rigging create --model-url <the thinned file> --height-meters 1.3` (5 credits). Meshy refuses models over 300,000 triangles, and rigging the thinned file means the game gets exactly what was rigged.
+5. `node tools/models/meshy_join.mjs rigged.glb moth.glb Walking=walking.glb Running=running.glb` joins the clips into one file.
+
+What the first try showed:
+
+- **Her hat hides her face from the game's camera,** which looks down from above, when her head is level. With her head tipped up about 25 degrees she looks out from under the brim and reads well. She should stand that way in the game and look ahead only while walking.
+- **Her eyes came out dark grey, not amber,** and her skin pink rather than cool. Both can be repainted in the texture.
+- Her bones are named `Hips`, `Spine02`, `Spine01`, `Spine`, `neck`, `Head`, then the arms and legs as in Mixamo. Nocturna's older Meshy model uses `mixamorig:` names with `Spine`, `Spine1`, `Spine2`, `Neck`, so the game code that drives a Meshy character needs both sets of names.
+- Meshy's model faces the same way as Nocturna's.
+
 ## How the game draws it (versions 28 and 29)
 
 The look is a switch, `LOOK` in `src/engine/look.js`. The ink look is the default; `?look=classic` in the address shows the candy-coloured look the game had before.

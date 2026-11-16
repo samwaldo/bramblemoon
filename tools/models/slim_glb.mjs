@@ -8,6 +8,8 @@
 //     --error   how far the surface may move, as a fraction of the mesh's size (default 0.01)
 //     --min     meshes with fewer triangles than this are left alone (eyes, mouths, little trims)
 //     --color   how strongly painted vertex colours are protected (patterns on gowns keep their edges)
+//     --uv      how strongly a texture's layout is protected, for models with a painted texture such as Meshy's
+//               (default 1.5; without it thinned triangles stretch across the gaps in the texture and show streaks)
 //     --keep    comma-separated mesh name beginnings to leave alone (default: eyedecal, the painted eyes)
 //     --set     per-mesh ratios, e.g. --set hair=0.12,gown_0=0.3 (a name matches meshes that start with it)
 //     --force   slim a file that is already slimmed, or lighter than --skip-under (default 12000 triangles)
@@ -22,7 +24,7 @@ const argv = process.argv.slice(2), files = argv.filter((a, i) => !a.startsWith(
 const opt = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
 const [src, dst] = files;
 if (!src || !dst) { console.error('usage: node slim_glb.mjs in.glb out.glb [--ratio 0.2]'); process.exit(1); }
-const RATIO = +opt('ratio', 0.2), ERROR = +opt('error', 0.01), MIN = +opt('min', 500), WC = +opt('color', 2), WN = +opt('normal', 0.5);
+const RATIO = +opt('ratio', 0.2), ERROR = +opt('error', 0.01), MIN = +opt('min', 500), WC = +opt('color', 2), WN = +opt('normal', 0.5), WU = +opt('uv', 1.5);
 const KEEP = String(opt('keep', 'eyedecal')).split(',').filter(Boolean);
 const SET = Object.fromEntries(String(opt('set', '')).split(',').filter(Boolean).map((s) => { const [k, v] = s.split('='); return [k, +v]; }));
 
@@ -59,13 +61,14 @@ for (const mesh of root.listMeshes()) {
     const n = pos.getCount(), positions = new Float32Array(n * 3), el = [];
     for (let i = 0; i < n; i++) { pos.getElement(i, el); positions[i * 3] = el[0]; positions[i * 3 + 1] = el[1]; positions[i * 3 + 2] = el[2]; }
     // attributes the simplifier should respect: normals (creases) and painted colours (patterns)
-    const nor = prim.getAttribute('NORMAL'), col = prim.getAttribute('COLOR_0');
-    const stride = (nor ? 3 : 0) + (col ? 3 : 0), attrs = new Float32Array(n * Math.max(stride, 1)), weights = [];
-    if (nor) weights.push(WN, WN, WN); if (col) weights.push(WC, WC, WC);
+    const nor = prim.getAttribute('NORMAL'), col = prim.getAttribute('COLOR_0'), uv = WU > 0 ? prim.getAttribute('TEXCOORD_0') : null;
+    const stride = (nor ? 3 : 0) + (col ? 3 : 0) + (uv ? 2 : 0), attrs = new Float32Array(n * Math.max(stride, 1)), weights = [];
+    if (nor) weights.push(WN, WN, WN); if (col) weights.push(WC, WC, WC); if (uv) weights.push(WU, WU);
     for (let i = 0; i < n; i++) {
       let o = i * stride;
       if (nor) { nor.getElement(i, el); attrs[o++] = el[0]; attrs[o++] = el[1]; attrs[o++] = el[2]; }
       if (col) { col.getElement(i, el); attrs[o++] = el[0]; attrs[o++] = el[1]; attrs[o++] = el[2]; }
+      if (uv) { uv.getElement(i, el); attrs[o++] = el[0]; attrs[o++] = el[1]; }
     }
     const target = Math.max(3, Math.floor(tris * ratio) * 3);
     const [out] = stride
