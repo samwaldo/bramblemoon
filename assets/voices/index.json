@@ -61,7 +61,9 @@
   "A pearl necklace.": "narrator/b922dc66ff6c.mp3",
   "A big pink bow.": "narrator/be05d0751c2e.mp3",
   "A heart purse.": "narrator/9e8f22184af0.mp3",
-  "All done!": "narrator/ee353ad65986.mp3"
+  "All done!": "narrator/ee353ad65986.mp3",
+  "Inside the inn, by the crackling fire.": "narrator/6568257b043a.mp3",
+  "Welcome to the inn! Mind the step.": "narrator/97a1b6712415.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -259,7 +261,12 @@
   "Hello, village! I brought snowflakes!": "isla/90a500740b67.mp3",
   "Off to the village!": "isla/67bc22ce23ac.mp3",
   "To the village I go!": "isla/6358c7ec292e.mp3",
-  "The village? Lovely!": "isla/46d13b32ccf8.mp3"
+  "The village? Lovely!": "isla/46d13b32ccf8.mp3",
+  "It's so warm and cosy in here!": "isla/b75be5d0cca8.mp3",
+  "Hello! Is there hot cocoa?": "isla/6ebe59ad228c.mp3",
+  "Off to the inn!": "isla/c09f62ed4c30.mp3",
+  "To the inn I go!": "isla/b9de68b867ba.mp3",
+  "The inn? Lovely!": "isla/64c86924a07f.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -442,7 +449,11 @@
   "A village. How charmingly small.": "nocturna/4845207e084a.mp3",
   "Mwa-ha-ha! Do they sell moon cookies here?": "nocturna/e8489fad9c13.mp3",
   "To the village! Away!": "nocturna/31e59106d46c.mp3",
-  "The village? How delightfully dramatic.": "nocturna/8ef7c3bbdde8.mp3"
+  "The village? How delightfully dramatic.": "nocturna/8ef7c3bbdde8.mp3",
+  "A crackling fire. How delightfully gloomy.": "nocturna/fd45d6aaa779.mp3",
+  "Mwa-ha-ha! A table by the fire, please.": "nocturna/15ca6f175b3a.mp3",
+  "To the inn! Away!": "nocturna/8d7e05b9fe98.mp3",
+  "The inn? How delightfully dramatic.": "nocturna/16ad57647b9d.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -591,7 +602,10 @@
   "The ballroom. Okay.": "mochi/07dfc6eeda24.mp3",
   "A village. A good place for a nap.": "mochi/91aef5312722.mp3",
   "Mmm. The inn smells like soup.": "mochi/c509f980770d.mp3",
-  "The village. Okay.": "mochi/d439912f2dc5.mp3"
+  "The village. Okay.": "mochi/d439912f2dc5.mp3",
+  "Soup? I smell soup.": "mochi/95f631686957.mp3",
+  "Mmm. Warm fire. Nap time.": "mochi/9d4c005852b7.mp3",
+  "The inn. Okay.": "mochi/101abea0a390.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -726,7 +740,11 @@
   "Clip clop! Cobbles are fun!": "stardust/9728fbd12dc1.mp3",
   "Is that a stable? Neigh!": "stardust/249d1fb53599.mp3",
   "Race you to the village!": "stardust/79b88eeced23.mp3",
-  "Giddy-up! To the village!": "stardust/65526c5b721e.mp3"
+  "Giddy-up! To the village!": "stardust/65526c5b721e.mp3",
+  "Clip clop! Can unicorns come in?": "stardust/924a1a5436af.mp3",
+  "Ooh, it smells like apple pie!": "stardust/79751cbbf6be.mp3",
+  "Giddy-up! To the inn!": "stardust/dae98f1cd5b6.mp3",
+  "Race you to the inn!": "stardust/0060b6a88d3b.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -840,7 +858,10 @@
   "Whee! To the ballroom!": "iris/b723ebdd0b66.mp3",
   "So many colours! I love it here!": "iris/2e6b2846a79a.mp3",
   "Hee hee! Rainbow roofs!": "iris/35bf80013e2d.mp3",
-  "Whee! To the village!": "iris/051d42b1a8f2.mp3"
+  "Whee! To the village!": "iris/051d42b1a8f2.mp3",
+  "Hee hee! It's so snug in here!": "iris/55dc8e8dbcfb.mp3",
+  "I'll sprinkle some sparkles by the fire!": "iris/f4c09fb8e586.mp3",
+  "Whee! To the inn!": "iris/b9ae890fa253.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1025,7 +1046,11 @@
   "What a lovely market. Is there music?": "julia/7c3a4766f917.mp3",
   "The village? Make way!": "julia/f8b3cf3bd524.mp3",
   "The village. Time for an entrance.": "julia/021cc8c03380.mp3",
-  "Which gown shall I wear today, sweetie?": "julia/ea2a834bf44b.mp3"
+  "Which gown shall I wear today, sweetie?": "julia/ea2a834bf44b.mp3",
+  "Good evening, everyone! Tea for the queen, please.": "julia/88624fb996c5.mp3",
+  "What a charming little inn.": "julia/5ee9265623a2.mp3",
+  "The inn? Make way!": "julia/5dea2179a60e.mp3",
+  "The inn. Time for an entrance.": "julia/98126e62eec9.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1187,7 +1212,11 @@
   "Race you to the village!": "clementine/79b88eeced23.mp3",
   "And what colour should my hair be?": "clementine/da7258b210a8.mp3",
   "Anything else?": "clementine/4689b4128b3d.mp3",
-  "Ooh! And something special to wear?": "clementine/f87414b79ea7.mp3"
+  "Ooh! And something special to wear?": "clementine/f87414b79ea7.mp3",
+  "Yay, the inn! Is there soup?": "clementine/d8881caceea8.mp3",
+  "Can I sit by the fire?": "clementine/96e17a255126.mp3",
+  "To the inn! Follow me!": "clementine/1e38cecf4063.mp3",
+  "Race you to the inn!": "clementine/0060b6a88d3b.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
