@@ -91,7 +91,7 @@ What the two rounds showed (145 credits in all: 35 on the first build, 110 on th
 
 ### The rest of the cast (16 November 2026)
 
-Sam asked for every character to be made the way Moth was, and set the budget: spend what is needed but keep 200 credits. Eleven were built in one round (410 credits; 520 left). Nine are rigged, in `assets/models/storybook/<name>.glb`, each about 18,500 triangles with one 1024 pixel texture, 24 bones and `Walking` and `Running` clips. None is in the game yet.
+Sam asked for every character to be made the way Moth was, and set the budget: spend what is needed but keep 200 credits. Eleven were built in one round (415 credits, 40 of them on a first Clementine that could not be rigged; 520 left). Nine are rigged, in `assets/models/storybook/<name>.glb`, each about 18,500 triangles with one 1024 pixel texture, 24 bones and `Walking` and `Running` clips. None is in the game yet.
 
 | Character | From | Rigged | Notes |
 |---|---|---|---|
