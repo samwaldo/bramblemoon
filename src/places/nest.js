@@ -37,7 +37,8 @@ const NEST = definePlace({
     flatCircle(NT.R, 0.03, mat, NT.x, 0, this.group).renderOrder = 3;
   },
   onArrive(a) {   // the Magic Mirror sometimes answers
-    sayLine(a, pickLine(a.id, NEST_LINES.arrive[a.id]), 1, { onEnd: () => { if (Math.random() < 0.35 && !residentTalking('mirror')) residentSay('mirror', pickLine('mirror', NEST_LINES.mirrorHi, (t) => fillLine(t, a, null)), 1); } });
+    const pool = NEST_LINES.arrive[a.id]; if (!pool) return false;
+    sayLine(a, pickLine(a.id, pool), 1, { onEnd: () => { if (Math.random() < 0.35 && !residentTalking('mirror')) residentSay('mirror', pickLine('mirror', NEST_LINES.mirrorHi, (t) => fillLine(t, a, null)), 1); } });
     return true;
   },
   bottom: null, stair: [], foot: null,   // where friends appear below the hatch, the stair up through it, and the first point on the floor (set in buildNest)

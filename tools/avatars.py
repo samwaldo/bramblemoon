@@ -8,22 +8,26 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'assets', 'portraits')
 OUT = os.path.join(SRC, 'faces')
 SIZE = 256
-CROPS = {
-    'clementine-0': (375, 350, 540),
-    'clementine-1': (345, 340, 540),
-    'clementine-2': (345, 360, 540),
-    'clementine-3': (395, 380, 560),
-    'iris': (315, 320, 540),
-    'isla': (285, 370, 540),
-    'julia': (330, 192, 375),
-    'julia-0': (330, 192, 375),
-    'julia-1': (330, 192, 375),
-    'julia-2': (330, 192, 375),
-    'julia-3': (330, 192, 375),
-    'julia-5': (330, 192, 375),
-    'mochi': (355, 420, 600),
-    'nocturna': (335, 340, 560),
-    'stardust': (320, 380, 600),
+CROPS = {   # the storybook portraits of version 39
+    'clementine-0': (385, 365, 480),
+    'clementine-1': (385, 365, 480),
+    'clementine-2': (385, 365, 480),
+    'clementine-3': (385, 365, 480),
+    'iris': (330, 390, 500),
+    'isla': (300, 395, 480),
+    'julia': (335, 262, 400),
+    'julia-0': (335, 262, 400),
+    'julia-1': (335, 262, 400),
+    'julia-2': (335, 262, 400),
+    'julia-3': (335, 262, 400),
+    'julia-5': (335, 262, 400),
+    'mochi': (375, 450, 520),
+    'nocturna': (350, 330, 400),
+    'stardust': (345, 400, 500),
+    'mum': (330, 245, 380),
+    'girl': (350, 400, 440),
+    'stableboy': (350, 440, 440),
+    'moth': (330, 470, 460),
 }
 
 os.makedirs(OUT, exist_ok=True)

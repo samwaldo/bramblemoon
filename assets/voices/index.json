@@ -1315,7 +1315,11 @@
   "Your Majesty! Can I fetch you a cup of tea?": "mum/094ad02264f8.mp3",
   "Oh, go on, Your Majesty.": "mum/8b5de779deb1.mp3",
   "That's me! Not bad for an innkeeper.": "mum/8f9f233d16a1.mp3",
-  "Oh, they caught my good side.": "mum/149e1be648cb.mp3"
+  "Oh, they caught my good side.": "mum/149e1be648cb.mp3",
+  "Morning, neighbours!": "mum/a2fb225990ab.mp3",
+  "Back to the village. Busy, busy!": "mum/cd5a180b55c8.mp3",
+  "Home sweet home. Now, where did I put my spoon?": "mum/69c46ed2c0b9.mp3",
+  "Right! Who's hungry?": "mum/59a95ad651d6.mp3"
  },
  "girl": {
   "I'm going to be an explorer. Or a baker. Maybe both!": "girl/a5ab2ba0acc2.mp3",
@@ -1346,7 +1350,11 @@
   "Yes! Do the twirly bit!": "girl/04b22474f101.mp3",
   "Mochi! Can I pat you?": "girl/dc78a046d61a.mp3",
   "Is that really me? I look like an explorer!": "girl/acaea0a6495f.mp3",
-  "That's me! I'm famous!": "girl/d007b38ecc20.mp3"
+  "That's me! I'm famous!": "girl/d007b38ecc20.mp3",
+  "I'm home, Mum!": "girl/41346884e10b.mp3",
+  "Home! Who wants to play?": "girl/b2ac263e7dfe.mp3",
+  "Hee hee! Race you to the well!": "girl/5591273aa9b1.mp3",
+  "Ooh, is the soup ready yet?": "girl/f83615b4673e.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -1375,7 +1383,11 @@
   "Okay. Hold still.": "stableboy/4ac1376dff66.mp3",
   "Hello, Mochi. Want some hay?": "stableboy/d20c2b3e7c19.mp3",
   "Is that... me? Wow.": "stableboy/397884837a88.mp3",
-  "I should have combed my hair.": "stableboy/3a14d241f035.mp3"
+  "I should have combed my hair.": "stableboy/3a14d241f035.mp3",
+  "Um. Hello, village.": "stableboy/d8ad964c8f6b.mp3",
+  "The horses will be waiting.": "stableboy/bbb37738d81f.mp3",
+  "It smells like supper.": "stableboy/eed3f19975f1.mp3",
+  "Evening, Mum. I mean, ma'am.": "stableboy/da38f943f8b8.mp3"
  },
  "moth": {
   "I'm Moth. Well. Tansy, really. Nobody calls me that.": "moth/99e7e08e4051.mp3",
@@ -1398,6 +1410,10 @@
   "No. Maybe. No.": "moth/25303bfc602f.mp3",
   "Clementine. Your spooky gown is... acceptable.": "moth/1068db5e874b.mp3",
   "Hmph. They got the hat right.": "moth/590ff99a72a4.mp3",
-  "A portrait. How... nice.": "moth/1330e32e869c.mp3"
+  "A portrait. How... nice.": "moth/1330e32e869c.mp3",
+  "The village. Hm. It is... quaint.": "moth/50bb42ae1ff2.mp3",
+  "Nobody look at me. I'm just passing through.": "moth/18e914dda85a.mp3",
+  "A seat by the fire. Fine.": "moth/977b1d10acf1.mp3",
+  "Don't mind me. I'm only here for the soup.": "moth/9eb2083bbf1a.mp3"
  }
 }

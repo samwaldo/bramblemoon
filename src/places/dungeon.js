@@ -46,7 +46,8 @@ const DUNGEON = definePlace({
     mesh(fl, mat, DG.x, 0.03, 0, this.group, { cast: false, receive: false }).renderOrder = 3;
   },
   onArrive(a) {   // Boo often says hello back
-    sayLine(a, pickLine(a.id, DUNGEON_LINES.arrive[a.id]), 1, { onEnd: () => { if (Math.random() < 0.6) residentSay('ghost', pickLine('ghost', DUNGEON_LINES.ghostHi, (t) => fillLine(t, a, null)), 1); } });
+    const pool = DUNGEON_LINES.arrive[a.id]; if (!pool) return false;
+    sayLine(a, pickLine(a.id, pool), 1, { onEnd: () => { if (Math.random() < 0.6) residentSay('ghost', pickLine('ghost', DUNGEON_LINES.ghostHi, (t) => fillLine(t, a, null)), 1); } });
     return true;
   },
   door: null, stair: [], foot: null,   // its own door at the top of its stair, the stair, and the first point on the floor (set in buildDungeon)

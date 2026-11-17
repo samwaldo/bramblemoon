@@ -37,7 +37,7 @@ const BALLROOM = definePlace({
     const fl = new THREE.PlaneGeometry(BR.W, BR.D); fl.rotateX(-Math.PI / 2);
     mesh(fl, mat, this.x, 0.04, 0, this.group, { cast: false, receive: false }).renderOrder = 3;
   },
-  onArrive(a) { sayLine(a, pickLine(a.id, BALLROOM_LINES.arrive[a.id]), 1); return true; },
+  onArrive(a) { const pool = BALLROOM_LINES.arrive[a.id]; if (!pool) return false; sayLine(a, pickLine(a.id, pool), 1); return true; },
   build() { buildBallroomDoor(); buildBallroom(); },
 });
 BALLROOM.camera = { home: [BALLROOM.x, 0.6, 0.4], zoom: 0.66, min: 17, max: 46, bounds: [BALLROOM.x - 10, BALLROOM.x + 10, -8, 8] };

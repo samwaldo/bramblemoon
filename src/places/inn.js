@@ -38,7 +38,7 @@ const INN = definePlace({
     const fl = new THREE.PlaneGeometry(IN.W, IN.D); fl.rotateX(-Math.PI / 2);
     mesh(fl, mat, this.x, 0.06, 0, this.group, { cast: false, receive: false }).renderOrder = 3;
   },
-  onArrive(a) { sayLine(a, pickLine(a.id, INN_LINES.arrive[a.id]), 1); return true; },
+  onArrive(a) { const pool = INN_LINES.arrive[a.id]; if (!pool) return false; sayLine(a, pickLine(a.id, pool), 1); return true; },
   build() { buildInn(); },
 });
 INN.camera = { home: [INN.x, 0.4, 0.4], zoom: 0.6, min: 15, max: 40, bounds: [INN.x - 9, INN.x + 9, -6.5, 6.5] };

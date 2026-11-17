@@ -403,6 +403,11 @@ const VILLAGE_LINES = {
     iris: ['So many colours! I love it here!', 'Hee hee! Rainbow roofs!'],
     julia: ['Good day, village! Your queen is here.', 'What a lovely market. Is there music?'],
     clementine: ['I want to see everything!', 'Can we go to the inn? Please?'],
+    // the second tier (version 39): coming home, or passing through
+    mum: ['Back to the village. Busy, busy!', 'Morning, neighbours!'],
+    girl: ["Home! Who wants to play?", 'Hee hee! Race you to the well!'],
+    stableboy: ["The horses will be waiting.", 'Um. Hello, village.'],
+    moth: ['The village. Hm. It is... quaint.', "Nobody look at me. I'm just passing through."],
   },
 };
 
@@ -417,6 +422,11 @@ const INN_LINES = {
     iris: ["Hee hee! It's so snug in here!", "I'll sprinkle some sparkles by the fire!"],
     julia: ['Good evening, everyone! Tea for the queen, please.', 'What a charming little inn.'],
     clementine: ['Can I sit by the fire?', 'Yay, the inn! Is there soup?'],
+    // the inn is home for Mum, the girl and the stable boy (version 39)
+    mum: ['Home sweet home. Now, where did I put my spoon?', "Right! Who's hungry?"],
+    girl: ["I'm home, Mum!", 'Ooh, is the soup ready yet?'],
+    stableboy: ['It smells like supper.', "Evening, Mum. I mean, ma'am."],
+    moth: ['A seat by the fire. Fine.', "Don't mind me. I'm only here for the soup."],
   },
 };
 
