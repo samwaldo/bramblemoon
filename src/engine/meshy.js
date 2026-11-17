@@ -115,13 +115,18 @@ function meshyRig(gltf, { height, scale = null, material = null, armHang = 0.2, 
     if (k > 0.01) for (const side of ['Left', 'Right']) { setWorld(bones[side + 'UpLeg'], q.setFromAxisAngle(AX, -1.45 * k).clone()); setWorld(bones[side + 'Leg'], new THREE.Quaternion()); }
     holdCup(P);
   };
-  // something held: a group on a bone, placed at a point given in the model's frame, at the model's own scale
+  // something held or worn: a group on a bone, placed at a point given in the model's frame, at the game's scale and
+  // upright in the model's frame while the bone is at rest (it then turns with the bone). Call it while the rig is
+  // still standing at the origin, before it is put in the world.
   const attach = (boneName, at) => {
     const bone = bones[boneName], g = new THREE.Group(); bone.add(g);
     g.position.copy(bone.worldToLocal(at.clone())); g.scale.setScalar(1 / bone.getWorldScale(new THREE.Vector3()).x);
+    g.quaternion.copy(bone.getWorldQuaternion(new THREE.Quaternion())).invert();
     return g;
   };
-  return Object.assign(R, { meshyPose: pose, attach });
+  // where a bone is in the model's frame, at rest
+  const at = (boneName) => wp(bones[boneName]);
+  return Object.assign(R, { meshyPose: pose, attach, at });
 }
 
 // A character with several outfits, each its own Meshy model on its own skeleton, swapped whole (Clementine's four
@@ -141,8 +146,8 @@ function meshyOutfits(files, opts = {}, onOutfit = null) {
     if (R.outfits[k]) return R.outfits[k];
     if (!Models.has(files[k])) return null;
     const r = meshyRig(Models.gltf[files[k]], scale ? { ...opts, scale } : opts); if (!scale) scale = r.scale;
+    if (onOutfit) onOutfit(r, k);   // a chance to dress it up further, while it still stands at the origin (attach measures there)
     r.root.visible = false; body.add(r.root); R.outfits[k] = r;
-    if (onOutfit) onOutfit(r, k);   // a chance to dress it up further
     return r;
   };
   const show = (k) => { for (const [j, r] of Object.entries(R.outfits)) r.root.visible = +j === k; R.shown = k; R.bones = R.outfits[k].bones; };

@@ -55,7 +55,13 @@
   "Mermaid blue.": "narrator/3353f2bc17b2.mp3",
   "Bubblegum pink.": "narrator/006426a1111e.mp3",
   "Lilac.": "narrator/05ea20a2ef04.mp3",
-  "Rainbow!": "narrator/2ee635507c03.mp3"
+  "Rainbow!": "narrator/2ee635507c03.mp3",
+  "A star wand.": "narrator/297e633348e9.mp3",
+  "Fairy wings.": "narrator/1d3f884e24cf.mp3",
+  "A pearl necklace.": "narrator/b922dc66ff6c.mp3",
+  "A big pink bow.": "narrator/be05d0751c2e.mp3",
+  "A heart purse.": "narrator/9e8f22184af0.mp3",
+  "All done!": "narrator/ee353ad65986.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -1179,7 +1185,9 @@
   "I want to see everything!": "clementine/c8b0fdf2f7d9.mp3",
   "To the village! Follow me!": "clementine/7c2fc1f7bae5.mp3",
   "Race you to the village!": "clementine/79b88eeced23.mp3",
-  "And what colour should my hair be?": "clementine/da7258b210a8.mp3"
+  "And what colour should my hair be?": "clementine/da7258b210a8.mp3",
+  "Anything else?": "clementine/4689b4128b3d.mp3",
+  "Ooh! And something special to wear?": "clementine/f87414b79ea7.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
