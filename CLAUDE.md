@@ -3,6 +3,7 @@
 Sam directs and Claude executes. Sam is new to git, so explain version-control steps in plain language and handle them for Sam.
 
 ## Source of truth
+- **Start with `docs/handover.md`** (17 November 2026): where everything stands, what Sam wants next and the roadmap (model fixes, getting the new characters into the game, Clementine's gowns and dress-up, her room, a bigger castle, the world map).
 - The game is `index.html` (the page), `css/style.css`, the code under `src/` and the copy of three.js in `vendor/three/`. It was one file until version 24. It was called Starbramble Castle until version 12; the world is now Bramblemoon (Bramblemoon Castle, and later perhaps Bramblemoon Forest and more). The repo, the Netlify address and a few internal keys still say starbramble, on purpose.
 - `docs/design-notes.md` holds the cast, schedule, rooms, controls, change log and ideas list. Read it before making design changes, and keep it in sync with the code.
 - `main` is the good copy. Netlify deploys `main` automatically to https://starbramble.netlify.app/, so anything merged there goes live. `netlify.toml` copies `index.html`, `css/`, `src/`, `vendor/`, `assets/` and `audition/` into `dist/` for publishing, which keeps the notes and tools off the public site. A new top-level folder the game needs must be added to that copy command or the live site breaks. Work on a session branch, and ask Sam before merging into `main`.

@@ -75,6 +75,7 @@ Keeping it cool (version 23): the picture is drawn at most 60 times a second, an
 - Version 8 also adds portrait mode: picking a friend slides in a framed storybook card with a large portrait, their name and title. Painted portraits (listed in `assets/portraits/index.json`, made by `tools/portraits.py` with OpenAI's gpt-image-2 in a 1950s fairy-tale film meets watercolour animation style) replace the 3D renders; all seven friends have one, and Clementine has one per gown that follows what she's wearing.
 
 ## Ideas for the next pass
+- The current roadmap, with Sam's priorities of 17 November 2026 (elaborate dress-up, Clementine's own big room, a bigger castle, the new characters in the game, a world map, outfits that unlock missions), is in `docs/handover.md`.
 - Clementine's feedback first: favourite friend, favourite room, any confusion.
 - Arrange mode: drag furniture onto snap points.
 - More of the cast (the original plan had about 20), plus renaming friends.

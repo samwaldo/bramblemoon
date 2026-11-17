@@ -1,0 +1,123 @@
+# Bramblemoon: handover and roadmap
+
+Written 17 November 2026 for whoever picks this up next (another agent, or a later session). Read this first, then `CLAUDE.md` (how to work here), `docs/style-guide.md` (the look, the cast, how characters are made) and `docs/design-notes.md` (the game as built, the change log, the architecture roadmap).
+
+## How to work with Sam
+
+- Sam directs, the agent executes. Sam is new to git: do the version-control steps and describe them in plain words.
+- Sam judges how characters look. Show pictures first, then a few plain sentences, then the one or two decisions that are Sam's.
+- **Needs Sam's yes every time:** merging into `main` (it goes live at once), buying anything, making a new character playable, redesigning a character.
+- **Meshy credits:** Sam's standing word (16 November) is that credits may be spent on the characters as needed, as long as 200 stay in hand. 520 were left on 17 November. Do not waste them: look at the reference picture before building, and never pay for a second try of the same file.
+- The skills in `.claude/skills/` (copies in Drive, `Bramblemoon/Skills`) hold the step-by-step routines. Use them and keep them true.
+
+## Where things stand
+
+| Thing | State |
+|---|---|
+| Live site (`main`, https://starbramble.netlify.app/) | **Version 31**: the brighter castle (version 30) and the village (version 31). |
+| The village | In the game and live: a square, an inn, houses, a mill, a bell tower, stalls. All seven friends walk there and have recorded arrival lines. Nobody lives there, the inn cannot be entered, the sails do not turn, and the buildings nearest the camera drop to flat coloured slabs. |
+| Session branch `claude/sweet-shannon-atoknn` | Ahead of `main` by: the five skills, the new character models, the tools that made them, this file. Nothing in it changes the game for a player, so it can be merged whenever Sam says (squash, leaving out `assets/incoming/`). |
+| New 3D characters | **Models only. None is in the game.** Nine rigged people in `assets/models/storybook/` (girl, mum, princess, stableboy, clementine, julia, tindra, iris, nocturna) plus Moth in `assets/models/moth.glb`, each about 18,500 triangles, one 1024 pixel texture, 24 bones, `Walking` and `Running` clips. Mochi and Stardust are built but have no skeleton (`assets/incoming/<name>/clean-unrigged.glb`). |
+| What the game still shows | The seven friends as their old figurine models (Nocturna as her older Meshy model), cel-shaded and outlined. |
+| Voices | The seven friends have recorded voices for every line, including the village lines. The storybook characters (the village girl, Mum, the princess, the stable boy, Moth) have **no lines and no voices** yet. |
+| Clementine's gowns in Meshy | **Only the gold one.** The crimson, violet and dark-fairy gowns are not built. |
+| Full-detail Meshy originals | Not in the repository or Drive (36 to 89 MB each; the Drive connector takes about 3 MB). The task ids are in `assets/CREDITS.md`; fetch again with `meshy download` while Meshy keeps them. Moth's is in `assets/incoming/moth/`. |
+
+## What Sam wants next (17 November 2026), in Sam's order of weight
+
+1. **Clementine's face is wrong.** Sam: "her cheek proportions and angles seem incorrect". She is the one model Sam did not like. See "Fixes" below.
+2. **All of Clementine's dresses in Meshy.** A priority. One model per gown on the same skeleton (see "For dress-up" in the style guide).
+3. **Dress-up, made far more elaborate:** clothes, hair colour and jewellery, in stages. Today it is one wardrobe in the Secret Tower that swaps four whole gowns for Clementine or Julia (versions 18 and 21).
+4. **Clementine's tower reworked.** Sam does not like that everything else blacks out and it feels like stepping through a portal. Sam's idea: make it honestly a portal, bigger on the inside than the tower looks, to a much bigger room that is all Clementine's, with a wardrobe, a vanity, a jewellery station and more, "all very elaborate and wildly fanciful".
+5. **A bigger castle.** The few rooms feel limiting. Expand the grounds and make everything bigger, even before the new space has things to do in it.
+6. **The gameplay upgraded with the new characters.** They must get from model files into the game.
+7. **A world map of Bramblemoon,** in the spirit of a picture-book kingdom map: a bright illustrated map with named places (castle, village, woods, lake, mountains, an ice kingdom, mines). The castle and village are "our Hogwarts and Hogsmeade"; much more is to come.
+8. **Dress-up meets missions:** some missions can only be done in a special outfit.
+
+Settled: long-gowned characters walk only and take short strides; no need to fix the running clip for them.
+
+## Roadmap
+
+### A. Fixes to the models (small, do first)
+
+- **Clementine's face (Sam's complaint).** What is wrong in the model: the hair around her face is cut into hard straight edges where it meets her cheeks and jaw, which makes the cheeks look angular; the cheeks are narrower and the jaw more pointed than her portrait (`assets/portraits/clementine-0.webp`); the blush sits low. Two causes. One is thinning: at 18,500 triangles the hair that frames the face goes faceted. The other is the third reference picture, which pulled the hair back behind the shoulders so Meshy could rig her and lost the soft curls round the face. To fix, in order of cost:
+  1. Free: thin less round the head. Re-thin `clean-unrigged`'s source at about 24,000 triangles, or thin the head and body separately, then `rebake_glb.py` and `reskin_glb.mjs` onto the existing skeleton (no new credits: the skeleton in `assets/models/storybook/clementine.glb` is good).
+  2. 35 credits: repaint the reference (`tools/char_sheet.py clementine`) asking for full round cheeks, a short round chin, soft wavy locks framing the face in front of the ears, hair behind the shoulders and arms clear, then build and rig again. Show Sam the picture beside the portrait before building.
+- **Mochi and Stardust need skeletons.** Meshy rigs only people. Fit the game's four-legged skeleton (`tools/models/quad.py`, bones `body`, `head`, `leg_0` to `leg_3`) to their clean models in Blender (`bpy`, see `CLAUDE.md` "To rebuild models"), so the game's existing `animQuad` code drives them. No credits.
+- **Julia's stride.** Her mermaid gown stretches between her feet. Play her walk at a shorter stride (scale the leg bones' swing) or blend toward the rest pose.
+- **Hats and faces from above.** Moth must stand with her head tipped up about 25 degrees so the brim does not hide her face from the game's camera.
+- **Stardust's reference** came out cuter and more sparkly than the storybook style. Sam accepted it; repaint only if Sam asks.
+- **The castle friends' new looks are first drafts.** Sam wants to develop Tindra, Iris, Stardust and the rest into something less generic. That is Sam's to lead.
+
+### B. Getting the new characters into the game
+
+Nothing here needs credits. Do it in this order, one version each, testing with `tools/smoke.mjs` and `tools/shoot_friends.mjs`.
+
+1. **One shared driver for Meshy characters.** `buildNocturnaMeshy` and `meshyPose` in `src/main.js` drive the old Nocturna. Generalise them into `buildMeshyFriend(name, height, options)`: load the model, swap in `celMat` with the model's texture, play `Walking` while moving, and pose the bones for standing, sitting, sleeping, eating, dancing and magic. Accept both bone namings (`Hips, Spine02, Spine01, Spine, neck, Head ...` on the new models, `mixamorig:` on the old one). Turn bones in their own space (`bone.rotateX`), never `rotateOnWorldAxis`.
+2. **Villagers first** (lowest risk, nothing replaced): Mum at the inn, the village girl and the stable boy in the village, as non-playable characters who stand, stroll and say a line when tapped. This fills the village and proves the driver. They need lines (`src/content/lines.js`, `tools/export_lines.mjs`) and voices (`tools/voice_lines.py`; choose voices with `tools/voice_audition.py` and let Sam pick).
+3. **Swap the castle friends** one at a time behind the look switch (the ink look shows the new model, `?look=classic` keeps the old), starting with the ones Sam is happiest with. Each needs its special poses checked (Julia on the throne and singing, Iris's wings and hovering, Nocturna's staff and orb, Tindra's snow magic) and a new painted portrait and tray face in the storybook style (`tools/portraits.py`, `tools/avatars.py`).
+4. **The princess and Moth** as new playable friends when Sam says so (schedule, lines, voice, portrait). Sam has said not yet for Moth.
+5. Retire the old figurine models and their build scripts once every friend is swapped.
+
+### C. Clementine's gowns and dress-up (staged)
+
+1. **Stage 1, gowns as whole models.** Fix her face first (A), so every gown is built from the approved head. Then paint and build the crimson, violet and dark-fairy gowns (35 credits each, about 105) with the same face description, rig each, and swap whole models in `setOutfit`. Julia borrows the gowns today; decide with Sam whether Julia gets her own models of each (another 105) or only her rainbow gown.
+2. **Stage 2, hair colour.** Cheap and free: recolour the hair in the texture. `tools/models/retouch_glb.py` already moves a colour range toward a target; make the hair pixels a mask once per model and tint them in the game with a small shader change or pre-made texture variants.
+3. **Stage 3, jewellery and accessories.** Small separate models (tiara, necklace, earrings, wand, wings, bag) hung on the head, neck and hand bones, shown and hidden like the current `crown_k` nodes. Source or build them small; they do not need Meshy.
+4. **Stage 4, mix-and-match clothes.** Separate tops, skirts, capes and shoes need the pieces cut apart in Blender on one shared body, which is the slow route (see "Architecture roadmap", step 4: friends as data with outfit slots). Do it after stages 1 to 3 have shown what Clementine actually plays with.
+5. **Outfits that unlock missions.** Once missions exist: an outfit carries tags (`warm`, `fancy`, `spooky`, `disguise`) and a mission step can require one ("you need something warm for the Ice Kingdom"). Design note only for now.
+
+### D. Clementine's room (the Secret Tower, `src/places/nest.js`)
+
+- Today: a small playroom reached by a purple door in the kitchen, drawn as its own place, with the wardrobe in it.
+- Sam's direction: a real magic portal into a room far bigger than the tower, all hers: a wardrobe, a vanity, a jewellery station, each an elaborate station that opens its own picker.
+- On "everything blacks out": every place except the castle is drawn alone on its own plot and `View.go` swaps behind a dark curtain. Two ways to soften it, both worth doing: (1) replace the dark curtain with a themed transition for this portal (sparkles, a swirl of her colours); (2) build the room as an outdoor-lit dream space with its own sky and far scenery, so it feels like a world and not a box in the dark. Look at how the village goes without a `light` record.
+- Build it with the `bramblemoon-add-a-place` skill. Keep the old door as the way in.
+
+### E. A bigger castle and grounds
+
+- The castle's rooms and walls are laid out in `src/main.js` and `src/places/castle.js` against a grid (`GZ0`, `GH` and friends), with the rooms in `src/content/rooms.js`. Read "Architecture roadmap" in the design notes before touching the layout.
+- Cheapest first: widen the grounds outside the walls (gardens, an orchard, a lake shore, a longer road) as open land the friends can walk on, with scenery in batches and a few spots. Then add rooms as new places off existing doors (a library, a greenhouse, more bedrooms), which costs nothing in the main layout. Only then consider scaling the whole castle footprint, which touches every room's coordinates, spots and waypoints.
+- Keep a frame under a million triangles (the smoke test prints it; about 770,000 now).
+
+### F. The world of Bramblemoon
+
+- Sam's picture: an illustrated map of the whole world with named places, and the game growing into it place by place. So far: the castle and the village. Signposted already: Bramblemoon Forest. Ideas in the notes: caves and mountains, Unicorn Island, visiting kingdoms, an ice kingdom for Tindra.
+- First step: paint the map (OpenAI image model, storybook style, Sam's palette) as a picture Sam approves, with the two real places and the planned ones. Then make it a screen in the game: tap a place to send the camera there, with unbuilt places shown as "coming soon".
+- Each new place is one file under `src/places/` (skill `bramblemoon-add-a-place`); free model packs build them fast (skill `free-model-kit`; Quaternius has nature, farm and town packs).
+
+### G. Small fixes to the game, left over
+
+- Village: the buildings nearest the camera sink to flat coloured slabs (the wall rule); turn the windmill's sails; a few things to do (the stalls); go inside the inn.
+- Castle: Sam found walls and pillars blocked the view; lines were thinned and pillars slimmed in version 30, walls were not lowered. Ask how it feels now.
+- Line quality: the ink line is even; the art's line is looser.
+- Code-coloured scenery (the fairytale castle top, props, furniture) keeps its old colours.
+
+## What was learned, and where it is written
+
+| Subject | Where |
+|---|---|
+| Drawing to rigged character: reference picture, Meshy build, thinning, clean repaint, rigging, joining clips, checking the walk; costs; what goes wrong | skill `art-to-game-character`; `docs/style-guide.md` ("Moth's game model", "The rest of the cast") |
+| Running Meshy from a cloud session (sign-in, proxy settings, hosts, prices) | `.claude/skills/art-to-game-character/references/meshy-cli.md`; `CLAUDE.md` |
+| Free model packs to a recolourable kit; Drive download limits | skill `free-model-kit`; `CLAUDE.md` |
+| The look: lines, sky, textures, what "brighter" meant | skill `storybook-ink-look`; `docs/style-guide.md` ("How the game draws it") |
+| Adding a place | skill `bramblemoon-add-a-place`; `docs/design-notes.md` ("The village") |
+| Testing, logging, going live, what needs Sam's yes | skill `bramblemoon-ship-a-change`; `CLAUDE.md` |
+| Every sourced or generated asset, with Meshy task ids | `assets/CREDITS.md` |
+
+The short list of lessons that cost the most to learn:
+
+1. The reference picture decides the model. State proportions in heads, name the colours that must survive, ask for flat colour, keep hats back and hands empty.
+2. Keep shoulders and arms clear of hair and cloth, or Meshy fits the skeleton sideways, every time.
+3. Thin for shape (`--uv 0`), then repaint the texture from the original (`rebake_glb.py`); never trust Meshy's patchwork texture on a thinned mesh.
+4. Check the walk, not the stand (`shoot_glb.mjs --clip Walking`). If Meshy hands the model back changed, `reskin_glb.mjs` puts the clean one on its skeleton.
+5. A repeated Meshy `--operation-id` submits nothing; a retry needs a new id.
+6. When a test picture looks wrong, find out whether the model or the test is at fault before reporting it (Moth's "missing arm" was the test pose).
+7. Screenshots in the sandbox: 1200 by 800, one pixel per pixel, long timeouts; keep the local server running (`python3 -m http.server 8768`), it stops between turns.
+8. The Drive connector carries about 3 MB a call and returns small files into the conversation: use it for skills and notes, not for models.
+
+## Each new session
+
+1. `cd tools && npm install`; `pip install scipy xatlas` if models will be processed; serve the repository on port 8768.
+2. Meshy starts signed out: `meshy auth login --device` and ask Sam to approve the code (it lasts about ten minutes).
+3. `git fetch` and work on the session branch named in the session's instructions; `main` only with Sam's yes.
