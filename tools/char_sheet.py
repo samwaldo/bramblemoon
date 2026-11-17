@@ -3,7 +3,8 @@
 # docs/style-guide.md). It repaints from Sam's own art, given as reference pictures, so the character stays the same.
 # Uses OpenAI's image model through the environment's credential, streamed like tools/portraits.py.
 # Usage: python3 tools/char_sheet.py <character> <out.png> [--quality high] [--view front|side|back] [--also front.png]
-#   Characters are the keys of CAST below (moth, girl, mum, princess, stableboy, mochi, stardust, tindra, iris, clementine, julia, nocturna).
+#   Characters are the keys of CAST below (moth, girl, mum, princess, stableboy, mochi, stardust, tindra, iris, clementine,
+#   clementine-crimson, clementine-violet, clementine-fairy, julia, julia-sea, julia-bee, julia-rose, nocturna).
 #   Paint the front first, look at it, then paint the side and back with --also <front picture> so they match it.
 #   Look at the result before spending Meshy credits on it.
 import base64, io, json, os, sys, urllib.error, urllib.request, uuid
@@ -142,6 +143,55 @@ CAST = {
                "yellow ball gown with big puffed sleeves, black lace trim at the neckline, cuffs and hem and a black bow at the "
                "waist, the full skirt ending just above her ankles so that both feet in gold slippers show.",
     },
+    # ---- Clementine's other gowns (17 November 2026), repainted from her approved gold-gown reference so the face,
+    # hair, body and pose stay the same and only the outfit changes; the second picture is that gown's portrait ----
+    'clementine-crimson': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/portraits/clementine-1.webp', None)],
+        'who': "GOWN" + "a deep crimson-red ball gown: big round puffed shoulders with long fitted sleeves to the wrists, a fitted bodice and a "
+               "full skirt ending just above her ankles. Thin black thorny vines wind round both sleeves and curl down across the "
+               "skirt, drawn as flat black shapes lying close on the cloth. One large red rose with two green leaves sits at her "
+               "waist on one side. Dark red slippers. Her tiara is a small gold tiara with one red gem at the front.",
+    },
+    'clementine-violet': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/portraits/clementine-2.webp', None)],
+        'who': "GOWN" + "a violet-purple ball gown: big round puffed shoulders with long sleeves gathered at the wrists, a small cream lace "
+               "collar, a fitted bodice and a full skirt ending just above her ankles, scattered with small flat gold five-pointed "
+               "stars on the skirt and sleeves. Violet slippers. Her tiara is a small gold tiara with a gold crescent moon at the "
+               "front and two tiny gold stars.",
+    },
+    'clementine-fairy': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/portraits/clementine-3.webp', None)],
+        'who': "GOWN" + "the dark-fairy gown: a black ball gown with every edge trimmed in bright glowing green, short round puffed black "
+               "sleeves, a fitted bodice with a green jewel at the neckline, and a full skirt ending just above her ankles whose "
+               "hem is cut into pointed petals edged in green. A stiff stand-up collar of pointed black petals edged in green rises "
+               "close behind her neck, no wider than her head, so that her shoulders and arms stay completely clear. Two short "
+               "black horns curl up from the top of her head through her hair, with a small dark crown set with green gems "
+               "between them in place of the gold tiara. Black slippers. No wings.",
+    },
+    # ---- Queen Julia's second gown (17 November 2026): Sam asked for a distinctive mermaid gown of her own beside the
+    # rainbow one. Three designs, repainted from her approved rainbow reference so only the gown, shoes and crown change ----
+    'julia-sea': {
+        'refs': [('assets/incoming/julia/reference-front.png', None)],
+        'who': "JGOWN" + "a sea-queen mermaid gown: fitted from the bodice to the knees, then flaring at the hem into a wide fishtail of "
+               "layered sea-foam ruffles. It shades in flat bands from bright aqua-teal at the top to deep ocean blue at the hem, "
+               "with a flat pattern of overlapping scale shapes. The neckline is shaped like two pale pink scallop shells, with a "
+               "string of pearls at her neck. Long fitted sea-teal sleeves. Pearl-white shoes. Her crown is a small gold crown set "
+               "with pearls and one coral-pink gem.",
+    },
+    'julia-bee': {
+        'refs': [('assets/incoming/julia/reference-front.png', None)],
+        'who': "JGOWN" + "a queen-bee mermaid gown in honey-amber and gold: fitted from the bodice to the knees, then flaring at the hem, "
+               "with a flat pattern of small gold hexagon honeycomb cells all over, a broad black velvet band under the bodice and "
+               "another at the knee where it flares, and a large gold bee brooch at the centre of the neckline. Long fitted black "
+               "sleeves with gold cuffs. Gold shoes. Her crown is her small gold crown with a honey-amber gem.",
+    },
+    'julia-rose': {
+        'refs': [('assets/incoming/julia/reference-front.png', None)],
+        'who': "JGOWN" + "a sunset-rose mermaid gown: an off-the-shoulder neckline edged in gold, fitted from the bodice to the knees, "
+               "then flaring at the hem into three big tiers of ruffled petals like an opening rose, shading in flat bands from soft "
+               "peach at the top to deep coral-pink at the hem. Long fitted peach sleeves. A single pearl necklace. Gold shoes. Her "
+               "crown is her small gold crown with a pink gem.",
+    },
     'julia': {
         'refs': [('assets/portraits/julia.webp', None), STYLE_REF], 'restyle': True,
         'who': "This is Queen Julia, a glamorous grown-up queen: warm tan skin, dark almond eyes with lashes, red lips in a confident "
@@ -162,6 +212,19 @@ CAST = {
     },
 }
 
+
+GOWN = ("The first picture is the approved reference picture of Princess Clementine in her gold gown. Keep everything in it exactly "
+        "the same: her face (round, full soft cheeks, a short round chin, big brown eyes, rosy cheeks, the small closed smile), "
+        "her skin, her long wavy dark brown hair falling behind her shoulders with her shoulders and arms completely clear of hair, "
+        "her proportions (a small child about three and a half heads tall), the pose, the drawing style and the plain background. "
+        "Change only her clothes, slippers and tiara. The second picture is a painted portrait of her in the new outfit; it is a "
+        "guide to the outfit's design and colours only, so do not copy its painterly style, its curly hair or its pose. Draw her "
+        "now wearing ")
+
+JGOWN = ("The first picture is the approved reference picture of Queen Julia in her rainbow gown. Keep everything in it exactly the "
+         "same: her face, skin and make-up, her very long, straight, glossy black hair falling behind her shoulders with her "
+         "shoulders and arms clear of hair, her gold hoop earrings, her proportions (a grown woman about six heads tall), the pose, "
+         "the drawing style and the plain background. Change only her gown, shoes and crown. Draw her now wearing ")
 
 def paint(prompt, images, quality, size='1024x1536'):
     b = uuid.uuid4().hex; parts = []
@@ -201,7 +264,7 @@ for fn, box in c['refs']:
     images.append(im)
 extra = [Image.open(p) for p in opt('--also', '').split(',') if p]
 try:
-    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who']}\n\n{POSE[view]}\n\n{COMMON}", images + extra, quality,
+    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who'].replace('JGOWN', JGOWN, 1).replace('GOWN', GOWN, 1)}\n\n{POSE[view]}\n\n{COMMON}", images + extra, quality,
                  '1536x1024' if view == 'quad' else '1024x1536')
 except urllib.error.HTTPError as e:
     sys.exit(f'HTTP {e.code} {e.read()[:400]}')

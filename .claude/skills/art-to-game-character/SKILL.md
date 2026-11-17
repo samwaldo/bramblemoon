@@ -81,6 +81,23 @@ Python ones need Pillow and numpy, and `rebake_glb.py` also scipy and xatlas.
 | `--model-type smart-topology --target-polycount 15000` | Half the price, arrives thin, face a little rougher. Good for supporting characters. It refuses the two settings above. |
 | `multi-image-to-3d` from front and back pictures | Harsh hair colour, no better face. One good front picture wins. |
 
+## Another outfit for a character who already has a model
+
+One whole model per outfit, on the same kind of skeleton, swapped whole (Clementine's four gowns were made this way).
+
+- **Repaint the reference from the approved one**, not from the original art: give the approved reference picture
+  first and tell the image model to keep the face, hair, proportions, pose and style and change only the clothes
+  (in Bramblemoon `char_sheet.py` has `GOWN` and `JGOWN` for this). The faces then match at the first try.
+- **Aim the face lens** at the new model's own nose height: a crown or horns make the figure taller, so the face
+  sits lower in it.
+- **Match colours across outfits.** Meshy's hair colour drifts from build to build; `retouch_glb.py` with a preset
+  and a `soft` edge pulls it back to the approved model's.
+- **Paint out what Meshy put on the skin**: a dab of the outfit's colour on the nose tip, or a hem painted onto the
+  shins. `python3 scripts/clean_skin_glb.py in.glb out.glb [--part shins]`.
+- **Rig at the matching size.** Meshy builds every model to the same total height, so horns or a crown shrink the
+  body. `node scripts/rig_height.mjs approved-rigged.glb clean.glb` gives the `--height-meters` that keeps the feet
+  to the nose the same.
+
 ## Things that go wrong
 
 - **Hair or clothes over the arms defeat the rigging.** A cloud of hair covering the shoulders and upper arms made
