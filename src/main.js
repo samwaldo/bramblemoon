@@ -18,6 +18,7 @@ import { MAT, TOON_GRAD, celMat, glowMat, std, toon } from './engine/materials.j
 import { Models, TexPack } from './engine/assets.js';
 import { Batch, G, arcPts, archWindowShape, bakeKey, bakedMat, boxGeo, cylGeo, extrudeXZ, mergeGeos, mesh, portalGeo, roundedRectPts, shapeFromXZ, taperTube, xform } from './engine/geometry.js';
 import { AudioSys } from './engine/audio.js';
+import { meshyRig } from './engine/meshy.js';
 import { ROOMS, ROOM_IDS, roomWord } from './content/rooms.js';
 import { DEFS } from './content/cast.js';
 import { LINES, MOMENT_LINES, NARRATION, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
@@ -1815,65 +1816,16 @@ function buildIslaShapes() {
 
 // ---------- Nocturna, the night witch ----------
 function buildNocturna() { return USE_MESHY && Models.has('nocturna_meshy') ? buildNocturnaMeshy() : Models.has('nocturna') ? buildNocturnaModel() : buildNocturnaShapes(); }
-// Meshy's Nocturna (version 17): one skinned mesh on a Mixamo-style skeleton, with walking and running clips.
-// The animation code writes the same rig parts as for the other friends (body, head, armL, armR); here those are
-// stand-ins, and meshyPose turns them into bone rotations. While walking, the model's own Walking clip moves the bones.
-// Add ?classic to the address to see the old Blender Nocturna.
+// Meshy's Nocturna (version 17): one skinned mesh on a Mixamo-style skeleton, with walking and running clips, driven
+// by the shared Meshy driver (src/engine/meshy.js) like every Meshy character. Add ?classic to the address to see the
+// old Blender Nocturna.
 const USE_MESHY = !/[?&]classic\b/.test(location.search);
 function buildNocturnaMeshy() {
-  const g = Models.gltf.nocturna_meshy, model = cloneSkinned(g.scene);
-  model.updateMatrixWorld(true);   // the skeleton has to be in place before measuring a skinned mesh
-  const box = new THREE.Box3().setFromObject(model), H = 2.05, s = H / (box.max.y - box.min.y);
-  model.scale.setScalar(s); model.position.y = -box.min.y * s;
-  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.add(model);
-  const bones = {}; let skin = null;
-  model.traverse((o) => {
-    if (o.isSkinnedMesh) { skin = o; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false; }
-    if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o;
-  });
-  const map = skin.material.map;
-  skin.material = glossMat({ map, roughness: 0.62 }); skin.material.name = 'meshy';
-  root.updateMatrixWorld(true);
-  const restW = new Map(), restL = new Map();
-  for (const b of Object.values(bones)) { restL.set(b, b.quaternion.clone()); restW.set(b, b.getWorldQuaternion(new THREE.Quaternion())); }
-  // stand-ins the animation code writes into (the head one sits where the head bone is, for portraits and bubbles)
-  const head = new THREE.Object3D(); body.add(head); head.position.copy(bones.Head.getWorldPosition(new THREE.Vector3()));
-  const armL = new THREE.Object3D(), armR = new THREE.Object3D(); body.add(armL, armR);
+  const R = meshyRig(Models.gltf.nocturna_meshy, { height: 2.05, armHang: -0.35, elbows: false, material: (map) => glossMat({ map, roughness: 0.62 }) });
   // the glowing orb on top of her moon staff, held in her left hand
-  const hand = bones.LeftHand, holder = new THREE.Group(); hand.add(holder);
-  holder.position.copy(hand.worldToLocal(V3(0.47 * s, 1.42 * s, 0.02 * s))); holder.scale.setScalar(1 / hand.getWorldScale(new THREE.Vector3()).x);
+  const s = R.scale, holder = R.attach('LeftHand', V3(0.47 * s, 1.42 * s, 0.02 * s));
   const orbGlow = new THREE.Sprite(glowMat(0xd06bff, 0.8)); orbGlow.scale.setScalar(0.5); holder.add(orbGlow);
-  // walking: the model's own clip, without its forward drift
-  const mixer = new THREE.AnimationMixer(model);
-  const clipOf = (name) => { const c = g.animations.find((a) => a.name === name); if (!c) return null; const k = c.clone(); k.tracks = k.tracks.filter((t) => !/Hips\.position$/.test(t.name)); return k; };
-  const walk = clipOf('Walking') && mixer.clipAction(clipOf('Walking'));
-  const q = new THREE.Quaternion(), e = new THREE.Euler(), base = new THREE.Quaternion();
-  const newW = new Map();
-  // turn a bone so its world orientation is D x its rest orientation (D in the model's frame), given its parent's new orientation
-  const setWorld = (b, D) => {
-    const pw = newW.get(b.parent) || restW.get(b.parent) || new THREE.Quaternion();
-    const w = D.clone().multiply(restW.get(b)); newW.set(b, w);
-    b.quaternion.copy(pw.clone().invert().multiply(w));
-  };
-  const pose = (agent, v, dt) => {
-    const walking = v === 'walk' && walk;
-    if (walking) {
-      if (!R.walking) { R.walking = true; walk.reset().play(); }
-      mixer.update(dt * agent.def.speed * 0.55); return;
-    }
-    if (R.walking) { R.walking = false; walk.stop(); }
-    newW.clear();
-    for (const [b, ql] of restL) b.quaternion.copy(ql);
-    const P = agent.pose;
-    // her arms hang down from the T-pose first, then take the usual rig rotations
-    setWorld(bones.LeftArm, q.setFromEuler(e.set(armL.rotation.x, 0, armL.rotation.z)).multiply(base.setFromAxisAngle(V3(0, 0, 1), -1.25)).clone());
-    setWorld(bones.RightArm, q.setFromEuler(e.set(armR.rotation.x, 0, armR.rotation.z)).multiply(base.setFromAxisAngle(V3(0, 0, 1), 1.25)).clone());
-    setWorld(bones.Head, q.setFromEuler(e.set(head.rotation.x, head.rotation.y, head.rotation.z)).clone());
-    // sitting bends her hips and knees
-    const k = clamp(P.sink / 0.3, 0, 1) * (1 - P.lie);
-    if (k > 0.01) for (const side of ['Left', 'Right']) { setWorld(bones[side + 'UpLeg'], q.setFromAxisAngle(V3(1, 0, 0), -1.45 * k).clone()); setWorld(bones[side + 'Leg'], new THREE.Quaternion()); }
-  };
-  const R = { root, body, head, armL, armR, eyes: [], mouth: null, height: H + 0.05, species: 'h', props: { orbGlow }, headC: V3(0, 0.12, 0), noOptimize: true, meshyPose: pose, walking: false };
+  R.props.orbGlow = orbGlow; R.height = 2.1;
   return R;
 }
 
@@ -4408,6 +4360,6 @@ function start() {
 function installKits() {
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
-  useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
+  useVillageKit({ Cam, Day, FX, Glow, HIT_MAT, RESIDENTS, View, WINDOW_MATS, addProp, fillLine, flatCircle, glossMat, onTick, pickLine, residentSay, residentTalking, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
 }

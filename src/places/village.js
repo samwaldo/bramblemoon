@@ -5,8 +5,9 @@
 // building is named after what it is made of (Plaster, RoofTiles, Wood ...) and takes its colour here, so the whole
 // village is painted from the style guide's palette, brighter than anywhere else: home base should sing.
 import * as THREE from 'three';
-import { TAU, V3, faceTo, mulberry32 } from '../engine/util.js';
-import { definePlace } from '../engine/places.js';
+import { TAU, V3, damp, dampAngle, faceTo, mulberry32, rand } from '../engine/util.js';
+import { definePlace, openFloorWalk } from '../engine/places.js';
+import { meshyRig } from '../engine/meshy.js';
 import { VILLAGE_LINES } from '../content/lines.js';
 import { Batch, G, boxGeo, cylGeo, mesh } from '../engine/geometry.js';
 import { MAT, std } from '../engine/materials.js';
@@ -16,8 +17,8 @@ import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
 
 // What this file takes from the rest of the game until those parts are modules of their own (see ballroom.js).
-let FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot;
-function useKit(k) { ({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot } = k); }
+let Cam, Day, FX, Glow, HIT_MAT, RESIDENTS, View, WINDOW_MATS, addProp, fillLine, flatCircle, glossMat, onTick, pickLine, residentSay, residentTalking, sayLine, spot;
+function useKit(k) { ({ Cam, Day, FX, Glow, HIT_MAT, RESIDENTS, View, WINDOW_MATS, addProp, fillLine, flatCircle, glossMat, onTick, pickLine, residentSay, residentTalking, sayLine, spot } = k); }
 
 // the way there from the castle: out of the meadow, down the road and along the east path at the signpost
 const WAY = { out: V3(0, 0, 22.0), road: [V3(0.2, 0, 27), V3(1.3, 0, 35), V3(5.8, 0, 37.7)] };
@@ -35,7 +36,7 @@ const VILLAGE = definePlace({
     const sq = new THREE.CircleGeometry(SQ.r, 40); sq.rotateX(-Math.PI / 2);
     mesh(sq, mat, this.x, 0.07, SQ.z, this.group, { cast: false, receive: false }).renderOrder = 3;
   },
-  onArrive(a) { sayLine(a, pickLine(a.id, VILLAGE_LINES.arrive[a.id]), 1); return true; },
+  onArrive(a) { sayLine(a, pickLine(a.id, VILLAGE_LINES.arrive[a.id]), 1, { onEnd: () => folkGreet(a) }); return true; },
   build() { buildVillage(); },
 });
 const SQ = { r: 8.2, z: 0.5 };   // the cobbled square
@@ -263,7 +264,105 @@ function buildVillage() {
   const bellHit = mesh(boxGeo(4.6, 11, 5), HIT_MAT, X - 11.5, 5.5, -12, g, { cast: false, receive: false });
   let ring = 0;
   addProp(bellHit, 'bell', () => { ring = 1.6; AudioSys.bell(523, 0, 0.14, 2.2); AudioSys.bell(659, 0.5, 0.12, 2.2); FX.burst('note', VP(-11.5, 9.5, -12), 10); });
-  onTick((t, dt) => { if (ring > 0) { ring -= dt; if (ring > 0.9 && Math.random() < dt * 6) FX.burst('note', VP(-11.5, 9.5, -12), 1); } sign.rotation.x = Math.sin(t * 1.3) * 0.05; });
+  onTick((t, dt) => { if (ring > 0) { ring -= dt; if (ring > 0.9 && Math.random() < dt * 6) FX.burst('note', VP(-11.5, 9.5, -12), 1); } sign.rotation.x = Math.sin(t * 1.3) * 0.05; for (const v of FOLK_LIST) folkUpdate(v, t, dt); });
+
+  // ---- the people who live here (see below) ----
+  placeFolk(innZ);
+}
+
+// ---------- the people who live here (version 32) ----------
+// Mum the innkeeper, her daughter (the village girl, the storybook's point of view) and the stable boy: storybook
+// characters made in Meshy (assets/models/storybook/), on the shared Meshy driver (src/engine/meshy.js). They are the
+// village's residents, the way Boo and Mr. Bones are the dungeon's: they stay here, stroll a little, turn and say
+// something when tapped, and now and then greet a friend who arrives. After dark the girl goes in to bed at the inn
+// and the stable boy into the stable, while Mum keeps the inn door. Their models are fetched once the game has
+// started, so they never hold up the castle gates; until they arrive (or if a file is missing) the village is quiet.
+const FOLK = {
+  mum: { file: 'storybook/mum', height: 2.0, speed: 1.0, armHang: 0.3, def: { name: 'Mum', short: 'Mum', color: '#e2584a', c2: '#7a1f14' } },
+  girl: { file: 'storybook/girl', height: 1.5, speed: 1.5, armHang: 0.22, def: { name: 'The village girl', short: 'the girl', color: '#f2a93a', c2: '#2f6e66' } },
+  stableboy: { file: 'storybook/stableboy', height: 1.55, speed: 1.1, armHang: 0.2, shy: true, def: { name: 'The stable boy', short: 'the stable boy', color: '#6fa0e0', c2: '#2c4a8a' } },
+};
+const FOLK_LIST = []; VILLAGE.folk = FOLK_LIST;   // (for the tests)
+
+// where each one lives and strolls (in the village's own frame), set once the buildings are placed
+function placeFolk(innZ) {
+  const door = VP(0, 0, innZ + 0.5);
+  Object.assign(FOLK.mum, { home: VP(1.1, 0, innZ + 2.0), face: 0.25, strolls: [VP(-2.3, 0, innZ + 2.7), VP(2.9, 0, innZ + 2.5), VP(-1.4, 0, -6.4)], door, staysOut: true });
+  Object.assign(FOLK.girl, { home: VP(2.9, 0, 3.4), face: faceTo(2.9, 3.4, 0, SQ.z) + 0.6, strolls: [VP(-3.1, 0, 2.6), VP(3.3, 0, -2.4), VP(-0.8, 0, -3.6), VP(-5.4, 0, 6.2)], door });
+  Object.assign(FOLK.stableboy, { home: VP(10.4, 0, 7.4), face: faceTo(10.4, 7.4, 0, SQ.z), strolls: [VP(9.2, 0, 10.2), VP(12.0, 0, 5.2)], door: VP(11.6, 0, 10.6) });
+  for (const id of Object.keys(FOLK)) RESIDENTS[id] = { def: FOLK[id].def, anchor: V3(0, -50, 0) };
+  Models.load(Object.values(FOLK).map((f) => f.file)).then(() => { for (const id of Object.keys(FOLK)) if (Models.has(FOLK[id].file)) addFolk(id); });
+}
+
+function addFolk(id) {
+  const F = FOLK[id], L = VILLAGE_LINES.folk[id];
+  const R = meshyRig(Models.gltf[F.file], { height: F.height, armHang: F.armHang, material: (map) => glossMat({ map, roughness: 0.62 }) });
+  VILLAGE.group.add(R.root);
+  const v = { id, F, L, R, pos: F.home.clone(), face: F.face, faceTarget: F.face, path: [], pi: 0, state: 'idle', home: true, idleT: rand(6, 14),
+    greetT: 0, seed: rand(0, 10), last: null, pose: { hx: 0, hy: 0, hz: 0, aLx: 0, aLz: 0.08, aRx: 0, aRz: -0.08, by: 0 },
+    agent: { pose: { sink: 0, lie: 0 }, def: { speed: F.speed } } };
+  // a tap target the size of the figure
+  const hit = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, Math.max(0.2, F.height - 0.84), 4, 8), HIT_MAT); hit.position.y = F.height / 2; R.root.add(hit);
+  addProp(hit, id, () => folkTap(v));
+  FOLK_LIST.push(v);
+}
+
+function folkWalk(v, to) { v.path = openFloorWalk(v.pos, to, VILLAGE); v.pi = 0; v.state = 'walk'; }
+
+function folkTap(v) {
+  if (v.state === 'gone' || residentTalking(v.id)) return;
+  v.path = []; v.state = 'idle'; v.idleT = Math.max(v.idleT, 7);
+  v.faceTarget = Cam.az; v.greetT = 1.3;   // turn to whoever tapped, and wave
+  const pool = Day.slot === 3 && v.L.night ? v.L.night : v.L.tap;
+  let line = pickLine(v.id, pool); if (line === v.last && pool.length > 1) line = pickLine(v.id, pool.filter((t) => t !== v.last));
+  v.last = line; residentSay(v.id, line, 2);
+}
+
+// a friend has arrived and said hello to the village: someone who lives here may say hello back
+function folkGreet(a) {
+  if (Math.random() > 0.6) return;
+  const near = FOLK_LIST.filter((v) => v.state !== 'gone' && !residentTalking(v.id)).sort((p, q) => p.pos.distanceTo(a.pos) - q.pos.distanceTo(a.pos))[0];
+  if (!near) return;
+  near.path = []; near.state = 'idle'; near.idleT = Math.max(near.idleT, 6);
+  near.faceTarget = Math.atan2(a.pos.x - near.pos.x, a.pos.z - near.pos.z); near.greetT = 1.3;
+  residentSay(near.id, pickLine(near.id, near.L.hello, (t) => fillLine(t, a, null)), 1);
+}
+
+function folkUpdate(v, t, dt) {
+  const F = v.F, night = Day.slot === 3, R = v.R;
+  // after dark the children go indoors; in the morning they come back out of the same door
+  if (night && !F.staysOut && v.state !== 'gone' && !(v.state === 'walk' && v.toDoor)) { folkWalk(v, F.door); v.toDoor = true; }
+  if (v.state === 'gone') { if (!night) { R.root.visible = true; v.pos.copy(F.door); v.toDoor = false; folkWalk(v, F.home); v.home = true; } else return; }
+  const talking = residentTalking(v.id);
+  v.greetT = Math.max(0, v.greetT - dt);
+  if (v.state === 'idle' && !talking && v.greetT <= 0 && (v.idleT -= dt) <= 0) {
+    v.home = !v.home; folkWalk(v, v.home ? F.home : F.strolls[Math.floor(Math.random() * F.strolls.length)]); v.idleT = rand(9, 20);
+  }
+  if (v.state === 'walk') {
+    const wp = v.path[v.pi];
+    if (!wp) {
+      v.state = 'idle';
+      if (v.toDoor) { v.state = 'gone'; R.root.visible = false; RESIDENTS[v.id].anchor.set(0, -50, 0); return; }
+      v.faceTarget = v.home ? F.face : faceTo(v.pos.x, v.pos.z, VILLAGE.x, SQ.z) + rand(-0.6, 0.6);
+    } else {
+      const d = wp.p.clone().sub(v.pos); d.y = 0; const dist = d.length(), step = F.speed * dt;
+      if (dist <= step) { v.pos.copy(wp.p); v.pi++; } else v.pos.addScaledVector(d, step / dist);
+      if (dist > 0.03) v.faceTarget = Math.atan2(d.x, d.z);
+    }
+  }
+  v.face = dampAngle(v.face, v.faceTarget, v.state === 'walk' ? 9 : 5, dt);
+  R.root.position.copy(v.pos); R.root.rotation.y = v.face;
+  RESIDENTS[v.id].anchor.set(v.pos.x, F.height + 0.15, v.pos.z);
+  if (!VILLAGE.group.visible) return;   // nobody is looking: skip the posing
+  // how they stand: a slow look round; the stable boy keeps his head down until he is talking
+  const T = { hx: F.shy ? 0.14 : 0, hy: Math.sin(t * 0.4 + v.seed) * 0.3, hz: 0, aLx: 0, aLz: 0.08, aRx: 0, aRz: -0.08, by: 0 };
+  if (v.id === 'girl' && (t + v.seed) % 9 < 1.2) T.by = Math.abs(Math.sin(t * 7)) * 0.05;   // a little bounce now and then
+  if (talking) { T.hx = F.shy ? 0.04 : -0.06; T.hy = 0; T.hz = Math.sin(t * 1.3) * 0.06; T.aRx = -0.55 + Math.sin(t * 2.6) * 0.18; T.aRz = -0.25; }
+  if (v.greetT > 0) { T.aRx = -0.3; T.aRz = -2.3 + Math.sin(t * 10) * 0.3; T.hx = -0.05; }
+  const P = v.pose; for (const k in T) P[k] = damp(P[k], T[k], 8, dt);
+  R.head.rotation.set(P.hx, P.hy, P.hz); R.armL.rotation.set(P.aLx, 0, P.aLz); R.armR.rotation.set(P.aRx, 0, P.aRz);
+  R.body.position.y = v.state === 'walk' ? 0 : P.by;
+  R.meshyPose(v.agent, v.state === 'walk' ? 'walk' : 'idle', dt);
 }
 
 export { VILLAGE, useKit };

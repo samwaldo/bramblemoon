@@ -322,6 +322,26 @@ const VILLAGE_LINES = {
     julia: ['Good day, village! Your queen is here.', 'What a lovely market. Is there music?'],
     clementine: ['I want to see everything!', 'Can we go to the inn? Please?'],
   },
+  // the people who live there (version 32): what each says when tapped (`tap`, and `night` after dark), and how they
+  // greet a friend who arrives (`hello`, with {name})
+  folk: {
+    mum: {
+      tap: ["Welcome to the inn, love! There's soup on the stove.", 'Wipe your feet, dear. Those cobbles are muddy.', "Have you seen my girl? She's never where I left her.",
+        'Busy, busy! The whole village is hungry today.', "A song, a story and a bowl of soup. That's what an inn is for.", 'The castle folk always bring the best stories.'],
+      night: ['The lanterns are lit. Off to bed soon, little ones.', "Shh. My girl's asleep upstairs. Finally!"],
+      hello: ['Welcome to the village, {name}!', 'Well, look who it is! Hello, {name}!'],
+    },
+    girl: {
+      tap: ["Hi! Did you come from the castle? What's it like inside?", "I'm going to be an explorer. Or a baker. Maybe both!", 'Mum says I ask too many questions. Is that a question?',
+        'Do you think the bell tower has bats? I think it has bats.', 'I found a shiny pebble. It might be magic. Probably not. Maybe!', "One day I'll go to the forest. Not today. But one day."],
+      hello: ["Ooh! It's {name}! Hi, hi, hi!", '{name}! Come and play!'],
+    },
+    stableboy: {
+      tap: ['Oh! Hello. Sorry, I was talking to the horses.', "Shh. The foal is sleeping. Isn't she tiny?", 'The horses like it when you hum to them. Hmm hmm hmm.',
+        "I'm not scared of anything. Except geese.", 'I brushed every horse today. Twice.', 'Mochi can visit the stable any time. The horses like him.'],
+      hello: ['Oh! H-hello, {name}.', 'Hello, {name}. Would you like to see the horses?'],
+    },
+  },
 };
 
 export { BALLROOM_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

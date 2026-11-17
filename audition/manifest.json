@@ -192,5 +192,74 @@
    }
   ],
   "chosen": "George"
+ },
+ "mum": {
+  "text": "[warmly] Welcome to the inn, love! [laughs] Wipe your feet, those cobbles are muddy. Have you seen my girl? She's never where I left her.",
+  "voices": [
+   {
+    "name": "Bex",
+    "file": "voices/mum-bex.mp3",
+    "library": true,
+    "voice_id": "Ky9j3wxFbp3dSAdrkOEv"
+   },
+   {
+    "name": "Evelyn",
+    "file": "voices/mum-evelyn.mp3",
+    "library": true,
+    "voice_id": "XEoBW4iDmiawQP72xnAF"
+   },
+   {
+    "name": "Maria",
+    "file": "voices/mum-maria.mp3",
+    "library": true,
+    "voice_id": "RU8huomG1ebFQW6nNko3"
+   }
+  ]
+ },
+ "girl": {
+  "text": "[curious] Hi! Did you come from the castle? [giggles] Mum says I ask too many questions. Is that a question?",
+  "voices": [
+   {
+    "name": "Emmaline",
+    "file": "voices/girl-emmaline.mp3",
+    "library": true,
+    "voice_id": "nDJIICjR9zfJExIFeSCN"
+   },
+   {
+    "name": "Fena",
+    "file": "voices/girl-fena.mp3",
+    "library": true,
+    "voice_id": "BlgEcC0TfWpBak7FmvHW"
+   },
+   {
+    "name": "Lulu",
+    "file": "voices/girl-lulu.mp3",
+    "library": true,
+    "voice_id": "ocZQ262SsZb9RIxcQBOj"
+   }
+  ]
+ },
+ "stableboy": {
+  "text": "[shyly] Oh! Hello. Sorry, I was talking to the horses. [whispers] Shh... the foal is sleeping.",
+  "voices": [
+   {
+    "name": "Teddy",
+    "file": "voices/stableboy-teddy.mp3",
+    "library": true,
+    "voice_id": "XjGYkUkzth8BPs29fmcV"
+   },
+   {
+    "name": "Johnny Kid",
+    "file": "voices/stableboy-johnny-kid.mp3",
+    "library": true,
+    "voice_id": "8JVbfL6oEdmuxKn5DK2C"
+   },
+   {
+    "name": "Cooper",
+    "file": "voices/stableboy-cooper.mp3",
+    "library": true,
+    "voice_id": "GsfuR3Wo2BACoxELWyEF"
+   }
+  ]
  }
 }

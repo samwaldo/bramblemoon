@@ -26,9 +26,10 @@ for (const [id, a] of Object.entries(NEST_LINES.arrive)) a.forEach((t) => add(id
 // the ballroom: friends' arrival lines and the storyteller
 for (const [id, a] of Object.entries(BALLROOM_LINES.arrive)) a.forEach((t) => add(id, t));
 [...BALLROOM_LINES.narrator, ...BALLROOM_LINES.ball, ...BALLROOM_LINES.over].forEach((t) => add('narrator', t));
-// the village: friends' arrival lines and the storyteller
+// the village: friends' arrival lines, the storyteller and the people who live there
 for (const [id, a] of Object.entries(VILLAGE_LINES.arrive)) a.forEach((t) => add(id, t));
 VILLAGE_LINES.narrator.forEach((t) => add('narrator', t));
+for (const [id, L] of Object.entries(VILLAGE_LINES.folk)) Object.values(L).flat().forEach((t) => add(id, t));   // the villagers
 // kindness Moments: every line is [who, text]
 for (const m of Object.values(MOMENT_LINES)) for (const [who, t] of Object.values(m)) add(who, t);
 // the tea party: the storyteller, each host's welcome and toast

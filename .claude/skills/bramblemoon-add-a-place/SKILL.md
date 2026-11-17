@@ -43,6 +43,12 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    `src/ui/icons.js` if it needs one. Give every friend at least two arrival lines.
 8. **Things to do.** A place needs something to click: the village has a well that sparkles and a bell that rings.
    Add an entry or two to the to-do scroll.
+   **People who live there** (the village's Mum, girl and stable boy; the dungeon's Boo and Mr. Bones) are residents:
+   an entry in `RESIDENTS` (name and colours for the bubble, an anchor that follows them), `residentSay`, a voice role
+   in `tools/voice_lines.py` and their lines in `src/content/lines.js` and `tools/export_lines.mjs`. A Meshy character
+   is driven by `meshyRig` (`src/engine/meshy.js`); copy `FOLK` and `folkUpdate` in `src/places/village.js`, and load
+   their models in the background (`Models.load` from the build function) so they never hold up the castle gates.
+   Never put `{name}` twice in one line: only the first is filled in.
 9. **Voices.** `python3 tools/voice_lines.py` records every missing line with ElevenLabs, including each line that
    names the new room. Check the allowance first (`GET /v1/user/subscription`). The credential is added by the
    environment: never ask for a key.
