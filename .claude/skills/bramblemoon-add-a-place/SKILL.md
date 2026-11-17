@@ -27,7 +27,7 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    says on arriving) and `build`. Leave `x` out to get the next free plot; `camera` (home, zoom, bounds), `labelAt`
    and `portal` are set just after the record because they use that `x`. Give `light` and `music` for an indoor
    place; leave `light` out and the place has the castle's sky, sun and time of day.
-3. **The way in.** `portal` holds the walk on the castle side (`outside`, `castleSide` waypoints), where a friend
+3. **The way in.** A place can sit inside another (`parent`, version 37: the inn's is the village); its `entrance`, `overlay` door patch and `doorLabel` are then in the parent, and the route planner walks through each door in turn. `portal` holds the walk on the castle side (`outside`, `castleSide` waypoints), where a friend
    appears (`arrive`), the walk on the place's side (`placeSide`) and `foot`. The route planner adds these and one
    warp. Friends outside the castle walls wait for the drawbridge on the way back.
 4. **The floor plan.** A place is an open floor with round obstacles (`posts`) and open points (`hub`, `wander`).

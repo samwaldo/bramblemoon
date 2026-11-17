@@ -145,6 +145,8 @@ function buildVillage() {
 
   // the inn's sign and lantern, and a bench either side of its door
   const innZ = -13.2 + inn.size[2] / 2;
+  // its door, for the way inside (src/places/inn.js): the step at the door and a point on the square in front of it
+  VILLAGE.innDoor = { at: VP(0, 0, innZ + 0.35), front: VP(0, 0, innZ + 1.9), z: innZ };
   const sign = mesh(new THREE.BoxGeometry(1.9, 0.62, 0.08), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('The Inn', { w: 512, h: 168, size: 84, bg: '#b53221', fg: '#fff3d6', border: '#7a1f14' }), roughness: 0.8 }), MAT.wood], X - 4.5, 2.75, innZ + 0.75, g);
   b.add(boxGeo(0.14, 3.3, 0.14), MAT.woodDark, -5.6, 1.65, innZ + 0.75); b.add(boxGeo(1.5, 0.1, 0.1), MAT.woodDark, -4.9, 3.2, innZ + 0.75);
   Glow.add(VP(-5.6, 3.45, innZ + 0.75), 0xffc070, 1.0, 0.45);

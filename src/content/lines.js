@@ -362,4 +362,18 @@ const VILLAGE_LINES = {
   },
 };
 
-export { BALLROOM_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+// inside the inn (version 37): the storyteller on the first visit, and what each friend says on coming in
+const INN_LINES = {
+  narrator: ['Inside the inn, by the crackling fire.', 'Welcome to the inn! Mind the step.'],
+  arrive: {
+    isla: ["It's so warm and cosy in here!", 'Hello! Is there hot cocoa?'],
+    nocturna: ['A crackling fire. How delightfully gloomy.', 'Mwa-ha-ha! A table by the fire, please.'],
+    mochi: ['Mmm. Warm fire. Nap time.', 'Soup? I smell soup.'],
+    stardust: ['Clip clop! Can unicorns come in?', 'Ooh, it smells like apple pie!'],
+    iris: ["Hee hee! It's so snug in here!", "I'll sprinkle some sparkles by the fire!"],
+    julia: ['Good evening, everyone! Tea for the queen, please.', 'What a charming little inn.'],
+    clementine: ['Can I sit by the fire?', 'Yay, the inn! Is there soup?'],
+  },
+};
+
+export { BALLROOM_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

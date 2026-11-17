@@ -24,12 +24,13 @@ import { DEFS } from './content/cast.js';
 import { LINES, MOMENT_LINES, NARRATION, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
-import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeOf, portalIn, portalOut } from './engine/places.js';
+import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut } from './engine/places.js';
 import { CASTLE } from './places/castle.js';
 import { DUNGEON, SW, inStairwell, useKit as useDungeonKit } from './places/dungeon.js';
 import { NEST, useKit as useNestKit } from './places/nest.js';
 import { useKit as useBallroomKit } from './places/ballroom.js';
 import { useKit as useVillageKit } from './places/village.js';
+import { useKit as useInnKit } from './places/inn.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -222,8 +223,9 @@ function topArc(from, to) {   // walk around the cauldron on the upper floor
 }
 const REGION_ROOM = { tower: 'tower', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow' };
 function roomAt(x, z, y = 0) {
-  const here = placeOf(x); if (here !== 'castle') return here;
-  for (const pl of PLACE_LIST) if (pl.entrance && pl.entrance(x, z)) return pl.id;   // its stairwell or door in the castle
+  const here = placeOf(x);
+  for (const pl of PLACE_LIST) if (pl.parent === here && pl.id !== here && pl.entrance && pl.entrance(x, z)) return pl.id;   // its stairwell or door in the castle (or the inn's door in the village)
+  if (here !== 'castle') return here;
   if (y > 2.2 && Math.hypot(x - TW.x, z - TW.z) < TW.rout + 0.2) return 'tower';
   return REGION_ROOM[regionAt(x, z)] || null;
 }
@@ -2724,13 +2726,20 @@ function planRoute(start, level, spot) {
   const out = [], ap = spot.approach, from = placeAt(start.x), to = placeAt(spot.pos.x);
   if (from !== CASTLE || to !== CASTLE) {
     if (from === to) out.push(...openFloorWalk(start, ap, to));
-    else if (from !== CASTLE) {   // out to the castle, then carry on from the door
-      out.push(...openFloorWalk(start, from.portal.foot, from), ...portalOut(from));
-      const r = planRoute(from.portal.outside, 0, spot); if (!r) return null;
-      out.push(...r); return out;
-    } else {   // across the castle to the door, then in
-      const r = planRoute(start, level, { level: 0, approach: to.portal.outside, pos: to.portal.outside }); if (!r) return null;
-      out.push(...r, ...portalIn(to), ...openFloorWalk(to.portal.foot, ap, to));
+    else {
+      // Places sit inside places (the inn in the village, the village off the castle): climb out through each door to
+      // the nearest place both ends share, then walk in through each door down to the one wanted (version 37).
+      const up = placeChain(from), down = placeChain(to), shared = up.find((p) => down.includes(p));
+      let cur = start, lv = level;
+      for (const p of up) { if (p === shared) break; out.push(...openFloorWalk(cur, p.portal.foot, p), ...portalOut(p)); cur = p.portal.outside; lv = 0; }
+      for (const p of down.slice(0, down.indexOf(shared)).reverse()) {
+        const outer = PLACES[p.parent || 'castle'];
+        if (outer === CASTLE) { const r = planRoute(cur, lv, { level: 0, approach: p.portal.outside, pos: p.portal.outside }); if (!r) return null; out.push(...r); }
+        else out.push(...openFloorWalk(cur, p.portal.outside, outer));
+        out.push(...portalIn(p)); cur = p.portal.foot; lv = 0;
+      }
+      if (to === CASTLE) { const r = planRoute(cur, lv, spot); if (!r) return null; out.push(...r); return out; }   // the castle's own walking adds the last step
+      out.push(...openFloorWalk(cur, ap, to));
     }
     if (spot.pos.distanceTo(ap) > 0.02) out.push({ p: spot.pos.clone(), hop: spot.hop || 0.001 });
     return out;
@@ -4110,7 +4119,7 @@ const UI = {
     // a camera button for every place that wants one, upstairs places above downstairs ones
     for (const pl of PLACE_LIST.filter((q) => q.button).sort((a, b) => b.floor - a.floor)) {
       const b = document.createElement('button'); b.className = 'iconbtn placebtn'; b.type = 'button'; b.id = 'place-' + pl.id;
-      b.onclick = () => View.go(View.place === pl.id ? 'castle' : pl.id);
+      b.onclick = () => View.go(View.place === pl.id ? pl.parent || 'castle' : pl.id);
       $('camctl').insertBefore(b, $('teaBtn'));
     }
     $('outBtn').onclick = () => UI.setOutside(!View.outside);
@@ -4142,9 +4151,13 @@ const UI = {
   setPlaceBtns() {
     for (const pl of PLACE_LIST) {
       const b = document.getElementById('place-' + pl.id); if (!b) continue;
-      const here = View.place === pl.id;
-      b.innerHTML = `${ICON[here ? 'castle' : pl.button.icon]}<span>${here ? 'Castle' : pl.button.label}</span>`;
+      const here = View.place === pl.id, up = PLACES[pl.parent || 'castle'];
+      b.innerHTML = `${ICON[here ? (up.button ? up.button.icon : 'castle') : pl.button.icon]}<span>${here ? (up.button ? up.button.label : 'Castle') : pl.button.label}</span>`;
       b.setAttribute('aria-label', here ? pl.button.back : pl.button.go);
+      b.hidden = pl.parent !== 'castle' && View.place !== pl.id && View.place !== pl.parent;   // the inn's button shows in the village and the inn
+      // and its parent's button takes you home to the castle from inside it
+      if (View.place !== pl.id && PLACES[View.place] && PLACES[View.place].parent === pl.id) { b.innerHTML = `${ICON.castle}<span>Castle</span>`; b.setAttribute('aria-label', 'Go back to the castle'); b.onclick = () => View.go('castle'); }
+      else b.onclick = () => View.go(View.place === pl.id ? pl.parent || 'castle' : pl.id);
     }
     document.getElementById('outBtn').hidden = View.place !== 'castle';
     this.setOutside(View.outside);
@@ -4223,10 +4236,11 @@ const UI = {
     for (const r of ROOM_IDS) {
       const o = OVERLAYS[r]; const tgt = showRooms && hot === r ? 0.32 + Math.sin(performance.now() / 180) * 0.06 : 0;
       o.mat.opacity = damp(o.mat.opacity, tgt, 12, dt);
-      const el = this.labels[r], away = View.place !== 'castle' && r !== View.place;
+      const inner = PLACES[r] && PLACES[r].parent === View.place && PLACES[r].doorLabel;   // the inn's label over its door in the village
+      const el = this.labels[r], away = !inner && (View.place !== 'castle' || (PLACES[r] && PLACES[r].parent !== 'castle')) && r !== View.place;
       el.classList.toggle('away', away);
       if (showRooms && !away) {
-        const p = r === View.place ? V3(...PLACES[r].labelAt) : V3(...ROOMS[r].label); if (r === 'tower' && !WT.focus) p.y += 3.5;
+        const p = r === View.place ? V3(...PLACES[r].labelAt) : inner ? V3(...PLACES[r].doorLabel) : V3(...ROOMS[r].label); if (r === 'tower' && !WT.focus) p.y += 3.5;
         const [x, y] = toScreen(p);
         el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
         el.classList.toggle('hot', hot === r);
@@ -4385,7 +4399,7 @@ function initInput() {
     else if (['arrowleft', 'a'].includes(k)) Cam.pan(90, 0); else if (['arrowright', 'd'].includes(k)) Cam.pan(-90, 0);
     else if (['arrowup', 'w'].includes(k)) Cam.pan(0, 90); else if (['arrowdown', 's'].includes(k)) Cam.pan(0, -90);
     else if (k === 'h' || k === '?') { const h = document.getElementById('help'); h.hidden = !h.hidden; }
-    else if (PLACE_LIST.some((q) => q.key === k)) View.go(View.place === 'castle' ? PLACE_LIST.find((q) => q.key === k).id : 'castle');
+    else if (PLACE_LIST.some((q) => q.key === k)) { const pl = PLACE_LIST.find((q) => q.key === k); View.go(View.place === pl.id ? pl.parent || 'castle' : pl.id); }
     else if (k === 't') Tea.toggle();
     else if (k === 'o') UI.setOutside(!View.outside);
   });
@@ -4532,5 +4546,6 @@ function installKits() {
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
   useVillageKit({ Cam, Day, FX, Glow, HIT_MAT, RESIDENTS, View, WINDOW_MATS, addProp, fillLine, flatCircle, glossMat, onTick, pickLine, residentSay, residentTalking, sayLine, spot });
+  useInnKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
 }
