@@ -2289,10 +2289,55 @@ function loadStoryLater() {
   if (!STORY_LATER.length) return;
   Models.load(STORY_LATER).then(() => { for (const a of AGENTS) if (a.rig.refresh) { a.rig.refresh(); Portrait.trayFace(a); } });
 }
-// Clementine: arms held out a little over her wide skirt, and a shorter stride in an ankle-length gown
+// Clementine: arms held out a little over her wide skirt, and a shorter stride in an ankle-length gown. Her hair can
+// be dyed at the wardrobe (version 34): each gown's model has a hair mask beside it (tools/models/hair_mask.py).
 function buildClementineStory() {
-  const R = meshyOutfits(CLEM_GOWNS, { height: 1.5, armHang: 0.42, stride: 0.75, material: storyMat });
+  const st = { hair: 'brown' }, dyes = [];
+  const R = meshyOutfits(CLEM_GOWNS, { height: 1.5, armHang: 0.42, stride: 0.75, material: storyMat }, (r, k) => {
+    const U = hairDye(r.skins[0], `assets/models/${CLEM_GOWNS[k]}-hair.webp`); dyes.push(U); setDye(U, st.hair);
+  });
+  R.hair = 'brown';
+  R.setHair = (key) => { st.hair = R.hair = key; for (const U of dyes) setDye(U, key); };
   R.setOutfit(0); return R;
+}
+// ---------- hair colour (dress-up, version 34) ----------
+// The colours Clementine can choose at her wardrobe: her own brown, then dyes; the swatch is what the button shows.
+const HAIR = [
+  ['brown', null, '#5a3b22'], ['gold', 0xf2c14e, '#f2c14e'], ['ginger', 0xd9662b, '#d9662b'], ['pink', 0xf28ab2, '#f28ab2'],
+  ['blue', 0x4fa3e0, '#4fa3e0'], ['lilac', 0xa98be0, '#a98be0'],
+  ['rainbow', 'rainbow', 'conic-gradient(#e8452e, #f2a93a, #f6d24a, #58b377, #4f8fe0, #7a68d0, #ee7fa8, #e8452e)'],
+];
+// A material that can dye the hair: the mask says where the hair is; the dye keeps each strand's own light and shade
+// (the original brightness scales the new colour), and the rainbow runs in bands from the crown down.
+function hairDye(skin, maskUrl) {
+  const mat = skin.material, tex = new THREE.TextureLoader().load(maskUrl); tex.flipY = false;   // the glTF texture's way up
+  skin.geometry.computeBoundingBox(); const bb = skin.geometry.boundingBox;
+  const U = { hairMask: { value: tex }, hairTint: { value: new THREE.Color() }, hairOn: { value: 0 }, hairRainbow: { value: 0 }, hairSpan: { value: new THREE.Vector2(bb.min.y, bb.max.y) } };
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(mat, sh, r);
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'varying float vHairY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHairY = position.y;');
+    sh.fragmentShader = 'uniform sampler2D hairMask; uniform vec3 hairTint; uniform float hairOn; uniform float hairRainbow; uniform vec2 hairSpan; varying float vHairY;\n' +
+      sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      { float m = texture2D(hairMask, vMapUv).r * hairOn;
+        if (m > 0.001) {
+          float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          vec3 tint = hairTint;
+          if (hairRainbow > 0.5) {
+            float h = fract((hairSpan.y - vHairY) / (hairSpan.y - hairSpan.x) * 1.8);
+            tint = pow(clamp(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0) * 0.8 + 0.15, vec3(2.2));
+          }
+          diffuseColor.rgb = mix(diffuseColor.rgb, tint * clamp(l / 0.03, 0.3, 1.8), m);
+        } }`);
+  };
+  mat.customProgramCacheKey = () => 'hair-dye';
+  mat.needsUpdate = true;
+  return U;
+}
+function setDye(U, key) {
+  const [, c] = HAIR.find((h) => h[0] === key) || HAIR[0];
+  U.hairOn.value = c ? 1 : 0; U.hairRainbow.value = c === 'rainbow' ? 1 : 0; if (typeof c === 'number') U.hairTint.value.setHex(c);
 }
 // Julia: her rainbow gown at home and her sea-queen gown (Sam's choice: two of her own rather than borrowing
 // Clementine's); a short stride in a mermaid gown, a lower seat on the throne, and her golden microphone in her
@@ -3313,6 +3358,10 @@ const Moments = {
     const k = await this.ask(own ? W.askJuliaOwn : mom ? W.askJulia : W.ask, choices);
     c.rig.setOutfit(k); c.outfitHold = true; Portrait.trayFace(c); if (Portrait.cur === c) Portrait.show(c);
     FX.burst('sparkle', c.root.position.clone().add(V3(0, 1.0, 0)), 34); FX.burst('heart', c.root.position.clone().add(V3(0, 1.6, 0)), 5); AudioSys.sparkle(); AudioSys.twirl(); c.doGreet();
+    if (!mom && c.rig.setHair) {   // and her hair (version 34)
+      const hk = await this.ask(W.askHair, HAIR.map(([key, , css]) => ({ key, icon: `<span class="swatch" style="background:${css}"></span>`, line: W['hair_' + key] })));
+      c.rig.setHair(hk); FX.burst(hk === 'rainbow' ? 'star' : 'sparkle', c.root.position.clone().add(V3(0, 1.3, 0)), 28); AudioSys.sparkle();
+    }
     if (!mom) { await talk(W.tada); if (Math.random() < 0.7) await talk(W.mirror); return; }
     await talk(W.tadaJulia);
     const cl = ag('clementine');
@@ -4290,7 +4339,7 @@ const Game = {
 };
 function onSlotChange(slot, { scrub = false } = {}) {
   UI.banner(slot); AudioSys.slotCue(slot);
-  for (const a of AGENTS) if (slot === 0) a.outfitHold = false;   // a dress picked at the wardrobe stays on until the next morning
+  for (const a of AGENTS) if (slot === 0) { a.outfitHold = false; if (a.rig.setHair && a.rig.hair !== 'brown') a.rig.setHair('brown'); }   // a dress (and hair) picked at the wardrobe stays until the next morning
   for (const a of AGENTS) if (slot === 0 && a.rig.homeOutfit != null && a.rig.outfit !== a.rig.homeOutfit) { a.rig.setOutfit(a.rig.homeOutfit); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); }
   for (const a of AGENTS) if (a.rig.setOutfit && a.rig.homeOutfit == null && a.rig.outfit !== slot && !a.outfitHold) { a.rig.setOutfit(slot); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
   Speech.narrate(pick(NARRATION[slot]), 2);

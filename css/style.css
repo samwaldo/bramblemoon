@@ -315,10 +315,11 @@ button { font-family: inherit; }
 #moment button:hover, #moment button:focus-visible { border-color: var(--gilt-hi); background: rgba(255,255,255,.14); transform: translateY(-3px); }
 #moment button .ic { font-size: 46px; line-height: 1.1; }
 #moment button .ic img { width: 70px; height: 70px; border-radius: 50%; display: block; border: 3px solid rgba(255,255,255,.3); }
+#moment button .ic .swatch { width: 70px; height: 70px; border-radius: 50%; display: block; border: 3px solid rgba(255,255,255,.3); box-shadow: inset 0 -8px 14px rgba(0,0,0,.25), inset 0 6px 10px rgba(255,255,255,.25); }   /* a hair colour (version 34) */
 #moment button.off { opacity: .35; filter: grayscale(1); }
 #moment button.go { border-color: var(--gilt-hi); background: rgba(240, 195, 90, .18); }
 #moment .choices { flex-wrap: wrap; }
-@media (max-width: 720px) { #moment { bottom: 120px; } #moment button { width: 96px; font-size: 12px; } #moment button .ic { font-size: 36px; } #jar { top: 70px; } }
+@media (max-width: 720px) { #moment { bottom: 120px; } #moment button { width: 96px; font-size: 12px; } #moment button .ic { font-size: 36px; } #moment button .ic .swatch { width: 56px; height: 56px; } #jar { top: 70px; } }
 @media (prefers-reduced-motion: reduce) {
   #banner, #start, .bubble, .room-label { transition: none; }
 }

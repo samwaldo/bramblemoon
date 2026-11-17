@@ -48,7 +48,14 @@
   "The ball is over. What a lovely dance!": "narrator/d86cdef02298.mp3",
   "Welcome to the village!": "narrator/4663046b4b46.mp3",
   "Here is the village. Look at all the colourful roofs!": "narrator/89d5e565027c.mp3",
-  "The sea-queen gown.": "narrator/fe398ec99f2d.mp3"
+  "The sea-queen gown.": "narrator/fe398ec99f2d.mp3",
+  "Sunshine gold.": "narrator/4ea3a32be3e5.mp3",
+  "Her own chestnut brown.": "narrator/57e06bc853dd.mp3",
+  "Fox ginger.": "narrator/14de7a80a64f.mp3",
+  "Mermaid blue.": "narrator/3353f2bc17b2.mp3",
+  "Bubblegum pink.": "narrator/006426a1111e.mp3",
+  "Lilac.": "narrator/05ea20a2ef04.mp3",
+  "Rainbow!": "narrator/2ee635507c03.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -1171,7 +1178,8 @@
   "Can we go to the inn? Please?": "clementine/38f271bb5e08.mp3",
   "I want to see everything!": "clementine/c8b0fdf2f7d9.mp3",
   "To the village! Follow me!": "clementine/7c2fc1f7bae5.mp3",
-  "Race you to the village!": "clementine/79b88eeced23.mp3"
+  "Race you to the village!": "clementine/79b88eeced23.mp3",
+  "And what colour should my hair be?": "clementine/da7258b210a8.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
