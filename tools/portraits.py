@@ -55,6 +55,13 @@ JULIA_GOWNS = [
 EDITS = {f'julia-{k}': ('julia.webp', "Repaint this exact painting, changing only her gown: she now wears " + g + ". Keep everything else "
                         "identical: her face, expression, hair, gold crown, hoop earrings, queen-bee brooch, pose, hands, deep red cape, "
                         "the throne and background, the composition and the watercolour painting style.") for k, g in enumerate(JULIA_GOWNS)}
+# Julia's own second gown (version 33), the sea-queen mermaid gown of her storybook model (julia-5; julia-4 is the rainbow one)
+EDITS['julia-5'] = ('julia.webp', "Repaint this exact painting, changing only her gown and crown: she now wears a sea-queen mermaid gown, "
+                    "fitted to the knee and flaring into layered sea-foam ruffles, shading from bright aqua-teal at the top to deep ocean blue "
+                    "at the hem with a pattern of overlapping scales, a neckline of two pale pink scallop shells, a string of pearls at her neck "
+                    "and long sea-teal sleeves, and a small gold crown set with pearls and one coral-pink gem. Keep everything else identical: "
+                    "her face, expression, hair, hoop earrings, pose, hands, deep red cape, the throne and background, the composition and the "
+                    "watercolour painting style.")
 
 def openai(prompt):
     # streamed, so the connection stays busy while a high-quality image paints (the sandbox proxy drops idle
