@@ -213,6 +213,48 @@
     "file": "voices/mum-maria.mp3",
     "library": true,
     "voice_id": "RU8huomG1ebFQW6nNko3"
+   },
+   {
+    "name": "Natasha",
+    "file": "voices/mum-natasha.mp3",
+    "library": true,
+    "voice_id": "JoGkHoQuVwKNbkebpYvB"
+   },
+   {
+    "name": "Sheena",
+    "file": "voices/mum-sheena.mp3",
+    "library": true,
+    "voice_id": "PhnmFMcb2ADtpau0iYi6"
+   },
+   {
+    "name": "Jenny",
+    "file": "voices/mum-jenny.mp3",
+    "library": true,
+    "voice_id": "VGEVi3E0hARQ99wIXvJG"
+   },
+   {
+    "name": "Charmion",
+    "file": "voices/mum-charmion.mp3",
+    "library": true,
+    "voice_id": "lUCNYQh2kqW2wiie85Qk"
+   },
+   {
+    "name": "Vanessa",
+    "file": "voices/mum-vanessa.mp3",
+    "library": true,
+    "voice_id": "XjJZDs8qBsxY4vx0TGuV"
+   },
+   {
+    "name": "Dusty",
+    "file": "voices/mum-dusty.mp3",
+    "library": true,
+    "voice_id": "EMYWJ6jws25NB7xJgDxG"
+   },
+   {
+    "name": "Beth",
+    "file": "voices/mum-beth.mp3",
+    "library": true,
+    "voice_id": "8N2ng9i2uiUWqstgmWlH"
    }
   ]
  },
@@ -236,6 +278,36 @@
     "file": "voices/girl-lulu.mp3",
     "library": true,
     "voice_id": "ocZQ262SsZb9RIxcQBOj"
+   },
+   {
+    "name": "Milly",
+    "file": "voices/girl-milly.mp3",
+    "library": true,
+    "voice_id": "BB9S0ZoOunfdUYSciL2X"
+   },
+   {
+    "name": "Veda",
+    "file": "voices/girl-veda.mp3",
+    "library": true,
+    "voice_id": "IR4Yywb88oVWHqzWLjAs"
+   },
+   {
+    "name": "Bright Emily",
+    "file": "voices/girl-bright-emily.mp3",
+    "library": true,
+    "voice_id": "d8WcCpplp8meHt10UhL8"
+   },
+   {
+    "name": "Blondie",
+    "file": "voices/girl-blondie.mp3",
+    "library": true,
+    "voice_id": "XXphLKNRxvJ1Qa95KBhX"
+   },
+   {
+    "name": "Kavya",
+    "file": "voices/girl-kavya.mp3",
+    "library": true,
+    "voice_id": "bA58y3FqVI6b6gTNh0oT"
    }
   ]
  },
@@ -259,6 +331,36 @@
     "file": "voices/stableboy-cooper.mp3",
     "library": true,
     "voice_id": "GsfuR3Wo2BACoxELWyEF"
+   },
+   {
+    "name": "Austin",
+    "file": "voices/stableboy-austin.mp3",
+    "library": true,
+    "voice_id": "Xb3zeLrTi6F4ziIcXdwk"
+   },
+   {
+    "name": "Ryan",
+    "file": "voices/stableboy-ryan.mp3",
+    "library": true,
+    "voice_id": "tJHJUEHzOkMoPmJJ5jo2"
+   },
+   {
+    "name": "Omar",
+    "file": "voices/stableboy-omar.mp3",
+    "library": true,
+    "voice_id": "S7IsvAvEoDfui6GSZK3A"
+   },
+   {
+    "name": "Valf",
+    "file": "voices/stableboy-valf.mp3",
+    "library": true,
+    "voice_id": "loY1uopAz31XyhAEhNSa"
+   },
+   {
+    "name": "Quang Anh",
+    "file": "voices/stableboy-quang-anh.mp3",
+    "library": true,
+    "voice_id": "atemG3csutMIyK7AbS5c"
    }
   ]
  },
@@ -300,6 +402,36 @@
     "file": "voices/moth-mini.mp3",
     "library": true,
     "voice_id": "nUX4UWK0Tf1qh5zvFZWR"
+   },
+   {
+    "name": "Daria",
+    "file": "voices/moth-daria.mp3",
+    "library": true,
+    "voice_id": "DUhzmIGFwXJ752SvgcCj"
+   },
+   {
+    "name": "Tilly",
+    "file": "voices/moth-tilly.mp3",
+    "library": true,
+    "voice_id": "MkTSSXNgnBULS6ek4pon"
+   },
+   {
+    "name": "Sally",
+    "file": "voices/moth-sally.mp3",
+    "library": true,
+    "voice_id": "jkUnCsbErmJrcbWk1Hmh"
+   },
+   {
+    "name": "Juno",
+    "file": "voices/moth-juno.mp3",
+    "library": true,
+    "voice_id": "3T3dPoABJjGZZAI1eif7"
+   },
+   {
+    "name": "Talia",
+    "file": "voices/moth-talia.mp3",
+    "library": true,
+    "voice_id": "ZLR2VL7jAuie9sowsXqg"
    }
   ]
  }
