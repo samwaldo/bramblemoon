@@ -7,11 +7,15 @@
 //   node tools/models/reskin_glb.mjs rigged.glb clean.glb out.glb
 //     rigged.glb  the rigged model, with its clips already joined (meshy_join.mjs)
 //     clean.glb   the same model as it was before rigging (from rebake_glb.py): one mesh, one texture
+//     --frame sent.glb   when clean.glb is not the file that was rigged but another thinning of the same original
+//                 (Clementine's re-thinned face, 17 November 2026), line it up by the file that was rigged: the two
+//                 can differ in size by a lost tiara tip, which would shrink the whole figure against its bones
 import { NodeIO } from '@gltf-transform/core';
 import { prune, unpartition } from '@gltf-transform/functions';
 
-const [rigPath, cleanPath, outPath] = process.argv.slice(2);
-if (!outPath) { console.error('usage: node reskin_glb.mjs rigged.glb clean.glb out.glb'); process.exit(1); }
+const argv = process.argv.slice(2), fi = argv.indexOf('--frame'), framePath = fi < 0 ? null : argv[fi + 1];
+const [rigPath, cleanPath, outPath] = argv.filter((a, i) => fi < 0 || (i !== fi && i !== fi + 1));
+if (!outPath) { console.error('usage: node reskin_glb.mjs rigged.glb clean.glb out.glb [--frame sent.glb]'); process.exit(1); }
 const io = new NodeIO();
 const rig = await io.read(rigPath), clean = await io.read(cleanPath);
 const rPrim = rig.getRoot().listMeshes()[0].listPrimitives()[0], cPrim = clean.getRoot().listMeshes()[0].listPrimitives()[0];
@@ -20,7 +24,8 @@ const cPos = cPrim.getAttribute('POSITION').getArray(), nR = rPos.length / 3, nC
 
 // Meshy stands the figure on the ground, centres it and scales it to the height asked for: find that same move
 const box = (a) => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < a.length; i++) { lo[i % 3] = Math.min(lo[i % 3], a[i]); hi[i % 3] = Math.max(hi[i % 3], a[i]); } return { lo, hi }; };
-const rb = box(rPos), cb = box(cPos), s = (rb.hi[1] - rb.lo[1]) / (cb.hi[1] - cb.lo[1]);
+const fPos = framePath ? (await io.read(framePath)).getRoot().listMeshes()[0].listPrimitives()[0].getAttribute('POSITION').getArray() : cPos;
+const rb = box(rPos), cb = box(fPos), s = (rb.hi[1] - rb.lo[1]) / (cb.hi[1] - cb.lo[1]);
 const off = [0, 1, 2].map((k) => k === 1 ? rb.lo[1] - cb.lo[1] * s : (rb.lo[k] + rb.hi[k]) / 2 - (cb.lo[k] + cb.hi[k]) / 2 * s);
 const pos = new Float32Array(cPos.length);
 for (let i = 0; i < cPos.length; i++) pos[i] = cPos[i] * s + off[i % 3];
