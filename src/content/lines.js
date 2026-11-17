@@ -76,7 +76,67 @@ LINES.clementine = {
   reply: ['Hi, {name}!', 'Hello, {name}! Look at my dress!'],
   verb: { eat: ['Pancakes! Yum!', 'Can I have more syrup?'], dance: ['Twirl, twirl, twirl!', 'Look how big my dress goes!'], magic: ['Abracadabra! Spooky sparkles!', 'Nocturna, teach me another spell!'], look: ['Ooh. Fancy.'], tea: ['More cake, please!', 'This is the best tea party ever!', 'Pinkies up! Like Mommy!'] },
 };
+// ---- the second tier (version 38): Mum, the village girl, the stable boy and Moth ----
+LINES.mum = {
+  chat: ['{name}, have you had your supper?', 'Sit yourself down, {name}. You look worn out.', '{name}, wipe your feet, love.'],
+  hello: ["Welcome to the inn, love! There's soup on the stove.", 'Wipe your feet, dear. Those cobbles are muddy.', "Have you seen my girl? She's never where I left her.",
+    'Busy, busy! The whole village is hungry today.', "A song, a story and a bowl of soup. That's what an inn is for.", 'The castle folk always bring the best stories.'],
+  sleepy: ['Mmm... the bread can wait till morning...', 'Zzz...'],
+  go: ['Off to the {room}, then.', 'The {room}? Right you are.', 'Coming, love!'],
+  here: ["I'm right here, love."],
+  greet: ['Hello there, {name}!', 'Well, look who it is! Hello, {name}!', 'Welcome, {name}!'],
+  reply: ['Hello, {name}, love!', 'There you are, {name}!'],
+  verb: { stir: ['A pinch of salt and a pinch of love.', 'Soup for the whole village!'], bake: ['Fresh bread for the castle!', 'Mind the oven, dear. It bites.'], sleep: ['Goodnight, my lambs.', 'Lights out, everyone.'], eat: ['Ah. A sit-down at last.'] },
+};
+LINES.girl = {
+  chat: ['{name}, wanna explore?', '{name}, have you ever seen a dragon? Up close?', '{name}, I found a secret path!'],
+  hello: ["Hi! Did you come from the castle? What's it like inside?", "I'm going to be an explorer. Or a baker. Maybe both!", 'Mum says I ask too many questions. Is that a question?',
+    'Do you think the bell tower has bats? I think it has bats.', 'I found a shiny pebble. It might be magic. Probably not. Maybe!', "One day I'll go to the forest. Not today. But one day."],
+  sleepy: ['Just one more story...', 'Zzz...'],
+  go: ['To the {room}! Race you!', 'Ooh, the {room}! Coming!', 'Okay, okay! Coming!'],
+  here: ["I'm already here! Look!"],
+  greet: ['Hi, {name}!', '{name}! Come and play!', "Ooh! It's {name}!"],
+  reply: ['Hi, {name}!', 'Hello, {name}!'],
+  verb: { play: ['Hopscotch! One, two, three!', "Tag! You're it!"], dance: ['Spin, spin, spin!', 'Clementine, watch this!'], eat: ["Mum's soup is the best soup.", 'Can I have seconds?'], sleep: ['Night night, Mum.'], look: ['What is that up there?'] },
+};
+LINES.stableboy = {
+  chat: ['{name}, the horses like you.', '{name}, do you want to brush a pony?', '{name}... um. Hello again.'],
+  hello: ['Oh! Hello. Sorry, I was talking to the horses.', "Shh. The foal is sleeping. Isn't she tiny?", 'The horses like it when you hum to them. Hmm hmm hmm.',
+    "I'm not scared of anything. Except geese.", 'I brushed every horse today. Twice.', 'Mochi can visit the stable any time. The horses like him.'],
+  sleepy: ['Shh... the horses are dreaming...', 'Zzz...'],
+  go: ['The {room}? Okay.', 'Um, coming!', 'To the {room}, then.'],
+  here: ["I'm, um, here already."],
+  greet: ['Oh! H-hello, {name}.', 'Hello, {name}.', 'Hi, {name}.'],
+  reply: ['Oh! Hello, {name}.', 'Hi, {name}.'],
+  verb: { brush: ['There you go. All shiny.', 'Hold still, Stardust. Nearly done.'], look: ['Fresh water for everyone.', 'Is that a hawk? No. Just a cloud.'], sleep: ['Goodnight, horses.'], eat: ['An apple for me, and an apple for the pony.'] },
+};
+LINES.moth = {
+  chat: ['{name}. Do you believe in spells?', 'Hmm. {name}, you may stay. For now.', "{name}, don't touch my hat."],
+  hello: ["I'm Moth. Well. Tansy, really. Nobody calls me that.", 'I am a witch. A young one. It still counts.', "I wasn't watching you. I was watching the moon.", 'My cat is around here somewhere.'],
+  sleepy: ['I am not tired. I am resting my eyes.', 'Zzz...'],
+  go: ['The {room}. Fine.', 'If I must. The {room}.', 'Coming. Slowly.'],
+  here: ['I am already here. Obviously.'],
+  greet: ['Oh. Hello, {name}.', 'Greetings, {name}.', 'Hmm. {name}.'],
+  reply: ['Hello, {name}.', 'Hmph. Hi, {name}.'],
+  verb: { read: ['Page three hundred and twelve. Toad spells.', 'Shh. I am reading.'], look: ['This painting has secrets. I can tell.'], magic: ['Stars, turn.', 'Watch closely. Nocturna taught me this one.'], stargaze: ['That one is the Owl. That one is the Teacup.', 'The moon is my favourite.'], sleep: ['Goodnight, moon.'] },
+};
+
 const PAIRS = {
+  // the second tier and the castle (version 38)
+  'mum>nocturna': ['Nocturna, love, you have flour on your horns.', 'Mwa-ha... oh. Do I?'],
+  'nocturna>mum': ['Your bread smells divine, Mum.', 'Thank you, dear. Hands off till it cools.'],
+  'mum>julia': ['Your Majesty! Can I fetch you a cup of tea?', 'You are a treasure, Mum.'],
+  'julia>mum': ['Mum, darling, your soup is legendary.', 'Oh, go on, Your Majesty.'],
+  'girl>clementine': ['Clementine! Wanna be explorers?', 'Yes! Princess explorers!'],
+  'clementine>girl': ['Want to see my spooky dance?', 'Yes! Do the twirly bit!'],
+  'girl>mochi': ['Mochi! Can I pat you?', 'Mmm. Yes. Gently.'],
+  'stableboy>stardust': ['Morning, Stardust. Apple?', 'Neigh! Yes, please!'],
+  'stardust>stableboy': ['Brush my mane, please!', 'Okay. Hold still.'],
+  'stableboy>mochi': ['Hello, Mochi. Want some hay?', 'Mmm. Hay. Yes.'],
+  'moth>nocturna': ['Nocturna, show me the moon spell again.', 'Patience, little moth. Watch closely.'],
+  'nocturna>moth': ['Moth, darling! Stand up straight. Witches never slouch.', 'I was not slouching. I was thinking.'],
+  'moth>clementine': ['Clementine. Your spooky gown is... acceptable.', 'Thanks, Moth! You can borrow it!'],
+  'clementine>moth': ['Moth! Can I wear your hat?', 'No. Maybe. No.'],
   'julia>clementine': ['Clementine, sweetie! Twirl for me!', 'Watch, Mommy! Twirl!'],
   'clementine>julia': ['Mommy! Look at my dress!', 'Gorgeous, sweetie. Just like me.'],
   'julia>nocturna': ['Nocturna. Love the horns.', 'And I adore the rainbow dress, darling.'],
@@ -123,6 +183,10 @@ const PAIRS = {
 // anyone may say these about a friend who is asleep
 const SLEEPING_LINES = ['Shh... {name} is sleeping.', 'Night night, {name}.', 'Sweet dreams, {name}.'];
 const PORTRAIT_LINES = {
+  mum: ["That's me! Not bad for an innkeeper.", 'Oh, they caught my good side.'],
+  girl: ['Is that really me? I look like an explorer!', "That's me! I'm famous!"],
+  stableboy: ['Is that... me? Wow.', 'I should have combed my hair.'],
+  moth: ['Hmph. They got the hat right.', 'A portrait. How... nice.'],
   isla: ["That's me! Princess Tindra!", "My portrait! Isn't it pretty?"],
   nocturna: ['Ah. My most dramatic side.', 'Nocturna, the Night Witch. Mwa-ha-ha!'],
   mochi: ['That is me. And my clementine.', 'Mochi. Very handsome.'],
@@ -339,27 +403,31 @@ const VILLAGE_LINES = {
     iris: ['So many colours! I love it here!', 'Hee hee! Rainbow roofs!'],
     julia: ['Good day, village! Your queen is here.', 'What a lovely market. Is there music?'],
     clementine: ['I want to see everything!', 'Can we go to the inn? Please?'],
-  },
-  // the people who live there (version 32): what each says when tapped (`tap`, and `night` after dark), and how they
-  // greet a friend who arrives (`hello`, with {name})
-  folk: {
-    mum: {
-      tap: ["Welcome to the inn, love! There's soup on the stove.", 'Wipe your feet, dear. Those cobbles are muddy.', "Have you seen my girl? She's never where I left her.",
-        'Busy, busy! The whole village is hungry today.', "A song, a story and a bowl of soup. That's what an inn is for.", 'The castle folk always bring the best stories.'],
-      night: ['The lanterns are lit. Off to bed soon, little ones.', "Shh. My girl's asleep upstairs. Finally!"],
-      hello: ['Welcome to the village, {name}!', 'Well, look who it is! Hello, {name}!'],
-    },
-    girl: {
-      tap: ["Hi! Did you come from the castle? What's it like inside?", "I'm going to be an explorer. Or a baker. Maybe both!", 'Mum says I ask too many questions. Is that a question?',
-        'Do you think the bell tower has bats? I think it has bats.', 'I found a shiny pebble. It might be magic. Probably not. Maybe!', "One day I'll go to the forest. Not today. But one day."],
-      hello: ["Ooh! It's {name}! Hi, hi, hi!", '{name}! Come and play!'],
-    },
-    stableboy: {
-      tap: ['Oh! Hello. Sorry, I was talking to the horses.', "Shh. The foal is sleeping. Isn't she tiny?", 'The horses like it when you hum to them. Hmm hmm hmm.',
-        "I'm not scared of anything. Except geese.", 'I brushed every horse today. Twice.', 'Mochi can visit the stable any time. The horses like him.'],
-      hello: ['Oh! H-hello, {name}.', 'Hello, {name}. Would you like to see the horses?'],
-    },
+    // the second tier (version 39): coming home, or passing through
+    mum: ['Back to the village. Busy, busy!', 'Morning, neighbours!'],
+    girl: ["Home! Who wants to play?", 'Hee hee! Race you to the well!'],
+    stableboy: ["The horses will be waiting.", 'Um. Hello, village.'],
+    moth: ['The village. Hm. It is... quaint.', "Nobody look at me. I'm just passing through."],
   },
 };
 
-export { BALLROOM_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+// inside the inn (version 37): the storyteller on the first visit, and what each friend says on coming in
+const INN_LINES = {
+  narrator: ['Inside the inn, by the crackling fire.', 'Welcome to the inn! Mind the step.'],
+  arrive: {
+    isla: ["It's so warm and cosy in here!", 'Hello! Is there hot cocoa?'],
+    nocturna: ['A crackling fire. How delightfully gloomy.', 'Mwa-ha-ha! A table by the fire, please.'],
+    mochi: ['Mmm. Warm fire. Nap time.', 'Soup? I smell soup.'],
+    stardust: ['Clip clop! Can unicorns come in?', 'Ooh, it smells like apple pie!'],
+    iris: ["Hee hee! It's so snug in here!", "I'll sprinkle some sparkles by the fire!"],
+    julia: ['Good evening, everyone! Tea for the queen, please.', 'What a charming little inn.'],
+    clementine: ['Can I sit by the fire?', 'Yay, the inn! Is there soup?'],
+    // the inn is home for Mum, the girl and the stable boy (version 39)
+    mum: ['Home sweet home. Now, where did I put my spoon?', "Right! Who's hungry?"],
+    girl: ["I'm home, Mum!", 'Ooh, is the soup ready yet?'],
+    stableboy: ['It smells like supper.', "Evening, Mum. I mean, ma'am."],
+    moth: ['A seat by the fire. Fine.', "Don't mind me. I'm only here for the soup."],
+  },
+};
+
+export { BALLROOM_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

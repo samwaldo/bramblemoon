@@ -9,6 +9,7 @@
 //
 //   definePlace({
 //     id, name,
+//     parent,     the place its way in starts from (default the castle; the inn's is the village, version 37)
 //     floor,      -1 below the castle, 0 level with it, 1 above: picks the going-down or going-up sound and camera glide
 //     x,          centre of its plot (left out: the next free plot)
 //     camera:     { home: [x, y, z], zoom, min, max, bounds: [x0, x1, z0, z1] }   zoom is a fraction of the castle's view
@@ -19,8 +20,8 @@
 //                 castle's time-of-day lighting, with the sun moved over to this place's plot): { sun, sunI, sky, ground, hemiI, amb, exposure, fog, env } for the lights and
 //                 { top, bot, lift, gain, sat, con, vig, bl, bt } for the backdrop, colour grade and bloom
 //     narration:  lines the storyteller picks from on the first visit
-//     entrance(x, z): true where a click in the castle means this place (its stairwell, its door)
-//     overlay(mat, castleGroup): adds the room-highlight shapes
+//     entrance(x, z): true where a click in its parent (the castle, or the village for the inn) means this place
+//     overlay(mat, castleGroup): adds the room-highlight shapes (on the parent's side too: PLACES[parent].group)
 //     onArrive(friend): a friend has just arrived; return true if it said something
 //     music:      a mood for the music while the camera is here (see AudioSys.MOODS; left out: the time of day's)
 //     models:     names of the files in assets/models this place needs; they are loaded when the game starts
@@ -29,8 +30,8 @@
 // The build function fills in: group (everything drawn there), walls (that sink when they face the camera), posts
 // ([x, z, radius] obstacles), hub and wander (open points on the floor), and
 //   portal: { outside, castleSide, arrive, placeSide, foot }
-//     outside     the point in the castle where the way in starts
-//     castleSide  the steps from there to the doorway (points on the castle's plot)
+//     outside     the point in the parent (the castle, mostly) where the way in starts
+//     castleSide  the steps from there to the doorway (points on the parent's plot)
 //     arrive      where the friend appears on the place's own plot
 //     placeSide   the steps from there down (or up) to the floor
 //     foot        the first point on the open floor
@@ -46,13 +47,15 @@ function definePlace(def) {
   if (def.id === 'castle') x = 0;
   else if (x == null) { x = 2 * PLOT; while (taken.includes(x)) x += PLOT; }
   const place = {
-    name: def.id, floor: 0, group: null, walls: [], posts: [], wander: [], hub: null, portal: null,
+    name: def.id, floor: 0, parent: 'castle', group: null, walls: [], posts: [], wander: [], hub: null, portal: null,
     camera: null, labelAt: null, button: null, key: null, light: null, narration: null, entrance: null, overlay: null, onArrive: null, music: null, build: null,
     ...def, x,
   };
   PLACES[place.id] = place; PLACE_LIST.push(place);
   return place;
 }
+// the place and every place it sits in, out to the castle (the inn: inn, village, castle)
+const placeChain = (p) => { const out = [p]; while (out[out.length - 1].id !== 'castle') out.push(PLACES[out[out.length - 1].parent || 'castle']); return out; };
 // which place a point is in, from its x alone
 const placeOf = (x) => { for (const p of PLACE_LIST) if (p.id !== 'castle' && Math.abs(x - p.x) < PLOT / 2) return p.id; return 'castle'; };
 const placeAt = (x) => PLACES[placeOf(x)];
@@ -96,4 +99,4 @@ function portalOut(place) {
   return out;
 }
 
-export { PLACES, PLACE_LIST, PLOT, definePlace, openFloorWalk, openFloorWander, placeAt, placeOf, portalIn, portalOut };
+export { PLACES, PLACE_LIST, PLOT, definePlace, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut };

@@ -12,8 +12,9 @@ V = {'Jessica': 'cgSgspJ2msm6clMCkdW9', 'Sarah': 'EXAVITQu4vr4xnSDxMaL', 'Laura'
      # community library voices, used by id without adding them to the account (works on the Starter plan)
      'Bex': 'Ky9j3wxFbp3dSAdrkOEv', 'Evelyn': 'XEoBW4iDmiawQP72xnAF', 'Maria': 'RU8huomG1ebFQW6nNko3',
      'Emmaline': 'nDJIICjR9zfJExIFeSCN', 'Fena': 'BlgEcC0TfWpBak7FmvHW', 'Lulu': 'ocZQ262SsZb9RIxcQBOj',
-     'Teddy': 'XjGYkUkzth8BPs29fmcV', 'Johnny Kid': '8JVbfL6oEdmuxKn5DK2C', 'Cooper': 'GsfuR3Wo2BACoxELWyEF'}
-LIBRARY = {'Bex', 'Evelyn', 'Maria', 'Emmaline', 'Fena', 'Lulu', 'Teddy', 'Johnny Kid', 'Cooper'}
+     'Teddy': 'XjGYkUkzth8BPs29fmcV', 'Johnny Kid': '8JVbfL6oEdmuxKn5DK2C', 'Cooper': 'GsfuR3Wo2BACoxELWyEF',
+     'Vivien': 'sssn4wp3AspuK2kvy3Ym', 'Emily': 'HBDoL4wkcalemIO0nUAu', 'Tonia': 'ui11Rd52NKH2DbWlcbvw', 'Mini': 'nUX4UWK0Tf1qh5zvFZWR'}
+LIBRARY = {'Bex', 'Evelyn', 'Maria', 'Emmaline', 'Fena', 'Lulu', 'Teddy', 'Johnny Kid', 'Cooper', 'Vivien', 'Emily', 'Tonia', 'Mini'}
 ROLES = {
   'isla': ("[cheerfully] Hello! I'm Princess Isla! [giggles] Would you like to see some magic?", ['Jessica', 'Sarah', 'Laura', 'Alice']),
   'nocturna': ("[dramatically] I am Nocturna, the Night Witch! [evil laugh] Mwa-ha-ha! [softly] Oh... hello, dear.", ['Lily', 'Alice', 'Bella', 'Laura']),
@@ -25,6 +26,8 @@ ROLES = {
   'mum': ("[warmly] Welcome to the inn, love! [laughs] Wipe your feet, those cobbles are muddy. Have you seen my girl? She's never where I left her.", ['Bex', 'Evelyn', 'Maria']),
   'girl': ("[curious] Hi! Did you come from the castle? [giggles] Mum says I ask too many questions. Is that a question?", ['Emmaline', 'Fena', 'Lulu']),
   'stableboy': ("[shyly] Oh! Hello. Sorry, I was talking to the horses. [whispers] Shh... the foal is sleeping.", ['Teddy', 'Johnny Kid', 'Cooper']),
+  # Moth, the young witch (version 38): aloof, guarded, secretly interested
+  'moth': ("[coolly] I'm Moth. Well. Tansy, really. Nobody calls me that. [sighs] I wasn't watching you. I was watching the moon.", ['Vivien', 'Emily', 'Tonia', 'Fena', 'Lulu', 'Mini']),
 }
 def tts(text, vid, path):
     body = json.dumps({'text': text, 'model_id': 'eleven_v3', 'voice_settings': {'stability': 0.5}}).encode()

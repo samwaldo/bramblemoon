@@ -27,7 +27,7 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    says on arriving) and `build`. Leave `x` out to get the next free plot; `camera` (home, zoom, bounds), `labelAt`
    and `portal` are set just after the record because they use that `x`. Give `light` and `music` for an indoor
    place; leave `light` out and the place has the castle's sky, sun and time of day.
-3. **The way in.** `portal` holds the walk on the castle side (`outside`, `castleSide` waypoints), where a friend
+3. **The way in.** A place can sit inside another (`parent`, version 37: the inn's is the village); its `entrance`, `overlay` door patch and `doorLabel` are then in the parent, and the route planner walks through each door in turn. `portal` holds the walk on the castle side (`outside`, `castleSide` waypoints), where a friend
    appears (`arrive`), the walk on the place's side (`placeSide`) and `foot`. The route planner adds these and one
    warp. Friends outside the castle walls wait for the drawbridge on the way back.
 4. **The floor plan.** A place is an open floor with round obstacles (`posts`) and open points (`hub`, `wander`).
@@ -43,11 +43,13 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    `src/ui/icons.js` if it needs one. Give every friend at least two arrival lines.
 8. **Things to do.** A place needs something to click: the village has a well that sparkles and a bell that rings.
    Add an entry or two to the to-do scroll.
-   **People who live there** (the village's Mum, girl and stable boy; the dungeon's Boo and Mr. Bones) are residents:
-   an entry in `RESIDENTS` (name and colours for the bubble, an anchor that follows them), `residentSay`, a voice role
-   in `tools/voice_lines.py` and their lines in `src/content/lines.js` and `tools/export_lines.mjs`. A Meshy character
-   is driven by `meshyRig` (`src/engine/meshy.js`); copy `FOLK` and `folkUpdate` in `src/places/village.js`, and load
-   their models in the background (`Models.load` from the build function) so they never hold up the castle gates.
+   **People who live there.** A ghost or a talking mirror that stays put is a resident: an entry in `RESIDENTS`
+   (name and colours for the bubble, an anchor that follows them), `residentSay`, a voice role in
+   `tools/voice_lines.py` and their lines in `src/content/lines.js` and `tools/export_lines.mjs`. Someone who walks
+   about and has a day (the village's Mum, girl and stable boy since version 38) is a second-tier friend instead: a
+   `DEFS` entry in `src/content/cast.js` with `tier: 2`, a `home` and a schedule that uses the new place's spots, a
+   model in `FOLK_MODELS` in `main.js` (a Meshy character on `meshyOutfits`, loaded in the background so it never holds
+   up the castle gates), lines, pairs and a voice. They appear in the More panel, grouped by `home`.
    Never put `{name}` twice in one line: only the first is filled in.
 9. **Voices.** `python3 tools/voice_lines.py` records every missing line with ElevenLabs, including each line that
    names the new room. Check the allowance first (`GET /v1/user/subscription`). The credential is added by the

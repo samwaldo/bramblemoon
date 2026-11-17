@@ -261,5 +261,46 @@
     "voice_id": "GsfuR3Wo2BACoxELWyEF"
    }
   ]
+ },
+ "moth": {
+  "text": "[coolly] I'm Moth. Well. Tansy, really. Nobody calls me that. [sighs] I wasn't watching you. I was watching the moon.",
+  "voices": [
+   {
+    "name": "Vivien",
+    "file": "voices/moth-vivien.mp3",
+    "library": true,
+    "voice_id": "sssn4wp3AspuK2kvy3Ym"
+   },
+   {
+    "name": "Emily",
+    "file": "voices/moth-emily.mp3",
+    "library": true,
+    "voice_id": "HBDoL4wkcalemIO0nUAu"
+   },
+   {
+    "name": "Tonia",
+    "file": "voices/moth-tonia.mp3",
+    "library": true,
+    "voice_id": "ui11Rd52NKH2DbWlcbvw"
+   },
+   {
+    "name": "Fena",
+    "file": "voices/moth-fena.mp3",
+    "library": true,
+    "voice_id": "BlgEcC0TfWpBak7FmvHW"
+   },
+   {
+    "name": "Lulu",
+    "file": "voices/moth-lulu.mp3",
+    "library": true,
+    "voice_id": "ocZQ262SsZb9RIxcQBOj"
+   },
+   {
+    "name": "Mini",
+    "file": "voices/moth-mini.mp3",
+    "library": true,
+    "voice_id": "nUX4UWK0Tf1qh5zvFZWR"
+   }
+  ]
  }
 }

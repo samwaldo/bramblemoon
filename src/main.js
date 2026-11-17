@@ -24,12 +24,13 @@ import { DEFS } from './content/cast.js';
 import { LINES, MOMENT_LINES, NARRATION, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
-import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeOf, portalIn, portalOut } from './engine/places.js';
+import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut } from './engine/places.js';
 import { CASTLE } from './places/castle.js';
 import { DUNGEON, SW, inStairwell, useKit as useDungeonKit } from './places/dungeon.js';
 import { NEST, useKit as useNestKit } from './places/nest.js';
 import { useKit as useBallroomKit } from './places/ballroom.js';
 import { useKit as useVillageKit } from './places/village.js';
+import { useKit as useInnKit } from './places/inn.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -222,8 +223,9 @@ function topArc(from, to) {   // walk around the cauldron on the upper floor
 }
 const REGION_ROOM = { tower: 'tower', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow' };
 function roomAt(x, z, y = 0) {
-  const here = placeOf(x); if (here !== 'castle') return here;
-  for (const pl of PLACE_LIST) if (pl.entrance && pl.entrance(x, z)) return pl.id;   // its stairwell or door in the castle
+  const here = placeOf(x);
+  for (const pl of PLACE_LIST) if (pl.parent === here && pl.id !== here && pl.entrance && pl.entrance(x, z)) return pl.id;   // its stairwell or door in the castle (or the inn's door in the village)
+  if (here !== 'castle') return here;
   if (y > 2.2 && Math.hypot(x - TW.x, z - TW.z) < TW.rout + 0.2) return 'tower';
   return REGION_ROOM[regionAt(x, z)] || null;
 }
@@ -1296,6 +1298,7 @@ function buildStable() {
   spot('stable', 11.8, 9.35, { face: 0, verbs: ['eat', 'sleep'], sp: 'q', owner: 'mochi' });
   spot('stable', 8.8, 9.95, { face: 0, verbs: ['drink', 'look'], sp: 'qh' });
   spot('stable', 13.35, 3.0, { face: Math.PI / 2, verbs: ['brush', 'look'], sp: 'fh', owner: 'iris' });
+  spot('stable', 14.2, 4.6, { face: faceTo(14.2, 4.6, 15.4, 3.0), verbs: ['brush', 'look'], sp: 'h', owner: 'stableboy' });   // the stable boy brushes Stardust (version 38)
   spot('stable', 11.2, 7.2, { face: 0.6, verbs: ['idle', 'dance'], sp: 'hfq' });
   spot('stable', 9.2, 2.4, { face: Math.PI, verbs: ['idle', 'eat'], sp: 'hfq' });
 }
@@ -2286,9 +2289,17 @@ const JULIA_SEA = 5, JULIA_GOWNS = { [JULIA_HOME]: 'storybook/julia', [JULIA_SEA
 const STORY_FIRST = STORYBOOK ? [CLEM_GOWNS[0], JULIA_GOWNS[JULIA_HOME]] : [];
 const STORY_LATER = STORYBOOK ? [CLEM_GOWNS[1], CLEM_GOWNS[2], CLEM_GOWNS[3], JULIA_GOWNS[JULIA_SEA]] : [];
 function loadStoryLater() {
-  if (!STORY_LATER.length) return;
-  Models.load(STORY_LATER).then(() => { for (const a of AGENTS) if (a.rig.refresh) { a.rig.refresh(); Portrait.trayFace(a); } });
+  Models.load([...STORY_LATER, ...Object.values(FOLK_MODELS).map(([f]) => f)]).then(() => { for (const a of AGENTS) if (a.rig.refresh) { a.rig.refresh(); Portrait.trayFace(a); a.headTop.position.y = a.rig.height; } });
 }
+// ---------- the second tier (version 38): Mum, the village girl, the stable boy and Moth ----------
+// Storybook models on the shared Meshy driver, loaded in the background in either look (they have no figurines);
+// each stands invisible at its height until its model arrives. Moth tips her head back so her hat brim does not hide
+// her face from the camera above (docs/style-guide.md).
+const FOLK_MODELS = {
+  mum: ['storybook/mum', { height: 2.0, armHang: 0.3 }], girl: ['storybook/girl', { height: 1.5, armHang: 0.22 }],
+  stableboy: ['storybook/stableboy', { height: 1.55, armHang: 0.2 }], moth: ['moth', { height: 1.85, armHang: 0.22, headTilt: 0.4 }],
+};
+function buildFolk(id) { const [file, o] = FOLK_MODELS[id]; return meshyOutfits({ 0: file }, { ...o, material: storyMat }); }
 // Clementine: arms held out a little over her wide skirt, and a shorter stride in an ankle-length gown. Her hair can
 // be dyed at the wardrobe (version 34): each gown's model has a hair mask beside it (tools/models/hair_mask.py).
 function buildClementineStory() {
@@ -2415,7 +2426,8 @@ function buildJuliaStory() {
   };
   return R;
 }
-const BUILDERS = { isla: buildIsla, nocturna: buildNocturna, mochi: buildMochi, stardust: buildStardust, iris: buildIris, julia: buildJulia, clementine: buildClementine };
+const BUILDERS = { isla: buildIsla, nocturna: buildNocturna, mochi: buildMochi, stardust: buildStardust, iris: buildIris, julia: buildJulia, clementine: buildClementine,
+  mum: () => buildFolk('mum'), girl: () => buildFolk('girl'), stableboy: () => buildFolk('stableboy'), moth: () => buildFolk('moth') };
 
 // ---------- portraits for the friends tray ----------
 function renderPortraits() {
@@ -2441,7 +2453,7 @@ function renderPortraits() {
       const rig = BUILDERS[id](); sc.add(rig.root); rig.root.updateMatrixWorld(true);
       const hp = rig.head.getWorldPosition(new THREE.Vector3());
       if (rig.headC) hp.y += rig.headC.y * (rig.bodyScale || 1);
-      const f = frames[id]; const target = hp.clone().add(f.look);
+      const f = frames[id] || { off: V3(0.25, 0.12, 1.7), look: V3(0, 0.02, 0) }; const target = hp.clone().add(f.look);   // anyone not framed above: a head-and-shoulders view
       cam.position.copy(target).add(f.off); cam.lookAt(target);
       r.render(sc, cam);
       out[id] = r.domElement.toDataURL('image/png');
@@ -2709,6 +2721,8 @@ const Speech = {
   setMuted(m) { this.muted = m; if (m && this.ok) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } } if (m && this.cur && this.cur.src) { try { this.cur.src.stop(); } catch (e) { /* ignore */ } } },
 };
 const AGENTS = [];
+// the castle friends: the tray, the tea party, Everyone and the number keys (version 38: the second tier is in the More panel)
+const FRIENDS = () => AGENTS.filter((a) => !a.def.tier);
 const fillLine = (s, other, room) => s.replace('{name}', other ? other.def.short : '').replace('{tod}', SLOT_WORD[Day.slot]).replace('{room}', room ? roomWord(room) : 'castle');
 function sayLine(a, text, pri = 1, opts = {}) {
   const who = opts.at ? { id: a.id, def: a.def, anchor: opts.at } : a;
@@ -2724,13 +2738,20 @@ function planRoute(start, level, spot) {
   const out = [], ap = spot.approach, from = placeAt(start.x), to = placeAt(spot.pos.x);
   if (from !== CASTLE || to !== CASTLE) {
     if (from === to) out.push(...openFloorWalk(start, ap, to));
-    else if (from !== CASTLE) {   // out to the castle, then carry on from the door
-      out.push(...openFloorWalk(start, from.portal.foot, from), ...portalOut(from));
-      const r = planRoute(from.portal.outside, 0, spot); if (!r) return null;
-      out.push(...r); return out;
-    } else {   // across the castle to the door, then in
-      const r = planRoute(start, level, { level: 0, approach: to.portal.outside, pos: to.portal.outside }); if (!r) return null;
-      out.push(...r, ...portalIn(to), ...openFloorWalk(to.portal.foot, ap, to));
+    else {
+      // Places sit inside places (the inn in the village, the village off the castle): climb out through each door to
+      // the nearest place both ends share, then walk in through each door down to the one wanted (version 37).
+      const up = placeChain(from), down = placeChain(to), shared = up.find((p) => down.includes(p));
+      let cur = start, lv = level;
+      for (const p of up) { if (p === shared) break; out.push(...openFloorWalk(cur, p.portal.foot, p), ...portalOut(p)); cur = p.portal.outside; lv = 0; }
+      for (const p of down.slice(0, down.indexOf(shared)).reverse()) {
+        const outer = PLACES[p.parent || 'castle'];
+        if (outer === CASTLE) { const r = planRoute(cur, lv, { level: 0, approach: p.portal.outside, pos: p.portal.outside }); if (!r) return null; out.push(...r); }
+        else out.push(...openFloorWalk(cur, p.portal.outside, outer));
+        out.push(...portalIn(p)); cur = p.portal.foot; lv = 0;
+      }
+      if (to === CASTLE) { const r = planRoute(cur, lv, spot); if (!r) return null; out.push(...r); return out; }   // the castle's own walking adds the last step
+      out.push(...openFloorWalk(cur, ap, to));
     }
     if (spot.pos.distanceTo(ap) > 0.02) out.push({ p: spot.pos.clone(), hop: spot.hop || 0.001 });
     return out;
@@ -3172,9 +3193,9 @@ const Tea = {
     if (!Game.started || Moments.cur) return;
     this.picking = true; this.wasPlaying = Day.playing; UI.setPlaying(false);
     if (View.place !== 'castle') View.go('castle');
-    const el = document.getElementById('moment'), box = el.querySelector('.choices'), chosen = new Set(AGENTS.map((a) => a.id));
+    const el = document.getElementById('moment'), box = el.querySelector('.choices'), chosen = new Set(FRIENDS().map((a) => a.id));
     el.querySelector('.q').textContent = TEA_LINES.host.ask; box.innerHTML = '';
-    for (const a of AGENTS) {
+    for (const a of FRIENDS()) {
       if (a.id === 'clementine') continue;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pick';
       const face = Portrait.face(a);
@@ -3189,7 +3210,7 @@ const Tea = {
     el.classList.add('on');
     sayLine(ag('clementine'), TEA_LINES.host.ask, 3);
   },
-  start(ids = AGENTS.map((a) => a.id)) {
+  start(ids = FRIENDS().map((a) => a.id)) {
     if (!Game.started) return;
     this.invited = new Set([...ids, 'clementine']);
     this.active = true; this.opened = false; this.t = 0; this.idle = 0;
@@ -3197,7 +3218,7 @@ const Tea = {
     Cam.follow = null; Cam.goal.set(TEA.c.x + 0.8, 0.5, TEA.c.z - 1.2); Cam.viewGoal = Math.min(Cam.viewGoal, 19); Cam.clampGoal();
     FX.burst('sparkle', TEA.c.clone().add(V3(0, 1.1, 0)), 40, { color: 0xffc6dc, jitter: 0.6 }); FX.burst('heart', TEA.c.clone().add(V3(0, 1.4, 0)), 6, { jitter: 0.5 });
     AudioSys.chime(0);
-    sayLine(ag('clementine'), this.invited.size === AGENTS.length ? TEA_LINES.host.all : TEA_LINES.host.some, 3);
+    sayLine(ag('clementine'), this.invited.size === FRIENDS().length ? TEA_LINES.host.all : TEA_LINES.host.some, 3);
     // like an order from Sam, the party holds until the next change of time (or the one after, if this one is close)
     const hold = Day.secondsLeftInSlot() < 40 ? 2 : 1;
     AGENTS.forEach((a, i) => { const s = TEA.seats[a.id]; if (!s || !this.invited.has(a.id)) return; a.manualHold = hold; a.goTo('meadow', { verb: 'tea', spot: s, delay: 0.8 + i * 0.4 }); });
@@ -3310,7 +3331,7 @@ const Moments = {
     const seated = (a) => a.mode === 'act' && a.spot && a.spot.tea;
     // tea party Moments don't wait for the usual gap, only a short breather after the last one
     if (Tea.opened && nowS() - (this.lastEnd || 0) > 12) {
-      const left = this.inviteDone || Tea.t < 15 ? [] : AGENTS.filter((a) => !Tea.invited.has(a.id) && a.mode === 'act' && a.verb !== 'sleep' && a.verb !== 'nap');
+      const left = this.inviteDone || Tea.t < 15 ? [] : FRIENDS().filter((a) => !Tea.invited.has(a.id) && a.mode === 'act' && a.verb !== 'sleep' && a.verb !== 'nap');
       if (left.length) { this.inviteDone = true; this.start('invite', pick(left)); return; }
       if (!this.partyDone && Tea.t > 25 && seated(m) && seated(s)) { this.partyDone = true; this.start('cupcake'); return; }
     }
@@ -4068,16 +4089,18 @@ const UI = {
     for (const [id, ic] of [['soundBtn', 'soundOn'], ['helpBtn', 'help'], ['todoBtn', 'scroll'], ['rotL', 'rotL'], ['rotR', 'rotR'], ['zoomIn', 'plus'], ['zoomOut', 'minus'], ['homeBtn', 'castle']]) document.getElementById(id).innerHTML = ICON[ic];
     // friends tray
     const tray = document.getElementById('tray');
-    AGENTS.forEach((a, i) => {
+    const friendBtn = (a, key, parent) => {
       const b = document.createElement('button'); b.className = 'friend'; b.type = 'button'; b.id = 'friend-' + a.id;
       b.style.setProperty('--c1', a.def.color); b.style.setProperty('--c2', a.def.c2);
       b.setAttribute('aria-label', a.def.name);
-      b.innerHTML = `<span class="medal"><span class="key">${i + 1}</span></span><span class="nm">${a.def.short}</span><span class="doing"></span>`;
-      tray.appendChild(b); this.friendEls[a.id] = b;
+      b.innerHTML = `<span class="medal">${key ? `<span class="key">${key}</span>` : ''}</span><span class="nm">${a.def.tier ? a.def.name.replace(/^The /, '') : a.def.short}</span><span class="doing"></span>`;
+      parent.appendChild(b); this.friendEls[a.id] = b;
       b.addEventListener('pointerdown', (e) => { if (!Game.started || e.button !== 0) return; e.preventDefault(); Ptr.begin(e, 'tray', a); });
       b.addEventListener('dblclick', () => { this.select(a); Cam.follow = a; });
       b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.select(a); Cam.focusOn(a); agentHello(a); } });
-    });
+      return b;
+    };
+    FRIENDS().forEach((a, i) => friendBtn(a, i + 1, tray));
     // the Everyone button picks the whole cast at once
     const all = document.createElement('button'); all.className = 'friend all'; all.type = 'button'; all.id = 'friend-all';
     all.setAttribute('aria-label', 'Pick everyone');
@@ -4085,6 +4108,25 @@ const UI = {
     tray.appendChild(all);
     all.addEventListener('pointerdown', (e) => { if (!Game.started || e.button !== 0) return; e.preventDefault(); Ptr.begin(e, 'all'); });
     all.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.selectAll(); } });
+    // the More button (version 38): everyone else (the people of the village, Moth) waits in a panel just above the
+    // tray, grouped by where they live, so the tray stays the same size however many join; while one of them is
+    // picked the button wears their face
+    const others = AGENTS.filter((a) => a.def.tier);
+    if (others.length) {
+      const more = document.createElement('button'); more.className = 'friend more'; more.type = 'button'; more.id = 'friend-more';
+      more.setAttribute('aria-label', 'More friends'); more.setAttribute('aria-expanded', 'false');
+      more.innerHTML = `<span class="medal">${ICON.group}</span><span class="nm">More</span><span class="doing"></span>`;
+      tray.appendChild(more);
+      const panel = document.createElement('div'); panel.id = 'cast2'; panel.hidden = true; document.body.appendChild(panel);
+      const HOMES = { village: 'In the village', castle: 'At the castle' };
+      for (const [home, title] of Object.entries(HOMES)) {
+        const who = others.filter((a) => (a.def.home || 'castle') === home); if (!who.length) continue;
+        const grp = document.createElement('section'); grp.innerHTML = `<h3>${title}</h3><div class="row"></div>`; panel.appendChild(grp);
+        for (const a of who) friendBtn(a, null, grp.querySelector('.row'));
+      }
+      more.addEventListener('click', () => { if (!Game.started) return; panel.hidden = !panel.hidden; more.setAttribute('aria-expanded', String(!panel.hidden)); AudioSys.select(); });
+      this.moreEl = more; this.morePanel = panel;
+    }
     // room labels
     for (const r of ROOM_IDS) {
       const el = document.createElement('div'); el.className = 'room-label'; el.dataset.room = r;
@@ -4110,7 +4152,7 @@ const UI = {
     // a camera button for every place that wants one, upstairs places above downstairs ones
     for (const pl of PLACE_LIST.filter((q) => q.button).sort((a, b) => b.floor - a.floor)) {
       const b = document.createElement('button'); b.className = 'iconbtn placebtn'; b.type = 'button'; b.id = 'place-' + pl.id;
-      b.onclick = () => View.go(View.place === pl.id ? 'castle' : pl.id);
+      b.onclick = () => View.go(View.place === pl.id ? pl.parent || 'castle' : pl.id);
       $('camctl').insertBefore(b, $('teaBtn'));
     }
     $('outBtn').onclick = () => UI.setOutside(!View.outside);
@@ -4142,9 +4184,13 @@ const UI = {
   setPlaceBtns() {
     for (const pl of PLACE_LIST) {
       const b = document.getElementById('place-' + pl.id); if (!b) continue;
-      const here = View.place === pl.id;
-      b.innerHTML = `${ICON[here ? 'castle' : pl.button.icon]}<span>${here ? 'Castle' : pl.button.label}</span>`;
+      const here = View.place === pl.id, up = PLACES[pl.parent || 'castle'];
+      b.innerHTML = `${ICON[here ? (up.button ? up.button.icon : 'castle') : pl.button.icon]}<span>${here ? (up.button ? up.button.label : 'Castle') : pl.button.label}</span>`;
       b.setAttribute('aria-label', here ? pl.button.back : pl.button.go);
+      b.hidden = pl.parent !== 'castle' && View.place !== pl.id && View.place !== pl.parent;   // the inn's button shows in the village and the inn
+      // and its parent's button takes you home to the castle from inside it
+      if (View.place !== pl.id && PLACES[View.place] && PLACES[View.place].parent === pl.id) { b.innerHTML = `${ICON.castle}<span>Castle</span>`; b.setAttribute('aria-label', 'Go back to the castle'); b.onclick = () => View.go('castle'); }
+      else b.onclick = () => View.go(View.place === pl.id ? pl.parent || 'castle' : pl.id);
     }
     document.getElementById('outBtn').hidden = View.place !== 'castle';
     this.setOutside(View.outside);
@@ -4170,21 +4216,33 @@ const UI = {
     this.refreshPick(a && this.group.includes(a));
   },
   selectAll() {
-    if (this.group.length === AGENTS.length) { this.deselect(); return; }
-    this.group = [...AGENTS]; this.refreshPick(true); AudioSys.twirl();
-    for (const a of AGENTS) FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.2, 0)), 8);
+    const all = FRIENDS();
+    if (this.group.length === all.length && all.every((a) => this.group.includes(a))) { this.deselect(); return; }
+    this.group = [...all]; this.refreshPick(true); AudioSys.twirl();
+    for (const a of all) FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.2, 0)), 8);
   },
   refreshPick(sound) {
     const g = this.group;
     for (const o of AGENTS) o.selected = g.includes(o);
     this.selected = g.length ? g[g.length - 1] : null;
     for (const id in this.friendEls) this.friendEls[id].classList.toggle('sel', g.some((a) => a.id === id));
-    document.getElementById('friend-all').classList.toggle('sel', g.length === AGENTS.length);
+    document.getElementById('friend-all').classList.toggle('sel', g.length > 1 && FRIENDS().every((a) => g.includes(a)));
+    this.setMore();
     overlay.classList.toggle('show-rooms', g.length > 0);
     if (sound && g.length) AudioSys.select();
     if (g.length === 1) Portrait.show(g[0]); else Portrait.hide();
+    if (this.morePanel && this.selected && this.selected.def.tier) { this.morePanel.hidden = true; this.moreEl.setAttribute('aria-expanded', 'false'); }
   },
   deselect() { this.select(null); },
+  // the More button wears the face and name of a second-tier friend while one is picked
+  setMore() {
+    const more = this.moreEl; if (!more) return;
+    const a = this.selected && this.selected.def.tier ? this.selected : null, medal = more.querySelector('.medal');
+    more.classList.toggle('sel', !!a); more.style.setProperty('--c1', a ? a.def.color : ''); more.style.setProperty('--c2', a ? a.def.c2 : '');
+    const face = a && Portrait.face(a);
+    medal.innerHTML = face ? `<img src="${face}" alt="">` : ICON.group;
+    more.querySelector('.nm').textContent = a ? a.def.name.replace(/^The /, '') : 'More';
+  },
   // send the picked friends to a room: only the first one answers, so a group doesn't talk over itself
   send(room) {
     this.group.forEach((a, i) => commandTo(a, room, { quiet: i > 0 }));
@@ -4223,10 +4281,11 @@ const UI = {
     for (const r of ROOM_IDS) {
       const o = OVERLAYS[r]; const tgt = showRooms && hot === r ? 0.32 + Math.sin(performance.now() / 180) * 0.06 : 0;
       o.mat.opacity = damp(o.mat.opacity, tgt, 12, dt);
-      const el = this.labels[r], away = View.place !== 'castle' && r !== View.place;
+      const inner = PLACES[r] && PLACES[r].parent === View.place && PLACES[r].doorLabel;   // the inn's label over its door in the village
+      const el = this.labels[r], away = !inner && (View.place !== 'castle' || (PLACES[r] && PLACES[r].parent !== 'castle')) && r !== View.place;
       el.classList.toggle('away', away);
       if (showRooms && !away) {
-        const p = r === View.place ? V3(...PLACES[r].labelAt) : V3(...ROOMS[r].label); if (r === 'tower' && !WT.focus) p.y += 3.5;
+        const p = r === View.place ? V3(...PLACES[r].labelAt) : inner ? V3(...PLACES[r].doorLabel) : V3(...ROOMS[r].label); if (r === 'tower' && !WT.focus) p.y += 3.5;
         const [x, y] = toScreen(p);
         el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
         el.classList.toggle('hot', hot === r);
@@ -4381,11 +4440,11 @@ function initInput() {
     else if (k === 'm') UI.setMuted(!AudioSys.muted);
     else if (k === 'escape') { UI.deselect(); Cam.follow = null; document.getElementById('help').hidden = true; Todo.show(false); }
     else if (k === '0') UI.selectAll();
-    else if (k >= '1' && k <= '9') { const a = AGENTS[+k - 1]; if (a) { UI.select(a); Cam.focusOn(a); agentHello(a); } }
+    else if (k >= '1' && k <= '9') { const a = FRIENDS()[+k - 1]; if (a) { UI.select(a); Cam.focusOn(a); agentHello(a); } }
     else if (['arrowleft', 'a'].includes(k)) Cam.pan(90, 0); else if (['arrowright', 'd'].includes(k)) Cam.pan(-90, 0);
     else if (['arrowup', 'w'].includes(k)) Cam.pan(0, 90); else if (['arrowdown', 's'].includes(k)) Cam.pan(0, -90);
     else if (k === 'h' || k === '?') { const h = document.getElementById('help'); h.hidden = !h.hidden; }
-    else if (PLACE_LIST.some((q) => q.key === k)) View.go(View.place === 'castle' ? PLACE_LIST.find((q) => q.key === k).id : 'castle');
+    else if (PLACE_LIST.some((q) => q.key === k)) { const pl = PLACE_LIST.find((q) => q.key === k); View.go(View.place === pl.id ? pl.parent || 'castle' : pl.id); }
     else if (k === 't') Tea.toggle();
     else if (k === 'o') UI.setOutside(!View.outside);
   });
@@ -4531,6 +4590,7 @@ function start() {
 function installKits() {
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
-  useVillageKit({ Cam, Day, FX, Glow, HIT_MAT, RESIDENTS, View, WINDOW_MATS, addProp, fillLine, flatCircle, glossMat, onTick, pickLine, residentSay, residentTalking, sayLine, spot });
+  useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
+  useInnKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
 }

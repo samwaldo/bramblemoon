@@ -144,6 +144,21 @@ button { font-family: inherit; }
 .friend .doing { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 3px; white-space: nowrap; line-height: 1.1; min-height: 14px; }
 .friend .doing svg { width: 13px; height: 13px; flex: none; }
 .friend .key { position: absolute; top: 3px; left: 5px; font-size: 10px; color: rgba(255,255,255,.55); }
+/* the More button and its panel of everyone else (version 38) */
+.friend.more .medal { display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, var(--c1, #8fd3c8), var(--c2, #2f6e66)); color: #fff; }
+.friend.more .medal svg { width: 56%; height: 56%; }
+#cast2 {
+  position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6;
+  display: flex; gap: 18px; padding: 10px 14px 8px; max-width: calc(100vw - 32px); overflow-x: auto;
+  background: var(--panel); border: 1.5px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+#cast2[hidden] { display: none; }
+#cast2 h3 { margin: 0 0 4px 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+#cast2 .row { display: flex; gap: 4px; }
+#cast2 .friend { width: 88px; }
+#cast2 .friend .medal { width: 58px; height: 58px; }
+#cast2 .friend .nm { font-size: 13px; text-align: center; }
 
 /* ---------- world overlay: labels, bubbles, tags ---------- */
 .room-label {

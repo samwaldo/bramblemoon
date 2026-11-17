@@ -64,11 +64,15 @@ Python ones need Pillow and numpy, and `rebake_glb.py` also scipy and xatlas.
    skeleton (in Bramblemoon, `tools/models/quad.py` in Blender). Then
    `node scripts/meshy_join.mjs rigged.glb out.glb Walking=walking.glb Running=running.glb` moves the clips onto the
    rigged file's bones by name and drops the duplicates.
-8. **Check the walk.** `node scripts/shoot_glb.mjs out.glb walk.png --clip Walking --at 0.3` poses the model
+8. **Free the clothes from the arms.** Meshy lets the bodice, the top of the skirt and the hair down the back lean
+   partly on the arm bones, so a raised arm drags them up. `node scripts/arm_weights.mjs in.glb out.glb` keeps arm
+   weight only within the arm's thickness (`--upper` for a puffed sleeve) and gives the rest back to the body.
+   Check a raised-arm pose before and after.
+9. **Check the walk.** `node scripts/shoot_glb.mjs out.glb walk.png --clip Walking --at 0.3` poses the model
    mid-stride. If Meshy handed the model back changed (dull colours, a faceted surface, a different triangle count),
    `node scripts/reskin_glb.mjs out.glb clean.glb final.glb` keeps the bones and clips and puts the clean model back
    on them.
-9. **Record it.** Keep the originals apart from the game copy (in Bramblemoon: originals in `assets/incoming/<name>/`,
+10. **Record it.** Keep the originals apart from the game copy (in Bramblemoon: originals in `assets/incoming/<name>/`,
    never merged into `main`; the game copy in `assets/models/`). Write the Meshy task ids and what was changed into the
    credits file.
 

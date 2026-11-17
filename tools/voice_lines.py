@@ -35,6 +35,8 @@ CAST = {
     'mum': ('XEoBW4iDmiawQP72xnAF', 'Evelyn', '[warmly]', 0.5, False),
     'girl': ('nDJIICjR9zfJExIFeSCN', 'Emmaline', '[curious]', 0.5, False),
     'stableboy': ('GsfuR3Wo2BACoxELWyEF', 'Cooper', '[shyly]', 0.5, True),
+    # Moth, the young witch (version 38), chosen from six on the audition page (Sam may swap her)
+    'moth': ('BlgEcC0TfWpBak7FmvHW', 'Fena', '[coolly]', 0.5, False),
 }
 MIN_CREDITS = 800   # stop before the monthly allowance runs out
 

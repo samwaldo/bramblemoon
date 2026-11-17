@@ -131,8 +131,8 @@ function meshyRig(gltf, { height, scale = null, material = null, armHang = 0.2, 
 
 // A character with several outfits, each its own Meshy model on its own skeleton, swapped whole (Clementine's four
 // gowns, Julia's two; see "For dress-up" in docs/style-guide.md). The animation code sees one rig: its stand-ins are
-// copied each frame to the outfit being worn. `files` maps an outfit key to a model name in Models; the first must
-// be loaded, the others may arrive later (load them in the background and call refresh()). All are drawn at the
+// copied each frame to the outfit being worn. `files` maps an outfit key to a model name in Models; any of them may
+// arrive later (load them in the background and call refresh()), and until one has the character is invisible. All are drawn at the
 // first one's scale: the outfits were rigged at matching sizes (tools/models/rig_height.mjs). onOutfit(rig, key) runs
 // as each outfit's model is set up.
 function meshyOutfits(files, opts = {}, onOutfit = null) {
@@ -150,17 +150,23 @@ function meshyOutfits(files, opts = {}, onOutfit = null) {
     r.root.visible = false; body.add(r.root); R.outfits[k] = r;
     return r;
   };
-  const show = (k) => { for (const [j, r] of Object.entries(R.outfits)) r.root.visible = +j === k; R.shown = k; R.bones = R.outfits[k].bones; };
+  const show = (k) => {
+    for (const [j, r] of Object.entries(R.outfits)) r.root.visible = +j === k;
+    if (R.shown == null) { const r = R.outfits[k]; R.height = r.height; head.position.copy(r.head.position); }   // the first model to arrive sets the size
+    R.shown = k; R.bones = R.outfits[k].bones;
+  };
   // wear outfit k; if its model has not arrived yet the current one stays on until refresh()
   R.setOutfit = (k) => { R.outfit = k; if (make(k)) show(k); };
   R.refresh = () => { if (R.shown !== R.outfit) R.setOutfit(R.outfit); };
   R.has = (k) => k in files;
   R.meshyPose = (agent, v, dt) => {
-    const r = R.outfits[R.shown]; r.cup = R.cup;
+    const r = R.outfits[R.shown]; if (!r) return; r.cup = R.cup;
     r.head.rotation.copy(head.rotation); r.armL.rotation.copy(armL.rotation); r.armR.rotation.copy(armR.rotation);
     r.meshyPose(agent, v, dt);
   };
-  const first = make(keys[0]); R.height = first.height; head.position.copy(first.head.position); show(keys[0]);
+  // a character whose model has not arrived yet (it loads in the background) stands invisible at its given height
+  R.height = opts.height || 1.6; head.position.set(0, R.height * 0.85, 0);
+  if (make(keys[0])) show(keys[0]);
   return R;
 }
 
