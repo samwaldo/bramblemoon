@@ -7,7 +7,7 @@ Written 17 November 2026 for whoever picks this up next (another agent, or a lat
 - Sam directs, the agent executes. Sam is new to git: do the version-control steps and describe them in plain words.
 - Sam judges how characters look. Show pictures first, then a few plain sentences, then the one or two decisions that are Sam's.
 - **Needs Sam's yes every time:** merging into `main` (it goes live at once), buying anything, making a new character playable, redesigning a character.
-- **Meshy credits:** Sam's standing word (16 November) is that credits may be spent on the characters as needed, as long as 200 stay in hand. 520 were left on 17 November. Do not waste them: look at the reference picture before building, and never pay for a second try of the same file.
+- **Meshy credits:** Sam's standing word (16 November) is that credits may be spent on the characters as needed, as long as 200 stay in hand. 520 were left on 17 November by the handover's count; Meshy showed 1,385 later that day. Do not waste them: look at the reference picture before building, and never pay for a second try of the same file.
 - The skills in `.claude/skills/` (copies in Drive, `Bramblemoon/Skills`) hold the step-by-step routines. Use them and keep them true.
 
 ## Where things stand
@@ -21,11 +21,11 @@ Written 17 November 2026 for whoever picks this up next (another agent, or a lat
 | What the game still shows | The seven friends as their old figurine models (Nocturna as her older Meshy model), cel-shaded and outlined. |
 | Voices | The seven friends have recorded voices for every line, including the village lines. The storybook characters (the village girl, Mum, the princess, the stable boy, Moth) have **no lines and no voices** yet. |
 | Clementine's gowns in Meshy | **Only the gold one.** The crimson, violet and dark-fairy gowns are not built. |
-| Full-detail Meshy originals | Not in the repository or Drive (36 to 89 MB each; the Drive connector takes about 3 MB). The task ids are in `assets/CREDITS.md`; fetch again with `meshy download` while Meshy keeps them. Moth's is in `assets/incoming/moth/`. |
+| Full-detail Meshy originals | Not in the repository or Drive (36 to 89 MB each; the Drive connector takes about 3 MB). The task ids are in `assets/CREDITS.md`; fetch again with `meshy download --task-id <id> --resource image-to-3d --asset model.glb` (free once signed in; Clementine's still downloaded on 17 November). Moth's is in `assets/incoming/moth/`. |
 
 ## What Sam wants next (17 November 2026), in Sam's order of weight
 
-1. **Clementine's face is wrong.** Sam: "her cheek proportions and angles seem incorrect". She is the one model Sam did not like. See "Fixes" below.
+1. **Clementine's face is wrong.** Sam: "her cheek proportions and angles seem incorrect". She is the one model Sam did not like. See "Fixes" below. The free fix was done on 17 November (rounder cheeks and chin); waiting for Sam's verdict.
 2. **All of Clementine's dresses in Meshy.** A priority. One model per gown on the same skeleton (see "For dress-up" in the style guide).
 3. **Dress-up, made far more elaborate:** clothes, hair colour and jewellery, in stages. Today it is one wardrobe in the Secret Tower that swaps four whole gowns for Clementine or Julia (versions 18 and 21).
 4. **Clementine's tower reworked.** Sam does not like that everything else blacks out and it feels like stepping through a portal. Sam's idea: make it honestly a portal, bigger on the inside than the tower looks, to a much bigger room that is all Clementine's, with a wardrobe, a vanity, a jewellery station and more, "all very elaborate and wildly fanciful".
@@ -41,8 +41,8 @@ Settled: long-gowned characters walk only and take short strides; no need to fix
 ### A. Fixes to the models (small, do first)
 
 - **Clementine's face (Sam's complaint).** What is wrong in the model: the hair around her face is cut into hard straight edges where it meets her cheeks and jaw, which makes the cheeks look angular; the cheeks are narrower and the jaw more pointed than her portrait (`assets/portraits/clementine-0.webp`); the blush sits low. Two causes. One is thinning: at 18,500 triangles the hair that frames the face goes faceted. The other is the third reference picture, which pulled the hair back behind the shoulders so Meshy could rig her and lost the soft curls round the face. To fix, in order of cost:
-  1. Free: thin less round the head. Re-thin `clean-unrigged`'s source at about 24,000 triangles, or thin the head and body separately, then `rebake_glb.py` and `reskin_glb.mjs` onto the existing skeleton (no new credits: the skeleton in `assets/models/storybook/clementine.glb` is good).
-  2. 35 credits: repaint the reference (`tools/char_sheet.py clementine`) asking for full round cheeks, a short round chin, soft wavy locks framing the face in front of the ears, hair behind the shoulders and arms clear, then build and rig again. Show Sam the picture beside the portrait before building.
+  1. Free: thin less round the head. **Done 17 November 2026** (on the session branch `claude/inspiring-sagan-rjtxxp` until Sam says it can go to `main`): re-thinned to 21,500 triangles with the face getting about five times its share, repainted and put back on the same skeleton. The cheeks and chin are round now and the nose is no longer one flat plane. How it was done is in the style guide, "Clementine's face, thinned again".
+  2. 35 credits, if Sam still wants softer hair round the face: repaint the reference (`tools/char_sheet.py clementine`) asking for full round cheeks, a short round chin, soft wavy locks framing the face in front of the ears, hair behind the shoulders and arms clear, then build and rig again. Show Sam the picture beside the portrait before building.
 - **Mochi and Stardust need skeletons.** Meshy rigs only people. Fit the game's four-legged skeleton (`tools/models/quad.py`, bones `body`, `head`, `leg_0` to `leg_3`) to their clean models in Blender (`bpy`, see `CLAUDE.md` "To rebuild models"), so the game's existing `animQuad` code drives them. No credits.
 - **Julia's stride.** Her mermaid gown stretches between her feet. Play her walk at a shorter stride (scale the leg bones' swing) or blend toward the rest pose.
 - **Hats and faces from above.** Moth must stand with her head tipped up about 25 degrees so the brim does not hide her face from the game's camera.

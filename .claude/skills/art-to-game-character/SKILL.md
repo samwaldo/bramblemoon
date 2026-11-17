@@ -40,7 +40,11 @@ Python ones need Pillow and numpy, and `rebake_glb.py` also scipy and xatlas.
    and leave Meshy's other settings at their defaults. It comes back at around 700,000 triangles. Download the `.glb`.
 3. **Shrink and thin.** `python3 scripts/shrink_glb.py raw.glb small.glb` cuts the texture to 1024 pixels. Then
    `node scripts/slim_glb.mjs small.glb thin.glb --ratio <18500 / its triangle count> --error 0.03 --min 0 --uv 0`
-   thins it for shape alone.
+   thins it for shape alone. Thinned evenly, a smooth face gets few triangles (hair, lace and skirt creases take them)
+   and goes angular. For a main character, give the head and face more and the skirt less:
+   `--ratio <21500 / its triangle count> --error 1 --focus 0.66:2.5 --lens 0.78:0.08:5,0.03:0.07:2.5` (the head from
+   66% of the height up, a lens on the face at 78%, a weaker one on the shoes so they stay round; `--error 1` lets it
+   reach the count). That gave Clementine's face about five times the triangles and fixed her angular cheeks.
 4. **Repaint a clean texture.** Meshy's texture is a patchwork of thousands of tiny pieces, and a mesh thinned from
    a million triangles to 18,000 stretches triangles across several of them: dark streaks on plain cloth.
    `python3 scripts/rebake_glb.py thin.glb raw.glb clean.glb --head-from 0.66` gives the thin mesh a fresh layout and

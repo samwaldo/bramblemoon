@@ -111,6 +111,15 @@ What this round added to the method (the steps above, with two new tools):
 - **Check the walk, not just the stand.** `node tools/shoot_glb.mjs model.glb out.png --clip Walking --at 0.3` poses a model mid-stride. Knee-length skirts walk well; ankle-length gowns stretch a little; nobody in a long gown should use the running clip, which pulls the skirt apart.
 - **A repeated `--operation-id` submits nothing** and returns the earlier answer, which protects against paying twice but hides a retry. Use a new id for a real retry.
 
+### Clementine's face, thinned again (17 November 2026)
+
+Sam found her cheeks angular. The cause was the even thinning: of 18,400 triangles only about 260 were on her face, so its outline went into straight cuts, the jaw came to a point and the nose became one flat plane. Thinning spends triangles where the surface bends sharply (hair, lace, skirt creases), and a child's face is smooth.
+
+- `tools/models/slim_glb.mjs` now has `--focus` (enlarge the top of the figure in the simplifier's eyes) and `--lens` (a magnifying ball on the face, or on the shoes). Only the simplifier sees the enlargement; every kept point stays where it was. Clementine's settings: `--ratio <21500 / triangles> --error 1 --min 0 --uv 0 --focus 0.66:2.5 --lens 0.78:0.08:5,0.03:0.07:2.5`. Her face went from about 260 triangles to about 1,250, the skirt from 13,000 to 9,500, and the total from 18,400 to 21,500.
+- Without the shoe lens her slippers went blocky and pointed; check the feet with `node tools/shoot_glb.mjs model.glb out.png --head 0.05` (the close-up then frames the feet).
+- No credits: the original was fetched again with `meshy download --task-id <id> --resource image-to-3d --asset model.glb` (free once signed in), repainted with `rebake_glb.py` and put back on her existing skeleton with `reskin_glb.mjs rigged.glb clean.glb out.glb --frame clean-unrigged.glb`. `--frame` lines the new mesh up by the file that was actually rigged: the old thinning had lost the tip of her tiara, so the two differ in height.
+- Still to do if Sam wants it: the hair beside her face falls straight rather than in soft curls, because the third reference picture pulled it back. Only a repainted reference and a new build fix that (about 35 credits).
+
 ## How the game draws it (versions 28 and 29)
 
 The look is a switch, `LOOK` in `src/engine/look.js`. The ink look is the default; `?look=classic` in the address shows the candy-coloured look the game had before.
