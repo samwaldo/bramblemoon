@@ -236,6 +236,8 @@ const MOMENT_LINES = {
     whoJulia: ['narrator', 'Queen Julia.'],
     askJulia: ['julia', 'Which dress shall I borrow, sweetie?'],
     g4: ['narrator', 'The rainbow gown.'],
+    g5: ['narrator', 'The sea-queen gown.'],
+    askJuliaOwn: ['julia', 'Which gown shall I wear today, sweetie?'],
     tadaJulia: ['julia', 'Ta-da! Fabulous, darling.'],
     clemMommy: ['clementine', 'Mommy, you look so pretty!'],
     mirrorJulia: ['mirror', 'Ooh! Simply stunning, your majesty!'],
