@@ -29,7 +29,6 @@ for (const [id, a] of Object.entries(BALLROOM_LINES.arrive)) a.forEach((t) => ad
 // the village: friends' arrival lines, the storyteller and the people who live there
 for (const [id, a] of Object.entries(VILLAGE_LINES.arrive)) a.forEach((t) => add(id, t));
 VILLAGE_LINES.narrator.forEach((t) => add('narrator', t));
-for (const [id, L] of Object.entries(VILLAGE_LINES.folk)) Object.values(L).flat().forEach((t) => add(id, t));   // the villagers
 // inside the inn: friends' arrival lines and the storyteller
 for (const [id, a] of Object.entries(INN_LINES.arrive)) a.forEach((t) => add(id, t));
 INN_LINES.narrator.forEach((t) => add('narrator', t));

@@ -1,6 +1,7 @@
-// Pictures of the village's people (version 32): the whole village, then a close-up of each one just after being
-// tapped, so the speech bubble, the turn to the camera and the pose can be checked. They load in the background, so
-// this waits for them. Setup as shoot.mjs (npm install in tools/, serve the repo), then
+// Pictures of the second tier (version 38): Mum, the village girl, the stable boy and Moth, the friends picked from the
+// More panel at the end of the tray. Takes the open panel, then a close-up of each one picked (portrait card, speech
+// bubble and pose), and prints where each of them is at morning, midday and evening. Their models load in the
+// background, so this waits for them. Setup as shoot.mjs (npm install in tools/, serve the repo), then
 //   node tools/shoot_folk.mjs http://localhost:8768/index.html <folder> [?look=classic]
 import { openGame } from './browser.mjs';
 import fs from 'fs';
@@ -10,13 +11,27 @@ const { browser: b, page: p, errors: errs } = await openGame(file + look, { widt
 await p.evaluate(() => {
   const c = window.__castle; c.Post.shed = () => false;
   document.getElementById('gateBtn').click(); c.UI.setPlaying(false); c.UI.setOutside(false); document.getElementById('start').hidden = true;
-  c.Moments.cool = 1e9; c.Day.t = 1.3; c.sim(2, 1 / 10, true);
+  c.Moments.cool = 1e9; c.Day.t = 0.5; c.sim(2, 1 / 10, true);
 });
-await p.waitForFunction(() => window.__castle.PLACES.village.folk.length === 3, null, { timeout: 120000 });
-const shot = async (name, fn, arg) => { await p.evaluate(fn, arg); await p.screenshot({ path: `${out}/${name}.png` }); };
-await shot('wide', () => { const c = window.__castle; c.View.set('village'); c.sim(3, 1 / 10, true); c.DEBUG.speed = 0; c.sim(0.5, 1 / 10); });
-for (const [id, z] of [['mum', 9], ['girl', 7], ['stableboy', 7]]) {
-  await shot('near-' + id, ([id, z]) => { const c = window.__castle; c.DEBUG.speed = 1; const r = c.PROPS.find((q) => q.name === id); const pos = r.root.getWorldPosition(new c.THREE.Vector3()); c.Cam.goal.copy(pos); c.Cam.target.copy(pos); c.Cam.viewGoal = c.Cam.view = z; r.onClick(); c.sim(1.6, 1 / 10, true); c.DEBUG.speed = 0; c.sim(0.3, 1 / 10); }, [id, z]);
+const tier = await p.evaluate(() => window.__castle.AGENTS.filter((a) => a.def.tier).map((a) => a.id));
+await p.waitForFunction(() => window.__castle.AGENTS.filter((a) => a.def.tier).every((a) => a.rig.height > 0 && a.rig.root.visible !== false), null, { timeout: 120000 }).catch(() => {});
+await p.evaluate(() => { const c = window.__castle; c.sim(1, 1 / 10, true); document.getElementById('friend-more').click(); c.sim(0.2, 1 / 10); });
+await p.screenshot({ path: `${out}/panel.png` });
+for (const id of tier) {
+  await p.evaluate((id) => {
+    const c = window.__castle; c.DEBUG.speed = 1; const a = c.AGENTS.find((x) => x.id === id);
+    c.UI.select(a); c.sim(0.2, 1 / 10);
+    const pos = a.root.getWorldPosition(new c.THREE.Vector3()); const pl = Object.values(c.PLACES).find((q) => q.id !== 'castle' && Math.abs(pos.x - q.x) < 50); c.View.set(pl ? pl.id : 'castle');
+    c.Cam.goal.copy(pos); c.Cam.target.copy(pos); c.Cam.viewGoal = c.Cam.view = 8; c.sim(1.2, 1 / 10, true); c.DEBUG.speed = 0; c.sim(0.3, 1 / 10);
+  }, id);
+  await p.screenshot({ path: `${out}/near-${id}.png` });
+}
+for (const [name, t] of [['morning', 0.05], ['midday', 1.05], ['evening', 2.05]]) {
+  const where = await p.evaluate((t) => {
+    const c = window.__castle; c.DEBUG.speed = 1; c.UI.deselect(); c.Day.t = t; c.sim(70, 1 / 10, true);
+    return c.AGENTS.filter((a) => a.def.tier).map((a) => `${a.id}: ${a.room} ${a.mode === 'act' ? a.verb : a.mode}`).join(' | ');
+  }, t);
+  console.log(name.padEnd(8), where);
 }
 console.log('errors:', errs.filter((e) => !e.includes('GPU stall')).slice(0, 8));
 await b.close();

@@ -143,15 +143,15 @@ function buildInn() {
 
   // ---- the sleeping nook at the back, behind a curtain: two beds with patchwork quilts ----
   const bedX = -hw + 1.1;
-  for (const [bz, quilt] of [[-3.6, red], [-1.2, teal]]) {
+  for (const [bz, quilt] of [[-3.8, red], [-1.6, teal], [0.6, amber]]) {
     b.push(bedX, 0, bz);
     b.add(boxGeo(1.9, 0.42, 1.05), MAT.woodDark, 0, 0.21, 0); b.add(boxGeo(1.85, 0.16, 1.0), cream, 0, 0.48, 0); b.add(boxGeo(1.4, 0.06, 1.02), quilt, 0.22, 0.58, 0);
     b.add(boxGeo(0.12, 0.85, 1.1), MAT.woodDark, -0.95, 0.42, 0); b.add(boxGeo(0.42, 0.14, 0.7), cream, -0.65, 0.62, 0);
     b.pop();
     INN.posts.push([X + bedX, bz, 1.05]);
   }
-  b.add(G.cylLo, MAT.iron, -hw + 2.3, 2.6, -2.4, Math.PI / 2, 0, 0, 0.025, 5.0, 0.025);   // the curtain rail
-  for (const z of [-4.6, -4.2, -0.6, -0.2]) b.add(boxGeo(0.06, 2.4, 0.42), amber, -hw + 2.3, 1.4, z);
+  b.add(G.cylLo, MAT.iron, -hw + 2.3, 2.6, -1.6, Math.PI / 2, 0, 0, 0.025, 6.6, 0.025);   // the curtain rail
+  for (const z of [-4.7, -4.3, 1.5, 1.9]) b.add(boxGeo(0.06, 2.4, 0.42), red, -hw + 2.3, 1.4, z);
 
   // ---- lanterns on the walls ----
   for (const [x, z] of [[-6.6, -hd + 0.3], [0.6, -hd + 0.3], [hw - 0.3, 3.0], [-hw + 0.3, 4.2]]) {
@@ -193,8 +193,9 @@ function buildInn() {
   for (const [tx, tz] of TABLES) for (const [sx, sz] of stools(tx, tz)) spot('inn', X + sx, sz, { y: 0.42, face: faceTo(sx, sz, tx, tz), verbs: ['eat', 'sit'], sp: 'hf', hop: 0.3, pose: 'stool' });
   // at the bar, the soup pot, and in the beds
   for (const z of [-3.4, -1.6, 0.2]) spot('inn', X + bx - 0.95, z, { face: Math.PI / 2, verbs: ['eat', 'look', 'idle', 'drink'], sp: 'hqf' });
-  spot('inn', X + fx + 0.9, fz + 1.05, { face: Math.PI + 0.4, verbs: ['stir', 'brew', 'bake'], sp: 'h' });
-  for (const bz of [-3.6, -1.2]) spot('inn', X + bedX, bz, { y: 0.6, face: Math.PI / 2, verbs: ['sleep', 'nap'], sp: 'hf', approach: [X + bedX + 1.4, bz], hop: 0.45, pose: 'bed' });
+  spot('inn', X + fx + 0.9, fz + 1.05, { face: Math.PI + 0.4, verbs: ['stir', 'brew', 'bake'], sp: 'h', owner: 'mum' });
+  // the beds are Mum's, her daughter's and the stable boy's (version 38); friends may nap in them by day
+  for (const [bz, owner] of [[-3.8, 'mum'], [-1.6, 'girl'], [0.6, 'stableboy']]) spot('inn', X + bedX, bz, { y: 0.6, face: Math.PI / 2, verbs: ['sleep', 'nap'], sp: 'hf', owner, approach: [X + bedX + 1.4, bz], hop: 0.45, pose: 'bed' });
 }
 
 export { INN, useKit };
