@@ -236,6 +236,24 @@ const MOMENT_LINES = {
     whoJulia: ['narrator', 'Queen Julia.'],
     askJulia: ['julia', 'Which dress shall I borrow, sweetie?'],
     g4: ['narrator', 'The rainbow gown.'],
+    g5: ['narrator', 'The sea-queen gown.'],
+    askJuliaOwn: ['julia', 'Which gown shall I wear today, sweetie?'],
+    askHair: ['clementine', 'And what colour should my hair be?'],
+    hair_brown: ['narrator', 'Her own chestnut brown.'],
+    hair_gold: ['narrator', 'Sunshine gold.'],
+    hair_ginger: ['narrator', 'Fox ginger.'],
+    hair_pink: ['narrator', 'Bubblegum pink.'],
+    hair_blue: ['narrator', 'Mermaid blue.'],
+    hair_lilac: ['narrator', 'Lilac.'],
+    hair_rainbow: ['narrator', 'Rainbow!'],
+    askThings: ['clementine', 'Ooh! And something special to wear?'],
+    askMore: ['clementine', 'Anything else?'],
+    acc_wand: ['narrator', 'A star wand.'],
+    acc_wings: ['narrator', 'Fairy wings.'],
+    acc_pearls: ['narrator', 'A pearl necklace.'],
+    acc_bow: ['narrator', 'A big pink bow.'],
+    acc_purse: ['narrator', 'A heart purse.'],
+    acc_done: ['narrator', 'All done!'],
     tadaJulia: ['julia', 'Ta-da! Fabulous, darling.'],
     clemMommy: ['clementine', 'Mommy, you look so pretty!'],
     mirrorJulia: ['mirror', 'Ooh! Simply stunning, your majesty!'],
@@ -321,6 +339,26 @@ const VILLAGE_LINES = {
     iris: ['So many colours! I love it here!', 'Hee hee! Rainbow roofs!'],
     julia: ['Good day, village! Your queen is here.', 'What a lovely market. Is there music?'],
     clementine: ['I want to see everything!', 'Can we go to the inn? Please?'],
+  },
+  // the people who live there (version 32): what each says when tapped (`tap`, and `night` after dark), and how they
+  // greet a friend who arrives (`hello`, with {name})
+  folk: {
+    mum: {
+      tap: ["Welcome to the inn, love! There's soup on the stove.", 'Wipe your feet, dear. Those cobbles are muddy.', "Have you seen my girl? She's never where I left her.",
+        'Busy, busy! The whole village is hungry today.', "A song, a story and a bowl of soup. That's what an inn is for.", 'The castle folk always bring the best stories.'],
+      night: ['The lanterns are lit. Off to bed soon, little ones.', "Shh. My girl's asleep upstairs. Finally!"],
+      hello: ['Welcome to the village, {name}!', 'Well, look who it is! Hello, {name}!'],
+    },
+    girl: {
+      tap: ["Hi! Did you come from the castle? What's it like inside?", "I'm going to be an explorer. Or a baker. Maybe both!", 'Mum says I ask too many questions. Is that a question?',
+        'Do you think the bell tower has bats? I think it has bats.', 'I found a shiny pebble. It might be magic. Probably not. Maybe!', "One day I'll go to the forest. Not today. But one day."],
+      hello: ["Ooh! It's {name}! Hi, hi, hi!", '{name}! Come and play!'],
+    },
+    stableboy: {
+      tap: ['Oh! Hello. Sorry, I was talking to the horses.', "Shh. The foal is sleeping. Isn't she tiny?", 'The horses like it when you hum to them. Hmm hmm hmm.',
+        "I'm not scared of anything. Except geese.", 'I brushed every horse today. Twice.', 'Mochi can visit the stable any time. The horses like him.'],
+      hello: ['Oh! H-hello, {name}.', 'Hello, {name}. Would you like to see the horses?'],
+    },
   },
 };
 

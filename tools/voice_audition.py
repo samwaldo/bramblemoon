@@ -8,7 +8,12 @@ OUT = str(pathlib.Path(__file__).resolve().parent.parent / 'audition' / 'voices'
 API = 'https://api.elevenlabs.io'
 V = {'Jessica': 'cgSgspJ2msm6clMCkdW9', 'Sarah': 'EXAVITQu4vr4xnSDxMaL', 'Laura': 'FGY2WhTYpPnrIDTdsKH5', 'Alice': 'Xb7hH8MSUJpSbSDYk0k2',
      'Lily': 'pFZP5JQG7iQjIQuC4Bku', 'Bella': 'hpp4J3VqNfWAUOO0d1Us', 'Matilda': 'XrExE9yKIg1WjnnlVkGX', 'Bill': 'pqHfZKP75CvOlQylNhV4',
-     'Will': 'bIHbv24MWmeRgasZH58o', 'River': 'SAz9YHcvj6GT2YYXdXww', 'George': 'JBFqnCBsd6RMkjVDRZzb', 'Daniel': 'onwK4e9ZLuTAKqWW03F9'}
+     'Will': 'bIHbv24MWmeRgasZH58o', 'River': 'SAz9YHcvj6GT2YYXdXww', 'George': 'JBFqnCBsd6RMkjVDRZzb', 'Daniel': 'onwK4e9ZLuTAKqWW03F9',
+     # community library voices, used by id without adding them to the account (works on the Starter plan)
+     'Bex': 'Ky9j3wxFbp3dSAdrkOEv', 'Evelyn': 'XEoBW4iDmiawQP72xnAF', 'Maria': 'RU8huomG1ebFQW6nNko3',
+     'Emmaline': 'nDJIICjR9zfJExIFeSCN', 'Fena': 'BlgEcC0TfWpBak7FmvHW', 'Lulu': 'ocZQ262SsZb9RIxcQBOj',
+     'Teddy': 'XjGYkUkzth8BPs29fmcV', 'Johnny Kid': '8JVbfL6oEdmuxKn5DK2C', 'Cooper': 'GsfuR3Wo2BACoxELWyEF'}
+LIBRARY = {'Bex', 'Evelyn', 'Maria', 'Emmaline', 'Fena', 'Lulu', 'Teddy', 'Johnny Kid', 'Cooper'}
 ROLES = {
   'isla': ("[cheerfully] Hello! I'm Princess Isla! [giggles] Would you like to see some magic?", ['Jessica', 'Sarah', 'Laura', 'Alice']),
   'nocturna': ("[dramatically] I am Nocturna, the Night Witch! [evil laugh] Mwa-ha-ha! [softly] Oh... hello, dear.", ['Lily', 'Alice', 'Bella', 'Laura']),
@@ -16,6 +21,10 @@ ROLES = {
   'stardust': ("[excited] Neigh! I'm Stardust! [laughs] Let's go galloping!", ['Laura', 'Jessica', 'Matilda', 'Sarah']),
   'iris': ("[excitedly] Hi hi hi! I'm Iris! [giggles] I make rainbows! Sparkle, sparkle!", ['Jessica', 'Laura', 'Sarah', 'Matilda']),
   'narrator': ("[warmly] The sun is up. Good morning, castle!", ['George', 'Daniel', 'Alice', 'Lily']),
+  # the village's residents (version 32)
+  'mum': ("[warmly] Welcome to the inn, love! [laughs] Wipe your feet, those cobbles are muddy. Have you seen my girl? She's never where I left her.", ['Bex', 'Evelyn', 'Maria']),
+  'girl': ("[curious] Hi! Did you come from the castle? [giggles] Mum says I ask too many questions. Is that a question?", ['Emmaline', 'Fena', 'Lulu']),
+  'stableboy': ("[shyly] Oh! Hello. Sorry, I was talking to the horses. [whispers] Shh... the foal is sleeping.", ['Teddy', 'Johnny Kid', 'Cooper']),
 }
 def tts(text, vid, path):
     body = json.dumps({'text': text, 'model_id': 'eleven_v3', 'voice_settings': {'stability': 0.5}}).encode()
@@ -28,12 +37,20 @@ def tts(text, vid, path):
             if e.code in (429, 500, 502, 503): time.sleep(3 * (attempt + 1)); continue
             return False
     return False
-manifest = {}
+# the page's list is kept: roles added to it by hand (Julia's and Clementine's library samples) stay, and only the roles
+# named on the command line (default: all of ROLES) are written again
+only = [a for a in sys.argv[1:] if not a.startswith('--')]
+mpath = f'{OUT}/../manifest.json'
+manifest = json.load(open(mpath)) if os.path.exists(mpath) else {}
 for role, (text, voices) in ROLES.items():
+    if only and role not in only: continue
     manifest[role] = {'text': text, 'voices': []}
     for name in voices:
-        path = f'{OUT}/{role}-{name.lower()}.mp3'
+        path = f'{OUT}/{role}-{name.lower().replace(" ", "-")}.mp3'
         if not os.path.exists(path):
             ok = tts(text, V[name], path); print(role, name, 'ok' if ok else 'FAILED', flush=True)
-        if os.path.exists(path): manifest[role]['voices'].append({'name': name, 'file': f'voices/{role}-{name.lower()}.mp3'})
-json.dump(manifest, open(f'{OUT}/../manifest.json', 'w'), indent=1)
+        if os.path.exists(path):
+            v = {'name': name, 'file': f'voices/{os.path.basename(path)}'}
+            if name in LIBRARY: v.update(library=True, voice_id=V[name])
+            manifest[role]['voices'].append(v)
+json.dump(manifest, open(mpath, 'w'), indent=1)

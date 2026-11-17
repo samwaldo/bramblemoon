@@ -313,12 +313,14 @@ button { font-family: inherit; }
 #moment .choices { display: flex; gap: 12px; justify-content: center; }
 #moment button { width: 132px; padding: 10px 8px 12px; border-radius: 18px; border: 2px solid var(--line); background: rgba(255,255,255,.07); color: inherit; font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .15s, border-color .15s, background .15s; }
 #moment button:hover, #moment button:focus-visible { border-color: var(--gilt-hi); background: rgba(255,255,255,.14); transform: translateY(-3px); }
-#moment button .ic { font-size: 46px; line-height: 1.1; }
+#moment button .ic { font-size: 46px; line-height: 1.1; position: relative; }
+#moment button .ic .tick { position: absolute; right: -6px; bottom: -2px; font-size: 20px; line-height: 26px; width: 26px; height: 26px; border-radius: 50%; background: #58b377; color: #fff; }   /* worn already (version 35) */
 #moment button .ic img { width: 70px; height: 70px; border-radius: 50%; display: block; border: 3px solid rgba(255,255,255,.3); }
+#moment button .ic .swatch { width: 70px; height: 70px; border-radius: 50%; display: block; border: 3px solid rgba(255,255,255,.3); box-shadow: inset 0 -8px 14px rgba(0,0,0,.25), inset 0 6px 10px rgba(255,255,255,.25); }   /* a hair colour (version 34) */
 #moment button.off { opacity: .35; filter: grayscale(1); }
 #moment button.go { border-color: var(--gilt-hi); background: rgba(240, 195, 90, .18); }
 #moment .choices { flex-wrap: wrap; }
-@media (max-width: 720px) { #moment { bottom: 120px; } #moment button { width: 96px; font-size: 12px; } #moment button .ic { font-size: 36px; } #jar { top: 70px; } }
+@media (max-width: 720px) { #moment { bottom: 120px; } #moment button { width: 96px; font-size: 12px; } #moment button .ic { font-size: 36px; } #moment button .ic .swatch { width: 56px; height: 56px; } #jar { top: 70px; } }
 @media (prefers-reduced-motion: reduce) {
   #banner, #start, .bubble, .room-label { transition: none; }
 }

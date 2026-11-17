@@ -1,4 +1,5 @@
-// Close-up pictures of every friend (and each of Clementine's gowns and Mochi's dragon), for checking model changes.
+// Close-up pictures of every friend (and each of Clementine's gowns, Julia's own gowns and Mochi's dragon), for checking
+// model changes.
 // Setup is the same as shoot.mjs (npm install in tools/, serve the repo), then
 //   node tools/shoot_friends.mjs http://localhost:8768/index.html <prefix>
 // OUT=dir sets the output folder (default ./shots); ONLY=clementine,julia limits who is drawn; VIEW=3.4 sets the zoom.
@@ -22,12 +23,14 @@ await p.evaluate(() => {
   c.sim(1.5, 1 / 10, true);
   c.DEBUG.speed = 0;   // freeze the game's own clock: only sim() moves time from here, so every picture is repeatable
 });
+// the storybook gowns not worn at the start arrive in the background (version 33): wait for them
+await p.waitForFunction(() => { const c = window.__castle; return !c.LOOK.ink || ['storybook/clementine-fairy', 'storybook/julia-sea'].every((n) => c.Models.has(n)); }, null, { timeout: 120000 }).catch(() => console.log('storybook gowns did not arrive'));
 const only = (process.env.ONLY || '').split(',').filter(Boolean);
 const ids = await p.evaluate(() => window.__castle.AGENTS.map((a) => a.id));
 const shots = [];
 for (const id of ids) {
   if (only.length && !only.includes(id)) continue;
-  const outfits = await p.evaluate((id) => { const a = window.__castle.AGENTS.find((x) => x.id === id); return a.rig.setOutfit && id === 'clementine' ? [0, 1, 2, 3] : [null]; }, id);
+  const outfits = await p.evaluate((id) => { const a = window.__castle.AGENTS.find((x) => x.id === id); return a.rig.setOutfit && id === 'clementine' ? [0, 1, 2, 3] : a.rig.has && a.rig.has(5) ? [4, 5] : [null]; }, id);
   for (const k of outfits) shots.push([id, k, false]);
   if (id === 'mochi') shots.push([id, null, true]);
 }

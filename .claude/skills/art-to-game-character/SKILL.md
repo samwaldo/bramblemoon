@@ -94,6 +94,9 @@ One whole model per outfit, on the same kind of skeleton, swapped whole (Clement
   and a `soft` edge pulls it back to the approved model's.
 - **Paint out what Meshy put on the skin**: a dab of the outfit's colour on the nose tip, or a hem painted onto the
   shins. `python3 scripts/clean_skin_glb.py in.glb out.glb [--part shins]`.
+- **Hair colour for dress-up**: `python3 scripts/hair_mask.py model.glb mask.webp --sheet check.jpg` paints a mask of
+  where the texture is hair (by colour, and kept off the eyes, brows and bodice), for the game to dye (see Bramblemoon's
+  `hairDye`). Look at the sheet: black lace and brown eyes are the usual leaks.
 - **Rig at the matching size.** Meshy builds every model to the same total height, so horns or a crown shrink the
   body. `node scripts/rig_height.mjs approved-rigged.glb clean.glb` gives the `--height-meters` that keeps the feet
   to the nose the same.

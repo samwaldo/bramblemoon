@@ -18,6 +18,7 @@ import { MAT, TOON_GRAD, celMat, glowMat, std, toon } from './engine/materials.j
 import { Models, TexPack } from './engine/assets.js';
 import { Batch, G, arcPts, archWindowShape, bakeKey, bakedMat, boxGeo, cylGeo, extrudeXZ, mergeGeos, mesh, portalGeo, roundedRectPts, shapeFromXZ, taperTube, xform } from './engine/geometry.js';
 import { AudioSys } from './engine/audio.js';
+import { meshyOutfits, meshyRig } from './engine/meshy.js';
 import { ROOMS, ROOM_IDS, roomWord } from './content/rooms.js';
 import { DEFS } from './content/cast.js';
 import { LINES, MOMENT_LINES, NARRATION, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
@@ -1815,65 +1816,16 @@ function buildIslaShapes() {
 
 // ---------- Nocturna, the night witch ----------
 function buildNocturna() { return USE_MESHY && Models.has('nocturna_meshy') ? buildNocturnaMeshy() : Models.has('nocturna') ? buildNocturnaModel() : buildNocturnaShapes(); }
-// Meshy's Nocturna (version 17): one skinned mesh on a Mixamo-style skeleton, with walking and running clips.
-// The animation code writes the same rig parts as for the other friends (body, head, armL, armR); here those are
-// stand-ins, and meshyPose turns them into bone rotations. While walking, the model's own Walking clip moves the bones.
-// Add ?classic to the address to see the old Blender Nocturna.
+// Meshy's Nocturna (version 17): one skinned mesh on a Mixamo-style skeleton, with walking and running clips, driven
+// by the shared Meshy driver (src/engine/meshy.js) like every Meshy character. Add ?classic to the address to see the
+// old Blender Nocturna.
 const USE_MESHY = !/[?&]classic\b/.test(location.search);
 function buildNocturnaMeshy() {
-  const g = Models.gltf.nocturna_meshy, model = cloneSkinned(g.scene);
-  model.updateMatrixWorld(true);   // the skeleton has to be in place before measuring a skinned mesh
-  const box = new THREE.Box3().setFromObject(model), H = 2.05, s = H / (box.max.y - box.min.y);
-  model.scale.setScalar(s); model.position.y = -box.min.y * s;
-  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.add(model);
-  const bones = {}; let skin = null;
-  model.traverse((o) => {
-    if (o.isSkinnedMesh) { skin = o; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false; }
-    if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o;
-  });
-  const map = skin.material.map;
-  skin.material = glossMat({ map, roughness: 0.62 }); skin.material.name = 'meshy';
-  root.updateMatrixWorld(true);
-  const restW = new Map(), restL = new Map();
-  for (const b of Object.values(bones)) { restL.set(b, b.quaternion.clone()); restW.set(b, b.getWorldQuaternion(new THREE.Quaternion())); }
-  // stand-ins the animation code writes into (the head one sits where the head bone is, for portraits and bubbles)
-  const head = new THREE.Object3D(); body.add(head); head.position.copy(bones.Head.getWorldPosition(new THREE.Vector3()));
-  const armL = new THREE.Object3D(), armR = new THREE.Object3D(); body.add(armL, armR);
+  const R = meshyRig(Models.gltf.nocturna_meshy, { height: 2.05, armHang: -0.35, elbows: false, material: (map) => glossMat({ map, roughness: 0.62 }) });
   // the glowing orb on top of her moon staff, held in her left hand
-  const hand = bones.LeftHand, holder = new THREE.Group(); hand.add(holder);
-  holder.position.copy(hand.worldToLocal(V3(0.47 * s, 1.42 * s, 0.02 * s))); holder.scale.setScalar(1 / hand.getWorldScale(new THREE.Vector3()).x);
+  const s = R.scale, holder = R.attach('LeftHand', V3(0.47 * s, 1.42 * s, 0.02 * s));
   const orbGlow = new THREE.Sprite(glowMat(0xd06bff, 0.8)); orbGlow.scale.setScalar(0.5); holder.add(orbGlow);
-  // walking: the model's own clip, without its forward drift
-  const mixer = new THREE.AnimationMixer(model);
-  const clipOf = (name) => { const c = g.animations.find((a) => a.name === name); if (!c) return null; const k = c.clone(); k.tracks = k.tracks.filter((t) => !/Hips\.position$/.test(t.name)); return k; };
-  const walk = clipOf('Walking') && mixer.clipAction(clipOf('Walking'));
-  const q = new THREE.Quaternion(), e = new THREE.Euler(), base = new THREE.Quaternion();
-  const newW = new Map();
-  // turn a bone so its world orientation is D x its rest orientation (D in the model's frame), given its parent's new orientation
-  const setWorld = (b, D) => {
-    const pw = newW.get(b.parent) || restW.get(b.parent) || new THREE.Quaternion();
-    const w = D.clone().multiply(restW.get(b)); newW.set(b, w);
-    b.quaternion.copy(pw.clone().invert().multiply(w));
-  };
-  const pose = (agent, v, dt) => {
-    const walking = v === 'walk' && walk;
-    if (walking) {
-      if (!R.walking) { R.walking = true; walk.reset().play(); }
-      mixer.update(dt * agent.def.speed * 0.55); return;
-    }
-    if (R.walking) { R.walking = false; walk.stop(); }
-    newW.clear();
-    for (const [b, ql] of restL) b.quaternion.copy(ql);
-    const P = agent.pose;
-    // her arms hang down from the T-pose first, then take the usual rig rotations
-    setWorld(bones.LeftArm, q.setFromEuler(e.set(armL.rotation.x, 0, armL.rotation.z)).multiply(base.setFromAxisAngle(V3(0, 0, 1), -1.25)).clone());
-    setWorld(bones.RightArm, q.setFromEuler(e.set(armR.rotation.x, 0, armR.rotation.z)).multiply(base.setFromAxisAngle(V3(0, 0, 1), 1.25)).clone());
-    setWorld(bones.Head, q.setFromEuler(e.set(head.rotation.x, head.rotation.y, head.rotation.z)).clone());
-    // sitting bends her hips and knees
-    const k = clamp(P.sink / 0.3, 0, 1) * (1 - P.lie);
-    if (k > 0.01) for (const side of ['Left', 'Right']) { setWorld(bones[side + 'UpLeg'], q.setFromAxisAngle(V3(1, 0, 0), -1.45 * k).clone()); setWorld(bones[side + 'Leg'], new THREE.Quaternion()); }
-  };
-  const R = { root, body, head, armL, armR, eyes: [], mouth: null, height: H + 0.05, species: 'h', props: { orbGlow }, headC: V3(0, 0.12, 0), noOptimize: true, meshyPose: pose, walking: false };
+  R.props.orbGlow = orbGlow; R.height = 2.1;
   return R;
 }
 
@@ -2102,7 +2054,7 @@ CTEX.julia = dressTex((g, w, h) => {
   const r = mulberry32(41); for (let i = 0; i < 420; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,245,215,0.5)' : 'rgba(0,0,0,0.12)'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 1.6, 0, TAU); g.fill(); }
   g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 6; for (let x = -40; x < w; x += 46) { g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 30, h * 0.5, x + 8, h); g.stroke(); }
 });
-function buildJulia() { return Models.has('julia') ? buildJuliaModel() : buildJuliaShapes(); }
+function buildJulia() { return STORYBOOK && Models.has(JULIA_GOWNS[JULIA_HOME]) ? buildJuliaStory() : Models.has('julia') ? buildJuliaModel() : buildJuliaShapes(); }
 // Queen Julia from Blender (tools/models/build_julia.py); her golden microphone shows while she sings
 function buildJuliaModel() {
   const root = new THREE.Group(), model = ninModel('julia', 1.0); root.add(model);
@@ -2218,7 +2170,7 @@ CTEX.clem = [
     const r = mulberry32(31); g.lineWidth = 4; for (let k = 0; k < 9; k++) { g.strokeStyle = k % 2 ? 'rgba(160,90,255,0.75)' : 'rgba(90,255,160,0.7)'; g.beginPath(); const x = r() * w, y = 60 + r() * (h - 80); g.arc(x, y, 10 + r() * 14, r() * 3, r() * 3 + 4); g.stroke(); }
     g.fillStyle = '#5aff9a'; g.fillRect(0, h - 14, w, 14); }),
 ];
-function buildClementine() { return Models.has('clementine') ? buildClementineModel() : buildClementineShapes(); }
+function buildClementine() { return STORYBOOK && Models.has(CLEM_GOWNS[0]) ? buildClementineStory() : Models.has('clementine') ? buildClementineModel() : buildClementineShapes(); }
 // Princess Clementine from Blender: painted vertex colours, four gowns as node groups (outfit_k, sleeve_l_k,
 // sleeve_r_k, crown_k) and pivots named after the human rig the animation code drives
 // Nintendo-style character shading: smooth light with a soft sheen and a warm rim light round the edges, no ink outlines
@@ -2321,6 +2273,147 @@ function buildClementineShapes() {
   const rig = { root, body, head, armL, armR, eyes, mouth, feet, height: 1.5, species: 'h', props: {}, keep: [...outfits, ...hats], headC: hc, bodyScale: 0.84, outfit: 0 };
   rig.setOutfit = (k) => { rig.outfit = k; outfits.forEach((o, i) => { o.visible = i === k; }); hats.forEach((h, i) => { h.visible = i === k; }); top.color.setHex(CLEM_TOP[k]); };
   return rig;
+}
+// ---------- the storybook cast (version 33) ----------
+// In the ink look, friends who have one are their storybook models made in Meshy (assets/models/storybook/, see
+// docs/style-guide.md), on the shared Meshy driver (src/engine/meshy.js); ?look=classic keeps the Blender figurines.
+// Clementine has four gowns and Julia two, each a whole model of its own: the first comes with the game, the others
+// are fetched in the background as soon as it has started (STORY_LATER), so they never hold up the gates.
+const STORYBOOK = LOOK.ink;
+const storyMat = (map) => glossMat({ map, roughness: 0.62 });
+const CLEM_GOWNS = { 0: 'storybook/clementine', 1: 'storybook/clementine-crimson', 2: 'storybook/clementine-violet', 3: 'storybook/clementine-fairy' };
+const JULIA_SEA = 5, JULIA_GOWNS = { [JULIA_HOME]: 'storybook/julia', [JULIA_SEA]: 'storybook/julia-sea' };
+const STORY_FIRST = STORYBOOK ? [CLEM_GOWNS[0], JULIA_GOWNS[JULIA_HOME]] : [];
+const STORY_LATER = STORYBOOK ? [CLEM_GOWNS[1], CLEM_GOWNS[2], CLEM_GOWNS[3], JULIA_GOWNS[JULIA_SEA]] : [];
+function loadStoryLater() {
+  if (!STORY_LATER.length) return;
+  Models.load(STORY_LATER).then(() => { for (const a of AGENTS) if (a.rig.refresh) { a.rig.refresh(); Portrait.trayFace(a); } });
+}
+// Clementine: arms held out a little over her wide skirt, and a shorter stride in an ankle-length gown. Her hair can
+// be dyed at the wardrobe (version 34): each gown's model has a hair mask beside it (tools/models/hair_mask.py).
+function buildClementineStory() {
+  const st = { hair: 'brown', wear: new Set() }, dyes = [], worn = [];
+  const R = meshyOutfits(CLEM_GOWNS, { height: 1.5, armHang: 0.42, stride: 0.75, material: storyMat }, (r, k) => {
+    const U = hairDye(r.skins[0], `assets/models/${CLEM_GOWNS[k]}-hair.webp`); dyes.push(U); setDye(U, st.hair);
+    for (const [key, make] of Object.entries(ACCESSORIES)) { const g = make(r); g.visible = st.wear.has(key); worn.push([key, g]); }
+  });
+  R.hair = 'brown'; R.wear = st.wear;
+  R.setHair = (key) => { st.hair = R.hair = key; for (const U of dyes) setDye(U, key); };
+  // accessories (version 35): put one on or take it off, on every gown at once
+  R.setAccessory = (key, on) => { if (on) st.wear.add(key); else st.wear.delete(key); for (const [k, g] of worn) if (k === key) g.visible = on; };
+  // her fairy wings flutter
+  const pose = R.meshyPose;
+  R.meshyPose = (agent, v, dt) => {
+    pose(agent, v, dt);
+    if (st.wear.has('wings')) { const t = performance.now() / 1000, f = v === 'walk' || v === 'dance' ? 14 : 4; for (const [k, g] of worn) if (k === 'wings') for (const w of g.children) w.rotation.y = w.userData.sx * (0.35 + Math.sin(t * f) * 0.3); }
+  };
+  R.setOutfit(0); return R;
+}
+// ---------- accessories (dress-up, version 35) ----------
+// Small things built here, each hung on a bone of a storybook model (so it moves with her) and shown or hidden: a
+// star wand in her right hand, fairy wings on her back, a pearl necklace, a big bow at the back of her hair and a
+// heart purse on her left hand. Each takes a rig (its bones at rest) and returns the group it hung.
+const ACCESSORIES = {
+  wand(r) {
+    const g = r.attach('RightHand', r.at('RightHand').add(V3(0, -0.03, 0.03)));
+    const stick = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 6), MAT.gold, 0, -0.02, 0.13, g, { cast: false }); stick.rotation.x = Math.PI / 2 + 0.5;
+    const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 0.026 : 0.06; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+    const star = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.016, bevelEnabled: false }), MAT.plain(0xffd24a, { emissive: 0xffb020, emissiveIntensity: 0.6, roughness: 0.3 }), 0, -0.1, 0.27, g, { cast: false });
+    star.rotation.x = 0.5;
+    const glow = new THREE.Sprite(glowMat(0xfff2a0, 0.8)); glow.scale.setScalar(0.22); glow.position.set(0, -0.1, 0.28); g.add(glow);
+    return g;
+  },
+  wings(r) {
+    const g = r.attach('Spine', r.at('Spine').add(V3(0, 0.02, -0.2)));
+    const mat = new THREE.MeshBasicMaterial({ map: CTEX.wing, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, opacity: 0.9 });
+    for (const sx of [1, -1]) for (const up of [1, 0]) {
+      const pv = new THREE.Group(); pv.userData.sx = sx; g.add(pv);
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(up ? 0.42 : 0.32, up ? 0.62 : 0.46), mat);
+      w.position.set(sx * (up ? 0.2 : 0.15), up ? 0.22 : -0.1, 0); w.scale.x = -sx; w.rotation.z = sx * (up ? -0.35 : 0.9); pv.add(w);
+    }
+    return g;
+  },
+  pearls(r) {
+    const g = r.attach('Spine', r.at('neck').add(V3(0, -0.035, 0.015)));
+    const pearl = MAT.plain(0xfff6ee, { roughness: 0.25 }), geo = new THREE.SphereGeometry(0.013, 8, 6);
+    for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; mesh(geo, pearl, Math.sin(a) * 0.072, -Math.max(0, Math.cos(a)) * 0.03, Math.cos(a) * 0.062, g, { cast: false }); }
+    mesh(new THREE.SphereGeometry(0.02, 10, 8), MAT.plain(0xffb3cf, { roughness: 0.25 }), 0, -0.05, 0.068, g, { cast: false });
+    return g;
+  },
+  bow(r) {
+    const g = r.attach('Head', r.at('Head').add(V3(0, 0.2, -0.16)));
+    const pink = MAT.plain(0xf28ab2, { roughness: 0.6 });
+    for (const sx of [1, -1]) { const loop = mesh(new THREE.ConeGeometry(0.075, 0.16, 10), pink, sx * 0.08, 0, 0, g); loop.rotation.z = sx * Math.PI / 2; loop.scale.z = 0.5; }
+    for (const sx of [1, -1]) { const tail = mesh(boxGeo(0.04, 0.13, 0.012), pink, sx * 0.035, -0.08, 0, g); tail.rotation.z = sx * 0.3; }
+    mesh(new THREE.SphereGeometry(0.035, 10, 8), MAT.plain(0xe0588e, { roughness: 0.6 }), 0, 0, 0.005, g);
+    return g;
+  },
+  purse(r) {
+    const g = r.attach('LeftHand', r.at('LeftHand'));
+    const sh = new THREE.Shape(); sh.moveTo(0, -0.06); sh.bezierCurveTo(-0.075, -0.015, -0.07, 0.045, -0.035, 0.045); sh.bezierCurveTo(-0.012, 0.045, 0, 0.03, 0, 0.018);
+    sh.bezierCurveTo(0, 0.03, 0.012, 0.045, 0.035, 0.045); sh.bezierCurveTo(0.07, 0.045, 0.075, -0.015, 0, -0.06);
+    const heart = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2 }), MAT.plain(0xe8452e, { roughness: 0.45 }), 0, -0.13, -0.015, g);
+    heart.rotation.y = Math.PI / 2;
+    mesh(new THREE.TorusGeometry(0.04, 0.005, 5, 14, Math.PI), MAT.gold, 0, -0.085, 0, g, { cast: false }).rotation.y = Math.PI / 2;
+    return g;
+  },
+};
+// ---------- hair colour (dress-up, version 34) ----------
+// The colours Clementine can choose at her wardrobe: her own brown, then dyes; the swatch is what the button shows.
+const HAIR = [
+  ['brown', null, '#5a3b22'], ['gold', 0xf2c14e, '#f2c14e'], ['ginger', 0xd9662b, '#d9662b'], ['pink', 0xf28ab2, '#f28ab2'],
+  ['blue', 0x4fa3e0, '#4fa3e0'], ['lilac', 0xa98be0, '#a98be0'],
+  ['rainbow', 'rainbow', 'conic-gradient(#e8452e, #f2a93a, #f6d24a, #58b377, #4f8fe0, #7a68d0, #ee7fa8, #e8452e)'],
+];
+// A material that can dye the hair: the mask says where the hair is; the dye keeps each strand's own light and shade
+// (the original brightness scales the new colour), and the rainbow runs in bands from the crown down.
+function hairDye(skin, maskUrl) {
+  const mat = skin.material, tex = new THREE.TextureLoader().load(maskUrl); tex.flipY = false;   // the glTF texture's way up
+  skin.geometry.computeBoundingBox(); const bb = skin.geometry.boundingBox;
+  const U = { hairMask: { value: tex }, hairTint: { value: new THREE.Color() }, hairOn: { value: 0 }, hairRainbow: { value: 0 }, hairSpan: { value: new THREE.Vector2(bb.min.y, bb.max.y) } };
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(mat, sh, r);
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'varying float vHairY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHairY = position.y;');
+    sh.fragmentShader = 'uniform sampler2D hairMask; uniform vec3 hairTint; uniform float hairOn; uniform float hairRainbow; uniform vec2 hairSpan; varying float vHairY;\n' +
+      sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      { float m = texture2D(hairMask, vMapUv).r * hairOn;
+        if (m > 0.001) {
+          float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          vec3 tint = hairTint;
+          if (hairRainbow > 0.5) {
+            float h = fract((hairSpan.y - vHairY) / (hairSpan.y - hairSpan.x) * 1.8);
+            tint = pow(clamp(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0) * 0.8 + 0.15, vec3(2.2));
+          }
+          diffuseColor.rgb = mix(diffuseColor.rgb, tint * clamp(l / 0.03, 0.3, 1.8), m);
+        } }`);
+  };
+  mat.customProgramCacheKey = () => 'hair-dye';
+  mat.needsUpdate = true;
+  return U;
+}
+function setDye(U, key) {
+  const [, c] = HAIR.find((h) => h[0] === key) || HAIR[0];
+  U.hairOn.value = c ? 1 : 0; U.hairRainbow.value = c === 'rainbow' ? 1 : 0; if (typeof c === 'number') U.hairTint.value.setHex(c);
+}
+// Julia: her rainbow gown at home and her sea-queen gown (Sam's choice: two of her own rather than borrowing
+// Clementine's); a short stride in a mermaid gown, a lower seat on the throne, and her golden microphone in her
+// right hand while she sings
+function buildJuliaStory() {
+  const R = meshyOutfits(JULIA_GOWNS, { height: 2.05, armHang: 0.16, stride: 0.6, material: storyMat });
+  R.sitSink = 0.42; R.homeOutfit = JULIA_HOME; R.setOutfit(JULIA_HOME);
+  const mic = new THREE.Group(); mic.visible = false; R.body.add(mic);
+  mesh(new THREE.CylinderGeometry(0.02, 0.014, 0.2, 10), MAT.gold, 0, -0.08, 0, mic, { cast: false });
+  mesh(new THREE.SphereGeometry(0.045, 12, 10), MAT.plain(0x3a3340, { roughness: 0.5 }), 0, 0.04, 0, mic, { cast: false });
+  R.props.mic = mic;
+  const hp = V3(), pose = R.meshyPose;
+  R.meshyPose = (agent, v, dt) => {
+    pose(agent, v, dt);
+    if (!mic.visible) return;
+    R.bones.RightHand.getWorldPosition(hp); R.body.worldToLocal(hp); mic.position.set(hp.x, hp.y + 0.06, hp.z + 0.04); mic.rotation.set(-0.5, 0, 0.15);
+  };
+  return R;
 }
 const BUILDERS = { isla: buildIsla, nocturna: buildNocturna, mochi: buildMochi, stardust: buildStardust, iris: buildIris, julia: buildJulia, clementine: buildClementine };
 
@@ -3044,6 +3137,9 @@ function dragonCheck(dt) {
 // A teacup for each friend with hands, found at the bottom of their right arm and shown only while they have tea
 function addTeacup(a) {
   const arm = a.rig.armR; if (!arm) return;
+  if (a.rig.meshyPose) {   // a Meshy character has no mesh on its arm stand-in: the cup goes on the body and follows the hand (src/engine/meshy.js)
+    const cup = teacupMesh(); cup.rotation.order = 'ZYX'; a.rig.body.add(cup); a.rig.cup = cup; return;
+  }
   a.root.updateMatrixWorld(true);
   const inv = arm.matrixWorld.clone().invert(), box = new THREE.Box3(), bb = new THREE.Box3();
   arm.traverse((o) => {
@@ -3055,13 +3151,17 @@ function addTeacup(a) {
   const s = arm.getWorldScale(V3()).x, c = box.getCenter(V3());
   const cup = new THREE.Group(); cup.rotation.order = 'ZYX';
   cup.position.set(c.x, box.min.y + 0.03 / s, c.z + 0.05 / s); cup.scale.setScalar(1 / s);
-  const china = MAT.plain(0xfffaf4, { roughness: 0.3 }), pink = MAT.plain(0xff8fb8, { roughness: 0.4 });
+  cup.add(...teacupMesh().children); cup.visible = false;
+  arm.add(cup); a.rig.cup = cup;
+}
+function teacupMesh() {
+  const cup = new THREE.Group(), china = MAT.plain(0xfffaf4, { roughness: 0.3 }), pink = MAT.plain(0xff8fb8, { roughness: 0.4 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.042, 0.07, 14), china); body.position.y = 0.035;
   const tea = new THREE.Mesh(new THREE.CircleGeometry(0.054, 14), MAT.plain(0xb8682e, { roughness: 0.2 })); tea.rotation.x = -Math.PI / 2; tea.position.y = 0.066;
   const band = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.006, 4, 18), pink); band.rotation.x = Math.PI / 2; band.position.y = 0.055;
   const handle = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.007, 4, 10), china); handle.position.set(0, 0.04, -0.062); handle.rotation.y = Math.PI / 2;
   cup.add(body, tea, band, handle); cup.visible = false;
-  arm.add(cup); a.rig.cup = cup;
+  return cup;
 }
 const Tea = {
   active: false, opened: false, t: 0, idle: 0,
@@ -3306,11 +3406,29 @@ const Moments = {
   async wardrobe(who = 'clementine') {
     const W = MOMENT_LINES.wardrobe, c = ag(who), mom = who === 'julia', icons = ['🌅', '🌹', '🌙', '🦇', '🌈'];
     const face = (k) => (mom && Portrait.faces['julia-' + k]) || Portrait.faces['clementine-' + k] || Portrait.painted['clementine-' + k];
-    const choices = [0, 1, 2, 3].map((i) => ({ key: i, icon: face(i) ? `<img src="${face(i)}" alt="">` : icons[i], line: W['g' + i] }));
+    let choices = [0, 1, 2, 3].map((i) => ({ key: i, icon: face(i) ? `<img src="${face(i)}" alt="">` : icons[i], line: W['g' + i] }));
     if (mom) choices.push({ key: JULIA_HOME, icon: Portrait.faces.julia ? `<img src="${Portrait.faces.julia}" alt="">` : icons[4], line: W.g4 });
-    const k = await this.ask(mom ? W.askJulia : W.ask, choices);
+    const own = mom && c.rig.has && c.rig.has(JULIA_SEA);   // the storybook Julia has gowns of her own (version 33)
+    if (own) {
+      const jf = (k) => Portrait.faces['julia-' + k] || (k === JULIA_HOME && Portrait.faces.julia);
+      choices = [JULIA_HOME, JULIA_SEA].map((k) => ({ key: k, icon: jf(k) ? `<img src="${jf(k)}" alt="">` : k === JULIA_SEA ? '🐚' : icons[4], line: W['g' + k] }));
+    }
+    const k = await this.ask(own ? W.askJuliaOwn : mom ? W.askJulia : W.ask, choices);
     c.rig.setOutfit(k); c.outfitHold = true; Portrait.trayFace(c); if (Portrait.cur === c) Portrait.show(c);
     FX.burst('sparkle', c.root.position.clone().add(V3(0, 1.0, 0)), 34); FX.burst('heart', c.root.position.clone().add(V3(0, 1.6, 0)), 5); AudioSys.sparkle(); AudioSys.twirl(); c.doGreet();
+    if (!mom && c.rig.setHair) {   // and her hair (version 34)
+      const hk = await this.ask(W.askHair, HAIR.map(([key, , css]) => ({ key, icon: `<span class="swatch" style="background:${css}"></span>`, line: W['hair_' + key] })));
+      c.rig.setHair(hk); FX.burst(hk === 'rainbow' ? 'star' : 'sparkle', c.root.position.clone().add(V3(0, 1.3, 0)), 28); AudioSys.sparkle();
+    }
+    if (!mom && c.rig.setAccessory) {   // and something special to wear (version 35): pick one at a time, again to take it off
+      const icons = { wand: '🪄', wings: '🧚', pearls: '📿', bow: '🎀', purse: '👛' };
+      for (let n = 0; n < 8; n++) {
+        const ak = await this.ask(n ? W.askMore : W.askThings, [...Object.keys(ACCESSORIES).map((key) => ({ key, icon: icons[key] + (c.rig.wear.has(key) ? '<span class="tick">✓</span>' : ''), line: W['acc_' + key] })), { key: 'done', icon: '✨', line: W.acc_done }]);
+        if (ak === 'done') break;
+        const on = !c.rig.wear.has(ak); c.rig.setAccessory(ak, on);
+        if (on) { FX.burst('sparkle', c.root.position.clone().add(V3(0, 1.0, 0)), 18); AudioSys.sparkle(); } else AudioSys.poof();
+      }
+    }
     if (!mom) { await talk(W.tada); if (Math.random() < 0.7) await talk(W.mirror); return; }
     await talk(W.tadaJulia);
     const cl = ag('clementine');
@@ -4288,7 +4406,11 @@ const Game = {
 };
 function onSlotChange(slot, { scrub = false } = {}) {
   UI.banner(slot); AudioSys.slotCue(slot);
-  for (const a of AGENTS) if (slot === 0) a.outfitHold = false;   // a dress picked at the wardrobe stays on until the next morning
+  for (const a of AGENTS) if (slot === 0) {   // a dress (and hair, and accessories) picked at the wardrobe stays until the next morning
+    a.outfitHold = false;
+    if (a.rig.setHair && a.rig.hair !== 'brown') a.rig.setHair('brown');
+    if (a.rig.wear) for (const k of [...a.rig.wear]) a.rig.setAccessory(k, false);
+  }
   for (const a of AGENTS) if (slot === 0 && a.rig.homeOutfit != null && a.rig.outfit !== a.rig.homeOutfit) { a.rig.setOutfit(a.rig.homeOutfit); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); }
   for (const a of AGENTS) if (a.rig.setOutfit && a.rig.homeOutfit == null && a.rig.outfit !== slot && !a.outfitHold) { a.rig.setOutfit(slot); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
   Speech.narrate(pick(NARRATION[slot]), 2);
@@ -4392,6 +4514,7 @@ function start() {
     Speech.init();
     window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, TexPack, TEX, ROOFS, PLACES, LOOK };
     requestAnimationFrame((t) => { last = t; frame(t); });
+    loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {
     console.error(err);
     showFatal('The castle could not be drawn on this device. It needs a browser with 3D graphics (WebGL) turned on.');
@@ -4399,7 +4522,7 @@ function start() {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', 'clementine', 'julia', 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust', ...PLACE_LIST.flatMap((pl) => pl.models || [])]), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
+  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', ...(STORYBOOK ? STORY_FIRST : ['clementine', 'julia']), 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust', ...PLACE_LIST.flatMap((pl) => pl.models || [])]), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
   start();
 })();
 
@@ -4408,6 +4531,6 @@ function start() {
 function installKits() {
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
-  useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
+  useVillageKit({ Cam, Day, FX, Glow, HIT_MAT, RESIDENTS, View, WINDOW_MATS, addProp, fillLine, flatCircle, glossMat, onTick, pickLine, residentSay, residentTalking, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
 }

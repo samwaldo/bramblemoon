@@ -30,6 +30,11 @@ CAST = {
     'bones': ('N2lVS1w4EtoT3dr4eOWO', 'Callum', '[cheerfully]', 0.5, True),
     # the Secret Tower's Magic Mirror
     'mirror': ('SS2U4vq6kgD4fTNVtd4k', 'Ingrid', '[mysteriously]', 0.5, True),
+    # the village's people (version 32), community library voices chosen from audition/ (Sam may swap them):
+    # Mum the innkeeper, her daughter the village girl, and the stable boy
+    'mum': ('XEoBW4iDmiawQP72xnAF', 'Evelyn', '[warmly]', 0.5, False),
+    'girl': ('nDJIICjR9zfJExIFeSCN', 'Emmaline', '[curious]', 0.5, False),
+    'stableboy': ('GsfuR3Wo2BACoxELWyEF', 'Cooper', '[shyly]', 0.5, True),
 }
 MIN_CREDITS = 800   # stop before the monthly allowance runs out
 
