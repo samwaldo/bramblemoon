@@ -7,7 +7,7 @@ Written 17 November 2026 for whoever picks this up next (another agent, or a lat
 - Sam directs, the agent executes. Sam is new to git: do the version-control steps and describe them in plain words.
 - Sam judges how characters look. Show pictures first, then a few plain sentences, then the one or two decisions that are Sam's.
 - **Needs Sam's yes every time:** merging into `main` (it goes live at once), buying anything, making a new character playable, redesigning a character.
-- **Meshy credits:** Sam's standing word (16 November) is that credits may be spent on the characters as needed, as long as 200 stay in hand. 520 were left on 17 November by the handover's count; Meshy showed 1,385 later that day. Do not waste them: look at the reference picture before building, and never pay for a second try of the same file.
+- **Meshy credits:** Sam's standing word (16 November) is that credits may be spent on the characters as needed, as long as 200 stay in hand. 520 were left on 17 November by the handover's count; Meshy showed 1,885 later that day, and 1,780 after the three gowns. Do not waste them: look at the reference picture before building, and never pay for a second try of the same file.
 - The skills in `.claude/skills/` (copies in Drive, `Bramblemoon/Skills`) hold the step-by-step routines. Use them and keep them true.
 
 ## Where things stand
@@ -20,13 +20,14 @@ Written 17 November 2026 for whoever picks this up next (another agent, or a lat
 | New 3D characters | **Models only. None is in the game.** Nine rigged people in `assets/models/storybook/` (girl, mum, princess, stableboy, clementine, julia, tindra, iris, nocturna) plus Moth in `assets/models/moth.glb`, each about 18,500 triangles, one 1024 pixel texture, 24 bones, `Walking` and `Running` clips. Mochi and Stardust are built but have no skeleton (`assets/incoming/<name>/clean-unrigged.glb`). |
 | What the game still shows | The seven friends as their old figurine models (Nocturna as her older Meshy model), cel-shaded and outlined. |
 | Voices | The seven friends have recorded voices for every line, including the village lines. The storybook characters (the village girl, Mum, the princess, the stable boy, Moth) have **no lines and no voices** yet. |
-| Clementine's gowns in Meshy | **Only the gold one.** The crimson, violet and dark-fairy gowns are not built. |
+| Clementine's gowns in Meshy | **All four built** (17 November): gold, crimson, violet and dark fairy, in `assets/models/storybook/clementine*.glb`, the same size and face, rigged, with walk and run clips. Not in the game yet. |
+| Julia's gowns | Sam's choice (17 November): Julia keeps her rainbow gown and gets **one distinctive mermaid gown of her own**, not copies of Clementine's. Three designs painted (`assets/incoming/julia-sea`, `julia-bee`, `julia-rose`: sea queen, queen bee, sunset rose); waiting for Sam to pick one, then build it (35 credits). |
 | Full-detail Meshy originals | Not in the repository or Drive (36 to 89 MB each; the Drive connector takes about 3 MB). The task ids are in `assets/CREDITS.md`; fetch again with `meshy download --task-id <id> --resource image-to-3d --asset model.glb` (free once signed in; Clementine's still downloaded on 17 November). Moth's is in `assets/incoming/moth/`. |
 
 ## What Sam wants next (17 November 2026), in Sam's order of weight
 
 1. **Clementine's face is wrong.** Sam: "her cheek proportions and angles seem incorrect". She is the one model Sam did not like. See "Fixes" below. The free fix was done on 17 November (rounder cheeks and chin); waiting for Sam's verdict.
-2. **All of Clementine's dresses in Meshy.** A priority. One model per gown on the same skeleton (see "For dress-up" in the style guide).
+2. **All of Clementine's dresses in Meshy.** A priority. One model per gown on the same skeleton (see "For dress-up" in the style guide). **Done 17 November** (see the style guide, "Clementine's other gowns").
 3. **Dress-up, made far more elaborate:** clothes, hair colour and jewellery, in stages. Today it is one wardrobe in the Secret Tower that swaps four whole gowns for Clementine or Julia (versions 18 and 21).
 4. **Clementine's tower reworked.** Sam does not like that everything else blacks out and it feels like stepping through a portal. Sam's idea: make it honestly a portal, bigger on the inside than the tower looks, to a much bigger room that is all Clementine's, with a wardrobe, a vanity, a jewellery station and more, "all very elaborate and wildly fanciful".
 5. **A bigger castle.** The few rooms feel limiting. Expand the grounds and make everything bigger, even before the new space has things to do in it.
@@ -61,7 +62,7 @@ Nothing here needs credits. Do it in this order, one version each, testing with 
 
 ### C. Clementine's gowns and dress-up (staged)
 
-1. **Stage 1, gowns as whole models.** Fix her face first (A), so every gown is built from the approved head. Then paint and build the crimson, violet and dark-fairy gowns (35 credits each, about 105) with the same face description, rig each, and swap whole models in `setOutfit`. Julia borrows the gowns today; decide with Sam whether Julia gets her own models of each (another 105) or only her rainbow gown.
+1. **Stage 1, gowns as whole models.** Clementine's four are built (17 November); what remains is swapping whole models in `setOutfit` once the new characters are in the game (B). Julia: Sam chose her rainbow gown plus one distinctive mermaid gown of her own instead of copies of Clementine's, so in the new-model world Julia no longer borrows from Clementine's wardrobe; her second gown is waiting for Sam to pick a design.
 2. **Stage 2, hair colour.** Cheap and free: recolour the hair in the texture. `tools/models/retouch_glb.py` already moves a colour range toward a target; make the hair pixels a mask once per model and tint them in the game with a small shader change or pre-made texture variants.
 3. **Stage 3, jewellery and accessories.** Small separate models (tiara, necklace, earrings, wand, wings, bag) hung on the head, neck and hand bones, shown and hidden like the current `crown_k` nodes. Source or build them small; they do not need Meshy.
 4. **Stage 4, mix-and-match clothes.** Separate tops, skirts, capes and shoes need the pieces cut apart in Blender on one shared body, which is the slow route (see "Architecture roadmap", step 4: friends as data with outfit slots). Do it after stages 1 to 3 have shown what Clementine actually plays with.
