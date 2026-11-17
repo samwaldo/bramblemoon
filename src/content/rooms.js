@@ -14,10 +14,11 @@ const ROOMS = {
   ballroom: { name: 'Ballroom', icon: 'music', label: [-16.3, 3.5, -1.0] },   // over the golden doors at the west end of the Long Gallery
   village: { name: 'Village', icon: 'house', label: [7.5, 2.6, 37.6] },   // over the east path by the signpost; in the village, over the inn
   inn: { name: 'Inn', icon: 'mug', label: [7.5, 2.6, 37.6] },   // inside the village: its label floats over the inn's door there (PLACES.inn.doorLabel)
+  hideout: { name: "Moth's Hideout", icon: 'moon', label: [7.5, 2.6, 37.6] },   // inside the village (version 40): its label floats over the old sawmill's door there
   nest: { name: 'Secret Tower', icon: 'bat', label: [17.8, 7.6, -12.3] },   // up in the north-east tower; in the tower, over its middle   // over the stairwell; in the dungeon, over its middle
 };
 const ROOM_IDS = Object.keys(ROOMS);
 // how friends say a room's name ("Off to the kitchen!"); tools/export_lines.cjs uses this too
-const roomWord = (id) => ROOMS[id].name.replace("Tindra's ", '').replace('Unicorn ', '').toLowerCase();
+const roomWord = (id) => ROOMS[id].name.replace("Tindra's ", '').replace("Moth's ", '').replace('Unicorn ', '').toLowerCase();
 
 export { ROOMS, ROOM_IDS, roomWord };

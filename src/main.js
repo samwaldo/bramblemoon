@@ -31,6 +31,7 @@ import { NEST, useKit as useNestKit } from './places/nest.js';
 import { useKit as useBallroomKit } from './places/ballroom.js';
 import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
+import { useKit as useHideoutKit } from './places/hideout.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -2299,7 +2300,9 @@ const FOLK_MODELS = {
   mum: ['storybook/mum', { height: 2.0, armHang: 0.3 }], girl: ['storybook/girl', { height: 1.5, armHang: 0.22 }],
   stableboy: ['storybook/stableboy', { height: 1.55, armHang: 0.2 }], moth: ['moth', { height: 1.85, armHang: 0.22, headTilt: 0.4 }],
 };
-function buildFolk(id) { const [file, o] = FOLK_MODELS[id]; return meshyOutfits({ 0: file }, { ...o, material: storyMat }); }
+// (one outfit each, so a home outfit: without it the time-of-day gown change, meant for Clementine, would dress them in
+// outfits they do not have from midday on and they would vanish)
+function buildFolk(id) { const [file, o] = FOLK_MODELS[id], R = meshyOutfits({ 0: file }, { ...o, material: storyMat }); R.homeOutfit = 0; return R; }
 // Clementine: arms held out a little over her wide skirt, and a shorter stride in an ankle-length gown. Her hair can
 // be dyed at the wardrobe (version 34): each gown's model has a hair mask beside it (tools/models/hair_mask.py).
 function buildClementineStory() {
@@ -4592,5 +4595,6 @@ function installKits() {
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
   useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
   useInnKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
+  useHideoutKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, onTick, pickLine, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
 }

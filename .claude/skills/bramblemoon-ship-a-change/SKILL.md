@@ -48,8 +48,12 @@ git fetch origin main
 git checkout -B main origin/main
 git merge --squash <session branch>
 git rm -r -q --cached assets/incoming
-rm -rf assets/incoming
+mv assets/incoming <scratchpad>/to-delete/incoming-main   # moved aside, not deleted: see below
 ```
+
+Sam asked (17 November 2026) that nothing be deleted mid-run: each deletion stops for Sam's permission. Move files into
+a `to-delete` folder in the scratchpad instead (switching back to the session branch brings `assets/incoming` back),
+or leave deleting to the very end of a run.
 
 Then run the smoke test on this merged copy, commit with a message naming the versions, `git push -u origin main`,
 and switch back to the session branch. Tell Sam it is live and ask them to look: the live address may not be

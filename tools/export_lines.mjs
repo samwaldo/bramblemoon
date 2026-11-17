@@ -6,7 +6,7 @@
 // Usage: node tools/export_lines.mjs > lines.json
 import { ROOMS, roomWord } from '../src/content/rooms.js';
 import { DEFS } from '../src/content/cast.js';
-import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, DUNGEON_LINES, NEST_LINES, MOMENT_LINES, TEA_LINES, NARRATION, BALLROOM_LINES, VILLAGE_LINES, INN_LINES } from '../src/content/lines.js';
+import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, DUNGEON_LINES, NEST_LINES, MOMENT_LINES, TEA_LINES, NARRATION, BALLROOM_LINES, VILLAGE_LINES, INN_LINES, HIDEOUT_LINES } from '../src/content/lines.js';
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
 for (const [id, L] of Object.entries(LINES)) for (const [k, v] of Object.entries(L)) (k === 'verb' ? Object.values(v).flat() : v).forEach((t) => add(id, t));
@@ -32,6 +32,9 @@ VILLAGE_LINES.narrator.forEach((t) => add('narrator', t));
 // inside the inn: friends' arrival lines and the storyteller
 for (const [id, a] of Object.entries(INN_LINES.arrive)) a.forEach((t) => add(id, t));
 INN_LINES.narrator.forEach((t) => add('narrator', t));
+// Moth's hideout: friends' arrival lines and the storyteller
+for (const [id, a] of Object.entries(HIDEOUT_LINES.arrive)) a.forEach((t) => add(id, t));
+HIDEOUT_LINES.narrator.forEach((t) => add('narrator', t));
 // kindness Moments: every line is [who, text]
 for (const m of Object.values(MOMENT_LINES)) for (const [who, t] of Object.values(m)) add(who, t);
 // the tea party: the storyteller, each host's welcome and toast

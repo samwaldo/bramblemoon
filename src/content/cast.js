@@ -38,9 +38,9 @@ const DEFS = [
   { id: 'stableboy', tier: 2, home: 'village', title: 'Keeper of the Horses', name: 'The Stable Boy', short: 'stable boy', species: 'h', color: '#6fa0e0', c2: '#2c4a8a', speed: 2.2,
     voice: { prefer: ['Junior', 'Daniel', 'Google UK English Male', 'Alex', 'Fred'], pitch: 1.4, rate: 0.95 },
     schedule: [['stable', 'brush'], ['village', 'look'], ['stable', 'look'], ['inn', 'sleep']] },
-  { id: 'moth', tier: 2, home: 'castle', title: 'The Young Witch', name: 'Moth', short: 'Moth', species: 'h', color: '#6fb3c8', c2: '#1f3a5c', speed: 2.3,
+  { id: 'moth', tier: 2, home: 'village', title: 'The Young Witch', name: 'Moth', short: 'Moth', species: 'h', color: '#6fb3c8', c2: '#1f3a5c', speed: 2.3,
     voice: { prefer: ['Kate', 'Serena', 'Google UK English Female', 'Moira', 'Samantha'], pitch: 1.35, rate: 0.92 },
-    schedule: [['tower', 'read'], ['gallery', 'look'], ['court', 'magic'], ['tower', 'stargaze']] },
+    schedule: [['hideout', 'read'], ['gallery', 'look'], ['court', 'magic'], ['hideout', 'stargaze']] },   // since version 40 she lives in her hideout in the village and visits the castle
 ];
 
 export { DEFS };

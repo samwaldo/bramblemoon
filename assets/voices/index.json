@@ -63,7 +63,9 @@
   "A heart purse.": "narrator/9e8f22184af0.mp3",
   "All done!": "narrator/ee353ad65986.mp3",
   "Inside the inn, by the crackling fire.": "narrator/6568257b043a.mp3",
-  "Welcome to the inn! Mind the step.": "narrator/97a1b6712415.mp3"
+  "Welcome to the inn! Mind the step.": "narrator/97a1b6712415.mp3",
+  "Up the ladder, through the hatch: this is Moth's secret hideout.": "narrator/6a4991044d37.mp3",
+  "An old sawmill loft, full of cushions and moonlight.": "narrator/03346e4f33b0.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -266,7 +268,9 @@
   "Hello! Is there hot cocoa?": "isla/6ebe59ad228c.mp3",
   "Off to the inn!": "isla/c09f62ed4c30.mp3",
   "To the inn I go!": "isla/b9de68b867ba.mp3",
-  "The inn? Lovely!": "isla/64c86924a07f.mp3"
+  "The inn? Lovely!": "isla/64c86924a07f.mp3",
+  "It is so cosy up here!": "isla/76b1eabe5c74.mp3",
+  "Ooh, a secret hideout! Can I visit every day?": "isla/3ba045b8959b.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -457,7 +461,9 @@
   "Mwa-ha... oh. Do I?": "nocturna/731c0cfb2bc3.mp3",
   "Patience, little moth. Watch closely.": "nocturna/e87618be3d64.mp3",
   "Your bread smells divine, Mum.": "nocturna/236bfada5f22.mp3",
-  "Moth, darling! Stand up straight. Witches never slouch.": "nocturna/ec5bc6841a86.mp3"
+  "Moth, darling! Stand up straight. Witches never slouch.": "nocturna/ec5bc6841a86.mp3",
+  "Moth, darling! You live in a sawmill?": "nocturna/16c2c5101a16.mp3",
+  "Hmm. Draughty. Dramatic. I approve.": "nocturna/e4f59ea4bfc8.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -611,7 +617,9 @@
   "Mmm. Warm fire. Nap time.": "mochi/9d4c005852b7.mp3",
   "The inn. Okay.": "mochi/101abea0a390.mp3",
   "Mmm. Yes. Gently.": "mochi/38f8f8ad5e41.mp3",
-  "Mmm. Hay. Yes.": "mochi/538d2c34f896.mp3"
+  "Mmm. Hay. Yes.": "mochi/538d2c34f896.mp3",
+  "Cushions. So many cushions.": "mochi/8a1a7953db9b.mp3",
+  "A cat. Hello, cat.": "mochi/8dce192263b7.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -752,7 +760,9 @@
   "Giddy-up! To the inn!": "stardust/dae98f1cd5b6.mp3",
   "Race you to the inn!": "stardust/0060b6a88d3b.mp3",
   "Brush my mane, please!": "stardust/b5a8d9b1b031.mp3",
-  "Neigh! Yes, please!": "stardust/9048462c965c.mp3"
+  "Neigh! Yes, please!": "stardust/9048462c965c.mp3",
+  "Look at the view! I can see the castle!": "stardust/50d5885b0d8d.mp3",
+  "Clip clop! I climbed a ladder!": "stardust/22105a3143b0.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -869,7 +879,9 @@
   "Whee! To the village!": "iris/051d42b1a8f2.mp3",
   "Hee hee! It's so snug in here!": "iris/55dc8e8dbcfb.mp3",
   "I'll sprinkle some sparkles by the fire!": "iris/f4c09fb8e586.mp3",
-  "Whee! To the inn!": "iris/b9ae890fa253.mp3"
+  "Whee! To the inn!": "iris/b9ae890fa253.mp3",
+  "Hee hee! Little lights everywhere!": "iris/62b1024fab0e.mp3",
+  "I love your curtains, Moth!": "iris/aab9739ddb3a.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1060,7 +1072,9 @@
   "The inn? Make way!": "julia/5dea2179a60e.mp3",
   "The inn. Time for an entrance.": "julia/98126e62eec9.mp3",
   "You are a treasure, Mum.": "julia/3e9ff1d243dd.mp3",
-  "Mum, darling, your soup is legendary.": "julia/32fe59ffc216.mp3"
+  "Mum, darling, your soup is legendary.": "julia/32fe59ffc216.mp3",
+  "What a charming little hideaway.": "julia/bc7bc314e546.mp3",
+  "Darling, this view is fit for a queen.": "julia/f438dd94cfbf.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1230,7 +1244,9 @@
   "Yes! Princess explorers!": "clementine/db483a6a434b.mp3",
   "Want to see my spooky dance?": "clementine/f1ee0176164d.mp3",
   "Thanks, Moth! You can borrow it!": "clementine/2c79efa1bdfe.mp3",
-  "Moth! Can I wear your hat?": "clementine/22217aa228f7.mp3"
+  "Moth! Can I wear your hat?": "clementine/22217aa228f7.mp3",
+  "Can I pet the kitty?": "clementine/c70b343c6e43.mp3",
+  "A secret hideout! I want one too!": "clementine/2a15fabbd9c6.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -1319,7 +1335,9 @@
   "Morning, neighbours!": "mum/a2fb225990ab.mp3",
   "Back to the village. Busy, busy!": "mum/cd5a180b55c8.mp3",
   "Home sweet home. Now, where did I put my spoon?": "mum/69c46ed2c0b9.mp3",
-  "Right! Who's hungry?": "mum/59a95ad651d6.mp3"
+  "Right! Who's hungry?": "mum/59a95ad651d6.mp3",
+  "Moth, love, have you been eating your supper?": "mum/a571550e76e2.mp3",
+  "I brought you a pie. Do not tell anyone.": "mum/a3e540686fc6.mp3"
  },
  "girl": {
   "I'm going to be an explorer. Or a baker. Maybe both!": "girl/a5ab2ba0acc2.mp3",
@@ -1354,7 +1372,9 @@
   "I'm home, Mum!": "girl/41346884e10b.mp3",
   "Home! Who wants to play?": "girl/b2ac263e7dfe.mp3",
   "Hee hee! Race you to the well!": "girl/5591273aa9b1.mp3",
-  "Ooh, is the soup ready yet?": "girl/f83615b4673e.mp3"
+  "Ooh, is the soup ready yet?": "girl/f83615b4673e.mp3",
+  "Can I look through the telescope?": "girl/16360f33c567.mp3",
+  "Moth's secret place! I knew it!": "girl/fe85f37b39a8.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -1387,7 +1407,9 @@
   "Um. Hello, village.": "stableboy/d8ad964c8f6b.mp3",
   "The horses will be waiting.": "stableboy/bbb37738d81f.mp3",
   "It smells like supper.": "stableboy/eed3f19975f1.mp3",
-  "Evening, Mum. I mean, ma'am.": "stableboy/da38f943f8b8.mp3"
+  "Evening, Mum. I mean, ma'am.": "stableboy/da38f943f8b8.mp3",
+  "Um. Is it all right if I come in?": "stableboy/a81e99d346df.mp3",
+  "Your cat likes me, I think.": "stableboy/2094aadae461.mp3"
  },
  "moth": {
   "I'm Moth. Well. Tansy, really. Nobody calls me that.": "moth/99e7e08e4051.mp3",
@@ -1414,6 +1436,8 @@
   "The village. Hm. It is... quaint.": "moth/50bb42ae1ff2.mp3",
   "Nobody look at me. I'm just passing through.": "moth/18e914dda85a.mp3",
   "A seat by the fire. Fine.": "moth/977b1d10acf1.mp3",
-  "Don't mind me. I'm only here for the soup.": "moth/9eb2083bbf1a.mp3"
+  "Don't mind me. I'm only here for the soup.": "moth/9eb2083bbf1a.mp3",
+  "Home. Finally, some quiet.": "moth/e8dd264e6c3c.mp3",
+  "Hello, cat. Did you miss me? You didn't.": "moth/72d0d19a20f3.mp3"
  }
 }
