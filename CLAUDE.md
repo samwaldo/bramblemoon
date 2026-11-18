@@ -1,6 +1,6 @@
 # Working on Bramblemoon Castle
 
-Sam directs and Claude executes. Sam is new to git, so explain version-control steps in plain language and handle them for Sam. Don't delete files in the middle of a run (each deletion asks Sam's permission and stalls the work): move them into a `to-delete` folder in the scratchpad instead, or leave them to the very end.
+Sam directs and Claude executes. Sam is new to git, so explain version-control steps in plain language and handle them for Sam. Don't delete or trash files as you go (each deletion asks Sam's permission and stalls the work): move them into a `to-delete` folder (in the scratchpad, or in Drive) and clear them out in one big batch now and again, when Sam is around; not every run needs a clean-up. `.claude/settings.json` pre-approves the Google Drive actions used for the skill copies (search, read, upload, move); trashing still asks.
 
 ## Source of truth
 - **Start with `docs/handover.md`** (17 November 2026): where everything stands, what Sam wants next and the roadmap (model fixes, getting the new characters into the game, Clementine's gowns and dress-up, her room, a bigger castle, the world map).

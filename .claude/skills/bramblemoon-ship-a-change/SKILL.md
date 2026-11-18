@@ -51,9 +51,12 @@ git rm -r -q --cached assets/incoming
 mv assets/incoming <scratchpad>/to-delete/incoming-main   # moved aside, not deleted: see below
 ```
 
-Sam asked (17 November 2026) that nothing be deleted mid-run: each deletion stops for Sam's permission. Move files into
-a `to-delete` folder in the scratchpad instead (switching back to the session branch brings `assets/incoming` back),
-or leave deleting to the very end of a run.
+Sam asked (17 and 18 November 2026) that nothing be deleted or trashed as you go: each deletion stops for Sam's
+permission. Move files into a `to-delete` folder instead (in the scratchpad, or in Drive; switching back to the session
+branch brings `assets/incoming` back) and clear them out in one big batch now and again, when Sam is around. Not every
+run needs a clean-up. `.claude/settings.json` pre-approves the Google Drive actions for the skill copies (search, read,
+upload, move into another folder); trashing still asks. When replacing a skill copy in Drive, upload the new one and move
+the old one into `Bramblemoon/Skills/to delete`.
 
 Then run the smoke test on this merged copy, commit with a message naming the versions, `git push -u origin main`,
 and switch back to the session branch. Tell Sam it is live and ask them to look: the live address may not be
