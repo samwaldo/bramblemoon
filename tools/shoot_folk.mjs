@@ -1,7 +1,7 @@
 // Pictures of the second tier (version 38): Mum, the village girl, the stable boy and Moth, the friends picked from the
 // More panel at the end of the tray. Takes the open panel, then a close-up of each one picked (portrait card, speech
 // bubble and pose), and prints where each of them is at morning, midday and evening. Their models load in the
-// background, so this waits for them. Setup as shoot.mjs (npm install in tools/, serve the repo), then
+// background, so this waits for them, and it says if any of them is not drawn. Setup as shoot.mjs (npm install in tools/, serve the repo), then
 //   node tools/shoot_folk.mjs http://localhost:8768/index.html <folder> [?look=classic]
 import { openGame } from './browser.mjs';
 import fs from 'fs';
@@ -14,6 +14,7 @@ await p.evaluate(() => {
   c.Moments.cool = 1e9; c.Day.t = 0.5; c.sim(2, 1 / 10, true);
 });
 const tier = await p.evaluate(() => window.__castle.AGENTS.filter((a) => a.def.tier).map((a) => a.id));
+await new Promise((r) => setTimeout(r, 20000));   // their models arrive in the background, in real time
 await p.waitForFunction(() => window.__castle.AGENTS.filter((a) => a.def.tier).every((a) => a.rig.height > 0 && a.rig.root.visible !== false), null, { timeout: 120000 }).catch(() => {});
 await p.evaluate(() => { const c = window.__castle; c.sim(1, 1 / 10, true); document.getElementById('friend-more').click(); c.sim(0.2, 1 / 10); });
 await p.screenshot({ path: `${out}/panel.png` });
@@ -26,10 +27,12 @@ for (const id of tier) {
   }, id);
   await p.screenshot({ path: `${out}/near-${id}.png` });
 }
-for (const [name, t] of [['morning', 0.05], ['midday', 1.05], ['evening', 2.05]]) {
+for (const [name, t] of [['morning', 0.05], ['midday', 1.05], ['evening', 2.05], ['midnight', 3.05]]) {
   const where = await p.evaluate((t) => {
     const c = window.__castle; c.DEBUG.speed = 1; c.UI.deselect(); c.Day.t = t; c.sim(70, 1 / 10, true);
-    return c.AGENTS.filter((a) => a.def.tier).map((a) => `${a.id}: ${a.room} ${a.mode === 'act' ? a.verb : a.mode}`).join(' | ');
+    // each must have its model on (version 40: they used to vanish from midday on, dressed in outfits they lack)
+    const drawn = (a) => { let n = 0; a.rig.root.traverse((o) => { if (o.isSkinnedMesh && o.visible) n++; }); return n > 0; };
+    return c.AGENTS.filter((a) => a.def.tier).map((a) => `${a.id}: ${a.room} ${a.mode === 'act' ? a.verb : a.mode}${drawn(a) ? '' : ' (NOT DRAWN)'}`).join(' | ');
   }, t);
   console.log(name.padEnd(8), where);
 }

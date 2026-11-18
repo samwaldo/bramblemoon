@@ -12,6 +12,9 @@ Copy from the place most like the new one:
 
 - `src/places/ballroom.js`: indoors, built from shapes in code, fixed lighting.
 - `src/places/village.js`: outdoors, lit by the castle's time of day, built from a sourced model kit.
+- `src/places/inn.js` and `src/places/hideout.js`: inside the village (`parent`). The hideout's door is a building from
+  the village's kit: the village publishes that building's frame (`VILLAGE.sawmill.at` and `.local`), and the hideout
+  dresses its outside from its own file, in a group inside the building's group so it sinks with it.
 
 Read "Architecture roadmap" and the place sections in `docs/design-notes.md` before starting.
 
@@ -50,7 +53,8 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    `DEFS` entry in `src/content/cast.js` with `tier: 2`, a `home` and a schedule that uses the new place's spots, a
    model in `FOLK_MODELS` in `main.js` (a Meshy character on `meshyOutfits`, loaded in the background so it never holds
    up the castle gates), lines, pairs and a voice. They appear in the More panel, grouped by `home`.
-   Never put `{name}` twice in one line: only the first is filled in.
+   A one-outfit character on `meshyOutfits` needs `homeOutfit = 0`, or the time-of-day gown change dresses it in
+   outfits it lacks and it vanishes. Never put `{name}` twice in one line: only the first is filled in.
 9. **Voices.** `python3 tools/voice_lines.py` records every missing line with ElevenLabs, including each line that
    names the new room. Check the allowance first (`GET /v1/user/subscription`). The credential is added by the
    environment: never ask for a key.
@@ -72,6 +76,10 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
 - Buildings nearest the camera sink flat by the wall rule and can look like coloured slabs; place low things on the
   camera side.
 - Screenshots time out in software rendering above about 1200 by 800.
+- Something hung on a wall (`deco`) may be given a copy of its material so it can fade as the wall sinks: change such
+  a thing through `mesh.material`, never through the material you made it with.
+- Characters loaded in the background arrive in real time, not game time: a test that only runs `sim()` can picture
+  them before they are drawn. Wait in real time first (`tools/shoot_folk.mjs` does).
 
 Then log and ship it with the `bramblemoon-ship-a-change` skill, and write a section for the place in
 `docs/design-notes.md`.

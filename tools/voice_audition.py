@@ -13,8 +13,17 @@ V = {'Jessica': 'cgSgspJ2msm6clMCkdW9', 'Sarah': 'EXAVITQu4vr4xnSDxMaL', 'Laura'
      'Bex': 'Ky9j3wxFbp3dSAdrkOEv', 'Evelyn': 'XEoBW4iDmiawQP72xnAF', 'Maria': 'RU8huomG1ebFQW6nNko3',
      'Emmaline': 'nDJIICjR9zfJExIFeSCN', 'Fena': 'BlgEcC0TfWpBak7FmvHW', 'Lulu': 'ocZQ262SsZb9RIxcQBOj',
      'Teddy': 'XjGYkUkzth8BPs29fmcV', 'Johnny Kid': '8JVbfL6oEdmuxKn5DK2C', 'Cooper': 'GsfuR3Wo2BACoxELWyEF',
-     'Vivien': 'sssn4wp3AspuK2kvy3Ym', 'Emily': 'HBDoL4wkcalemIO0nUAu', 'Tonia': 'ui11Rd52NKH2DbWlcbvw', 'Mini': 'nUX4UWK0Tf1qh5zvFZWR'}
-LIBRARY = {'Bex', 'Evelyn', 'Maria', 'Emmaline', 'Fena', 'Lulu', 'Teddy', 'Johnny Kid', 'Cooper', 'Vivien', 'Emily', 'Tonia', 'Mini'}
+     'Vivien': 'sssn4wp3AspuK2kvy3Ym', 'Emily': 'HBDoL4wkcalemIO0nUAu', 'Tonia': 'ui11Rd52NKH2DbWlcbvw', 'Mini': 'nUX4UWK0Tf1qh5zvFZWR',
+     # second round (17 November 2026, Sam did not like Mum's voice): more characterful grown-ups and voices that sound like
+     # real children, from the community library
+     'Natasha': 'JoGkHoQuVwKNbkebpYvB', 'Sheena': 'PhnmFMcb2ADtpau0iYi6', 'Jenny': 'VGEVi3E0hARQ99wIXvJG', 'Charmion': 'lUCNYQh2kqW2wiie85Qk',
+     'Vanessa': 'XjJZDs8qBsxY4vx0TGuV', 'Dusty': 'EMYWJ6jws25NB7xJgDxG', 'Beth': '8N2ng9i2uiUWqstgmWlH',
+     'Milly': 'BB9S0ZoOunfdUYSciL2X', 'Veda': 'IR4Yywb88oVWHqzWLjAs', 'Bright Emily': 'd8WcCpplp8meHt10UhL8', 'Blondie': 'XXphLKNRxvJ1Qa95KBhX',
+     'Kavya': 'bA58y3FqVI6b6gTNh0oT', 'Austin': 'Xb3zeLrTi6F4ziIcXdwk', 'Ryan': 'tJHJUEHzOkMoPmJJ5jo2', 'Omar': 'S7IsvAvEoDfui6GSZK3A',
+     'Valf': 'loY1uopAz31XyhAEhNSa', 'Quang Anh': 'atemG3csutMIyK7AbS5c', 'Daria': 'DUhzmIGFwXJ752SvgcCj', 'Tilly': 'MkTSSXNgnBULS6ek4pon',
+     'Sally': 'jkUnCsbErmJrcbWk1Hmh', 'Juno': '3T3dPoABJjGZZAI1eif7', 'Talia': 'ZLR2VL7jAuie9sowsXqg'}
+LIBRARY = {'Bex', 'Evelyn', 'Maria', 'Emmaline', 'Fena', 'Lulu', 'Teddy', 'Johnny Kid', 'Cooper', 'Vivien', 'Emily', 'Tonia', 'Mini'} | {'Natasha', 'Sheena', 'Jenny', 'Charmion', 'Vanessa', 'Dusty', 'Beth', 'Milly', 'Veda', 'Bright Emily', 'Blondie',
+           'Kavya', 'Austin', 'Ryan', 'Omar', 'Valf', 'Quang Anh', 'Daria', 'Tilly', 'Sally', 'Juno', 'Talia'}
 ROLES = {
   'isla': ("[cheerfully] Hello! I'm Princess Isla! [giggles] Would you like to see some magic?", ['Jessica', 'Sarah', 'Laura', 'Alice']),
   'nocturna': ("[dramatically] I am Nocturna, the Night Witch! [evil laugh] Mwa-ha-ha! [softly] Oh... hello, dear.", ['Lily', 'Alice', 'Bella', 'Laura']),
@@ -23,11 +32,11 @@ ROLES = {
   'iris': ("[excitedly] Hi hi hi! I'm Iris! [giggles] I make rainbows! Sparkle, sparkle!", ['Jessica', 'Laura', 'Sarah', 'Matilda']),
   'narrator': ("[warmly] The sun is up. Good morning, castle!", ['George', 'Daniel', 'Alice', 'Lily']),
   # the village's residents (version 32)
-  'mum': ("[warmly] Welcome to the inn, love! [laughs] Wipe your feet, those cobbles are muddy. Have you seen my girl? She's never where I left her.", ['Bex', 'Evelyn', 'Maria']),
-  'girl': ("[curious] Hi! Did you come from the castle? [giggles] Mum says I ask too many questions. Is that a question?", ['Emmaline', 'Fena', 'Lulu']),
-  'stableboy': ("[shyly] Oh! Hello. Sorry, I was talking to the horses. [whispers] Shh... the foal is sleeping.", ['Teddy', 'Johnny Kid', 'Cooper']),
+  'mum': ("[warmly] Welcome to the inn, love! [laughs] Wipe your feet, those cobbles are muddy. Have you seen my girl? She's never where I left her.", ['Bex', 'Evelyn', 'Maria', 'Natasha', 'Sheena', 'Jenny', 'Charmion', 'Vanessa', 'Dusty', 'Beth']),
+  'girl': ("[curious] Hi! Did you come from the castle? [giggles] Mum says I ask too many questions. Is that a question?", ['Emmaline', 'Fena', 'Lulu', 'Milly', 'Veda', 'Bright Emily', 'Blondie', 'Kavya']),
+  'stableboy': ("[shyly] Oh! Hello. Sorry, I was talking to the horses. [whispers] Shh... the foal is sleeping.", ['Teddy', 'Johnny Kid', 'Cooper', 'Austin', 'Ryan', 'Omar', 'Valf', 'Quang Anh']),
   # Moth, the young witch (version 38): aloof, guarded, secretly interested
-  'moth': ("[coolly] I'm Moth. Well. Tansy, really. Nobody calls me that. [sighs] I wasn't watching you. I was watching the moon.", ['Vivien', 'Emily', 'Tonia', 'Fena', 'Lulu', 'Mini']),
+  'moth': ("[coolly] I'm Moth. Well. Tansy, really. Nobody calls me that. [sighs] I wasn't watching you. I was watching the moon.", ['Vivien', 'Emily', 'Tonia', 'Fena', 'Lulu', 'Mini', 'Daria', 'Tilly', 'Sally', 'Juno', 'Talia']),
 }
 def tts(text, vid, path):
     body = json.dumps({'text': text, 'model_id': 'eleven_v3', 'voice_settings': {'stability': 0.5}}).encode()

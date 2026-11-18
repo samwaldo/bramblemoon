@@ -50,6 +50,9 @@ const PAINT = {
   Wood: 0x9c6a44, Wood_Light: 0xcc915e, Wood_Side: 0xb37c50, DarkWood: 0x6e4a32, Metal: 0x7d8c94, Bell: 0xf0c14a, Green: 0x5fb37a,
   RoofTiles: 0x2f9aa8, RoofTiles_Red: 0xd43d2c,
 };
+// the old sawmill's weathered colours: greyed wood, a faded slate roof, dingy plaster
+const OLD = { Wood: 0x8c7a68, Wood_Light: 0xb09c84, Wood_Side: 0x9a8670, DarkWood: 0x5c4c42, RoofTiles: 0x6f8794, RoofTiles_Red: 0x8f6a5e,
+  Plaster: 0xe8dcc0, Beige: 0xe0cfa8, Stone: 0xb9bbaa, Stone_Light: 0xcfd0c0, Stone_Dark: 0x8f9a90, Metal: 0x8a8378 };
 const ROOF = { red: 0xd43d2c, amber: 0xf2a93a, teal: 0x2f9aa8, pink: 0xee7fa8, violet: 0x7a68d0, orange: 0xe8703c, green: 0x58b377, blue: 0x4f8fe0 };
 const paints = new Map();
 const paint = (hex) => { let m = paints.get(hex); if (!m) paints.set(hex, m = std({ color: hex, roughness: 1 })); return m; };
@@ -135,7 +138,17 @@ function buildVillage() {
   const inn = building('Inn', 0, -13.2, 0, 2.6, { RoofTiles_Red: ROOF.red, Plaster: 0xfff3d6 });
   building('Bell_Tower', -11.5, -12, 0.25, 2.3, { RoofTiles: ROOF.violet });
   building('House_1', 15, -11, -0.45, 2.5, { RoofTiles: ROOF.amber });
-  building('House_2', -16, -1.5, Math.PI / 2, 2.5, { RoofTiles: ROOF.teal, Beige: 0xffe6c0 });
+  building('House_2', -19.5, -9.5, Math.atan2(19.5, 10), 2.4, { RoofTiles: ROOF.teal, Beige: 0xffe6c0 });
+  // the old sawmill on the west side of the square, out of use for years, in weathered wood (since version 40 someone
+  // lives in its loft: src/places/hideout.js dresses it). `at` turns a point in the mill's own frame (x along its front,
+  // z out of it, its door at x = -2.3) into the world, and `local` turns a world point back.
+  const HX = -16.5, HZ = 0, hry = Math.atan2(-HX, SQ.z - HZ);
+  const mill = building('Sawmill', HX, HZ, hry, 2.0, OLD), mc = Math.cos(hry), ms = Math.sin(hry);
+  VILLAGE.sawmill = {
+    group: mill.grp, ry: hry, size: mill.size, front: mill.size[2] / 2, door: -2.3,
+    at: (x, y, z) => VP(HX + x * mc + z * ms, y, HZ - x * ms + z * mc),
+    local: (wx, wz) => { const dx = wx - VILLAGE.x - HX, dz = wz - HZ; return [dx * mc - dz * ms, dx * ms + dz * mc]; },
+  };
   building('Mill', -15.5, 10, Math.PI / 2 + 0.5, 2.3, { RoofTiles: ROOF.pink, Green: 0xfff3d6 });
   building('Blacksmith', 17, 1.5, -Math.PI / 2, 2.3, { RoofTiles_Red: ROOF.orange });
   building('Stable', 14, 13.5, Math.PI + 0.6, 2.1, { RoofTiles: ROOF.green });

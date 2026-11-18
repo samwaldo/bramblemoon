@@ -430,4 +430,23 @@ const INN_LINES = {
   },
 };
 
-export { BALLROOM_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+// Moth's hideout (version 40), up in the loft of the old sawmill: the storyteller on the first visit, and what each friend
+// says on coming up through the hatch
+const HIDEOUT_LINES = {
+  narrator: ["Up the ladder, through the hatch: this is Moth's secret hideout.", 'An old sawmill loft, full of cushions and moonlight.'],
+  arrive: {
+    isla: ['Ooh, a secret hideout! Can I visit every day?', 'It is so cosy up here!'],
+    nocturna: ['Moth, darling! You live in a sawmill?', 'Hmm. Draughty. Dramatic. I approve.'],
+    mochi: ['Cushions. So many cushions.', 'A cat. Hello, cat.'],
+    stardust: ['Clip clop! I climbed a ladder!', 'Look at the view! I can see the castle!'],
+    iris: ['Hee hee! Little lights everywhere!', 'I love your curtains, Moth!'],
+    julia: ['What a charming little hideaway.', 'Darling, this view is fit for a queen.'],
+    clementine: ['A secret hideout! I want one too!', 'Can I pet the kitty?'],
+    mum: ['Moth, love, have you been eating your supper?', 'I brought you a pie. Do not tell anyone.'],
+    girl: ["Moth's secret place! I knew it!", 'Can I look through the telescope?'],
+    stableboy: ['Um. Is it all right if I come in?', 'Your cat likes me, I think.'],
+    moth: ['Home. Finally, some quiet.', "Hello, cat. Did you miss me? You didn't."],
+  },
+};
+
+export { BALLROOM_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
