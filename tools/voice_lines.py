@@ -30,13 +30,13 @@ CAST = {
     'bones': ('N2lVS1w4EtoT3dr4eOWO', 'Callum', '[cheerfully]', 0.5, True),
     # the Secret Tower's Magic Mirror
     'mirror': ('SS2U4vq6kgD4fTNVtd4k', 'Ingrid', '[mysteriously]', 0.5, True),
-    # the village's people (version 32), community library voices chosen from audition/ (Sam may swap them):
+    # the village's people (version 32), community library voices Sam chose from the second round on audition/ (18 November 2026):
     # Mum the innkeeper, her daughter the village girl, and the stable boy
-    'mum': ('XEoBW4iDmiawQP72xnAF', 'Evelyn', '[warmly]', 0.5, False),
-    'girl': ('nDJIICjR9zfJExIFeSCN', 'Emmaline', '[curious]', 0.5, False),
-    'stableboy': ('GsfuR3Wo2BACoxELWyEF', 'Cooper', '[shyly]', 0.5, True),
-    # Moth, the young witch (version 38), chosen from six on the audition page (Sam may swap her)
-    'moth': ('BlgEcC0TfWpBak7FmvHW', 'Fena', '[coolly]', 0.5, False),
+    'mum': ('8N2ng9i2uiUWqstgmWlH', 'Beth', '[warmly]', 0.5, False),
+    'girl': ('d8WcCpplp8meHt10UhL8', 'Bright Emily', '[curious]', 0.5, False),
+    'stableboy': ('S7IsvAvEoDfui6GSZK3A', 'Omar', '[shyly]', 0.5, True),
+    # Moth, the young witch (version 38); Sam chose Mini in the second round (18 November 2026)
+    'moth': ('nUX4UWK0Tf1qh5zvFZWR', 'Mini', '[coolly]', 0.5, False),
 }
 MIN_CREDITS = 800   # stop before the monthly allowance runs out
 
