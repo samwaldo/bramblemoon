@@ -46,7 +46,10 @@ squash that leaves it out:
 ```bash
 git fetch origin main
 git checkout -B main origin/main
-git merge --squash <session branch>
+# main has had earlier versions squashed onto it, so `git merge --squash` now conflicts; make main's files the
+# session branch's instead, after checking that the only things main has and the branch lacks are meant to go
+# (old voice recordings and the like): git diff --name-status origin/main <session branch> | grep '^D'
+git read-tree -u --reset <session branch>
 git rm -r -q --cached assets/incoming
 mv assets/incoming <scratchpad>/to-delete/incoming-main   # moved aside, not deleted: see below
 ```
