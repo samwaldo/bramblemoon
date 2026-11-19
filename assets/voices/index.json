@@ -65,7 +65,14 @@
   "Inside the inn, by the crackling fire.": "narrator/6568257b043a.mp3",
   "Welcome to the inn! Mind the step.": "narrator/97a1b6712415.mp3",
   "Up the ladder, through the hatch: this is Moth's secret hideout.": "narrator/6a4991044d37.mp3",
-  "An old sawmill loft, full of cushions and moonlight.": "narrator/03346e4f33b0.mp3"
+  "An old sawmill loft, full of cushions and moonlight.": "narrator/03346e4f33b0.mp3",
+  "The sunset-rose gown.": "narrator/e61a6aa0e34e.mp3",
+  "The queen-bee gown.": "narrator/dcbab68d6038.mp3",
+  "The starlight ball gown.": "narrator/8cbe4721fcaf.mp3",
+  "The pop-star dress.": "narrator/1ab76ec46e24.mp3",
+  "The riding clothes.": "narrator/2041172dca0a.mp3",
+  "The cosy nightgown.": "narrator/ddd92c856603.mp3",
+  "Her own glossy black.": "narrator/781043f303db.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -1074,7 +1081,8 @@
   "You are a treasure, Mum.": "julia/3e9ff1d243dd.mp3",
   "Mum, darling, your soup is legendary.": "julia/32fe59ffc216.mp3",
   "What a charming little hideaway.": "julia/bc7bc314e546.mp3",
-  "Darling, this view is fit for a queen.": "julia/f438dd94cfbf.mp3"
+  "Darling, this view is fit for a queen.": "julia/f438dd94cfbf.mp3",
+  "And my hair, darling? What colour today?": "julia/1ed77aacc2dc.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",

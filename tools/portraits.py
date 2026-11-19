@@ -1,6 +1,6 @@
 # Paints the portraits shown on the portrait card (assets/portraits/) with an image model, and keeps
 # assets/portraits/index.json ({ key: file }) in sync. Keys are friend ids, plus clementine-0..3 for her four gowns,
-# julia-5 for Queen Julia's sea-queen gown and julia-0..3 for Julia in Clementine's gowns (the classic look).
+# julia-5 to julia-11 for Queen Julia's own gowns and looks and julia-0..3 for Julia in Clementine's gowns (the classic look).
 # Since version 39 every portrait is in Sam's storybook style (docs/style-guide.md): each is painted from Sam's own art
 # (docs/style/) as the style to copy and, for the castle friends, the character's design picture (the Meshy reference
 # picture, so the card matches the model in the game). A second gown is a repaint
@@ -95,6 +95,34 @@ REPAINTS = {
                 "scales, a high rounded neckline edged with tiny pale pink seashells, a string of pearls, long sea-teal sleeves, and a small "
                 "gold crown set with pearls. " + KEEP),
 }
+# Queen Julia's further looks (version 41), each with its design picture for the clothes. The last three change her
+# hairstyle too, so they keep her face rather than everything.
+KEEP_FACE = ("Keep everything else identical: her face, expression, skin, the colour of her hair, her pose, hands, the composition "
+             "and the ink-and-flat-colour painting style.")
+REPAINTS.update({
+    'julia-6': ('julia', 'julia-bee', "Repaint this exact portrait, changing only her gown and crown: a queen-bee mermaid gown in "
+                "honey-amber and gold with a small honeycomb pattern, black velvet bands, a gold bee brooch at the neckline, long black "
+                "sleeves with gold cuffs, and her small gold crown with an amber gem. " + KEEP),
+    'julia-7': ('julia', 'julia-rose', "Repaint this exact portrait, changing only her gown and crown: a sunset-rose mermaid gown, "
+                "off the shoulder with a gold edge, soft peach shading to coral-pink, with ruffled petal tiers at the hem, long peach "
+                "sleeves, a pearl necklace, and her small gold crown with a pink gem. " + KEEP),
+    'julia-8': ('julia', 'julia-star', "Repaint this exact portrait, changing only her gown, crown and background: a starlight ball "
+                "gown in deep midnight blue with little silver stars and gold crescent moons, a sweetheart neckline edged in silver, "
+                "long midnight-blue sleeves, a silver star necklace and a small silver tiara with a star; the background a night "
+                "sky, mid teal-blue, never black, with a few stars. " + KEEP),
+    'julia-9': ('julia', 'julia-pop', "Repaint this exact portrait, changing only her clothes, hairstyle and background: her "
+                "pop-star look, a bright magenta-pink party dress with puffed cap sleeves, little gold stars and a wide gold belt, "
+                "a small gold tiara with a pink star, and her long black hair pulled up into a high sleek ponytail tied with a pink "
+                "ribbon; the background a stage with warm spotlights and a teal curtain. " + KEEP_FACE),
+    'julia-10': ('julia', 'julia-ride', "Repaint this exact portrait, changing only her clothes, hairstyle and background: her "
+                 "riding look, a fitted teal riding jacket with gold buttons and a gold-trimmed collar over a cream blouse, a brown "
+                 "belt, a slim gold circlet with a red gem instead of a crown, and her black hair in one thick plait over her "
+                 "shoulder; the background green hills and a path under a bright teal sky. " + KEEP_FACE),
+    'julia-11': ('julia', 'julia-night', "Repaint this exact portrait, changing only her clothes, hair accessory and background: her "
+                 "storytime look, a long-sleeved, high-necked lavender robe-gown with little white crescent moons, a small white frill "
+                 "and a pink satin bow, a lavender headband instead of a crown and no earrings, her long black hair loose; the "
+                 "background a castle window at night with a big friendly moon and stars, mid teal, never black. " + KEEP_FACE),
+})
 # Julia in Clementine's gowns (the classic look only)
 for k, g in enumerate([
         "a golden gown with long sleeves, trimmed with black lace at the neckline and cuffs",

@@ -100,7 +100,10 @@ One whole model per outfit, on the same kind of skeleton, swapped whole (Clement
   shins. `python3 scripts/clean_skin_glb.py in.glb out.glb [--part shins]`.
 - **Hair colour for dress-up**: `python3 scripts/hair_mask.py model.glb mask.webp --sheet check.jpg` paints a mask of
   where the texture is hair (by colour, and kept off the eyes, brows and bodice), for the game to dye (see Bramblemoon's
-  `hairDye`). Look at the sheet: black lace and brown eyes are the usual leaks.
+  `hairDye`). Look at the sheet: black lace and brown eyes are the usual leaks. Black hair has no hue and matches the
+  texture's ink lines: `--dark 0.16` takes dark, mostly-dark triangles instead, keeps the eyes out by their whites,
+  and has `--dsat` (a navy gown is dark too) and `--arms`/`--armx` (black sleeves). Check by dyeing a copy pink and
+  photographing it (`shoot_glb.mjs`); a texture-space sheet is hard to judge.
 - **Rig at the matching size.** Meshy builds every model to the same total height, so horns or a crown shrink the
   body. `node scripts/rig_height.mjs approved-rigged.glb clean.glb` gives the `--height-meters` that keeps the feet
   to the nose the same.

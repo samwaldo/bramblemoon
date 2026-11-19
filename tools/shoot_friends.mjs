@@ -2,7 +2,8 @@
 // model changes.
 // Setup is the same as shoot.mjs (npm install in tools/, serve the repo), then
 //   node tools/shoot_friends.mjs http://localhost:8768/index.html <prefix>
-// OUT=dir sets the output folder (default ./shots); ONLY=clementine,julia limits who is drawn; VIEW=3.4 sets the zoom.
+// OUT=dir sets the output folder (default ./shots); ONLY=clementine,julia limits who is drawn; VIEW=3.4 sets the zoom;
+// HAIR=pink dyes the hair of everyone who can be dyed (Clementine and Julia).
 // Friends are stood in a row in the meadow at midday so the same run always gives the same picture.
 import fs from 'fs';
 import { openGame } from './browser.mjs';
@@ -30,19 +31,20 @@ const ids = await p.evaluate(() => window.__castle.AGENTS.map((a) => a.id));
 const shots = [];
 for (const id of ids) {
   if (only.length && !only.includes(id)) continue;
-  const outfits = await p.evaluate((id) => { const a = window.__castle.AGENTS.find((x) => x.id === id); return a.rig.setOutfit && id === 'clementine' ? [0, 1, 2, 3] : a.rig.has && a.rig.has(5) ? [4, 5] : [null]; }, id);
+  const outfits = await p.evaluate((id) => { const a = window.__castle.AGENTS.find((x) => x.id === id); return a.rig.setOutfit && id === 'clementine' ? [0, 1, 2, 3] : a.rig.has && a.rig.has(5) ? [4, 5, 6, 7, 8, 9, 10, 11].filter((k) => a.rig.ready(k)) : [null]; }, id);
   for (const k of outfits) shots.push([id, k, false]);
   if (id === 'mochi') shots.push([id, null, true]);
 }
 for (const [id, k, dragon] of shots) {
-  await p.evaluate(([id, k, dragon, view]) => {
+  await p.evaluate(([id, k, dragon, view, hair]) => {
     const c = window.__castle, a = c.AGENTS.find((x) => x.id === id);
     if (k != null) a.rig.setOutfit(k);
+    if (hair && a.rig.setHair) a.rig.setHair(hair);
     if (dragon) a.setDragon(true);
     const h = a.rig.height * a.root.scale.y;
     c.Cam.follow = null; c.Cam.goal.set(a.pos.x, h * 0.55, a.pos.z); c.Cam.target.copy(c.Cam.goal); c.Cam.view = c.Cam.viewGoal = Math.max(view * 0.6, h * view / 1.4);
     c.sim(dragon ? 0.05 : 0.3, 1 / 10);   // the dragon turns back after 0.2 s away from Queen Julia, so draw him straight away
-  }, [id, k, dragon, VIEW]);
+  }, [id, k, dragon, VIEW, process.env.HAIR || '']);
   await p.screenshot({ path: `${OUT}/${prefix}-${id}${k != null ? '-' + k : ''}${dragon ? '-dragon' : ''}.png` });
 }
 const tris = await p.evaluate(() => window.__castle.AGENTS.map((a) => { let t = 0; a.root.traverse((o) => { if (o.isMesh && o.geometry) { const g = o.geometry; t += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return [a.id, Math.round(t)]; }));
