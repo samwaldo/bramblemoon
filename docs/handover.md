@@ -85,6 +85,17 @@ Nothing here needs credits. Do it in this order, one version each, testing with 
 - Cheapest first: widen the grounds outside the walls (gardens, an orchard, a lake shore, a longer road) as open land the friends can walk on, with scenery in batches and a few spots. Then add rooms as new places off existing doors (a library, a greenhouse, more bedrooms), which costs nothing in the main layout. Only then consider scaling the whole castle footprint, which touches every room's coordinates, spots and waypoints.
 - Keep a frame under a million triangles (the smoke test prints it; about 770,000 now).
 
+### E2. The castle redesign (proposed 24 November 2026, waiting for Sam's yes)
+
+Sam: "much bigger and more interesting, more like a real castle, not just a big rectangle; the village is more organic." Concept picture: `docs/concepts/castle-concept.jpg` (painted from Sam's style pictures; `scratchpad` script, prompt in the commit). A hilltop castle whose curtain wall follows the hill, towers of different shapes and heights, a gatehouse and drawbridge over a winding stream, a lower courtyard (stables and paddock, kitchen garden, fountain, the tea lawn), a ramp up to an upper courtyard (great hall, ballroom with a glass dome, the keep with the tallest spire), the witch's tower on a crag joined by a little bridge, Clementine's pink tower, and outside an orchard, a greenhouse, a lake with a boathouse, and the road down to the village.
+
+Proposed in stages, one version each, so the game keeps working throughout:
+1. **The hill and the wall:** the castle stands on a hill; the rectangle of walls becomes a curving curtain wall with mixed towers, the gatehouse and the stream. Today's rooms stay where they are as the upper ward, so every friend's day, spot and route keeps working.
+2. **The lower courtyard:** a new walkable open area inside the outer wall (stables and paddock move there, a kitchen garden, the fountain, the tea lawn), with a ramp up to today's courtyard.
+3. **The corners:** the witch's tower on its crag with a bridge, Clementine's tower as her big room (roadmap D), the greenhouse, the orchard, the lake and boathouse.
+4. **Interiors as places:** a great hall, a library and more rooms off existing doors.
+Stages 1 and 2 touch the castle's floor grid (`GW`, `GH`, `fillRect` in main.js) and the places system; read "Architecture roadmap" in the design notes first.
+
 ### F. The world of Bramblemoon
 
 - Sam's picture: an illustrated map of the whole world with named places, and the game growing into it place by place. So far: the castle and the village. Signposted already: Bramblemoon Forest. Ideas in the notes: caves and mountains, Unicorn Island, visiting kingdoms, an ice kingdom for Tindra.
