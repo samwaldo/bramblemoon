@@ -241,6 +241,7 @@ const MOMENT_LINES = {
     sorry: ['narrator', 'Say sorry.'],
     nothing: ['narrator', 'Do nothing.'],
     full: ['narrator', 'The Kindness Jar is full! Hooray!'],
+    sign: ['narrator', 'Bramblemoon Castle!'],   // the sign by the bridge
   },
   cupcake: {
     intro: ['narrator', 'Oh! There is only one cupcake left. Mochi and Stardust both want it!'],
@@ -456,5 +457,8 @@ const HIDEOUT_LINES = {
     moth: ['Home. Finally, some quiet.', "Hello, cat. Did you miss me? You didn't."],
   },
 };
+
+// what any friend calls out when the drawbridge goes up with them still outside
+for (const L of Object.values(LINES)) L.outside = ['Wait for me!', 'I am still outside!'];
 
 export { BALLROOM_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

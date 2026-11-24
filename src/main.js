@@ -780,7 +780,7 @@ function setBridge(open) {
 function toggleBridge(fromUser) {
   const goingUp = BRIDGE.want;
   if (goingUp && AGENTS.some((a) => ['bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'))) {
-    if (fromUser) { const a = AGENTS.find((q) => roomAt(q.pos.x, q.pos.z) === 'meadow' || (q.dest && q.dest.room === 'meadow')); if (a) sayLine(a, pick(['Wait for me!', 'I am still outside!']), 2); }
+    if (fromUser) { const a = AGENTS.find((q) => roomAt(q.pos.x, q.pos.z) === 'meadow' || (q.dest && q.dest.room === 'meadow')); if (a) sayLine(a, pickLine(a.id, LINES[a.id].outside), 2); }
     return;
   }
   setBridge(!goingUp); AudioSys.chain(goingUp ? 3.0 : 3.2);
@@ -1311,7 +1311,7 @@ function buildMeadow() {
   b.add(boxGeo(0.14, 1.5, 0.14), MAT.woodDark, 3.4, 0.75, 17.6);
   const sign = mesh(new THREE.BoxGeometry(1.9, 0.5, 0.08), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('Bramblemoon', { w: 512, h: 128, size: 58 }), roughness: 0.8 }), MAT.wood], 3.4, 1.35, 17.6, world);
   sign.rotation.y = -0.35;
-  addProp(sign, 'sign', () => { Speech.narrate('Bramblemoon Castle!'); FX.burst('sparkle', V3(3.4, 1.6, 17.6), 16, { color: 0xffe39a }); });
+  addProp(sign, 'sign', () => { Speech.narrate(MOMENT_LINES.common.sign[1]); FX.burst('sparkle', V3(3.4, 1.6, 17.6), 16, { color: 0xffe39a }); });
   blockAt(3.4, 17.6);
   // big meadow rainbow (appears at midday)
   const rm = new THREE.MeshBasicMaterial({ map: TEX.rainbowRing, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
@@ -2646,8 +2646,8 @@ const FX = (() => {
 
 // ---------- recorded voices (assets/voices/index.json maps each role's line text to a clip) ----------
 const Voices = {
-  map: {},
-  load() { if (location.protocol === 'file:') return; fetch('assets/voices/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => { this.map = m || {}; }).catch(() => { /* no recordings: browser speech only */ }); },
+  map: {}, loaded: false,
+  load() { if (location.protocol === 'file:') return; fetch('assets/voices/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => { this.map = m || {}; this.loaded = Object.keys(this.map).length > 0; }).catch(() => { /* no recordings: browser speech only */ }); },
   url(role, text) { const f = this.map[role] && this.map[role][text]; return f ? 'assets/voices/' + f : null; },
   has(role, text) { return !!(this.map[role] && this.map[role][text]); },
 };
@@ -2726,8 +2726,10 @@ const Speech = {
     }
     this.speakTTS(it, speakText, key, done, est);
   },
+  // The browser's own speech sounds robotic beside the recorded voices (Sam, version 42), so it is only used when
+  // there are no recordings at all (the page opened from disk); a line that has no recording shows its bubble quietly.
   speakTTS(it, speakText, key, done, est) {
-    if (!this.ok || this.muted || !speakText) { clearTimeout(it.timer); it.timer = setTimeout(done, est * 1000); return; }
+    if (!this.ok || this.muted || !speakText || Voices.loaded) { clearTimeout(it.timer); it.timer = setTimeout(done, est * 1000); return; }
     try {
       const u = new SpeechSynthesisUtterance(speakText);
       const a = this.assigned[key] || {};
