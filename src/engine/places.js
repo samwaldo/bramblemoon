@@ -26,6 +26,10 @@
 //     music:      a mood for the music while the camera is here (see AudioSys.MOODS; left out: the time of day's)
 //     models:     names of the files in assets/models this place needs; they are loaded when the game starts
 //     build():    builds the place (called once, when the world is built)
+//     joined:     true for a place that is part of its parent's ground, not a plot of its own (version 45: the village,
+//                 down the road from the castle). It is drawn with its parent, the camera pans there without a
+//                 curtain, and its way in is the road itself, with no jump. `area(x, z)` says where it is; give it an
+//                 x (and z, the offset of its own north-south coordinates) on the parent's ground.
 //   })
 // The build function fills in: group (everything drawn there), walls (that sink when they face the camera), posts
 // ([x, z, radius] obstacles), hub and wander (open points on the floor), and
@@ -48,7 +52,7 @@ function definePlace(def) {
   else if (x == null) { x = 2 * PLOT; while (taken.includes(x)) x += PLOT; }
   const place = {
     name: def.id, floor: 0, parent: 'castle', group: null, walls: [], posts: [], wander: [], hub: null, portal: null,
-    camera: null, labelAt: null, button: null, key: null, light: null, narration: null, entrance: null, overlay: null, onArrive: null, music: null, build: null,
+    joined: false, area: null, z: 0, camera: null, labelAt: null, button: null, key: null, light: null, narration: null, entrance: null, overlay: null, onArrive: null, music: null, build: null,
     ...def, x,
   };
   PLACES[place.id] = place; PLACE_LIST.push(place);
@@ -56,9 +60,16 @@ function definePlace(def) {
 }
 // the place and every place it sits in, out to the castle (the inn: inn, village, castle)
 const placeChain = (p) => { const out = [p]; while (out[out.length - 1].id !== 'castle') out.push(PLACES[out[out.length - 1].parent || 'castle']); return out; };
-// which place a point is in, from its x alone
-const placeOf = (x) => { for (const p of PLACE_LIST) if (p.id !== 'castle' && Math.abs(x - p.x) < PLOT / 2) return p.id; return 'castle'; };
-const placeAt = (x) => PLACES[placeOf(x)];
+// which place a point is in: a joined place by its area (so give z), any other by its plot, from x alone
+const placeOf = (x, z) => {
+  if (z != null) for (const p of PLACE_LIST) if (p.joined && p.area && p.area(x, z)) return p.id;
+  for (const p of PLACE_LIST) if (p.id !== 'castle' && !p.joined && Math.abs(x - p.x) < PLOT / 2) return p.id;
+  return 'castle';
+};
+const placeAt = (x, z) => PLACES[placeOf(x, z)];
+// which view a point is seen in: a joined place is seen in its parent's (the village with the castle)
+const viewOf = (x, z) => { let p = PLACES[placeOf(x, z)]; while (p.joined) p = PLACES[p.parent || 'castle']; return p.id; };
+const viewOfPlace = (id) => { let p = PLACES[id]; while (p && p.joined) p = PLACES[p.parent || 'castle']; return p ? p.id : 'castle'; };
 
 // ---------- walking about inside a place ----------
 // A place's floor is open apart from a few round obstacles (posts): go straight, or by way of one open point.
@@ -86,7 +97,7 @@ function openFloorWander(place, room, taken) {
 function portalIn(place) {
   const P = place.portal, out = [];
   for (const p of P.castleSide) out.push({ p: p.clone(), transit: true });
-  out.push({ p: P.arrive.clone(), warp: true, transit: true });
+  out.push({ p: P.arrive.clone(), warp: !place.joined, transit: true });   // (a joined place is walked into: no jump)
   for (const p of P.placeSide) out.push({ p: p.clone(), transit: true });
   return out;
 }
@@ -94,9 +105,9 @@ function portalOut(place) {
   const P = place.portal, out = [];
   for (let i = P.placeSide.length - 1; i >= 0; i--) if (P.placeSide[i].distanceTo(P.foot) > 0.01) out.push({ p: P.placeSide[i].clone(), transit: true });
   out.push({ p: P.arrive.clone(), transit: true });
-  for (let i = P.castleSide.length - 1; i >= 0; i--) out.push({ p: P.castleSide[i].clone(), transit: true, ...(i === P.castleSide.length - 1 ? { warp: true } : {}) });
+  for (let i = P.castleSide.length - 1; i >= 0; i--) out.push({ p: P.castleSide[i].clone(), transit: true, ...(i === P.castleSide.length - 1 && !place.joined ? { warp: true } : {}) });
   out.push({ p: P.outside.clone() });
   return out;
 }
 
-export { PLACES, PLACE_LIST, PLOT, definePlace, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut };
+export { PLACES, PLACE_LIST, PLOT, definePlace, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut, viewOf, viewOfPlace };

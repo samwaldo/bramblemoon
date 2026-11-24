@@ -24,7 +24,7 @@ import { DEFS } from './content/cast.js';
 import { LINES, MOMENT_LINES, NARRATION, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
-import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut } from './engine/places.js';
+import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut, viewOf, viewOfPlace } from './engine/places.js';
 import { CASTLE } from './places/castle.js';
 import { DUNGEON, SW, inStairwell, useKit as useDungeonKit } from './places/dungeon.js';
 import { NEST, useKit as useNestKit } from './places/nest.js';
@@ -226,7 +226,7 @@ function topArc(from, to) {   // walk around the cauldron on the upper floor
 }
 const REGION_ROOM = { tower: 'tower', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow' };
 function roomAt(x, z, y = 0) {
-  const here = placeOf(x);
+  const here = placeOf(x, z);
   for (const pl of PLACE_LIST) if (pl.parent === here && pl.id !== here && pl.entrance && pl.entrance(x, z)) return pl.id;   // its stairwell or door in the castle (or the inn's door in the village)
   if (here !== 'castle') return here;
   if (y > 2.2 && Math.hypot(x - TW.x, z - TW.z) < TW.rout + 0.2) return 'tower';
@@ -245,7 +245,7 @@ function spot(room, x, z, o = {}) {
 function finalizeSpots() {
   for (const s of SPOTS) {
     if (s.level === 1) { s.approach = s._ap ? V3(s._ap[0], TW.top, s._ap[1]) : V3(s.pos.x, TW.top, s.pos.z); continue; }
-    if (placeOf(s.pos.x) !== 'castle') { s.approach = s._ap ? V3(s._ap[0], 0, s._ap[1]) : V3(s.pos.x, 0, s.pos.z); continue; }
+    if (placeOf(s.pos.x, s.pos.z) !== 'castle') { s.approach = s._ap ? V3(s._ap[0], 0, s._ap[1]) : V3(s.pos.x, 0, s.pos.z); continue; }
     if (s._ap) { s.approach = V3(s._ap[0], 0, s._ap[1]); continue; }
     if (s.pos.y < 0.05 && pointClear(s.pos.x, s.pos.z)) { s.approach = V3(s.pos.x, 0, s.pos.z); continue; }
     const regs = Object.keys(REGION_ROOM).filter((k) => REGION_ROOM[k] === s.room);
@@ -1468,7 +1468,7 @@ function buildTeaTable() {
 // ---------- beyond the castle (version 18): open country, a road and woods fading into the haze ----------
 // The castle no longer floats: its land sits in a wide meadow. A road runs south from the drawbridge with paths off
 // into the woods, and everything far away fades into the sky colour (hazeMat), so the kingdom seems to go on.
-const HAZE = { uHaze: { value: new THREE.Color(0xcfefff) }, uNear: { value: 40 }, uFar: { value: 118 }, uCenter: { value: new THREE.Vector2(0, 4) } };
+const HAZE = { uHaze: { value: new THREE.Color(0xcfefff) }, uNear: { value: 72 }, uFar: { value: 150 }, uCenter: { value: new THREE.Vector2(22, 32) } };   // (version 45: centred between the castle and the village, which share the ground)
 function hazeMat(base) {
   const m = base.clone();
   m.onBeforeCompile = (sh) => {
@@ -1506,7 +1506,7 @@ function buildBeyond() {
   const roadM = hazeMat(TEX.road ? std({ map: TEX.road, roughness: 1 }) : MAT.plain(0xd8b47a, { roughness: 1 }));
   const C = (pts) => new THREE.CatmullRomCurve3(pts.map(([x, z]) => V3(x, 0, z)));
   ROAD.main = C([[0, 20.2], [0.2, 27], [1.6, 36], [-1.2, 47], [2.8, 61], [-0.5, 80], [-4.5, 101], [0, 132], [3, 165]]);
-  ROAD.paths = [C([[-0.6, 44], [-9, 47.5], [-19, 49], [-30, 46], [-41, 51]]), C([[1.2, 39], [8, 37], [16, 38.5], [26, 42.5], [36, 39]])];
+  ROAD.paths = [C([[-0.6, 44], [-9, 47.5], [-19, 49], [-30, 46], [-41, 51]]), C([[1.2, 39], [8, 37], [16, 38.5], [26, 42.5], [38, 44.5], [50, 42.5], [60.2, 43.5], [60.2, 52]])];   // (the east one on down to the village, version 45)
   ribbon(ROAD.main, 3.4, 0.022, roadM, 160);
   for (const p of ROAD.paths) ribbon(p, 2.0, 0.018, roadM, 70);
   const b = SB;
@@ -1525,6 +1525,7 @@ function buildBeyond() {
     if (r() > 1.15 - d / 110) { /* thinner far out */ } else if (d > 70) continue;
     if (nearRoad(x, z) < (d < 60 ? 3.2 : 2.6)) continue;
     if (Math.hypot(x + 41, z - 51) < 6 || Math.hypot(x - 36, z - 39) < 5) continue;   // clearings where the paths end
+    if (Math.hypot(x - 52, z - 70) < 36) continue;   // the village (version 45)
     const k = r(); trees[k < 0.4 ? 0 : k < 0.85 ? 1 : 2].push([x, z, 0.8 + r() * 0.8 + d * 0.004, r() * TAU]);
   }
   const parts = treeKinds('far').map((pieces) => pieces.map(([geo, key, y]) => [geo, NATURE_MAT[key], y]));   // the storybook trees, lighter (nature.js)
@@ -2871,7 +2872,7 @@ function sayLine(a, text, pri = 1, opts = {}) {
 // jumps between the two plots), then across its open floor; the reverse on the way out. The castle is the hub, so a
 // trip between two other places goes out of one, across the castle and into the other.
 function planRoute(start, level, spot) {
-  const out = [], ap = spot.approach, from = placeAt(start.x), to = placeAt(spot.pos.x);
+  const out = [], ap = spot.approach, from = placeAt(start.x, start.z), to = placeAt(spot.pos.x, spot.pos.z);
   if (from !== CASTLE || to !== CASTLE) {
     if (from === to) out.push(...openFloorWalk(start, ap, to));
     else {
@@ -3024,7 +3025,7 @@ class Agent {
       const here = regionAt(this.pos.x, this.pos.z), there = regionAt(wp.p.x, wp.p.z);
       // outside the walls: the bridge, the meadow, and the road beyond it (which is off the castle's floor plan)
       const out = (r, p) => r === 'gate' || r === 'bridge' || r === 'meadow' || p.z > GZ0 + GH;   // (the gate passage too: wait in the courtyard, not under the portcullis)
-      const onPlot = placeOf(this.pos.x) === 'castle' && placeOf(wp.p.x) === 'castle';
+      const onPlot = placeOf(this.pos.x, this.pos.z) === 'castle' && placeOf(wp.p.x, wp.p.z) === 'castle';
       if (onPlot && (out(here, this.pos) !== out(there, wp.p) || here === 'bridge' || there === 'bridge')) {
         if (!bridgeOpen()) {
           if (!BRIDGE.want) { setBridge(true); AudioSys.chain(3.2); }
@@ -3434,7 +3435,7 @@ const Kind = {
   },
   celebrate() {
     Speech.say('narrator', MOMENT_LINES.common.full[1], 3);
-    for (const a of AGENTS) if (placeOf(a.pos.x) === View.place && a.mode === 'act' && a.verb !== 'sleep') setTimeout(() => a.doGreet(), rand(0, 1500));
+    for (const a of AGENTS) if (viewOf(a.pos.x, a.pos.z) === View.place && a.mode === 'act' && a.verb !== 'sleep') setTimeout(() => a.doGreet(), rand(0, 1500));
     for (let i = 0; i < 14; i++) setTimeout(() => {
       const p = Cam.goal.clone().add(V3(rand(-7, 7), rand(5, 9), rand(-7, 7)));
       FX.burst(pick(['rainbow', 'sparkle', 'star', 'heart']), p, 36, { color: pick([undefined, 0xffd35c, 0xff9fd2, 0x9fe3ff]) }); AudioSys.pop();
@@ -3682,7 +3683,7 @@ function commandTo(a, room, { quiet = false } = {}) {
   a.viewOnWarp = false;   // the camera stays put when a friend goes down or up (Sam's call); follow them (double-click) to go along
 }
 function onWarp(a) {
-  const place = placeOf(a.pos.x);
+  const place = viewOf(a.pos.x, a.pos.z);
   if ((Cam.follow === a || a.viewOnWarp) && View.place !== place && (place !== 'castle' || Cam.follow === a)) View.go(place, Cam.follow === a ? a : null);
   a.viewOnWarp = false;
 }
@@ -3784,8 +3785,10 @@ function applyLighting(t) {
   for (const w of WINDOW_MATS) { w.mat.color.lerpColors(WIN_DAY, WIN_NIGHT, n); w.mat.emissive.copy(w.glow); w.mat.emissiveIntensity = n * 1.7; }
   if (CLOUD_MAT.m) { CLOUD_MAT.m.color.lerpColors(CLOUD_DAY, CLOUD_NIGHT, n); CLOUD_MAT.m.emissiveIntensity = 0.25 * (1 - n); CLOUD_MAT.m.opacity = 0.95 - n * 0.35; }
   // an outdoor place (one with no lighting of its own) has the same sun, moved over to its own plot
-  const px = PLACES[View.place].x || 0;
-  sun.position.x += px; sun.target.position.set(px, 0, 3);
+  // In the castle's view the sun and its shadows follow the camera (version 45: the village is down the road, past
+  // the shadow map's reach from the castle), moving in steps of 4 so the shadows do not shimmer as it pans.
+  const px = View.place === 'castle' ? Math.round(Cam.goal.x / 4) * 4 : PLACES[View.place].x || 0, pz = View.place === 'castle' ? Math.round((Cam.goal.z - 3) / 4) * 4 : 0;
+  sun.position.x += px; sun.position.z += pz; sun.target.position.set(px, 0, 3 + pz);
   if (PLACES[View.place].light) { placeLighting(PLACES[View.place]); return 1; }
   return n;
 }
@@ -3858,7 +3861,7 @@ const Cam = {
   },
   rotate(dir) { this.azT += dir * Math.PI / 2; AudioSys.pop(); },
   focusOn(a) {
-    if (placeOf(a.pos.x) !== View.place) { View.go(placeOf(a.pos.x), a); return; }
+    if (viewOf(a.pos.x, a.pos.z) !== View.place) { View.go(viewOf(a.pos.x, a.pos.z), a); return; }
     this.goal.set(a.pos.x, a.pos.y, a.pos.z); this.clampGoal(); this.viewGoal = Math.min(this.viewGoal, 17);
   },
   clampGoal() {
@@ -3869,7 +3872,7 @@ const Cam = {
   update(dt) {
     if (this.follow) {
       const fp = this.follow.root.position;
-      if (placeOf(fp.x) !== View.place) View.go(placeOf(fp.x), this.follow); else this.goal.set(fp.x, fp.y, fp.z);
+      if (viewOf(fp.x, fp.z) !== View.place) View.go(viewOf(fp.x, fp.z), this.follow); else this.goal.set(fp.x, fp.y, fp.z);
     }
     this.target.lerp(this.goal, 1 - Math.exp(-6 * dt));
     this.view = damp(this.view, this.viewGoal, 7, dt);
@@ -3890,6 +3893,15 @@ const View = {
   place: 'castle', busy: false, visited: {}, outside: true,
   get down() { return this.place === 'dungeon'; },
   go(place, focus = null) {
+    // a joined place (the village, version 45) is part of its parent's ground: be in that view and glide over
+    if (PLACES[place] && PLACES[place].joined) {
+      const host = viewOfPlace(place), glide = () => {
+        const c = PLACES[place].camera; Cam.follow = focus || null; Cam.goal.set(...(focus ? [focus.pos.x, 0, focus.pos.z] : c.home)); Cam.viewGoal = Math.min(Cam.viewGoal, (c.max || 50) * 0.75); Cam.clampGoal();
+        if (PLACES[place].narration && !this.visited[place]) { this.visited[place] = true; Speech.narrate(pick(PLACES[place].narration), 2); }
+      };
+      if (this.place !== host) { this.go(host, focus); setTimeout(glide, 400); } else glide();
+      return;
+    }
     if (this.busy || place === this.place) return;
     this.busy = true; const veil = document.getElementById('veil'); veil.classList.add('on');
     if (PLACES[place].floor < PLACES[this.place].floor) AudioSys.descend(); else AudioSys.ascend();
@@ -3899,12 +3911,17 @@ const View = {
     }, 340);
   },
   set(place, focus = null) {
+    if (PLACES[place].joined) {   // (version 45) a joined place is seen from its parent's view, with the camera over it
+      this.set(viewOfPlace(place), focus); const c = PLACES[place].camera;
+      if (!focus) { Cam.goal.set(...c.home); Cam.clampGoal(); Cam.target.copy(Cam.goal); }
+      return;
+    }
     const from = this.place;
-    const follow = Cam.follow && placeOf(Cam.follow.pos.x) === place ? Cam.follow : null;
-    this.place = place; for (const pl of PLACE_LIST) if (pl.group) pl.group.visible = pl.id === place;   // only the place the camera is in is drawn
+    const follow = Cam.follow && viewOf(Cam.follow.pos.x, Cam.follow.pos.z) === place ? Cam.follow : null;
+    this.place = place; for (const pl of PLACE_LIST) if (pl.group) pl.group.visible = viewOfPlace(pl.id) === place;   // only the place the camera is in is drawn (and the places joined to it)
     AudioSys.mood = PLACES[place].music;
     Cam.home(); Cam.follow = follow;
-    if (focus && placeOf(focus.pos.x) === place) { Cam.goal.copy(focus.pos); Cam.clampGoal(); Cam.viewGoal = Math.min(Cam.viewGoal, 17); }
+    if (focus && viewOf(focus.pos.x, focus.pos.z) === place) { Cam.goal.copy(focus.pos); Cam.clampGoal(); Cam.viewGoal = Math.min(Cam.viewGoal, 17); }
     Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal); Cam.target.y += PLACES[place].floor < PLACES[from].floor ? 3 : -2;
     UI.setPlaceBtns();
   },
@@ -4350,9 +4367,9 @@ const UI = {
       const here = View.place === pl.id, up = PLACES[pl.parent || 'castle'];
       b.innerHTML = `${ICON[here ? (up.button ? up.button.icon : 'castle') : pl.button.icon]}<span>${here ? (up.button ? up.button.label : 'Castle') : pl.button.label}</span>`;
       b.setAttribute('aria-label', here ? pl.button.back : pl.button.go);
-      b.hidden = pl.parent !== 'castle' && View.place !== pl.id && View.place !== pl.parent;   // the inn's button shows in the village and the inn
+      b.hidden = pl.parent !== 'castle' && View.place !== pl.id && viewOfPlace(pl.parent) !== View.place;   // the inn's button shows where the village is seen (the castle's view since version 45) and in the inn
       // and its parent's button takes you home to the castle from inside it
-      if (View.place !== pl.id && PLACES[View.place] && PLACES[View.place].parent === pl.id) { b.innerHTML = `${ICON.castle}<span>Castle</span>`; b.setAttribute('aria-label', 'Go back to the castle'); b.onclick = () => View.go('castle'); }
+      if (!pl.joined && View.place !== pl.id && PLACES[View.place] && PLACES[View.place].parent === pl.id) { b.innerHTML = `${ICON.castle}<span>Castle</span>`; b.setAttribute('aria-label', 'Go back to the castle'); b.onclick = () => View.go('castle'); }
       else b.onclick = () => View.go(View.place === pl.id ? pl.parent || 'castle' : pl.id);
     }
     document.getElementById('outBtn').hidden = View.place !== 'castle';
@@ -4444,7 +4461,7 @@ const UI = {
     for (const r of ROOM_IDS) {
       const o = OVERLAYS[r]; const tgt = showRooms && hot === r ? 0.32 + Math.sin(performance.now() / 180) * 0.06 : 0;
       o.mat.opacity = damp(o.mat.opacity, tgt, 12, dt);
-      const inner = PLACES[r] && PLACES[r].parent === View.place && PLACES[r].doorLabel;   // the inn's label over its door in the village
+      const inner = PLACES[r] && PLACES[r].parent !== 'castle' && viewOfPlace(PLACES[r].parent) === View.place && PLACES[r].doorLabel;   // the inn's label over its door in the village (seen from the castle since version 45)
       const el = this.labels[r], away = !inner && (View.place !== 'castle' || !!(PLACES[r] && PLACES[r].parent !== 'castle')) && r !== View.place;
       el.classList.toggle('away', !!away);   // (a force of undefined would flip it every frame: the blinking labels, version 43)
       if (showRooms && !away) {
@@ -4458,8 +4475,8 @@ const UI = {
     for (const b of this.bubbles.values()) {
       if (!b.el.classList.contains('show') && b.el.style.opacity === '0') continue;
       // someone talking in the castle while the camera is in the dungeon (or the other way round) is heard, not seen
-      const where = b.who === 'narrator' ? null : (b.who.anchor || b.who.pos).x;
-      b.el.style.visibility = where != null && placeOf(where) !== View.place ? 'hidden' : '';
+      const where = b.who === 'narrator' ? null : (b.who.anchor || b.who.pos);
+      b.el.style.visibility = where != null && viewOf(where.x, where.z) !== View.place ? 'hidden' : '';
       let x, y;
       if (b.who === 'narrator') { x = innerWidth / 2; y = 150; }
       else {
