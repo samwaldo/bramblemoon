@@ -1910,7 +1910,9 @@
   "Sweet dreams, stable boy.": "mum/4b97c465fa91.mp3",
   "Sweet dreams, Moth.": "mum/100808724f31.mp3",
   "Wait for me!": "mum/dd11cbf67231.mp3",
-  "I am still outside!": "mum/ff2f2ae37385.mp3"
+  "I am still outside!": "mum/ff2f2ae37385.mp3",
+  "Mind the crumbs, my lambs.": "mum/28889b988982.mp3",
+  "What a lovely spread, Clementine.": "mum/77df654ca1c0.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2069,7 +2071,9 @@
   "Sweet dreams, stable boy.": "girl/4b97c465fa91.mp3",
   "Sweet dreams, Moth.": "girl/100808724f31.mp3",
   "Wait for me!": "girl/dd11cbf67231.mp3",
-  "I am still outside!": "girl/ff2f2ae37385.mp3"
+  "I am still outside!": "girl/ff2f2ae37385.mp3",
+  "Can I have the pink cake?": "girl/ff175ba90251.mp3",
+  "This is the fanciest tea ever!": "girl/6a292240e3b5.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2227,7 +2231,9 @@
   "Sweet dreams, little one.": "stableboy/8887c8774d60.mp3",
   "Sweet dreams, Moth.": "stableboy/100808724f31.mp3",
   "Wait for me!": "stableboy/dd11cbf67231.mp3",
-  "I am still outside!": "stableboy/ff2f2ae37385.mp3"
+  "I am still outside!": "stableboy/ff2f2ae37385.mp3",
+  "The horses would love these biscuits.": "stableboy/578d45b7f2d8.mp3",
+  "I washed my hands. Twice.": "stableboy/0f032cd22ca7.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -2403,6 +2409,8 @@
   "My hat is not too big. My head is too small.": "moth/b797388c6727.mp3",
   "Nocturna says I am her best student. Her only student.": "moth/30c6001bcc03.mp3",
   "Boo. Did I scare you? No? Hmph.": "moth/207f662a416a.mp3",
-  "Tansy. That's my real name. Shh.": "moth/e638d99cedb4.mp3"
+  "Tansy. That's my real name. Shh.": "moth/e638d99cedb4.mp3",
+  "I suppose this is... nice.": "moth/c3a6b9a14ead.mp3",
+  "Moonflower honey in mine, please.": "moth/9309c38c15b5.mp3"
  }
 }

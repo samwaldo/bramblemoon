@@ -8,10 +8,16 @@ const viewEl = document.getElementById('view');
 // shadow map and fewer pixels. Add ?lite or ?full to the address to try either on any device. Every device also has
 // a pixel budget, so a huge window isn't drawn at full Retina sharpness, and watchPerf still lowers things further
 // if frames are slow.
+// Cooler (version 44, Sam: "it runs my computer really hot"): a strong computer never has slow frames, so nothing
+// held it back and its graphics chip ran flat out. Now the picture is drawn 60 times a second only while you are
+// touching or moving the view (busyFor seconds after the last touch), 30 while you watch, and 20 once nobody has
+// touched anything for idleAfter seconds; a big screen is drawn at fewer pixels and the shadow map is smaller.
+// ?full brings back the old, hotter picture (60 a second, up to 8 million pixels, the large shadow map).
 const QUALITY = (() => {
-  const q = new URLSearchParams(location.search);
-  const lite = q.has('lite') || (!q.has('full') && window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
-  return { lite, maxPixels: lite ? 2.6e6 : 8e6, shadow: lite ? 2048 : 4096, ao: !lite, fps: 60, idleFps: 30, idleAfter: 20 };
+  const q = new URLSearchParams(location.search), full = q.has('full');
+  const lite = q.has('lite') || (!full && window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
+  return { lite, full, maxPixels: lite ? 2.6e6 : full ? 8e6 : 4e6, shadow: lite || !full ? 2048 : 4096, ao: !lite,
+    fps: 60, calmFps: full ? 60 : 30, idleFps: full ? 30 : 20, busyFor: 2.5, idleAfter: 20 };
 })();
 const basePixelRatio = () => Math.max(1, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(QUALITY.maxPixels / Math.max(1, innerWidth * innerHeight))));
 // antialiasing is done on the post-processing buffer (Post.init), so the canvas itself doesn't need it

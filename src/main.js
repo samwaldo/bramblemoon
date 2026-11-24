@@ -1329,87 +1329,139 @@ function buildMeadow() {
 // ---------- the tea party table in the meadow ----------
 // A garden table with a tuffet (or a floor cushion) for each friend is always there; the Tea party button lays it
 // for tea (a sparkle, then the teapot, cups, cakes and fairy lights appear) and calls everyone over (see Tea).
-const TEA = { c: V3(-8, 0, 19.4), seats: {}, set: null, k: 0, lights: [], cups: [] };
-const TEA_SEATS = [   // friend, angle around the table (the camera looks from about 45 degrees), radius
-  ['clementine', 225, 1.45], ['isla', 276, 1.45], ['iris', 328, 1.45], ['mochi', 19, 1.75], ['stardust', 71, 2.05], ['julia', 122, 1.45], ['nocturna', 174, 1.45],
+const TEA = { c: V3(-7, 0, 19.9), seats: {}, set: null, k: 0, lights: [], cups: [] };
+// The tea party (redesigned in version 44, Sam: "let's make the tea party bigger"): a long garden table in the
+// meadow under bunting and lantern posts, open to the sky so the camera sees everyone, with a place for all eleven
+// friends. Clementine hosts at the west end, Stardust has a big cushion at the east end, Mochi a cushion at the side.
+// friend, x and z from the table's middle (x runs along the table), and which way they face
+const TEA_SEATS = [
+  ['clementine', -3.75, 0, 'E'],
+  ['isla', -2.4, -1.15, 'S'], ['iris', -1.2, -1.15, 'S'], ['julia', 0, -1.15, 'S'], ['nocturna', 1.2, -1.15, 'S'], ['moth', 2.4, -1.15, 'S'],
+  ['mum', -2.4, 1.15, 'N'], ['girl', -1.2, 1.15, 'N'], ['mochi', 0, 1.4, 'N'], ['stableboy', 1.2, 1.15, 'N'],
+  ['stardust', 4.3, 0, 'W'],
 ];
+const TEA_DIR = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };   // which way a seat faces the table
 function buildTeaTable() {
-  const b = SB, { x: cx, z: cz } = TEA.c;
-  const cloth = MAT.plain(0xfff3f6, { roughness: 0.9 }), lace = MAT.plain(0xffb8d2, { roughness: 0.8 });
-  b.add(cylGeo(0.42, 0.46, 0.06, 20), MAT.woodPale, cx, 0.03, cz);
-  b.add(cylGeo(0.1, 0.14, 0.62, 12), MAT.woodPale, cx, 0.33, cz);
-  b.add(cylGeo(1.0, 1.0, 0.04, 32), cloth, cx, 0.68, cz);
-  b.add(cylGeo(1.0, 1.07, 0.22, 32, 0.5, true), cloth, cx, 0.57, cz);
-  b.add(new THREE.TorusGeometry(1.07, 0.03, 6, 40), lace, cx, 0.46, cz, Math.PI / 2);
-  for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; b.add(G.sphLo, lace, cx + Math.cos(a) * 1.07, 0.43, cz + Math.sin(a) * 1.07, 0, 0, 0, 0.06, 0.06, 0.06); }
-  blockCircle(cx, cz, 1.05);
-  for (const [id, deg, r] of TEA_SEATS) {
-    const a = deg * DEG, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, face = faceTo(x, z, cx, cz);
-    const def = DEFS.find((d) => d.id === id), col = new THREE.Color(def.color).getHex();
-    const ax = cx + Math.cos(a) * (r + 0.9), az = cz + Math.sin(a) * (r + 0.9);
+  const b = SB, { x: cx, z: cz } = TEA.c, L = 6.6, W = 1.3, H = 0.7;
+  const cloth = MAT.plain(0xfff6ea, { roughness: 0.9 }), lace = MAT.plain(0xf2b8a2, { roughness: 0.8 }), runner = MAT.plain(0x2f8f8a, { roughness: 0.85 });
+  const gold = MAT.gold, pole = MAT.woodPale;
+  // the table: a long cloth-covered board with a lace edge and a teal runner down the middle
+  b.add(boxGeo(L, 0.05, W), cloth, cx, H - 0.025, cz);
+  b.add(boxGeo(L + 0.08, 0.26, W + 0.08), cloth, cx, H - 0.17, cz);
+  for (const [sx, sz, len, rot] of [[0, W / 2 + 0.05, L, 0], [0, -W / 2 - 0.05, L, 0], [L / 2 + 0.05, 0, W, Math.PI / 2], [-L / 2 - 0.05, 0, W, Math.PI / 2]]) {
+    const n = Math.round(len / 0.22);
+    for (let i = 0; i <= n; i++) { const t = -len / 2 + i * len / n; b.add(G.sphLo, lace, cx + sx + (rot ? 0 : t), H - 0.31, cz + sz + (rot ? t : 0), 0, 0, 0, 0.07, 0.06, 0.07); }
+  }
+  b.add(boxGeo(L - 0.3, 0.006, 0.42), runner, cx, H + 0.003, cz);
+  for (let i = -L / 2 + 0.15; i <= L / 2 - 0.1; i += 0.3) b.add(boxGeo(0.12, 0.007, 0.43), MAT.plain(0xf0c35a), cx + i, H + 0.004, cz);
+  for (let x = -L / 2 + 0.6; x <= L / 2 - 0.5; x += 0.55) blockCircle(cx + x, cz, 0.72);
+  // four lantern posts with flower garlands, and bunting strung between them
+  const posts = [[-L / 2 - 0.45, -W / 2 - 0.9], [L / 2 + 0.45, -W / 2 - 0.9], [L / 2 + 0.45, W / 2 + 0.9], [-L / 2 - 0.45, W / 2 + 0.9]];
+  const flowers = [0xf2b8a2, 0xf6d24a, 0xffffff, 0xc8a8ff, 0xff9fc4];
+  for (const [px, pz] of posts) {
+    b.add(cylGeo(0.05, 0.06, 2.7, 8), pole, cx + px, 1.35, cz + pz);
+    b.add(G.sphLo, gold, cx + px, 2.75, cz + pz, 0, 0, 0, 0.09, 0.09, 0.09);
+    for (let i = 0; i < 14; i++) { const y = 0.4 + i * 0.16, a = i * 1.7; b.add(G.sphLo, i % 3 ? MAT.leafDark : MAT.plain(flowers[i % flowers.length], { roughness: 0.6 }), cx + px + Math.cos(a) * 0.07, y, cz + pz + Math.sin(a) * 0.07, 0, 0, 0, 0.055, 0.055, 0.055); }
+    blockCircle(cx + px, cz + pz, 0.3);
+  }
+  const flagCols = [0x2f8f8a, 0xf0c35a, 0xf2b8a2, 0xfff6ea, 0xc8a8ff];
+  const flag = new THREE.ConeGeometry(0.11, 0.24, 3); flag.rotateX(Math.PI); flag.scale(1, 1, 0.12);
+  const strings = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3]];
+  let fi = 0;
+  for (const [i, j] of strings) {
+    const [ax, az] = posts[i], [bx, bz] = posts[j], len = Math.hypot(bx - ax, bz - az), n = Math.round(len / 0.32), ry = Math.atan2(bx - ax, bz - az);
+    for (let k = 1; k < n; k++) {
+      const t = k / n, sag = Math.sin(t * Math.PI) * (len > 5 ? 0.55 : 0.3);
+      b.add(flag, MAT.plain(flagCols[fi++ % flagCols.length], { roughness: 0.8 }), cx + ax + (bx - ax) * t, 2.55 - sag, cz + az + (bz - az) * t, 0, ry + Math.PI / 2, 0);
+    }
+  }
+  // the seats
+  for (const [id, sx, sz, dir] of TEA_SEATS) {
+    const def = DEFS.find((d) => d.id === id); if (!def) continue;
+    const x = cx + sx, z = cz + sz, [dx, dz] = TEA_DIR[dir], face = Math.atan2(dx, dz), col = new THREE.Color(def.color).getHex();
+    const ax = x - dx * 0.9, az = z - dz * 0.9;
     if (def.species === 'q') {   // a big round floor cushion with a button in the middle
       const s = id === 'stardust' ? 1.35 : 1;
       b.add(G.sph, MAT.cloth(col), x, 0.05, z, 0, 0, 0, 0.5 * s, 0.07, 0.5 * s);
-      b.add(G.sphLo, MAT.gold, x, 0.11, z, 0, 0, 0, 0.05, 0.03, 0.05);
+      b.add(G.sphLo, gold, x, 0.11, z, 0, 0, 0, 0.05, 0.03, 0.05);
       TEA.seats[id] = spot('meadow', x, z, { y: 0.04, face, verbs: ['tea'], sp: 'q', owner: id, tea: true, approach: [ax, az], hop: 0.15 });
     } else {   // a tuffet: a little wooden drum with a buttoned cushion on top
-      b.add(cylGeo(0.26, 0.22, 0.26, 14), MAT.woodPale, x, 0.13, z);
+      b.add(cylGeo(0.26, 0.22, 0.26, 14), pole, x, 0.13, z);
       b.add(G.sph, MAT.cloth(col), x, 0.32, z, 0, 0, 0, 0.3, 0.11, 0.3);
-      b.add(G.sphLo, MAT.gold, x, 0.43, z, 0, 0, 0, 0.035, 0.02, 0.035);
+      b.add(G.sphLo, gold, x, 0.43, z, 0, 0, 0, 0.035, 0.02, 0.035);
       TEA.seats[id] = spot('meadow', x, z, { y: 0.42, face, verbs: ['tea'], sp: 'hf', owner: id, tea: true, approach: [ax, az], hop: 0.3, pose: 'tuffet' });
     }
   }
-  // the tea set, laid only during a party: built as its own small batch so it can pop in and out
-  const g = new THREE.Group(); g.position.set(cx, 0.7, cz); g.userData.keep = true; g.visible = false; g.scale.setScalar(0.01); world.add(g);
+  // the tea things, laid only during a party: their own small batch so they can pop in and out
+  const g = new THREE.Group(); g.position.set(cx, H, cz); g.userData.keep = true; g.visible = false; g.scale.setScalar(0.01); world.add(g);
   const tb = new Batch(), china = MAT.plain(0xfffaf4, { roughness: 0.3 }), pink = MAT.plain(0xff8fb8, { roughness: 0.4 }), tea = MAT.plain(0xb8682e, { roughness: 0.2 });
-  // three-tier cake stand
-  tb.add(cylGeo(0.018, 0.018, 0.6, 8), MAT.gold, 0, 0.3, 0); tb.add(G.sphLo, MAT.gold, 0, 0.62, 0, 0, 0, 0, 0.04, 0.04, 0.04);
   const cakeCols = [0xff9fc4, 0xffe07a, 0xc8a8ff, 0xffffff, 0x9fe0c0];
-  [[0.32, 0.06, 6], [0.24, 0.27, 5], [0.16, 0.47, 3]].forEach(([r, y, n], ti) => {
-    tb.add(cylGeo(r, r * 0.85, 0.02, 24), china, 0, y, 0);
-    tb.add(new THREE.TorusGeometry(r, 0.008, 4, 28), MAT.gold, 0, y + 0.01, 0, Math.PI / 2);
-    for (let i = 0; i < n; i++) {
-      const a = i / n * TAU + ti, px = Math.cos(a) * r * 0.62, pz = Math.sin(a) * r * 0.62, c = cakeCols[(i + ti * 2) % cakeCols.length];
-      tb.add(cylGeo(0.045, 0.05, 0.05, 10), MAT.plain(0xf3d29a), px, y + 0.035, pz);
-      tb.add(G.sphLo, MAT.plain(c, { roughness: 0.5 }), px, y + 0.065, pz, 0, 0, 0, 0.047, 0.025, 0.047);
-      tb.add(G.sphLo, MAT.plain(0xe0304a, { roughness: 0.3 }), px, y + 0.095, pz, 0, 0, 0, 0.016, 0.016, 0.016);
-    }
+  const stand = (ox) => {   // a three-tier cake stand of little cakes
+    tb.add(cylGeo(0.018, 0.018, 0.6, 8), gold, ox, 0.3, 0); tb.add(G.sphLo, gold, ox, 0.62, 0, 0, 0, 0, 0.04, 0.04, 0.04);
+    [[0.3, 0.06, 6], [0.22, 0.27, 5], [0.15, 0.47, 3]].forEach(([r, y, n], ti) => {
+      tb.add(cylGeo(r, r * 0.85, 0.02, 24), china, ox, y, 0);
+      tb.add(new THREE.TorusGeometry(r, 0.008, 4, 28), gold, ox, y + 0.01, 0, Math.PI / 2);
+      for (let i = 0; i < n; i++) {
+        const a = i / n * TAU + ti, px = ox + Math.cos(a) * r * 0.62, pz = Math.sin(a) * r * 0.62, c = cakeCols[(i + ti * 2) % cakeCols.length];
+        tb.add(cylGeo(0.045, 0.05, 0.05, 10), MAT.plain(0xf3d29a), px, y + 0.035, pz);
+        tb.add(G.sphLo, MAT.plain(c, { roughness: 0.5 }), px, y + 0.065, pz, 0, 0, 0, 0.047, 0.025, 0.047);
+        tb.add(G.sphLo, MAT.plain(0xe0304a, { roughness: 0.3 }), px, y + 0.095, pz, 0, 0, 0, 0.016, 0.016, 0.016);
+      }
+    });
+  };
+  stand(-2.0); stand(2.0);
+  // the celebration cake in the middle: three tiers with pink icing and a heart on top
+  const icing = MAT.plain(0xffc6dc, { roughness: 0.5 }), sponge = MAT.plain(0xfff3e0, { roughness: 0.6 });
+  tb.add(cylGeo(0.36, 0.38, 0.03, 32), china, 0, 0.015, 0);
+  [[0.3, 0.16, 0.03], [0.22, 0.14, 0.19], [0.14, 0.12, 0.33]].forEach(([r, h, y], i) => {
+    tb.add(cylGeo(r, r, h, 28), i % 2 ? icing : sponge, 0, y + h / 2, 0);
+    tb.add(new THREE.TorusGeometry(r, 0.018, 6, 28), i % 2 ? sponge : icing, 0, y + h, 0, Math.PI / 2);
+    for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; tb.add(G.sphLo, MAT.plain(0xe0304a, { roughness: 0.3 }), Math.cos(a) * r, y + h * 0.5, Math.sin(a) * r, 0, 0, 0, 0.02, 0.02, 0.02); }
   });
-  // teapot by the host's place
-  const ta = 225 * DEG, tx = Math.cos(ta - 0.45) * 0.55, tz = Math.sin(ta - 0.45) * 0.55, tr = faceTo(tx, tz, 0, 0) + Math.PI / 2;
-  tb.push(tx, 0, tz, tr);
-  tb.add(G.sph, china, 0, 0.13, 0, 0, 0, 0, 0.15, 0.13, 0.15);
-  tb.add(new THREE.TorusGeometry(0.15, 0.012, 6, 24), pink, 0, 0.13, 0, Math.PI / 2);
-  tb.add(G.sph, pink, 0, 0.245, 0, 0, 0, 0, 0.08, 0.035, 0.08); tb.add(G.sphLo, MAT.gold, 0, 0.29, 0, 0, 0, 0, 0.025, 0.025, 0.025);
-  tb.add(cylGeo(0.018, 0.035, 0.2, 8), china, 0.18, 0.17, 0, 0, 0, -0.9);
-  tb.add(new THREE.TorusGeometry(0.07, 0.016, 6, 14, Math.PI * 1.2), china, -0.15, 0.14, 0, 0, 0, Math.PI * 0.4);
-  tb.pop();
-  TEA.spout = V3(tx, 0, tz).add(V3(Math.cos(-tr) * 0.26, 0, Math.sin(-tr) * 0.26)).add(V3(cx, 0.95, cz));
-  // milk jug and sugar bowl
-  const mx = Math.cos(ta + 0.5) * 0.55, mz = Math.sin(ta + 0.5) * 0.55;
-  tb.add(cylGeo(0.05, 0.06, 0.12, 12), pink, mx, 0.06, mz); tb.add(G.sphLo, china, mx + 0.13, 0.06, mz + 0.05, 0, 0, 0, 0.07, 0.05, 0.07);
-  for (let i = 0; i < 3; i++) tb.add(boxGeo(0.025, 0.025, 0.025), MAT.plain(0xffffff), mx + 0.11 + i * 0.03, 0.11, mz + 0.04 + (i % 2) * 0.02);
-  // a saucer with a biscuit at each tuffet; friends on cushions get a cup on the grass in front of them
-  for (const [id, deg, r] of TEA_SEATS) {
-    const a = deg * DEG, q = DEFS.find((d) => d.id === id).species === 'q';
-    if (q) {
-      const rr = r - 0.62, px = Math.cos(a) * rr, pz = Math.sin(a) * rr;
-      tb.add(cylGeo(0.13, 0.1, 0.02, 16), china, px, -0.69, pz);
-      tb.add(cylGeo(0.09, 0.065, 0.1, 14), china, px, -0.63, pz); tb.add(cylGeo(0.082, 0.082, 0.01, 14), tea, px, -0.585, pz);
-      tb.add(new THREE.TorusGeometry(0.09, 0.008, 4, 20), pink, px, -0.6, pz, Math.PI / 2);
+  const heart = new THREE.Shape(); heart.moveTo(0, -0.06); heart.bezierCurveTo(-0.075, -0.015, -0.07, 0.045, -0.035, 0.045); heart.bezierCurveTo(-0.012, 0.045, 0, 0.03, 0, 0.018);
+  heart.bezierCurveTo(0, 0.03, 0.012, 0.045, 0.035, 0.045); heart.bezierCurveTo(0.07, 0.045, 0.075, -0.015, 0, -0.06);
+  tb.add(new THREE.ExtrudeGeometry(heart, { depth: 0.025, bevelEnabled: false }), MAT.plain(0xe0304a, { roughness: 0.35 }), 0, 0.53, -0.012);
+  // two teapots (the host's one pours: TEA.spout), milk and sugar
+  const pot = (ox, oz, ry) => {
+    tb.push(ox, 0, oz, ry);
+    tb.add(G.sph, china, 0, 0.13, 0, 0, 0, 0, 0.15, 0.13, 0.15);
+    tb.add(new THREE.TorusGeometry(0.15, 0.012, 6, 24), pink, 0, 0.13, 0, Math.PI / 2);
+    tb.add(G.sph, pink, 0, 0.245, 0, 0, 0, 0, 0.08, 0.035, 0.08); tb.add(G.sphLo, gold, 0, 0.29, 0, 0, 0, 0, 0.025, 0.025, 0.025);
+    tb.add(cylGeo(0.018, 0.035, 0.2, 8), china, 0.18, 0.17, 0, 0, 0, -0.9);
+    tb.add(new THREE.TorusGeometry(0.07, 0.016, 6, 14, Math.PI * 1.2), china, -0.15, 0.14, 0, 0, 0, Math.PI * 0.4);
+    tb.pop();
+  };
+  pot(-3.0, 0.2, 0); pot(1.0, -0.25, Math.PI);
+  TEA.spout = V3(cx - 3.0 + 0.26, H + 0.25, cz + 0.2);
+  for (const ox of [-1.0, 3.0]) {
+    tb.add(cylGeo(0.05, 0.06, 0.12, 12), pink, ox, 0.06, 0.15); tb.add(G.sphLo, china, ox + 0.13, 0.06, 0.2, 0, 0, 0, 0.07, 0.05, 0.07);
+    for (let i = 0; i < 3; i++) tb.add(boxGeo(0.025, 0.025, 0.025), MAT.plain(0xffffff), ox + 0.11 + i * 0.03, 0.11, 0.19 + (i % 2) * 0.02);
+  }
+  // a cup and saucer at every place; friends on cushions get a cup on the grass in front of them
+  for (const [id, sx, sz, dir] of TEA_SEATS) {
+    const def = DEFS.find((d) => d.id === id); if (!def) continue;
+    const [dx, dz] = TEA_DIR[dir];
+    if (def.species === 'q') {
+      const px = sx + dx * 0.62, pz = sz + dz * 0.62;
+      tb.add(cylGeo(0.13, 0.1, 0.02, 16), china, px, -H + 0.01, pz);
+      tb.add(cylGeo(0.09, 0.065, 0.1, 14), china, px, -H + 0.07, pz); tb.add(cylGeo(0.082, 0.082, 0.01, 14), tea, px, -H + 0.115, pz);
+      tb.add(new THREE.TorusGeometry(0.09, 0.008, 4, 20), pink, px, -H + 0.1, pz, Math.PI / 2);
       TEA.cups.push(V3(cx + px, 0.15, cz + pz));
     } else {
-      const px = Math.cos(a) * 0.74, pz = Math.sin(a) * 0.74;
+      const px = sx + dx * 0.5, pz = sz + dz * 0.5;
       tb.add(cylGeo(0.1, 0.075, 0.015, 16), china, px, 0.008, pz);
       tb.add(new THREE.TorusGeometry(0.095, 0.006, 4, 20), pink, px, 0.017, pz, Math.PI / 2);
-      tb.add(cylGeo(0.045, 0.045, 0.015, 12), MAT.plain(0xe0a860), px, 0.025, pz);
+      tb.add(cylGeo(0.045, 0.045, 0.015, 12), MAT.plain(0xe0a860), px + dz * 0.12, 0.025, pz + dx * 0.12);
     }
   }
   tb.build(g, { cast: true, receive: true });
   g.traverse((o) => { if (o.isMesh) o.matrixAutoUpdate = true; });
   TEA.set = g;
-  // fairy lights that float over the table during the party
-  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; TEA.lights.push({ a, gl: Glow.add(V3(cx + Math.cos(a) * 1.2, 2.0, cz + Math.sin(a) * 1.2), [0xffd36b, 0xff9fd2, 0xbfe6ff][i % 3], 0.5, 0) }); }
+  // lanterns hanging along the bunting, lit during the party (brighter at night)
+  for (const [i, j] of [[0, 1], [3, 2], [0, 2], [1, 3]]) for (const t of [0.3, 0.7]) {
+    const [ax, az] = posts[i], [bx, bz] = posts[j], p = V3(cx + ax + (bx - ax) * t, 2.2, cz + az + (bz - az) * t);
+    TEA.lights.push({ p, a: TEA.lights.length, gl: Glow.add(p, [0xffd36b, 0xff9fd2, 0xbfe6ff][TEA.lights.length % 3], 0.45, 0) });
+  }
 }
 
 // ---------- beyond the castle (version 18): open country, a road and woods fading into the haze ----------
@@ -3239,11 +3291,11 @@ const Tea = {
     if (!Game.started || Moments.cur) return;
     this.picking = true; this.wasPlaying = Day.playing; UI.setPlaying(false);
     if (View.place !== 'castle') View.go('castle');
-    const el = document.getElementById('moment'), box = el.querySelector('.choices'), chosen = new Set(FRIENDS().map((a) => a.id));
+    const guests = AGENTS.filter((a) => TEA.seats[a.id]), el = document.getElementById('moment'), box = el.querySelector('.choices'), chosen = new Set(FRIENDS().map((a) => a.id));   // (the castle seven ticked to start; the village folk can be added)
     el.querySelector('.q').textContent = TEA_LINES.host.ask; box.innerHTML = '';
-    for (const a of FRIENDS()) {
+    for (const a of guests) {
       if (a.id === 'clementine') continue;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'pick';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pick' + (chosen.has(a.id) ? '' : ' off');
       const face = Portrait.face(a);
       b.innerHTML = `<span class="ic">${face ? `<img src="${face}" alt="">` : '💌'}</span><span>${a.def.short}</span>`;
       b.addEventListener('click', () => { if (chosen.has(a.id)) chosen.delete(a.id); else chosen.add(a.id); b.classList.toggle('off', !chosen.has(a.id)); AudioSys.select(); });
@@ -3256,15 +3308,15 @@ const Tea = {
     el.classList.add('on');
     sayLine(ag('clementine'), TEA_LINES.host.ask, 3);
   },
-  start(ids = FRIENDS().map((a) => a.id)) {
+  start(ids = AGENTS.filter((a) => TEA.seats[a.id]).map((a) => a.id)) {
     if (!Game.started) return;
     this.invited = new Set([...ids, 'clementine']);
     this.active = true; this.opened = false; this.t = 0; this.idle = 0;
     if (View.place !== 'castle') View.go('castle');
-    Cam.follow = null; Cam.goal.set(TEA.c.x + 0.8, 0.5, TEA.c.z - 1.2); Cam.viewGoal = Math.min(Cam.viewGoal, 19); Cam.clampGoal();
+    Cam.follow = null; Cam.goal.set(TEA.c.x + 0.3, 0.5, TEA.c.z); Cam.viewGoal = Math.min(Cam.viewGoal, 20); Cam.clampGoal();
     FX.burst('sparkle', TEA.c.clone().add(V3(0, 1.1, 0)), 40, { color: 0xffc6dc, jitter: 0.6 }); FX.burst('heart', TEA.c.clone().add(V3(0, 1.4, 0)), 6, { jitter: 0.5 });
     AudioSys.chime(0);
-    sayLine(ag('clementine'), this.invited.size === FRIENDS().length ? TEA_LINES.host.all : TEA_LINES.host.some, 3);
+    sayLine(ag('clementine'), this.invited.size >= FRIENDS().length ? TEA_LINES.host.all : TEA_LINES.host.some, 3);
     // like an order from Sam, the party holds until the next change of time (or the one after, if this one is close)
     const hold = Day.secondsLeftInSlot() < 40 ? 2 : 1;
     AGENTS.forEach((a, i) => { const s = TEA.seats[a.id]; if (!s || !this.invited.has(a.id)) return; a.manualHold = hold; a.goTo('meadow', { verb: 'tea', spot: s, delay: 0.8 + i * 0.4 }); });
@@ -3282,7 +3334,7 @@ const Tea = {
     // lay or clear the table
     const k = TEA.k = damp(TEA.k, this.active ? 1 : 0, 5, dt), g = TEA.set;
     g.visible = k > 0.02; g.scale.setScalar(Math.max(0.01, k < 0.999 ? k * (1 + Math.sin(k * Math.PI) * 0.25) : 1));
-    for (const L of TEA.lights) { const a = L.a + t * 0.25; Glow.move(L.gl, TEA.c.x + Math.cos(a) * 1.25, 1.9 + Math.sin(t * 1.3 + L.a * 3) * 0.12, TEA.c.z + Math.sin(a) * 1.25); Glow.set(L.gl, 0.45 + Math.sin(t * 3 + L.a) * 0.06, k * (0.35 + Day.night * 0.5)); }
+    for (const L of TEA.lights) { Glow.move(L.gl, L.p.x, L.p.y + Math.sin(t * 1.3 + L.a * 2) * 0.05, L.p.z); Glow.set(L.gl, 0.42 + Math.sin(t * 3 + L.a) * 0.05, k * (0.35 + Day.night * 0.55)); }
     if (k > 0.5 && Math.random() < dt * 2.5) FX.emit('steam', TEA.spout, { scale: 0.4 });
     if (!this.active) return;
     this.t += dt;
@@ -4588,27 +4640,30 @@ function step(dt) {
 }
 // quietly lower the render resolution if a machine can't keep up
 const Perf = { acc: 0, n: 0, pr: renderer.getPixelRatio(), cool: 4 };
-function watchPerf(raw) {
+function watchPerf(raw, fps = 60) {   // slow means well behind the pace the frame was meant to keep
   if (raw > 0.25 || document.visibilityState !== 'visible') return;
   Perf.acc += raw; Perf.n++; Perf.cool -= raw;
   if (Perf.n < 90) return;
   const avg = Perf.acc / Perf.n; Perf.acc = Perf.n = 0;
-  if (avg <= 0.024 || Perf.cool > 0) return;
+  if (avg <= 1.45 / fps || Perf.cool > 0) return;
   if (Perf.pr > 1) { Perf.pr = Math.max(1, Perf.pr - 0.25); renderer.setPixelRatio(Perf.pr); renderer.setSize(innerWidth, innerHeight); Post.setSize(); Perf.cool = 2.5; }
   else if (Post.shed()) Perf.cool = 2.5;
 }
 // Pacing: the picture is drawn at most 60 times a second however fast the screen refreshes (a 120 Hz screen would
-// otherwise double the work for nothing), and 30 times a second once nobody has touched anything for a while, since
-// then you're just watching the friends potter about. Any touch, key or mouse move brings it straight back to 60.
-const Pace = { drawn: 0, touched: performance.now(), idle: false };
+// otherwise double the work for nothing), and only while you are touching or moving the view; otherwise 30, since
+// then you're watching the friends potter about, and 20 once nobody has touched anything for a while (QUALITY).
+const Pace = { drawn: 0, touched: performance.now(), idle: false, fps: 60 };
 for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, () => { Pace.touched = performance.now(); }, { passive: true, capture: true });
 function frame(now) {
   requestAnimationFrame(frame);
   const idle = now - Pace.touched > QUALITY.idleAfter * 1000 && !Cam.follow && !View.busy;
   if (idle !== Pace.idle) { Pace.idle = idle; Perf.acc = Perf.n = 0; }
-  if (now - Pace.drawn < 1000 / (idle ? QUALITY.idleFps : QUALITY.fps) - 3) return;   // 3 ms of slack so a 60 Hz screen never skips a beat
+  const busy = now - Pace.touched < QUALITY.busyFor * 1000 || Ptr.down || View.busy || Atelier.open;
+  const fps = idle ? QUALITY.idleFps : busy ? QUALITY.fps : QUALITY.calmFps;
+  if (fps !== Pace.fps) { Pace.fps = fps; Perf.acc = Perf.n = 0; }
+  if (now - Pace.drawn < 1000 / fps - 3) return;   // 3 ms of slack so a 60 Hz screen never skips a beat
   Pace.drawn = now;
-  const raw = Math.max(0, (now - last) / 1000); if (!idle) watchPerf(raw);
+  const raw = Math.max(0, (now - last) / 1000); if (!idle) watchPerf(raw, fps);
   const dt = Math.min(0.05, raw) * DEBUG.speed; last = now; FRAMES++;
   step(dt);
   renderer.shadowMap.needsUpdate = idle || (FRAMES & 1) === 0;   // shadows at about 30 a second either way
