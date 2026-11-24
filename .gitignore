@@ -8,6 +8,7 @@ Thumbs.db
 
 # Test screenshots and scratch files
 screenshots/
+shots/
 *.log
 node_modules/
 
