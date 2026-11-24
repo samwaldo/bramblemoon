@@ -2033,7 +2033,20 @@ function buildMochiShapes() {
 }
 
 // ---------- Stardust the unicorn ----------
-function buildStardust() { return Models.has('stardust') ? buildStardustModel() : buildStardustShapes(); }
+function buildStardust() { return STORYBOOK && Models.has('storybook/stardust') ? buildStardustStory() : Models.has('stardust') ? buildStardustModel() : buildStardustShapes(); }
+// The storybook Stardust (version 44): the Meshy model from her design picture, which Meshy could not rig (it rigs only
+// people), with the game's four-legged skeleton put on it by tools/models/rig_quad_meshy.py. animQuad turns her head,
+// leg and tail bones; the body group above the model sits at the ground, as the figurine's does, so it can move her.
+function buildStardustStory() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const model = cloneSkinned(Models.gltf['storybook/stardust'].scene); body.add(model);
+  const bone = (n) => { let b = null; model.traverse((o) => { if (!b && o.name === n) b = o; }); return b; };
+  model.traverse((o) => { if (o.isSkinnedMesh) { o.material = storyMat(o.material.map); o.frustumCulled = false; o.castShadow = true; } });
+  const hornM = { emissiveIntensity: 0 };   // (her horn is in her texture; the glow sprite does the shining)
+  const hornGlow = new THREE.Sprite(glowMat(0xffd76a, 0)); hornGlow.scale.setScalar(0.6); bone('horn_tip').add(hornGlow);
+  return { root, body, head: bone('head'), eyes: [], mouth: null, legs: [0, 1, 2, 3].map((i) => bone('leg_' + i)), tail: bone('tail'),
+    height: 1.75, species: 'q', props: { hornGlow, hornM }, headC: V3(0, 0.33, 0), noOptimize: true };
+}
 function buildStardustModel() {
   const root = new THREE.Group(), model = ninModel('stardust', 1.0); root.add(model); const get = (n) => model.getObjectByName(n);
   const hornM = glossMat({ color: 0xffe28a, roughness: 0.35, emissive: 0xffb830, emissiveIntensity: 0.25 });
@@ -2378,7 +2391,7 @@ const CLEM_GOWNS = gownFiles('clementine', ['', '-crimson', '-violet', '-fairy',
 const JULIA_GOWNS = gownFiles('julia', ['-gold', '-crimson', '-violet', '-fairy', '', '-sea', '-bee', '-rose', '-star', '-pop', '-ride', '-night']);
 const JULIA_SEA = 5, JULIA_NIGHT = 11;
 // what comes with the game and what follows in the background; any other gown is fetched when it is first tried on
-const STORY_FIRST = STORYBOOK ? [CLEM_GOWNS[0], JULIA_GOWNS[JULIA_HOME]] : [];
+const STORY_FIRST = STORYBOOK ? [CLEM_GOWNS[0], JULIA_GOWNS[JULIA_HOME], 'storybook/stardust'] : [];
 const STORY_LATER = STORYBOOK ? [CLEM_GOWNS[1], CLEM_GOWNS[2], CLEM_GOWNS[3], JULIA_GOWNS[JULIA_NIGHT]] : [];
 function loadStoryLater() {
   Models.load([...STORY_LATER, ...Object.values(FOLK_MODELS).map(([f]) => f)]).then(() => { for (const a of AGENTS) if (a.rig.refresh) { a.rig.refresh(); Portrait.trayFace(a); a.headTop.position.y = a.rig.height; } });

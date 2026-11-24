@@ -4,6 +4,7 @@
 // Setup: serve the repo (python3 -m http.server 8768 in the repo root), for the game's copy of three.js.
 // Usage: node tools/shoot_glb.mjs <model.glb> <out.png> [--head 0.78] [--clip Walking --at 0.3] [--base http://localhost:8768]
 //   --head  how far up the figure the head close-up is centred, as a fraction of its height (default 0.78)
+//   --pose  turn bones by name, e.g. --pose leg_0:x:0.6,leg_1:x:-0.6,head:x:0.4 (a four-legged rig, which has no clips)
 //   --clip  pose a rigged model part-way through one of its animation clips (--at 0..1, default 0.3) and show it from
 //           the side instead of the back: the way to check that skirts, sleeves and hair follow the skeleton
 import fs from 'fs';
@@ -13,7 +14,7 @@ let pw; try { pw = require('playwright'); } catch (e) { pw = require('/opt/node-
 const argv = process.argv.slice(2);
 const opt = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
 const [model, out] = argv.filter((a, i) => !a.startsWith('--') && !(argv[i - 1] || '').startsWith('--'));
-const BASE = opt('base', 'http://localhost:8768'), HEAD = +opt('head', 0.78), CLIP = opt('clip', ''), AT = +opt('at', 0.3);
+const BASE = opt('base', 'http://localhost:8768'), HEAD = +opt('head', 0.78), CLIP = opt('clip', ''), AT = +opt('at', 0.3), POSE = opt('pose', '');
 const CHROME = '/opt/pw-browsers/chromium';
 
 const PAGE = `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#f4e2cc}</style>
@@ -34,6 +35,9 @@ root.traverse((o) => { if (o.isMesh) { tris += (o.geometry.index ? o.geometry.in
   flat.push([o, new THREE.MeshBasicMaterial({ map: o.material.map || null, color: o.material.map ? 0xffffff : o.material.color, vertexColors: !!o.geometry.attributes.color })]); } });
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4e2cc); scene.add(root);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6)); const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(2, 3, 4); scene.add(sun);
+// --pose leg_0:x:0.6,head:x:0.5: turn named bones or nodes (a four-legged rig has no clips; see rig_quad_meshy.py)
+for (const it of ${JSON.stringify(POSE)}.split(',').filter(Boolean)) { const [n, ax, v] = it.split(':'); const o = root.getObjectByName(n); if (o) o.rotation[ax] = +v; }
+root.updateMatrixWorld(true);
 const CLIP = ${JSON.stringify(CLIP)};
 if (CLIP) {
   const clip = gltf.animations.find((c) => c.name === CLIP); if (!clip) throw new Error('no clip called ' + CLIP);
