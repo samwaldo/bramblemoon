@@ -14,10 +14,11 @@ import { TEX, canvasTex, textTex } from '../engine/textures.js';
 import { Models } from '../engine/assets.js';
 import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
+import { treeKinds } from '../engine/nature.js';
 
 // What this file takes from the rest of the game until those parts are modules of their own (see ballroom.js).
-let FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot;
-function useKit(k) { ({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot } = k); }
+let FX, Glow, HIT_MAT, NATURE_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot;
+function useKit(k) { ({ FX, Glow, HIT_MAT, NATURE_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot } = k); }
 
 // the way there from the castle: out of the meadow, down the road and along the east path at the signpost
 const WAY = { out: V3(0, 0, 22.0), road: [V3(0.2, 0, 27), V3(1.3, 0, 35), V3(5.8, 0, 37.7)] };
@@ -237,16 +238,17 @@ function buildVillage() {
   };
   fence(-21, 4.5, -21, 16); fence(-21, 16, -12, 21.5); fence(19, 19, 9.5, 21.5); fence(21.5, -6, 21.5, 8);
   // wild flowers in the grass, and woods all round: the three kinds of tree the castle's woods have
-  for (let i = 0; i < 150; i++) {
-    const a = r() * TAU, d = 10 + r() * 30, x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (Math.hypot(x, z - SQ.z) < SQ.r + 1.2 || VILLAGE.posts.some(([px, pz, pr]) => Math.hypot(X + x - px, z - pz) < pr + 0.3) || (Math.abs(x - 8.2) < 2.2 && z < -5)) continue;
-    b.add(G.cylLo, MAT.leafDark, x, 0.13, z, 0, 0, 0, 0.015, 0.26, 0.015); b.add(G.sphLo, paint(petals[i % petals.length]), x, 0.3, z, 0, 0, 0, 0.09, 0.07, 0.09);
-  }
-  const tree = (x, z, s, kind) => {
-    if (kind === 1) { b.add(cylGeo(0.12, 0.18, 0.7, 6), MAT.trunk, x, 0.35 * s, z, 0, 0, 0, s, s, s); for (let j = 0; j < 3; j++) b.add(G.coneLo, MAT.leafDark, x, (0.9 + j * 0.62 + 0.5) * s, z, 0, 0, 0, (1.05 - j * 0.28) * s, s, (1.05 - j * 0.28) * s); return; }
-    b.add(cylGeo(0.14, 0.22, 1.2, 7), MAT.trunk, x, 0.6 * s, z, 0, 0, 0, s, s, s);
-    b.add(new THREE.IcosahedronGeometry(1, 0), kind === 2 ? MAT.blossom : MAT.leaf, x, 1.75 * s, z, 0, r() * TAU, 0, s, 1.05 * s, s);
-  };
+  // (version 44: the nature kit's flowers with petals and leaves, grass tufts, and storybook trees)
+  const clear = (x, z, m) => Math.hypot(x, z - SQ.z) < SQ.r + m || VILLAGE.posts.some(([px, pz, pr]) => Math.hypot(X + x - px, z - pz) < pr + 0.3) || (Math.abs(x - 8.2) < 2.2 && z < -5);
+  scatterFlowers(g, (add) => {
+    for (let p = 0; p < 26; p++) {
+      const a = r() * TAU, d = 10 + r() * 30, px = Math.cos(a) * d, pz = Math.sin(a) * d, c = petals[p % petals.length], tul = r() < 0.3;
+      for (let i = 0; i < 7; i++) { const x = px + (r() - 0.5) * 1.6, z = pz + (r() - 0.5) * 1.3; if (!clear(x, z, 1.2)) add(X + x, z, c, tul); }
+    }
+  });
+  scatterGrass(g, (add) => { for (let i = 0; i < 1500; i++) { const a = r() * TAU, d = 8 + r() * 34, x = Math.cos(a) * d, z = Math.sin(a) * d; if (!clear(x, z, 0.6)) add(X + x, z); } });
+  const TK = treeKinds('near');
+  const tree = (x, z, s, kind) => { const ry = r() * TAU; for (const [geo, key, y] of TK[kind]) b.add(geo, NATURE_MAT[key], x, y * s, z, 0, ry, 0, s, s, s); };
   for (let i = 0, n = 0; i < 1400 && n < 150; i++) {
     const a = r() * TAU, d = 19 + Math.pow(r(), 0.8) * 50, x = Math.cos(a) * d * 1.05, z = Math.sin(a) * d;
     if (Math.abs(x - 8.2) < 3.4 && z < 0) continue;                 // the road in

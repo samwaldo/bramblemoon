@@ -33,6 +33,7 @@ import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
 import { useKit as useHideoutKit } from './places/hideout.js';
 import { Atelier } from './ui/atelier.js';
+import { WIND, bushGeo, butterfly, flowerGeos, swaying, treeKinds, tuftGeo } from './engine/nature.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -1526,11 +1527,7 @@ function buildBeyond() {
     if (Math.hypot(x + 41, z - 51) < 6 || Math.hypot(x - 36, z - 39) < 5) continue;   // clearings where the paths end
     const k = r(); trees[k < 0.4 ? 0 : k < 0.85 ? 1 : 2].push([x, z, 0.8 + r() * 0.8 + d * 0.004, r() * TAU]);
   }
-  const parts = [   // per kind: [geometry, material, y] pieces drawn as one instanced mesh each
-    [[cylGeo(0.14, 0.22, 1.2, 7), MAT.trunk, 0.6], [new THREE.IcosahedronGeometry(1, 0).scale(1.0, 1.1, 1.0), MAT.leaf, 1.75]],
-    [[cylGeo(0.12, 0.18, 0.7, 6), MAT.trunk, 0.35], [mergeGeos([0, 1, 2].map((j) => G.coneLo.clone().scale(1.05 - j * 0.28, 1.0, 1.05 - j * 0.28).translate(0, j * 0.62, 0))), MAT.leafDark, 0.9]],
-    [[cylGeo(0.13, 0.2, 1.1, 7), MAT.trunk, 0.55], [new THREE.IcosahedronGeometry(1, 0).scale(0.95, 0.9, 0.95), MAT.blossom, 1.6]],
-  ];
+  const parts = treeKinds('far').map((pieces) => pieces.map(([geo, key, y]) => [geo, NATURE_MAT[key], y]));   // the storybook trees, lighter (nature.js)
   const mtx = new THREE.Matrix4();
   trees.forEach((list, k) => {
     for (const [geo, mat, y] of parts[k]) {
@@ -1635,6 +1632,35 @@ function buildRoofs() {
   for (const [x, y, z, c] of flags) addFlag(grp, x, y, z, c, 1.5);
 }
 
+// ---------- the nature kit's materials and scatterers (version 44, src/engine/nature.js) ----------
+const NATURE_MAT = { trunk: MAT.trunk, leaf: MAT.leaf, leafDark: MAT.leafDark, blossom: MAT.blossom, petal: MAT.plain(0xfff4f0, { roughness: 0.7 }) };
+const FLOWER_COLS = LOOK.ink ? [0xf2b8a2, 0xf6d24a, 0xfff6ea, 0xc8a8ff, 0xe8857a, 0x8fc9d8, 0xff9fc4] : [0xff6b8a, 0xffd35c, 0xb28dff, 0xffffff, 0xff9f5a, 0x7ec8ff];
+// flowers: fill(add) calls add(x, z, colour, tulip) for each; drawn as four instanced meshes (heads, middles, tulips, greens)
+function scatterFlowers(parent, fill) {
+  const list = []; fill((x, z, c, tulip) => list.push([x, z, c, tulip]));
+  const F = flowerGeos(), petals = swaying(std({ roughness: 0.8, side: THREE.DoubleSide }), 0.05), greenM = swaying(MAT.leafDark.clone(), 0.05);
+  const tul = list.filter((f) => f[3]), dai = list.filter((f) => !f[3]);
+  const mk = (geo, mat, items, colour) => {
+    const im = new THREE.InstancedMesh(geo, mat, Math.max(1, items.length)); im.count = items.length; im.userData.noAO = true; im.castShadow = false;
+    items.forEach(([x, z, c], i) => { const s = 1.15 + ((x * 7.3 + z * 3.1) % 1 + 1) % 1 * 0.45; im.setMatrixAt(i, xform(x, 0, z, 0, (x * 13.7 + z) % TAU, 0, s, s, s)); if (colour) im.setColorAt(i, new THREE.Color(colour(c))); });
+    parent.add(im); return im;
+  };
+  mk(F.green, greenM, list);   // every flower has a stem and leaves
+  mk(F.daisy, petals, dai, (c) => c);
+  mk(F.middle, swaying(MAT.plain(0xf0b030, { roughness: 0.7 }).clone(), 0.05), dai);
+  mk(F.tulip, petals, tul, (c) => c);
+}
+// grass tufts: fill(add) calls add(x, z); one instanced mesh, in a few greens, swaying in the breeze
+function scatterGrass(parent, fill) {
+  const list = []; fill((x, z) => list.push([x, z]));
+  const greens = LOOK.ink ? [0xa6d3a4, 0x94c79a, 0xb4dcae, 0x88bd92] : [0x6fc25a, 0x5aae4a, 0x86d36a];
+  const im = new THREE.InstancedMesh(tuftGeo(), swaying(std({ roughness: 0.9, side: THREE.DoubleSide }), 0.07), list.length);
+  im.userData.noAO = true; im.castShadow = false;
+  list.forEach(([x, z], i) => { const s = 0.8 + ((x * 3.7 + z * 5.3) % 1 + 1) % 1 * 0.7; im.setMatrixAt(i, xform(x, 0, z, 0, (x * 11.1 + z * 7.7) % TAU, 0, s, s * (0.8 + (i % 5) * 0.1), s)); im.setColorAt(i, new THREE.Color(greens[i % greens.length])); });
+  parent.add(im); return im;
+}
+onTick((t) => { WIND.uTime.value = t; });
+
 // ---------- outdoors: trees, flowers, ducks, clouds ----------
 const DUCKS = [];
 function buildOutdoors() {
@@ -1648,31 +1674,31 @@ function buildOutdoors() {
     if (trees.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < 2.6)) continue;
     trees.push([x, z]);
   }
+  // the storybook trees (version 44, src/engine/nature.js): round clustered canopies, pines, blossom
+  const TK = treeKinds('near');
   for (const [x, z] of trees) {
-    const k = srand(), s = 0.8 + srand() * 0.5;
-    if (k < 0.45) { b.add(cylGeo(0.14 * s, 0.22 * s, 1.2 * s, 7), MAT.trunk, x, 0.6 * s, z); b.add(new THREE.IcosahedronGeometry(1, 0), MAT.leaf, x, 1.75 * s, z, srand(), srand(), 0, 1.0 * s, 1.1 * s, 1.0 * s); }
-    else if (k < 0.8) { b.add(cylGeo(0.12 * s, 0.18 * s, 0.7 * s, 6), MAT.trunk, x, 0.35 * s, z); for (let j = 0; j < 3; j++) b.add(G.coneLo, MAT.leafDark, x, (0.9 + j * 0.62) * s, z, 0, srand(), 0, (1.05 - j * 0.28) * s, 1.0 * s, (1.05 - j * 0.28) * s); }
-    else { b.add(cylGeo(0.13 * s, 0.2 * s, 1.1 * s, 7), MAT.trunk, x, 0.55 * s, z); b.add(new THREE.IcosahedronGeometry(1, 0), MAT.blossom, x, 1.6 * s, z, srand(), srand(), 0, 0.95 * s, 0.9 * s, 0.95 * s); }
+    const k = srand(), s = 0.8 + srand() * 0.5, ry = srand() * TAU, kind = k < 0.45 ? 0 : k < 0.8 ? 1 : 2;
+    for (const [geo, key, y] of TK[kind]) b.add(geo, NATURE_MAT[key], x, y * s, z, 0, ry, 0, s, s, s);
   }
   // bushes on the island berm
   for (let i = 0; i < 26; i++) {
     const side = i % 4; let x, z;
     if (side === 0) { x = srange(-18.6, 18.6); z = -13.2; } else if (side === 1) { x = 18.7; z = srange(-13, 10); } else if (side === 2) { x = -18.7; z = srange(-2, 12.6); } else { x = srange(-18, 18); z = 12.8; if (Math.abs(x) < 5) continue; }
-    b.add(new THREE.IcosahedronGeometry(1, 0), MAT.leaf, x, 0.25, z, srand(), srand(), 0, 0.45, 0.4, 0.45);
+    b.add(bushGeo(), MAT.leaf, x, 0.25, z, 0, srand() * TAU, 0, 1, 0.9, 1);
   }
-  // flowers (instanced)
-  const heads = [], cols = [0xff6b8a, 0xffd35c, 0xb28dff, 0xffffff, 0xff9f5a, 0x7ec8ff];
-  for (let i = 0; i < 420; i++) {
-    let x, z;
-    if (i < 260) { x = srange(-13, 13); z = srange(16.9, 25.5); if (Math.abs(x) < 0.9 && z < 19.8) continue; }
-    else { x = srange(-26, 26); z = srange(-20.5, 26); if (inside(x, z, 0.6)) continue; }
-    heads.push([x, z, cols[(srand() * cols.length) | 0]]);
-  }
-  const stemI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 4), MAT.leafDark, heads.length);
-  const headI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 7, 5), std({ roughness: 0.8 }), heads.length);
-  stemI.userData.noAO = headI.userData.noAO = true;   // too small for contact shadows or ink lines (they turn into black specks)
-  heads.forEach(([x, z, c], i) => { stemI.setMatrixAt(i, xform(x, 0.15, z)); headI.setMatrixAt(i, xform(x, 0.32, z, 0, 0, 0, 1, 0.7, 1)); headI.setColorAt(i, new THREE.Color(c)); });
-  world.add(stemI); world.add(headI);
+  // flowers (instanced, version 44): daisies and tulips in patches, each with a stem and leaves, swaying a little
+  scatterFlowers(world, (add) => {
+    for (let p = 0; p < 34; p++) {   // patches in the meadow
+      const px = srange(-12.5, 12.5), pz = srange(17.2, 25.2), col = FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], tul = srand() < 0.3;
+      for (let i = 0; i < 9; i++) { const x = px + srange(-0.9, 0.9), z = pz + srange(-0.7, 0.7); if ((Math.abs(x) < 0.9 && z < 19.8) || (Math.abs(x + 7) < 4.3 && Math.abs(z - 19.9) < 1.3)) continue; add(x, z, srand() < 0.75 ? col : FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], tul); }
+    }
+    for (let i = 0; i < 180; i++) { const x = srange(-26, 26), z = srange(-20.5, 26); if (inside(x, z, 0.6)) continue; add(x, z, FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], srand() < 0.25); }
+  });
+  // grass tufts on the meadow and the land round the moat
+  scatterGrass(world, (add) => {
+    for (let i = 0; i < 1400; i++) { const x = srange(-13, 13), z = srange(16.8, 26); if ((Math.abs(x) < 1.1 && z < 19.8) || (Math.abs(x + 7) < 3.9 && Math.abs(z - 19.9) < 0.95)) continue; add(x, z); }
+    for (let i = 0; i < 1600; i++) { const x = srange(-27, 27), z = srange(-21, 26); if (inside(x, z, 0.8) || (Math.abs(x) < 13 && z > 16)) continue; add(x, z); }
+  });
   // lily pads
   for (let i = 0; i < 16; i++) {
     const a = srand() * TAU; const x = Math.cos(a) * 21, z = Math.sin(a) * 15.3 + (Math.sin(a) > 0 ? 0 : -0.3);
@@ -2679,10 +2705,11 @@ const FX = (() => {
   // ---- butterflies by day ----
   const bfTex = canvasTex(64, 64, (g) => { const cols = ['#ff9ad2', '#ffd35c']; for (const sx of [-1, 1]) { g.fillStyle = cols[0]; g.beginPath(); g.ellipse(32 + sx * 13, 24, 13, 15, sx * 0.4, 0, TAU); g.fill(); g.fillStyle = cols[1]; g.beginPath(); g.ellipse(32 + sx * 10, 44, 9, 10, -sx * 0.3, 0, TAU); g.fill(); } g.fillStyle = '#3a2a4a'; g.fillRect(30, 16, 4, 34); }, { repeat: false });
   const bflies = [];
-  for (let i = 0; i < 8; i++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: bfTex, transparent: true, depthWrite: false, color: new THREE.Color().setHSL(rand(0, 1), 0.6, 0.75) })); s.scale.set(0.45, 0.45, 1); scene.add(s);
-    const home = i < 5 ? V3(rand(-9, 9), 0.8, rand(18, 23)) : V3(rand(-3.5, 3.5), 1.2, rand(2, 10));
-    bflies.push({ s, home, ph: rand(0, 10) });
+  for (let i = 0; i < 14; i++) {
+    // (version 44: two wings that flap, instead of a flat picture)
+    const s = butterfly(bfTex, new THREE.Color().setHSL(rand(0, 1), 0.6, 0.78)); s.scale.setScalar(1.25); scene.add(s);
+    const home = i < 9 ? V3(rand(-11, 11), 0.7, rand(17.5, 24.5)) : V3(rand(-3.5, 3.5), 1.1, rand(2, 10));
+    bflies.push({ s, home, ph: rand(0, 10), last: home.clone() });
   }
   function update(dt, t, night, pxPerUnit) {
     glow.mat.uniforms.uScale.value = soft.mat.uniforms.uScale.value = pxPerUnit;
@@ -2706,9 +2733,10 @@ const FX = (() => {
       b.s.visible = day > 0.4;
       if (!b.s.visible) continue;
       b.ph += dt;
+      b.last.copy(b.s.position);
       b.s.position.set(b.home.x + Math.sin(b.ph * 0.6) * 2.2, b.home.y + Math.sin(b.ph * 1.7) * 0.35 + 0.2, b.home.z + Math.sin(b.ph * 0.45 + 1) * 1.8);
-      b.s.scale.x = 0.45 * (0.25 + 0.75 * Math.abs(Math.sin(t * 14 + b.ph)));
-      b.s.material.opacity = Math.min(1, (day - 0.4) * 4);
+      const dx = b.s.position.x - b.last.x, dz = b.s.position.z - b.last.z; if (dx * dx + dz * dz > 1e-6) b.s.rotation.y = Math.atan2(dx, dz);
+      b.s.userData.flap(t * 13 + b.ph);
     }
     if (night > 0.5 && Math.random() < dt * 5 * night) {
       const where = Math.random();
@@ -4717,7 +4745,7 @@ function start() {
 function installKits() {
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
-  useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
+  useVillageKit({ FX, Glow, HIT_MAT, NATURE_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot });
   useInnKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
   useHideoutKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, onTick, pickLine, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
