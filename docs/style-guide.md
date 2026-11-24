@@ -137,6 +137,16 @@ How to make another outfit of a character who already has an approved model, so 
 6. Join the clips and put the clean model back on the skeleton as usual (`meshy_join.mjs`, `reskin_glb.mjs`), then `node tools/models/arm_weights.mjs in.glb out.glb`: Meshy lets the bodice, the top of the skirt and the hair lean on the arm bones, so a raised arm drags them up (version 36). The rest of this step:
     (`meshy_join.mjs`, `reskin_glb.mjs`), and check the walk. The knee-length dark-fairy skirt walks best; the long ones stretch a little between the feet, like the gold.
 
+### Queen Julia's further looks (19 November 2026)
+
+Six more whole-model outfits for Julia, made exactly as above from her approved rainbow-gown reference: `julia-bee`, `julia-rose`, `julia-star` (a full ball gown), `julia-pop`, `julia-ride` and `julia-night` in `assets/models/storybook/`. 210 credits. What was new:
+
+- **A look can change the hairstyle.** `char_sheet.py` has a second template, `JLOOK`, that keeps her face, skin and hair colour but lets the clothes, shoes, hairstyle and crown change (a high ponytail, a plait, a headband). Keep long hair off the arms as always, and keep it from showing between the legs: the first riding picture's plait hung to her knees between them, which Meshy would have joined to her thighs; the repaint ends it at her waist, behind her.
+- Settings that worked for all six: thin with `--focus <face-0.1>:2.5 --lens <face>:0.055:5,0.03:0.07:2.5` (face at 0.92 with a crown, 0.935 to 0.94 with a circlet or headband), repaint with `--head-from 0.8`, `clean_skin_glb.py`, then `rig_height.mjs ... --band 0.8:0.95` (1.655 to 1.720 m: the ponytail makes the pop-star look the tallest file).
+- Short skirts and trousers walk cleanly; the ball gown and the mermaid gowns stretch at Meshy's full stride but look right at Julia's shorter stride in the game.
+- The portraits (`tools/portraits.py julia-6` to `julia-11`) are repaints of her rainbow portrait with the design picture for the clothes. The image service refused a nightgown "in her bedroom"; a robe-gown by a castle window at night was fine.
+- Black hair needs `hair_mask.py`'s dark mode (see "Hair colours" in the design notes).
+
 ## How the game draws it (versions 28 and 29)
 
 The look is a switch, `LOOK` in `src/engine/look.js`. The ink look is the default; `?look=classic` in the address shows the candy-coloured look the game had before.

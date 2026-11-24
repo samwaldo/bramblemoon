@@ -4,7 +4,8 @@
 # Uses OpenAI's image model through the environment's credential, streamed like tools/portraits.py.
 # Usage: python3 tools/char_sheet.py <character> <out.png> [--quality high] [--view front|side|back] [--also front.png]
 #   Characters are the keys of CAST below (moth, girl, mum, princess, stableboy, mochi, stardust, tindra, iris, clementine,
-#   clementine-crimson, clementine-violet, clementine-fairy, julia, julia-sea, julia-bee, julia-rose, nocturna).
+#   clementine-crimson, clementine-violet, clementine-fairy, julia, julia-sea, julia-bee, julia-rose,
+#   julia-star, julia-pop, julia-ride, julia-night, nocturna).
 #   Paint the front first, look at it, then paint the side and back with --also <front picture> so they match it.
 #   Look at the result before spending Meshy credits on it.
 import base64, io, json, os, sys, urllib.error, urllib.request, uuid
@@ -192,6 +193,40 @@ CAST = {
                "peach at the top to deep coral-pink at the hem. Long fitted peach sleeves. A single pearl necklace. Gold shoes. Her "
                "crown is her small gold crown with a pink gem.",
     },
+    # ---- Queen Julia's further looks (18 November 2026): Sam asked for more dresses and looks for her. JLOOK keeps her
+    # face and body like JGOWN but lets the hairstyle change too (a ponytail, a plait) ----
+    'julia-star': {
+        'refs': [('assets/incoming/julia/reference-front.png', None)],
+        'who': "JGOWN" + "a starlight ball gown: a fitted bodice with a sweetheart neckline edged in silver, and a full, wide, "
+               "bell-shaped ball-gown skirt (not a mermaid shape) in deep midnight blue with a flat pattern of small silver stars "
+               "and pale-gold crescent moons, ending just above her ankles so that the toes of silver shoes show. Long fitted "
+               "midnight-blue sleeves with silver cuffs. A silver necklace with one star. Her crown is a small silver tiara with a "
+               "star at the front.",
+    },
+    'julia-pop': {
+        'refs': [('assets/incoming/julia/reference-front.png', None)],
+        'who': "JLOOK" + "her pop-star stage look: a bright magenta-pink party dress with a flared skirt that ends at the knee, a flat "
+               "pattern of small gold stars on the skirt, short puffed cap sleeves, and a wide shiny gold belt. White knee-high "
+               "boots. Her long black hair is pulled up into a high, sleek ponytail tied with a pink ribbon at the back of her head, "
+               "and the ponytail falls straight down the middle of her back, behind her, with her shoulders and arms completely "
+               "clear of hair. A small gold tiara with a pink star. Her gold hoop earrings.",
+    },
+    'julia-ride': {
+        'refs': [('assets/incoming/julia/reference-front.png', None)],
+        'who': "JLOOK" + "her adventure look for riding and exploring: a fitted teal riding jacket with gold buttons and a gold-trimmed "
+               "collar, belted at the waist with a brown leather belt and ending at the hips, over a cream blouse; slim tan "
+               "trousers tucked into knee-high brown leather boots. Her long black hair is in one thick plait that hangs down the "
+               "middle of her back and ends at her waist, completely hidden behind her body (from the front no plait shows "
+               "below her waist or between her legs), with her shoulders and arms completely clear of hair. A slim gold circlet "
+               "with one small red gem instead of a crown. Her gold hoop earrings. No cape, no hat, no bag, nothing in her hands.",
+    },
+    'julia-night': {
+        'refs': [('assets/incoming/julia/reference-front.png', None)],
+        'who': "JLOOK" + "her bedtime look: a long, soft lavender nightgown that falls straight to her ankles, with a little white frill "
+               "at the hem and at the cuffs of its long fitted sleeves, a round neckline with a small pink satin bow, and a pattern "
+               "of tiny white crescent moons. Fluffy pink slippers. Her long black hair is loose and falls behind her shoulders, "
+               "with her shoulders and arms clear of hair. No crown and no earrings: a lavender satin headband instead.",
+    },
     'julia': {
         'refs': [('assets/portraits/julia.webp', None), STYLE_REF], 'restyle': True,
         'who': "This is Queen Julia, a glamorous grown-up queen: warm tan skin, dark almond eyes with lashes, red lips in a confident "
@@ -225,6 +260,11 @@ JGOWN = ("The first picture is the approved reference picture of Queen Julia in 
          "same: her face, skin and make-up, her very long, straight, glossy black hair falling behind her shoulders with her "
          "shoulders and arms clear of hair, her gold hoop earrings, her proportions (a grown woman about six heads tall), the pose, "
          "the drawing style and the plain background. Change only her gown, shoes and crown. Draw her now wearing ")
+
+JLOOK = ("The first picture is the approved reference picture of Queen Julia in her rainbow gown. Keep everything in it exactly the "
+         "same: her face, skin and make-up, the colour and gloss of her black hair, her proportions (a grown woman about six heads "
+         "tall), the pose, the drawing style and the plain background. Change only her clothes, shoes, hairstyle and crown as "
+         "described. Draw her now in ")
 
 def paint(prompt, images, quality, size='1024x1536'):
     b = uuid.uuid4().hex; parts = []
@@ -264,7 +304,7 @@ for fn, box in c['refs']:
     images.append(im)
 extra = [Image.open(p) for p in opt('--also', '').split(',') if p]
 try:
-    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who'].replace('JGOWN', JGOWN, 1).replace('GOWN', GOWN, 1)}\n\n{POSE[view]}\n\n{COMMON}", images + extra, quality,
+    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who'].replace('JLOOK', JLOOK, 1).replace('JGOWN', JGOWN, 1).replace('GOWN', GOWN, 1)}\n\n{POSE[view]}\n\n{COMMON}", images + extra, quality,
                  '1536x1024' if view == 'quad' else '1024x1536')
 except urllib.error.HTTPError as e:
     sys.exit(f'HTTP {e.code} {e.read()[:400]}')
