@@ -169,6 +169,7 @@ function meshyOutfits(files, opts = {}, onOutfit = null) {
   R.refresh = () => { if (R.shown !== R.outfit) R.setOutfit(R.outfit); };
   R.has = (k) => k in files;
   R.ready = (k) => k in files && Models.has(files[k]);   // its model has arrived
+  R.baseScale = () => scale;   // the scale every outfit is drawn at (the wardrobe's preview copies it)
   R.meshyPose = (agent, v, dt) => {
     const r = R.outfits[R.shown]; if (!r) return; r.cup = R.cup;
     r.head.rotation.copy(head.rotation); r.armL.rotation.copy(armL.rotation); r.armR.rotation.copy(armR.rotation);

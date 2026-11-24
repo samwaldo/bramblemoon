@@ -11,6 +11,8 @@
 #     --nose   where to look for the nose tip, as fractions of the height (a child 0.62:0.84, a grown-up 0.8:0.95)
 #     --eyes   the size of the eyes-and-brows area kept out, times the height (a grown-up's head is smaller: 0.55),
 #              or size:height to make it shorter than it is wide (so a black hairline above the brows is still hair)
+#     --eyewhite  (brown hair) leave out small patches touching the white of an eye: brown eyes the face finder misses
+#     --top    the highest point that can be hair, as a fraction of the height (Julia's dark-fairy horns: 0.925)
 #     --chest  half the width of the bodice's middle kept out, as a fraction of the height (default 0.1)
 #   Black hair (Queen Julia, version 41): brown is found by hue, but black hair has none and is the same colour as
 #   the ink lines and the gaps between the texture's pieces. --dark 0.2 takes every pixel darker than that instead,
@@ -31,6 +33,7 @@ FROM, SIZE, sheet = opt('--from', 0.3), opt('--size', 512), opt('--sheet', '')
 DARK, FRAC, EYES, CHEST = opt('--dark', 0.0), opt('--frac', 0.6), opt('--eyes', '1'), opt('--chest', 0.1)
 EYES, EYEV = (float(x) for x in (EYES + ':' + EYES).split(':')[:2])
 SPOT, DSAT, ARMS, ARMX = opt('--spot', 4000), opt('--dsat', 1.0), opt('--arms', 1.0), opt('--armx', 0.0)
+TOP = opt('--top', 2.0)   # nothing above this fraction of the height is hair (horns on a dark-fairy crown)
 NOSE = [float(x) for x in opt('--nose', '0.62:0.84').split(':')]
 src, dst = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and not sys.argv[i - 1].startswith('--')][:2]   # (an option's value is not a file)
 CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
@@ -104,9 +107,17 @@ if DARK:
     spot |= (lab > 0) & eyed[lab] & (size[lab] < SPOT * 2)
     # (the mostly-dark test only below the chin: on the head, big face triangles share skin and hairline)
     head = at[..., 1] > nose[1] - 0.05 * h
-    hair = dark & ((frac[ids] >= FRAC) | head) & ~(spot & head) & (tarm[ids] < ARMS) & (height >= FROM) & ~chest
+    hair = dark & ((frac[ids] >= FRAC) | head) & ~(spot & head) & (tarm[ids] < ARMS) & (height >= FROM) & (height <= TOP) & ~chest
 else:
-    hair = (hue >= 8) & (hue <= 42) & (sat >= 0.15) & (sat <= 0.8) & (val >= 0.17) & (val <= 0.52) & (height >= FROM) & ~eyes & ~chest
+    hair = (hue >= 8) & (hue <= 42) & (sat >= 0.15) & (sat <= 0.8) & (val >= 0.17) & (val <= 0.52) & (height >= FROM) & (height <= TOP) & ~chest
+    if '--eyewhite' not in sys.argv: hair &= ~eyes   # (with --eyewhite the eyes are found by their whites instead)
+    if '--eyewhite' in sys.argv:   # brown eyes are hair-coloured: drop small patches that touch the white of an eye (version 43)
+        from scipy import ndimage
+        lab, n = ndimage.label(hair, np.ones((3, 3))); size = np.bincount(lab.ravel(), None, n + 1)
+        skin = (hue >= 8) & (hue <= 45) & (sat >= 0.2) & (val >= 0.55)
+        white = ndimage.binary_dilation((val > 0.85) & (sat < 0.12) & (ids > 0) & ndimage.binary_dilation(skin, np.ones((7, 7))), np.ones((5, 5)))
+        eyed = np.zeros(n + 1, bool); eyed[np.unique(lab[white & (lab > 0)])] = True; eyed[0] = False
+        hair &= ~(eyed[lab] & (size[lab] < SPOT))
 print(f'hair: {hair.mean() * 100:.1f}% of the texture')
 m = Image.fromarray((hair * 255).astype(np.uint8))
 m = m.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(0.8))   # no specks, a soft edge

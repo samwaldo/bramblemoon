@@ -10,6 +10,14 @@ OUT = os.path.join(SRC, 'faces')
 SIZE = 256
 CROPS = {   # the storybook portraits of version 39
     'clementine-0': (385, 365, 480),
+    'clementine-4': (385, 365, 480),
+    'clementine-5': (385, 365, 480),
+    'clementine-6': (385, 365, 480),
+    'clementine-7': (385, 365, 480),
+    'clementine-8': (385, 365, 480),
+    'clementine-9': (385, 365, 480),
+    'clementine-10': (385, 365, 480),
+    'clementine-11': (385, 365, 480),
     'clementine-1': (385, 365, 480),
     'clementine-2': (385, 365, 480),
     'clementine-3': (385, 365, 480),

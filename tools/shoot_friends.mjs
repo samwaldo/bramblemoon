@@ -1,4 +1,4 @@
-// Close-up pictures of every friend (and each of Clementine's gowns, Julia's own gowns and Mochi's dragon), for checking
+// Close-up pictures of every friend (and every gown Clementine and Julia have, and Mochi's dragon), for checking
 // model changes.
 // Setup is the same as shoot.mjs (npm install in tools/, serve the repo), then
 //   node tools/shoot_friends.mjs http://localhost:8768/index.html <prefix>
@@ -25,13 +25,14 @@ await p.evaluate(() => {
   c.DEBUG.speed = 0;   // freeze the game's own clock: only sim() moves time from here, so every picture is repeatable
 });
 // the storybook gowns not worn at the start arrive in the background (version 33): wait for them
-await p.waitForFunction(() => { const c = window.__castle; return !c.LOOK.ink || ['storybook/clementine-fairy', 'storybook/julia-sea'].every((n) => c.Models.has(n)); }, null, { timeout: 120000 }).catch(() => console.log('storybook gowns did not arrive'));
+// (since version 43 a gown loads when first worn: fetch every gown of everyone who dresses up; missing ones are skipped)
+await p.evaluate(() => { const c = window.__castle; return Promise.all(c.AGENTS.filter((a) => a.rig.files).map((a) => c.Models.load(Object.values(a.rig.files)))); }).catch(() => console.log('storybook gowns did not arrive'));
 const only = (process.env.ONLY || '').split(',').filter(Boolean);
 const ids = await p.evaluate(() => window.__castle.AGENTS.map((a) => a.id));
 const shots = [];
 for (const id of ids) {
   if (only.length && !only.includes(id)) continue;
-  const outfits = await p.evaluate((id) => { const a = window.__castle.AGENTS.find((x) => x.id === id); return a.rig.setOutfit && id === 'clementine' ? [0, 1, 2, 3] : a.rig.has && a.rig.has(5) ? [4, 5, 6, 7, 8, 9, 10, 11].filter((k) => a.rig.ready(k)) : [null]; }, id);
+  const outfits = await p.evaluate((id) => { const a = window.__castle.AGENTS.find((x) => x.id === id); return a.rig.files ? Object.keys(a.rig.files).map(Number).filter((k) => a.rig.ready(k)) : a.rig.setOutfit && id === 'clementine' ? [0, 1, 2, 3] : [null]; }, id);
   for (const k of outfits) shots.push([id, k, false]);
   if (id === 'mochi') shots.push([id, null, true]);
 }

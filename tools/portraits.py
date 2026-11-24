@@ -123,6 +123,17 @@ REPAINTS.update({
                  "and a pink satin bow, a lavender headband instead of a crown and no earrings, her long black hair loose; the "
                  "background a castle window at night with a big friendly moon and stars, mid teal, never black. " + KEEP_FACE),
 })
+# Clementine in Julia's eight looks (version 43: everyone can wear every dress), with the design picture for the clothes
+for k, (look, what, keep) in enumerate([
+        ('rainbow', "a rainbow gown in bold flat bands of red, orange, yellow, green, blue and violet with a gold neckline and a little gold bee brooch", 'KEEP'),
+        ('sea', "a sea-queen gown in aqua-teal scales with sea-foam ruffles, a neckline like two pale pink seashells and a string of pearls, and a small gold tiara with pearls", 'KEEP'),
+        ('bee', "a queen-bee gown in honey-amber and gold with a small honeycomb pattern, black velvet bands, long black sleeves and a gold bee brooch", 'KEEP'),
+        ('rose', "a sunset-rose gown, soft peach shading to coral-pink, with ruffled petal tiers and a pearl necklace", 'KEEP'),
+        ('star', "a starlight ball gown in midnight blue with little silver stars and gold crescent moons, and a small silver tiara with a star", 'KEEP'),
+        ('pop', "her pop-star look: a bright magenta-pink party dress with puffed cap sleeves, little gold stars and a gold belt, a small gold tiara with a pink star, and her hair up in a high ponytail with a pink ribbon", 'KEEP_FACE'),
+        ('ride', "her riding look: a teal riding jacket with gold buttons over a cream blouse, a brown belt, a slim gold circlet instead of a tiara, and her hair in one thick plait over her shoulder", 'KEEP_FACE'),
+        ('night', "her bedtime look: a lavender nightgown with little white crescent moons, a white frill and a small pink bow, and a lavender headband instead of a tiara", 'KEEP_FACE')], 4):
+    REPAINTS[f'clementine-{k}'] = ('clementine-0', f'clementine-{look}', f"Repaint this exact portrait, changing only her clothes{', hairstyle' if keep == 'KEEP_FACE' else ''} and tiara: she now wears {what}. " + (KEEP_FACE if keep == 'KEEP_FACE' else KEEP))
 # Julia in Clementine's gowns (the classic look only)
 for k, g in enumerate([
         "a golden gown with long sleeves, trimmed with black lace at the neckline and cuffs",

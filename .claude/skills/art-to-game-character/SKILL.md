@@ -102,8 +102,12 @@ One whole model per outfit, on the same kind of skeleton, swapped whole (Clement
   where the texture is hair (by colour, and kept off the eyes, brows and bodice), for the game to dye (see Bramblemoon's
   `hairDye`). Look at the sheet: black lace and brown eyes are the usual leaks. Black hair has no hue and matches the
   texture's ink lines: `--dark 0.16` takes dark, mostly-dark triangles instead, keeps the eyes out by their whites,
-  and has `--dsat` (a navy gown is dark too) and `--arms`/`--armx` (black sleeves). Check by dyeing a copy pink and
+  and has `--dsat` (a navy gown is dark too) and `--arms`/`--armx` (black sleeves). For brown hair, `--eyewhite` finds brown
+  eyes by their whites when the face finder misses, and `--top` keeps horns or a tall crown out. Check by dyeing a copy pink and
   photographing it (`shoot_glb.mjs`); a texture-space sheet is hard to judge.
+- **One outfit on another character** (a child's gown on a grown-up, or the other way round): give the image model
+  the character's approved picture first and the other's design picture second, ask for a child-sized or grown-up
+  version, and insist on the proportions. Bramblemoon's `CWEAR`/`JWEAR` in `char_sheet.py`.
 - **Rig at the matching size.** Meshy builds every model to the same total height, so horns or a crown shrink the
   body. `node scripts/rig_height.mjs approved-rigged.glb clean.glb` gives the `--height-meters` that keeps the feet
   to the nose the same.
