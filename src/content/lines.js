@@ -112,7 +112,11 @@ LINES.stableboy = {
 };
 LINES.moth = {
   chat: ['{name}. Do you believe in spells?', 'Hmm. {name}, you may stay. For now.', "{name}, don't touch my hat."],
-  hello: ["I'm Moth. Well. Tansy, really. Nobody calls me that.", 'I am a witch. A young one. It still counts.', "I wasn't watching you. I was watching the moon.", 'My cat is around here somewhere.'],
+  hello: ['I am a witch. A young one. It still counts.', "I wasn't watching you. I was watching the moon.", 'My cat is around here somewhere.',
+    'Oh. It is you.', 'Shh. The moon is listening.', 'I was practising. You did not see anything.', 'My hat is not too big. My head is too small.',
+    'Want to see a spell? Later. Maybe.', 'Nocturna says I am her best student. Her only student.', 'Boo. Did I scare you? No? Hmph.'],
+  // her real name, said rarely: only at home in her hideout or at night (Sam, version 43)
+  name: ["Tansy. That's my real name. Shh."],
   sleepy: ['I am not tired. I am resting my eyes.', 'Zzz...'],
   go: ['The {room}. Fine.', 'If I must. The {room}.', 'Coming. Slowly.'],
   here: ['I am already here. Obviously.'],

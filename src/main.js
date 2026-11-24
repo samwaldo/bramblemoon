@@ -747,7 +747,9 @@ function buildGatehouse() {
     addFlag(grp, x, 9.0, z, 0xe2557a, 1.0, gold);
     addWindow(grp, x, 3.2, z + 1.42, 0, 0.36, 0.8, { mat: win, frame: cap, sill: false, mull: false });
   }
-  // portcullis
+  // portcullis. Raised, it clears the top of the arch (version 43: at 2.2 its spikes hung at the height of Julia's crown
+  // and tall friends walked through them); the part above the gatehouse's top is clipped away
+  iron.clippingPlanes = [new THREE.Plane(V3(0, -1, 0), H - 0.05)]; renderer.localClippingEnabled = true;
   const port = new THREE.Group(); port.position.set(0, 0, 13.35); grp.add(port); port.userData.keep = true;
   for (let i = 0; i < 8; i++) mesh(boxGeo(0.08, 3.05, 0.08), iron, -1.75 + i * 0.5, 1.55, 0, port, { cast: false });
   for (let j = 0; j < 5; j++) mesh(boxGeo(3.8, 0.07, 0.07), iron, 0, 0.35 + j * 0.65, 0.02, port, { cast: false });
@@ -779,7 +781,7 @@ function setBridge(open) {
 }
 function toggleBridge(fromUser) {
   const goingUp = BRIDGE.want;
-  if (goingUp && AGENTS.some((a) => ['bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'))) {
+  if (goingUp && AGENTS.some((a) => ['gate', 'bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'))) {
     if (fromUser) { const a = AGENTS.find((q) => roomAt(q.pos.x, q.pos.z) === 'meadow' || (q.dest && q.dest.room === 'meadow')); if (a) sayLine(a, pickLine(a.id, LINES[a.id].outside), 2); }
     return;
   }
@@ -794,7 +796,7 @@ onTick((t, dt) => {
   BRIDGE.angle += clamp(BRIDGE.target - BRIDGE.angle, -sp, sp);
   BRIDGE.port += clamp(BRIDGE.portTarget - BRIDGE.port, -0.7 * dt, 0.7 * dt);
   BRIDGE.hinge.rotation.x = BRIDGE.angle;
-  BRIDGE.port3d.position.y = BRIDGE.port * 2.2;
+  BRIDGE.port3d.position.y = BRIDGE.port * 2.95;
   for (let i = 0; i < 2; i++) {
     const a = worldPos(BRIDGE.anchors[i]), b = BRIDGE.tops[i], ch = BRIDGE.chains[i];
     const mid = a.clone().add(b).multiplyScalar(0.5), dir = b.clone().sub(a), len = dir.length();
@@ -2838,7 +2840,7 @@ class Agent {
     this.pos = V3(); this.faceCur = 0; this.faceTarget = 0; this.level = 0;
     this.mode = 'act'; this.verb = 'idle'; this.path = []; this.pi = 0; this.spot = null; this.dest = null;
     this.seed = Math.random() * 10; this.walkPh = 0; this.blinkT = rand(2, 5); this.blink = 0; this.verbT = 0;
-    this.pose = { by: 0, brx: 0, brz: 0, hx: 0, hy: 0, hz: 0, aLx: 0, aLz: 0.12, aRx: 0, aRz: -0.12, lie: 0, sink: 0, fold: 0, spin: 0 };
+    this.pose = { by: 0, brx: 0, brz: 0, hx: 0, hy: 0, hz: 0, aLx: 0, aLz: 0.12, aRx: 0, aRz: -0.12, lie: 0, sink: 0, fold: 0, spin: 0, lap: 0 };
     this.offset = V3(); this.offTarget = V3(); this.greetT = 0; this.faceOverride = null;
     this.lastGreet = {}; this.manualHold = 0; this.depart = 0; this.pending = null; this.fxT = 0; this.selected = false; this.hover = false;
     // click target
@@ -2907,7 +2909,7 @@ class Agent {
     if (this.level === 0 && !wp.hop) {
       const here = regionAt(this.pos.x, this.pos.z), there = regionAt(wp.p.x, wp.p.z);
       // outside the walls: the bridge, the meadow, and the road beyond it (which is off the castle's floor plan)
-      const out = (r, p) => r === 'bridge' || r === 'meadow' || p.z > GZ0 + GH;
+      const out = (r, p) => r === 'gate' || r === 'bridge' || r === 'meadow' || p.z > GZ0 + GH;   // (the gate passage too: wait in the courtyard, not under the portcullis)
       const onPlot = placeOf(this.pos.x) === 'castle' && placeOf(wp.p.x) === 'castle';
       if (onPlot && (out(here, this.pos) !== out(there, wp.p) || here === 'bridge' || there === 'bridge')) {
         if (!bridgeOpen()) {
@@ -2986,7 +2988,7 @@ class Agent {
   }
   animHuman(dt, t) {
     const R = this.rig, P = this.pose, fairy = this.species === 'f';
-    const T = { by: 0, brx: 0, brz: 0, hx: 0, hy: 0, hz: 0, aLx: 0, aLz: 0.12, aRx: 0, aRz: -0.12, lie: 0, sink: 0, fold: 0, spin: 0 };
+    const T = { by: 0, brx: 0, brz: 0, hx: 0, hy: 0, hz: 0, aLx: 0, aLz: 0.12, aRx: 0, aRz: -0.12, lie: 0, sink: 0, fold: 0, spin: 0, lap: 0 };
     const atTea = this.mode === 'act' && this.verb === 'tea';
     const v = this.greetT > 0 && !atTea ? 'greet' : this.mode === 'act' ? this.verb : this.mode;
     let sip = 0;
@@ -3004,7 +3006,7 @@ class Agent {
       case 'dance': case 'play': if (this.spot && this.spot.pose === 'rock') { const k = Math.sin(t * 3.2); T.sink = 0.3; T.brx = k * 0.18; T.aLx = T.aRx = -1.0; T.aLz = 0.3; T.aRz = -0.3; T.by = k * 0.04; break; }
         T.spin = 1; T.by = Math.abs(Math.sin(t * 5)) * 0.12; T.aLz = 1.3 + Math.sin(t * 5) * 0.3; T.aRz = -1.3 - Math.sin(t * 5) * 0.3; break;
       case 'brush': T.aRx = -2.5; T.aRz = -0.25 + Math.sin(t * 7) * 0.2; T.aLx = -0.4; T.hz = Math.sin(t * 1.4) * 0.12; if (fairy) { T.aLx = -1.2; T.aRx = -1.4 + Math.sin(t * 8) * 0.3; } break;
-      case 'read': T.aLx = T.aRx = -1.15; T.aLz = 0.35; T.aRz = -0.35; T.hx = 0.35; break;
+      case 'read': T.aLx = T.aRx = -1.15; T.aLz = 0.35; T.aRz = -0.35; T.hx = 0.35; if (this.spot && this.spot.pose === 'bench') T.sink = R.sitSink ?? 0.3; break;   // on a seat, sitting down
       case 'water': T.aRx = -1.1 + Math.sin(t * 6) * 0.15; T.aLz = 0.5; T.brx = 0.15; break;
       case 'stargaze': T.brx = 0.12; T.hx = -0.4; T.aLx = T.aRx = -1.35; T.aLz = 0.2; T.aRz = -0.2; break;
       case 'splash': { const k = Math.sin(t * 6); T.aLx = T.aRx = -1.3 + k * 0.5; T.aLz = 0.3; T.aRz = -0.3; T.hy = Math.sin(t * 2) * 0.3; break; }
@@ -3028,6 +3030,9 @@ class Agent {
         break;
       }
     }
+    // the storybook characters' long arms: sitting, napping and reading rest the upper arms down and bend the elbows,
+    // hands in the lap or holding a book, rather than reaching forward and out like the figurines' short arms (version 43)
+    if (R.meshyPose && (v === 'sit' || v === 'nap' || v === 'read')) { T.aLx = T.aRx = v === 'read' ? -0.45 : -0.2; T.aLz = 0.1; T.aRz = -0.1; T.lap = v === 'read' ? 1.25 : 1; }
     if (this.sadT > 0 && v !== 'sleep' && v !== 'walk') { T.hx = Math.max(T.hx, 0.4); T.aLz = 0.05; T.aRz = -0.05; T.by -= 0.02; T.spin = 0; }
     for (const k in T) if (k !== 'spin') P[k] = damp(P[k], T[k], k === 'lie' ? 4 : 9, dt);
     P.spin = T.spin ? P.spin + dt * 5.5 * T.spin : dampAngle(P.spin, 0, 6, dt);
@@ -3367,7 +3372,9 @@ const Moments = {
     if (this.wasPlaying) UI.setPlaying(true);
   },
   // show the picture cards and read them aloud; resolves with the chosen key
-  ask(q, choices) {
+  // Ask a question with picture buttons. The kindness lessons read every choice aloud; dress-up menus (`read: false`,
+  // version 43, Sam: not every gown and accessory every time) only ask the question.
+  ask(q, choices, { read = true } = {}) {
     const el = document.getElementById('moment');
     el.querySelector('.q').textContent = q[1];
     const box = el.querySelector('.choices'); box.innerHTML = '';
@@ -3375,12 +3382,12 @@ const Moments = {
       for (const ch of choices) {
         const b = document.createElement('button'); b.type = 'button';
         b.innerHTML = `<span class="ic">${ch.icon}</span><span>${ch.line[1]}</span>`;
-        b.addEventListener('pointerenter', () => { if (!Speech.cur) Speech.say('narrator', ch.line[1], 2); });
+        if (read) b.addEventListener('pointerenter', () => { if (!Speech.cur) Speech.say('narrator', ch.line[1], 2); });
         b.addEventListener('click', () => { if (!el.classList.contains('on')) return; AudioSys.select(); Speech.stopCurrent(); Speech.queue = []; this.hide(); res(ch.key); });
         box.appendChild(b);
       }
       el.classList.add('on');
-      talk(q).then(() => choices.reduce((p, ch) => p.then(() => (el.classList.contains('on') ? talk(ch.line, 2) : null)), Promise.resolve()));
+      talk(q).then(() => read && choices.reduce((p, ch) => p.then(() => (el.classList.contains('on') ? talk(ch.line, 2) : null)), Promise.resolve()));
     });
   },
   hide() { document.getElementById('moment').classList.remove('on'); },
@@ -3436,7 +3443,7 @@ const Moments = {
   // who is dressing up? Clementine, or Queen Julia borrowing from her closet; they walk to the wardrobe (or start at once)
   async dressWho() {
     const W = MOMENT_LINES.wardrobe, img = (k) => { const f = Portrait.faces[k] || Portrait.painted[k]; return f ? `<img src="${f}" alt="">` : '👗'; };
-    const who = await this.ask(W.who, [{ key: 'clementine', icon: img('clementine-' + ag('clementine').rig.outfit), line: W.whoClem }, { key: 'julia', icon: img('julia'), line: W.whoJulia }]);
+    const who = await this.ask(W.who, [{ key: 'clementine', icon: img('clementine-' + ag('clementine').rig.outfit), line: W.whoClem }, { key: 'julia', icon: img('julia'), line: W.whoJulia }], { read: false });
     const a = ag(who), sp = who === 'julia' ? NEST.wardrobeJulia : NEST.wardrobe;
     if (a.spot === sp && a.mode === 'act') { setTimeout(() => Moments.start('wardrobe', who), 300); return; }
     a.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; a.goTo('nest', { verb: 'look', spot: sp });
@@ -3455,17 +3462,17 @@ const Moments = {
       choices = Object.keys(JULIA_GOWNS).map(Number).filter((k) => k === JULIA_HOME || Models.has(JULIA_GOWNS[k]))   // the ones that have arrived
         .map((k) => ({ key: k, icon: jf(k) ? `<img src="${jf(k)}" alt="">` : JULIA_ICONS[k], line: W['g' + k] }));
     }
-    const k = await this.ask(own ? W.askJuliaOwn : mom ? W.askJulia : W.ask, choices);
+    const k = await this.ask(own ? W.askJuliaOwn : mom ? W.askJulia : W.ask, choices, { read: false });
     c.rig.setOutfit(k); c.outfitHold = true; Portrait.trayFace(c); if (Portrait.cur === c) Portrait.show(c);
     FX.burst('sparkle', c.root.position.clone().add(V3(0, 1.0, 0)), 34); FX.burst('heart', c.root.position.clone().add(V3(0, 1.6, 0)), 5); AudioSys.sparkle(); AudioSys.twirl(); c.doGreet();
     if (c.rig.setHair) {   // and her hair (version 34; Julia's too since version 41)
-      const hk = await this.ask(mom ? W.askHairJulia : W.askHair, c.rig.hairs.map(([key, , css]) => ({ key, icon: `<span class="swatch" style="background:${css}"></span>`, line: W['hair_' + key] })));
+      const hk = await this.ask(mom ? W.askHairJulia : W.askHair, c.rig.hairs.map(([key, , css]) => ({ key, icon: `<span class="swatch" style="background:${css}"></span>`, line: W['hair_' + key] })), { read: false });
       c.rig.setHair(hk); FX.burst(hk === 'rainbow' ? 'star' : 'sparkle', c.root.position.clone().add(V3(0, 1.3, 0)), 28); AudioSys.sparkle();
     }
     if (!mom && c.rig.setAccessory) {   // and something special to wear (version 35): pick one at a time, again to take it off
       const icons = { wand: '🪄', wings: '🧚', pearls: '📿', bow: '🎀', purse: '👛' };
       for (let n = 0; n < 8; n++) {
-        const ak = await this.ask(n ? W.askMore : W.askThings, [...Object.keys(ACCESSORIES).map((key) => ({ key, icon: icons[key] + (c.rig.wear.has(key) ? '<span class="tick">✓</span>' : ''), line: W['acc_' + key] })), { key: 'done', icon: '✨', line: W.acc_done }]);
+        const ak = await this.ask(n ? W.askMore : W.askThings, [...Object.keys(ACCESSORIES).map((key) => ({ key, icon: icons[key] + (c.rig.wear.has(key) ? '<span class="tick">✓</span>' : ''), line: W['acc_' + key] })), { key: 'done', icon: '✨', line: W.acc_done }], { read: false });
         if (ak === 'done') break;
         const on = !c.rig.wear.has(ak); c.rig.setAccessory(ak, on);
         if (on) { FX.burst('sparkle', c.root.position.clone().add(V3(0, 1.0, 0)), 18); AudioSys.sparkle(); } else AudioSys.poof();
@@ -3537,7 +3544,14 @@ function agentHello(a) {
   const asleep = a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap');
   if (asleep) { sayLine(a, pickLine(a.id, LINES[a.id].sleepy), 3); if (a.id === 'mochi') AudioSys.snore(); return; }
   a.greetT = 1.2; greetFX(a);
-  sayLine(a, pickLine(a.id, LINES[a.id].hello), 3);
+  const L = LINES[a.id];
+  // a rare, quiet line for the right moment (Moth tells you her real name at home in her hideout, or at night)
+  if (L.name && (a.room === 'hideout' || Day.slot === 3) && Math.random() < 0.17) { sayLine(a, pickLine(a.id, L.name), 3); return; }
+  // not the same thing twice in a row: the last few lines are left out while there are others (version 43)
+  const recent = a.recentHello = a.recentHello || [], pool = L.hello.filter((t) => !recent.includes(t));
+  const line = pickLine(a.id, pool.length ? pool : L.hello);
+  recent.push(line); if (recent.length > Math.min(4, L.hello.length - 1)) recent.shift();
+  sayLine(a, line, 3);
 }
 function commandTo(a, room, { quiet = false } = {}) {
   if (!a || !room) return;
@@ -4303,8 +4317,8 @@ const UI = {
       const o = OVERLAYS[r]; const tgt = showRooms && hot === r ? 0.32 + Math.sin(performance.now() / 180) * 0.06 : 0;
       o.mat.opacity = damp(o.mat.opacity, tgt, 12, dt);
       const inner = PLACES[r] && PLACES[r].parent === View.place && PLACES[r].doorLabel;   // the inn's label over its door in the village
-      const el = this.labels[r], away = !inner && (View.place !== 'castle' || (PLACES[r] && PLACES[r].parent !== 'castle')) && r !== View.place;
-      el.classList.toggle('away', away);
+      const el = this.labels[r], away = !inner && (View.place !== 'castle' || !!(PLACES[r] && PLACES[r].parent !== 'castle')) && r !== View.place;
+      el.classList.toggle('away', !!away);   // (a force of undefined would flip it every frame: the blinking labels, version 43)
       if (showRooms && !away) {
         const p = r === View.place ? V3(...PLACES[r].labelAt) : inner ? V3(...PLACES[r].doorLabel) : V3(...ROOMS[r].label); if (r === 'tower' && !WT.focus) p.y += 3.5;
         const [x, y] = toScreen(p);
@@ -4497,7 +4511,7 @@ function onSlotChange(slot, { scrub = false } = {}) {
   for (const a of AGENTS) if (a.rig.setOutfit && a.rig.homeOutfit == null && a.rig.outfit !== slot && !a.outfitHold) { a.rig.setOutfit(slot); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
   Speech.narrate(pick(NARRATION[slot]), 2);
   applySchedule(slot, { stagger: !scrub, force: scrub });
-  const outside = () => AGENTS.some((a) => ['bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'));
+  const outside = () => AGENTS.some((a) => ['gate', 'bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'));
   if (slot === 0 || slot === 1) { if (!BRIDGE.want) setTimeout(() => { if (!BRIDGE.want) { setBridge(true); AudioSys.chain(3.2); } }, 1200); }
   else if (slot === 3) setTimeout(() => { if (Day.slot === 3 && BRIDGE.want && !outside()) { setBridge(false); AudioSys.chain(3.0); } }, 9000);
   if (slot === 1) setRainbow('meadow', 30);

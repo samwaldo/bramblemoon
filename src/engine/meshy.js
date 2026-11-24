@@ -92,10 +92,18 @@ function meshyRig(gltf, { height, scale = null, material = null, armHang = 0.2, 
     const w = D.clone().multiply(restW.get(b)); newW.set(b, w);
     b.quaternion.copy(pw.clone().invert().multiply(w));
   };
+  const stand = () => {
+    newW.clear(); for (const [b, ql] of restL) b.quaternion.copy(ql);
+    setWorld(bones.LeftArm, lowerL); setWorld(bones.RightArm, lowerR);
+    if (elbows) { setWorld(bones.LeftForeArm, foreL); setWorld(bones.RightForeArm, foreR); }
+  };
   // agent: anything with .pose ({ sink, lie }) and .def.speed; v: what it is doing ('walk' plays the clip)
   const pose = (agent, v, dt) => {
     if (v === 'walk' && walk) {
-      if (!walking) { walking = true; walk.reset().play(); }
+      // A short stride blends the clip with the pose the bones are in when it starts, so stand straight with the arms
+      // down first: from a seat (Julia on her throne) the walk came out as a squat, and from rest with the arms out
+      // (version 43)
+      if (!walking) { walking = true; stand(); walk.reset().play(); }
       mixer.update(dt * (agent.def.speed || 1) * pace); holdCup(agent.pose || {}); return;
     }
     if (walking) { walking = false; walk.stop(); }
@@ -106,7 +114,8 @@ function meshyRig(gltf, { height, scale = null, material = null, armHang = 0.2, 
     const rl = new THREE.Quaternion().setFromEuler(e.set(ax, 0, armL.rotation.z)), rr = new THREE.Quaternion().setFromEuler(e.set(bx, 0, armR.rotation.z));
     setWorld(bones.LeftArm, rl.clone().multiply(lowerL)); setWorld(bones.RightArm, rr.clone().multiply(lowerR));
     if (elbows) {   // the elbow bends to bring the hand to the mouth (eating, a sip, a microphone)
-      const fl = q.setFromAxisAngle(AX, -1.9 * toMouth(armL.rotation.x)).clone(), fr = new THREE.Quaternion().setFromAxisAngle(AX, -1.9 * toMouth(armR.rotation.x));
+      // (and `lap` bends them forward to rest the hands in the lap, or higher to hold a book)
+      const lap = P.lap || 0, fl = q.setFromAxisAngle(AX, -1.9 * toMouth(armL.rotation.x) - lap * (1 - toMouth(armL.rotation.x))).clone(), fr = new THREE.Quaternion().setFromAxisAngle(AX, -1.9 * toMouth(armR.rotation.x) - lap * (1 - toMouth(armR.rotation.x)));
       setWorld(bones.LeftForeArm, rl.clone().multiply(fl).multiply(foreL)); setWorld(bones.RightForeArm, rr.clone().multiply(fr).multiply(foreR));
     }
     setWorld(bones.Head, q.setFromEuler(e.set(head.rotation.x - headTilt * (1 - (P.lie || 0)), head.rotation.y, head.rotation.z)).clone());
