@@ -7,7 +7,8 @@ Written 17 November 2026 for whoever picks this up next (another agent, or a lat
 - Sam directs, the agent executes. Sam is new to git: do the version-control steps and describe them in plain words.
 - Don't delete or trash files as you go: every deletion asks Sam's permission and stalls the work. Move them to a `to-delete` folder (in the scratchpad, or in Drive) and clear them out in one big batch now and again, when Sam is around; not every run needs a clean-up (Sam, 17 and 18 November). Drive's `Bramblemoon/Skills/to delete` holds the outdated skill copies.
 - Sam judges how characters look. Show pictures first, then a few plain sentences, then the one or two decisions that are Sam's.
-- **Needs Sam's yes every time:** merging into `main` (it goes live at once), buying anything, making a new character playable, redesigning a character.
+- **Going live needs no asking (Sam, 25 November 2026):** every change that passes its tests is put live on `main` straight away, and Sam is told what went live.
+- **Needs Sam's yes every time:** buying anything, spending Meshy credits beyond the standing budget, deleting files, making a new character playable, redesigning a character.
 - **Meshy credits:** Sam's standing word (16 November) is that credits may be spent on the characters as needed, as long as 200 stay in hand. 520 were left on 17 November by the handover's count; Meshy showed 1,885 later that day, and 1,780 after the three gowns; 1,535 on 19 November after Julia's six looks. Do not waste them: look at the reference picture before building, and never pay for a second try of the same file.
 - The skills in `.claude/skills/` (copies in Drive, `Bramblemoon/Skills`) hold the step-by-step routines. Use them and keep them true.
 
