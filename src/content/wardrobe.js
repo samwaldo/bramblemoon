@@ -1,0 +1,55 @@
+// The wardrobe's catalogue (version 47): who dresses up, every gown, the hair colours and the sparkly things to wear.
+// Plain data with no imports, like the lines, so tools can read it from Node. Adding a gown is one entry in GOWNS plus
+// a model per character (`storybook/<id><tag>.glb` and its hair mask; see "Everyone can wear every dress" in
+// docs/style-guide.md); adding a sparkle is one entry in SPARKLES plus its builder in src/engine/dressup.js.
+
+// Who dresses up: their display name, size and walk, their own hair colour, and how the hair dye is lifted for them
+// (black hair needs a lower brightness reference: see hairDye in src/engine/dressup.js).
+const DRESSERS = {
+  clementine: { name: 'Princess Clementine', height: 1.5, armHang: 0.42, stride: 0.75, hair: ['brown', '#5a3b22', 'Chestnut brown'], lift: null },
+  julia: { name: 'Queen Julia', height: 2.05, armHang: 0.16, stride: 0.6, hair: ['black', '#1d1a24', 'Glossy black'], lift: [0.012, 0.65, 1.5] },
+};
+
+// Every gown, the same key for everyone: its name, its emoji (a card with no picture yet shows it), what kind of gown
+// it is, and each character's model file tag (storybook/<id><tag>). Clementine's four come first (the time of day
+// chooses among them), then Julia's eight (4 is her own rainbow gown, 11 her nightgown).
+const GOWNS = [
+  { key: 0, name: 'Sunrise gown', emoji: '🌅', kind: 'ball', tags: { clementine: '', julia: '-gold' } },
+  { key: 1, name: 'Rose gown', emoji: '🌹', kind: 'ball', tags: { clementine: '-crimson', julia: '-crimson' } },
+  { key: 2, name: 'Starry gown', emoji: '🌙', kind: 'ball', tags: { clementine: '-violet', julia: '-violet' } },
+  { key: 3, name: 'Spooky gown', emoji: '🦇', kind: 'spooky', tags: { clementine: '-fairy', julia: '-fairy' } },
+  { key: 4, name: 'Rainbow gown', emoji: '🌈', kind: 'ball', tags: { clementine: '-rainbow', julia: '' } },
+  { key: 5, name: 'Sea-queen gown', emoji: '🐚', kind: 'ball', tags: { clementine: '-sea', julia: '-sea' } },
+  { key: 6, name: 'Queen-bee gown', emoji: '🐝', kind: 'ball', tags: { clementine: '-bee', julia: '-bee' } },
+  { key: 7, name: 'Sunset-rose gown', emoji: '🌷', kind: 'ball', tags: { clementine: '-rose', julia: '-rose' } },
+  { key: 8, name: 'Starlight ball gown', emoji: '⭐', kind: 'ball', tags: { clementine: '-star', julia: '-star' } },
+  { key: 9, name: 'Pop-star dress', emoji: '🎤', kind: 'party', tags: { clementine: '-pop', julia: '-pop' } },
+  { key: 10, name: 'Riding clothes', emoji: '🐴', kind: 'outdoor', tags: { clementine: '-ride', julia: '-ride' } },
+  { key: 11, name: 'Cosy nightgown', emoji: '🛌', kind: 'bed', tags: { clementine: '-night', julia: '-night' } },
+];
+const gownFiles = (id) => Object.fromEntries(GOWNS.filter((g) => id in g.tags).map((g) => [g.key, `storybook/${id}${g.tags[id]}`]));
+
+// Hair dyes: key, the tint (a colour, or 'rainbow' for bands from crown to tips), the swatch's CSS and its name.
+// Everyone's own colour comes first (DRESSERS[id].hair), then these.
+const DYES = [
+  ['gold', 0xf2c14e, '#f2c14e', 'Sunshine gold'], ['ginger', 0xd9662b, '#d9662b', 'Fox ginger'], ['pink', 0xf28ab2, '#f28ab2', 'Bubblegum pink'],
+  ['blue', 0x4fa3e0, '#4fa3e0', 'Mermaid blue'], ['lilac', 0xa98be0, '#a98be0', 'Lilac'],
+  ['rainbow', 'rainbow', 'conic-gradient(#e8452e, #f2a93a, #f6d24a, #58b377, #4f8fe0, #7a68d0, #ee7fa8, #e8452e)', 'Rainbow'],
+];
+// [key, tint or null for her own, css, name] for one character
+const hairsFor = (id) => [[DRESSERS[id].hair[0], null, DRESSERS[id].hair[1], DRESSERS[id].hair[2]], ...DYES];
+
+// The sparkly things, each built and hung on a bone by src/engine/dressup.js (`where` says which, so two things for
+// the same place are not worn together: picking one takes the other off).
+const SPARKLES = [
+  { key: 'wand', name: 'Star wand', emoji: '🪄', where: 'right hand' },
+  { key: 'wings', name: 'Fairy wings', emoji: '🧚', where: 'back' },
+  { key: 'pearls', name: 'Pearl necklace', emoji: '📿', where: 'neck' },
+  { key: 'bow', name: 'Big pink bow', emoji: '🎀', where: 'hair' },
+  { key: 'flowers', name: 'Flower crown', emoji: '🌼', where: 'crown' },
+  { key: 'clips', name: 'Star clips', emoji: '✨', where: 'hair sides' },
+  { key: 'purse', name: 'Heart purse', emoji: '👛', where: 'left hand' },
+  { key: 'balloon', name: 'Heart balloon', emoji: '🎈', where: 'left hand' },
+];
+
+export { DRESSERS, DYES, GOWNS, SPARKLES, gownFiles, hairsFor };

@@ -347,7 +347,9 @@
   "Sweet dreams, little one.": "isla/8887c8774d60.mp3",
   "Sweet dreams, Moth.": "isla/100808724f31.mp3",
   "Wait for me!": "isla/dd11cbf67231.mp3",
-  "I am still outside!": "isla/ff2f2ae37385.mp3"
+  "I am still outside!": "isla/ff2f2ae37385.mp3",
+  "That is my favourite one yet!": "isla/3a7c86946769.mp3",
+  "Ooh, so sparkly! You look like a snow queen!": "isla/9446784677c9.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -616,7 +618,9 @@
   "Sweet dreams, stable boy.": "nocturna/4b97c465fa91.mp3",
   "Sweet dreams, Moth.": "nocturna/100808724f31.mp3",
   "Wait for me!": "nocturna/dd11cbf67231.mp3",
-  "I am still outside!": "nocturna/ff2f2ae37385.mp3"
+  "I am still outside!": "nocturna/ff2f2ae37385.mp3",
+  "Dazzling. Almost as dramatic as me.": "nocturna/af63538dc8fe.mp3",
+  "Mwa-ha-ha! A truly spellbinding outfit.": "nocturna/64c5c0f96fed.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -827,7 +831,9 @@
   "Sweet dreams, stable boy.": "mochi/4b97c465fa91.mp3",
   "Sweet dreams, Moth.": "mochi/100808724f31.mp3",
   "Wait for me!": "mochi/dd11cbf67231.mp3",
-  "I am still outside!": "mochi/ff2f2ae37385.mp3"
+  "I am still outside!": "mochi/ff2f2ae37385.mp3",
+  "Mmm. Pretty.": "mochi/4a9fd1223956.mp3",
+  "Ooh. Shiny.": "mochi/5618d6ed322f.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1014,7 +1020,9 @@
   "Sweet dreams, stable boy.": "stardust/4b97c465fa91.mp3",
   "Sweet dreams, Moth.": "stardust/100808724f31.mp3",
   "Wait for me!": "stardust/dd11cbf67231.mp3",
-  "I am still outside!": "stardust/ff2f2ae37385.mp3"
+  "I am still outside!": "stardust/ff2f2ae37385.mp3",
+  "So pretty! Can I wear sparkles too?": "stardust/6c5cef118289.mp3",
+  "Neigh! You look magical!": "stardust/31fe61bb4d00.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1172,7 +1180,9 @@
   "Sweet dreams, stable boy.": "iris/4b97c465fa91.mp3",
   "Sweet dreams, Moth.": "iris/100808724f31.mp3",
   "Wait for me!": "iris/dd11cbf67231.mp3",
-  "I am still outside!": "iris/ff2f2ae37385.mp3"
+  "I am still outside!": "iris/ff2f2ae37385.mp3",
+  "Wow! You look like a rainbow fairy!": "iris/746906210804.mp3",
+  "Twirl again! Twirl again!": "iris/2d9ee816c1a9.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1442,7 +1452,9 @@
   "Sweet dreams, stable boy.": "julia/4b97c465fa91.mp3",
   "Sweet dreams, Moth.": "julia/100808724f31.mp3",
   "Wait for me!": "julia/dd11cbf67231.mp3",
-  "I am still outside!": "julia/ff2f2ae37385.mp3"
+  "I am still outside!": "julia/ff2f2ae37385.mp3",
+  "Fabulous, darling. Simply fabulous.": "julia/f242e1994a37.mp3",
+  "Gorgeous, sweetie! You are a real princess.": "julia/49df969f82c5.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1670,7 +1682,9 @@
   "Sweet dreams, Moth.": "clementine/100808724f31.mp3",
   "Sweet dreams, stable boy.": "clementine/4b97c465fa91.mp3",
   "Wait for me!": "clementine/dd11cbf67231.mp3",
-  "I am still outside!": "clementine/ff2f2ae37385.mp3"
+  "I am still outside!": "clementine/ff2f2ae37385.mp3",
+  "Mommy, you look so beautiful!": "clementine/fef67bc71175.mp3",
+  "Wow, Mommy! You look like a queen in a storybook!": "clementine/74a01c6508ec.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -1912,7 +1926,9 @@
   "Wait for me!": "mum/dd11cbf67231.mp3",
   "I am still outside!": "mum/ff2f2ae37385.mp3",
   "Mind the crumbs, my lambs.": "mum/28889b988982.mp3",
-  "What a lovely spread, Clementine.": "mum/77df654ca1c0.mp3"
+  "What a lovely spread, Clementine.": "mum/77df654ca1c0.mp3",
+  "Well, look at you! Pretty as a picture.": "mum/2d3adcf74cf7.mp3",
+  "Oh, my lamb. You look lovely.": "mum/5f5af29ea6b8.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2073,7 +2089,9 @@
   "Wait for me!": "girl/dd11cbf67231.mp3",
   "I am still outside!": "girl/ff2f2ae37385.mp3",
   "Can I have the pink cake?": "girl/ff175ba90251.mp3",
-  "This is the fanciest tea ever!": "girl/6a292240e3b5.mp3"
+  "This is the fanciest tea ever!": "girl/6a292240e3b5.mp3",
+  "Whoa! Can I try that on next?": "girl/f6f076b80cfe.mp3",
+  "You look like a real princess!": "girl/58248bb1ff7b.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2233,7 +2251,9 @@
   "Wait for me!": "stableboy/dd11cbf67231.mp3",
   "I am still outside!": "stableboy/ff2f2ae37385.mp3",
   "The horses would love these biscuits.": "stableboy/578d45b7f2d8.mp3",
-  "I washed my hands. Twice.": "stableboy/0f032cd22ca7.mp3"
+  "I washed my hands. Twice.": "stableboy/0f032cd22ca7.mp3",
+  "Um. You look really nice.": "stableboy/b725a7b84ac7.mp3",
+  "Wow. Even the ponies would stare.": "stableboy/183e4f1e60d6.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -2411,6 +2431,8 @@
   "Boo. Did I scare you? No? Hmph.": "moth/207f662a416a.mp3",
   "Tansy. That's my real name. Shh.": "moth/e638d99cedb4.mp3",
   "I suppose this is... nice.": "moth/c3a6b9a14ead.mp3",
-  "Moonflower honey in mine, please.": "moth/9309c38c15b5.mp3"
+  "Moonflower honey in mine, please.": "moth/9309c38c15b5.mp3",
+  "Hmm. Not bad. Not bad at all.": "moth/6f6efc59098f.mp3",
+  "Very... sparkly. I approve.": "moth/0ddc3325ba93.mp3"
  }
 }
