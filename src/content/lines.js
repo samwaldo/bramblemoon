@@ -462,6 +462,22 @@ const HIDEOUT_LINES = {
   },
 };
 
+// what a friend nearby says when Clementine or Julia shows off a new look from the wardrobe (version 47)
+const COMPLIMENTS = {
+  isla: ['Ooh, so sparkly! You look like a snow queen!', 'That is my favourite one yet!'],
+  nocturna: ['Dazzling. Almost as dramatic as me.', 'Mwa-ha-ha! A truly spellbinding outfit.'],
+  mochi: ['Mmm. Pretty.', 'Ooh. Shiny.'],
+  stardust: ['Neigh! You look magical!', 'So pretty! Can I wear sparkles too?'],
+  iris: ['Wow! You look like a rainbow fairy!', 'Twirl again! Twirl again!'],
+  julia: ['Gorgeous, sweetie! You are a real princess.', 'Fabulous, darling. Simply fabulous.'],
+  clementine: ['Mommy, you look so beautiful!', 'Wow, Mommy! You look like a queen in a storybook!'],
+  mum: ['Well, look at you! Pretty as a picture.', 'Oh, my lamb. You look lovely.'],
+  girl: ['Whoa! Can I try that on next?', 'You look like a real princess!'],
+  stableboy: ['Um. You look really nice.', 'Wow. Even the ponies would stare.'],
+  moth: ['Hmm. Not bad. Not bad at all.', 'Very... sparkly. I approve.'],
+};
+for (const [id, pool] of Object.entries(COMPLIMENTS)) LINES[id].compliment = pool;
+
 // what any friend calls out when the drawbridge goes up with them still outside
 for (const L of Object.values(LINES)) L.outside = ['Wait for me!', 'I am still outside!'];
 

@@ -1,0 +1,186 @@
+// Dressing up (version 47, moved out of main.js): the hair dye, the sparkly things and the driver for a storybook
+// character who dresses up (storyDresser). The catalogue (who, which gowns, which colours, which sparkles) is plain
+// data in src/content/wardrobe.js; the wardrobe screen is src/ui/atelier.js; what "Wear it!" does in the game stays in
+// main.js (wearLook), since it reaches the rest of the game.
+import * as THREE from 'three';
+import { TAU, V3 } from './util.js';
+import { MAT, glowMat } from './materials.js';
+import { mesh, boxGeo } from './geometry.js';
+import { canvasTex } from './textures.js';
+import { meshyOutfits } from './meshy.js';
+import { Models } from './assets.js';
+import { DRESSERS, SPARKLES, gownFiles, hairsFor } from '../content/wardrobe.js';
+
+// the fairy wings' picture (Iris's wings use it too)
+const WING_TEX = canvasTex(128, 256, (g, w, h) => {
+    g.save(); g.beginPath(); g.moveTo(w * 0.1, h * 0.95); g.bezierCurveTo(w * 0.05, h * 0.4, w * 0.5, h * 0.02, w * 0.85, h * 0.12); g.bezierCurveTo(w * 1.02, h * 0.3, w * 0.7, h * 0.8, w * 0.1, h * 0.95); g.closePath(); g.clip();
+    const gr = g.createLinearGradient(0, h, w, 0); ['#ff9ad2', '#ffd7a0', '#fff6a8', '#b0ffd8', '#a8d8ff', '#d8b8ff'].forEach((c, i) => gr.addColorStop(i / 5, c)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 2.5; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(w * 0.12, h * 0.93); g.quadraticCurveTo(w * (0.3 + i * 0.12), h * 0.5, w * (0.45 + i * 0.13), h * (0.12 + i * 0.1)); g.stroke(); }
+    g.restore(); g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 4; g.beginPath(); g.moveTo(w * 0.1, h * 0.95); g.bezierCurveTo(w * 0.05, h * 0.4, w * 0.5, h * 0.02, w * 0.85, h * 0.12); g.bezierCurveTo(w * 1.02, h * 0.3, w * 0.7, h * 0.8, w * 0.1, h * 0.95); g.stroke();
+  }, { repeat: false });
+const G_PETAL = (() => { const s = new THREE.Shape(); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, b = (i + 0.5) / 5 * TAU; if (!i) s.moveTo(Math.cos(a) * 0.3, Math.sin(a) * 0.3); s.quadraticCurveTo(Math.cos(a + 0.3) * 1.3, Math.sin(a + 0.3) * 1.3, Math.cos(b) * 0.3, Math.sin(b) * 0.3); } const g = new THREE.ShapeGeometry(s, 3); g.rotateX(-Math.PI / 2); return g; })();
+const G_BALL = new THREE.SphereGeometry(1, 8, 6);
+const STAR_GEO = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 0.42 : 1; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); } const g = new THREE.ExtrudeGeometry(sh, { depth: 0.25, bevelEnabled: false }); g.center(); return g; })();
+
+// ---------- the sparkly things (version 35, more in 47) ----------
+// Small things built here, each hung on a bone of a storybook model (so it moves with her) and shown or hidden. Each
+// takes a rig (its bones at rest) and returns the group it hung.
+// the head as it is on the model (not the skeleton's idea of it, which differs between models): where the crown of
+// the head is and how wide the hair is there, measured once from the mesh at rest
+function headOf(r) {
+  if (r._head) return r._head;
+  const hb = r.at('Head'), m = r.skins[0], pos = m.geometry.attributes.position, v = new THREE.Vector3(), pts = [];
+  m.updateWorldMatrix(true, true); m.skeleton.update();   // (the skeleton carries the model's size: a point is placed through it)
+  for (let i = 0; i < pos.count; i += 3) { m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld); if (v.y > hb.y && Math.hypot(v.x - hb.x, v.z - hb.z) < 0.3) pts.push(v.clone()); }
+  const top = pts.reduce((t, p) => Math.max(t, p.y), hb.y + 0.2), y = hb.y + (top - hb.y) * 0.78;
+  const band = pts.filter((p) => Math.abs(p.y - y) < 0.03).map((p) => Math.hypot(p.x - hb.x, p.z - hb.z)).sort((a, b) => a - b);
+  const rad = band.length ? band[Math.floor(band.length * 0.95)] : 0.12;   // (the outer edge of the hair: curls stand out)
+  return (r._head = { at: V3(hb.x, y, hb.z), r: rad, y });
+}
+const SPARKLE_MAKERS = {
+  wand(r) {
+    const g = r.attach('RightHand', r.at('RightHand').add(V3(0, -0.03, 0.03)));
+    const stick = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 6), MAT.gold, 0, -0.02, 0.13, g, { cast: false }); stick.rotation.x = Math.PI / 2 + 0.5;
+    const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 0.026 : 0.06; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+    const star = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.016, bevelEnabled: false }), MAT.plain(0xffd24a, { emissive: 0xffb020, emissiveIntensity: 0.6, roughness: 0.3 }), 0, -0.1, 0.27, g, { cast: false });
+    star.rotation.x = 0.5;
+    const glow = new THREE.Sprite(glowMat(0xfff2a0, 0.8)); glow.scale.setScalar(0.22); glow.position.set(0, -0.1, 0.28); g.add(glow);
+    return g;
+  },
+  wings(r) {
+    const g = r.attach('Spine', r.at('Spine').add(V3(0, 0.02, -0.2)));
+    const mat = new THREE.MeshBasicMaterial({ map: WING_TEX, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, opacity: 0.9 });
+    for (const sx of [1, -1]) for (const up of [1, 0]) {
+      const pv = new THREE.Group(); pv.userData.sx = sx; g.add(pv);
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(up ? 0.42 : 0.32, up ? 0.62 : 0.46), mat);
+      w.position.set(sx * (up ? 0.2 : 0.15), up ? 0.22 : -0.1, 0); w.scale.x = -sx; w.rotation.z = sx * (up ? -0.35 : 0.9); pv.add(w);
+    }
+    return g;
+  },
+  pearls(r) {
+    const g = r.attach('Spine', r.at('neck').add(V3(0, -0.035, 0.015)));
+    const pearl = MAT.plain(0xfff6ee, { roughness: 0.25 }), geo = new THREE.SphereGeometry(0.013, 8, 6);
+    for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; mesh(geo, pearl, Math.sin(a) * 0.072, -Math.max(0, Math.cos(a)) * 0.03, Math.cos(a) * 0.062, g, { cast: false }); }
+    mesh(new THREE.SphereGeometry(0.02, 10, 8), MAT.plain(0xffb3cf, { roughness: 0.25 }), 0, -0.05, 0.068, g, { cast: false });
+    return g;
+  },
+  bow(r) {
+    const g = r.attach('Head', r.at('Head').add(V3(0, 0.2, -0.16)));
+    const pink = MAT.plain(0xf28ab2, { roughness: 0.6 });
+    for (const sx of [1, -1]) { const loop = mesh(new THREE.ConeGeometry(0.075, 0.16, 10), pink, sx * 0.08, 0, 0, g); loop.rotation.z = sx * Math.PI / 2; loop.scale.z = 0.5; }
+    for (const sx of [1, -1]) { const tail = mesh(boxGeo(0.04, 0.13, 0.012), pink, sx * 0.035, -0.08, 0, g); tail.rotation.z = sx * 0.3; }
+    mesh(new THREE.SphereGeometry(0.035, 10, 8), MAT.plain(0xe0588e, { roughness: 0.6 }), 0, 0, 0.005, g);
+    return g;
+  },
+  purse(r) {
+    const g = r.attach('LeftHand', r.at('LeftHand'));
+    const sh = new THREE.Shape(); sh.moveTo(0, -0.06); sh.bezierCurveTo(-0.075, -0.015, -0.07, 0.045, -0.035, 0.045); sh.bezierCurveTo(-0.012, 0.045, 0, 0.03, 0, 0.018);
+    sh.bezierCurveTo(0, 0.03, 0.012, 0.045, 0.035, 0.045); sh.bezierCurveTo(0.07, 0.045, 0.075, -0.015, 0, -0.06);
+    const heart = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2 }), MAT.plain(0xe8452e, { roughness: 0.45 }), 0, -0.13, -0.015, g);
+    heart.rotation.y = Math.PI / 2;
+    mesh(new THREE.TorusGeometry(0.04, 0.005, 5, 14, Math.PI), MAT.gold, 0, -0.085, 0, g, { cast: false }).rotation.y = Math.PI / 2;
+    return g;
+  },
+  // version 47: a flower crown, star clips at the sides of her hair, and a heart balloon on a string
+  flowers(r) {
+    const H = headOf(r), hr = H.r * 0.92;
+    const g = r.attach('Head', H.at.clone().add(V3(0, 0, -hr * 0.1)));
+    const cols = [0xfff6ea, 0xf6d24a, 0xf2b8a2, 0xc8a8ff, 0xff9fc4];
+    for (let i = 0; i < 11; i++) {
+      const a = i / 11 * TAU, x = Math.cos(a) * hr * 1.05, z = Math.sin(a) * hr * 0.95;
+      const fl = mesh(G_PETAL, MAT.plain(cols[i % cols.length], { roughness: 0.6, side: THREE.DoubleSide }), x, 0, z, g, { cast: false }); fl.scale.setScalar(hr * 0.5);
+      fl.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(Math.cos(a), 0.9, Math.sin(a)).normalize());   // facing out and up, as a crown of flowers does
+      mesh(G_BALL, MAT.plain(0xf0b030, { roughness: 0.5 }), x, hr * 0.06, z, g, { cast: false }).scale.setScalar(hr * 0.14);
+      if (i % 2) mesh(G_BALL, MAT.leaf, Math.cos(a + 0.28) * hr * 1.08, -hr * 0.05, Math.sin(a + 0.28) * hr * 0.98, g, { cast: false }).scale.set(hr * 0.16, hr * 0.07, hr * 0.1);
+    }
+    return g;
+  },
+  clips(r) {
+    const H = headOf(r), hr = H.r * 0.92;
+    const g = r.attach('Head', H.at.clone().add(V3(0, -hr * 0.45, 0)));
+    for (const sx of [-1, 1]) for (const [dy, s] of [[0, 1], [-hr * 0.35, 0.75]]) {
+      const st = mesh(STAR_GEO, MAT.plain(0xffd24a, { emissive: 0xffb020, emissiveIntensity: 0.45, roughness: 0.3 }), sx * hr * 1.12, dy, hr * 0.25, g, { cast: false });
+      st.scale.setScalar(hr * 0.5 * s); st.rotation.y = sx * 1.2;
+    }
+    return g;
+  },
+  balloon(r) {
+    const g = r.attach('LeftHand', r.at('LeftHand'));
+    const string = mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.62, 4), MAT.plain(0xffffff), 0, 0.31, 0, g, { cast: false });
+    const sh = new THREE.Shape(); sh.moveTo(0, -0.06); sh.bezierCurveTo(-0.075, -0.015, -0.07, 0.045, -0.035, 0.045); sh.bezierCurveTo(-0.012, 0.045, 0, 0.03, 0, 0.018);
+    sh.bezierCurveTo(0, 0.03, 0.012, 0.045, 0.035, 0.045); sh.bezierCurveTo(0.07, 0.045, 0.075, -0.015, 0, -0.06);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3 }); geo.center();
+    const ball = mesh(geo, MAT.plain(0xff5a8a, { roughness: 0.25, emissive: 0x401020, emissiveIntensity: 0.2 }), 0, 0.7, 0, g, { cast: false }); ball.scale.setScalar(2.3);
+    g.userData.bob = (t) => { ball.position.x = Math.sin(t * 1.3) * 0.04; ball.rotation.z = Math.sin(t * 1.3) * 0.12; string.rotation.z = Math.sin(t * 1.3) * 0.04; };
+    return g;
+  },
+};
+
+// ---------- hair colour (version 34; black hair in 41) ----------
+// A material that can dye the hair: the mask says where the hair is; the dye keeps each strand's own light and shade
+// (the original brightness scales the new colour), and the rainbow runs in bands from the crown down. `lift` is the
+// hair's usual brightness and how far the shade may go below and above it: black hair (Julia) is far darker than
+// brown, so a dye needs a lower reference to come out as bright.
+function hairDye(skin, maskUrl, lift = [0.03, 0.3, 1.8]) {
+  const mat = skin.material, tex = new THREE.TextureLoader().load(maskUrl); tex.flipY = false;   // the glTF texture's way up
+  skin.geometry.computeBoundingBox(); const bb = skin.geometry.boundingBox;
+  const U = { hairMask: { value: tex }, hairTint: { value: new THREE.Color() }, hairOn: { value: 0 }, hairRainbow: { value: 0 }, hairSpan: { value: new THREE.Vector2(bb.min.y, bb.max.y) },
+    hairLift: { value: new THREE.Vector3(...lift) } };
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(mat, sh, r);
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'varying float vHairY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHairY = position.y;');
+    sh.fragmentShader = 'uniform sampler2D hairMask; uniform vec3 hairTint; uniform float hairOn; uniform float hairRainbow; uniform vec2 hairSpan; uniform vec3 hairLift; varying float vHairY;\n' +
+      sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      { float m = texture2D(hairMask, vMapUv).r * hairOn;
+        if (m > 0.001) {
+          float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          vec3 tint = hairTint;
+          if (hairRainbow > 0.5) {
+            float h = fract((hairSpan.y - vHairY) / (hairSpan.y - hairSpan.x) * 1.8);
+            tint = pow(clamp(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0) * 0.8 + 0.15, vec3(2.2));
+          }
+          diffuseColor.rgb = mix(diffuseColor.rgb, tint * clamp(l / hairLift.x, hairLift.y, hairLift.z), m);
+        } }`);
+  };
+  mat.customProgramCacheKey = () => 'hair-dye';
+  mat.needsUpdate = true;
+  return U;
+}
+function setDye(U, key, list) {
+  const [, c] = list.find((h) => h[0] === key) || list[0];
+  U.hairOn.value = c ? 1 : 0; U.hairRainbow.value = c === 'rainbow' ? 1 : 0; if (typeof c === 'number') U.hairTint.value.setHex(c);
+}
+
+// ---------- a storybook character who dresses up ----------
+// Every gown is its own model (loaded when first worn), each with a hair mask beside it for the dye
+// (tools/models/hair_mask.py) and the sparkly things hung on its bones. Hair and things carry over when the gown
+// changes. `material` makes the character's material from a texture; `onGown(rig)` runs when a gown arrives late.
+function storyDresser(id, { material, onGown = null } = {}) {
+  const D = DRESSERS[id], files = gownFiles(id), hairs = hairsFor(id), lift = D.lift || undefined;
+  const st = { hair: hairs[0][0], wear: new Set() }, dyes = [], worn = [];
+  const R = meshyOutfits(files, { height: D.height, armHang: D.armHang, stride: D.stride, material }, (r, k) => {
+    const U = hairDye(r.skins[0], `assets/models/${files[k]}-hair.webp`, lift); dyes.push(U); setDye(U, st.hair, hairs);
+    for (const [key, make] of Object.entries(SPARKLE_MAKERS)) { const g = make(r); g.visible = st.wear.has(key); worn.push([key, g]); }
+  });
+  R.hair = R.hairHome = hairs[0][0]; R.hairs = hairs; R.wear = st.wear; R.files = files; R.dresser = id;
+  R.setHair = (key) => { st.hair = R.hair = key; for (const U of dyes) setDye(U, key, hairs); };
+  R.setAccessory = (key, on) => { if (on) st.wear.add(key); else st.wear.delete(key); for (const [k, g] of worn) if (k === key) g.visible = on; };
+  // put a gown on, fetching it first if nobody has worn it yet (until it arrives the old one stays on)
+  R.wearGown = (k) => { R.setOutfit(k); if (!Models.has(files[k])) Models.load([files[k]]).then(() => { R.refresh(); if (onGown) onGown(R); }); };
+  // the fairy wings flutter and the balloon bobs
+  const pose = R.meshyPose;
+  R.meshyPose = (agent, v, dt) => {
+    pose(agent, v, dt);
+    if (!st.wear.size) return;
+    const t = performance.now() / 1000;
+    if (st.wear.has('wings')) { const f = v === 'walk' || v === 'dance' ? 14 : 4; for (const [k, g] of worn) if (k === 'wings') for (const w of g.children) w.rotation.y = w.userData.sx * (0.35 + Math.sin(t * f) * 0.3); }
+    if (st.wear.has('balloon')) for (const [k, g] of worn) if (k === 'balloon' && g.userData.bob) g.userData.bob(t);
+  };
+  return R;
+}
+// two things for the same place are not worn together (the purse and the balloon both go in the left hand)
+const sparkleClash = (key) => { const w = SPARKLES.find((s) => s.key === key); return w ? SPARKLES.filter((s) => s.where === w.where && s.key !== key).map((s) => s.key) : []; };
+
+export { SPARKLE_MAKERS, WING_TEX, hairDye, setDye, sparkleClash, storyDresser };
