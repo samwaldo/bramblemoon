@@ -32,6 +32,9 @@ import { useKit as useBallroomKit } from './places/ballroom.js';
 import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
 import { useKit as useHideoutKit } from './places/hideout.js';
+import { buildHills, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
+import { useKit as useGardenKit } from './places/garden.js';
+import { useKit as usePaddockKit } from './places/paddock.js';
 import { Atelier } from './ui/atelier.js';
 import { SPARKLE_MAKERS, WING_TEX, sparkleClash, storyDresser } from './engine/dressup.js';
 import { GOWNS, gownFiles } from './content/wardrobe.js';
@@ -1542,85 +1545,6 @@ function buildBeyond() {
   });
 }
 
-// ---------- the outer wall, the stream and the hills (version 46: castle stage 1, docs/concepts/castle-concept.jpg) ----------
-// A curving curtain wall now rings the whole castle (the moat, the meadow and the tea lawn inside it), following the
-// lie of the land rather than a rectangle, with round and square towers of different heights and an outer gatehouse
-// where the road leaves. In front of it a stream winds across the land under a stone bridge, and rolling hills rise
-// beyond the woods. Today's rooms are the upper ward inside it, unchanged. Nothing here is walked on but the road.
-const OUTER = { pts: null, gate: V3(0.8, 0, 31), stream: null };
-const STREAM_CTRL = [[-170, 30], [-110, 41], [-60, 33], [-30, 38.5], [-12, 35], [1.3, 34.5], [16, 33.8], [34, 30.5], [52, 34], [78, 31], [120, 38], [170, 33]];
-const STREAM_PTS = new THREE.CatmullRomCurve3(STREAM_CTRL.map(([x, z]) => V3(x, 0, z))).getSpacedPoints(300);
-const nearStream = (x, z) => STREAM_PTS.reduce((d, p) => Math.min(d, Math.hypot(p.x - x, p.z - z)), 1e9);
-const OUTER_CTRL = [[0.8, 31], [12, 30.5], [24, 27.5], [33, 18], [37.5, 4], [35, -10], [30, -23], [18, -31], [2, -33.5], [-14, -31.5], [-27, -26], [-35.5, -13], [-38, 2], [-34.5, 16], [-25, 26.5], [-12, 30.8]];
-function insideOuter(x, z, margin = 0) {   // inside the outer wall (with a margin outwards)
-  const P = OUTER.pts; let inside = false;
-  for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside; }
-  if (inside || !margin) return inside;
-  return P.some(([px, pz]) => Math.hypot(px - x, pz - z) < margin);
-}
-function buildOuterWall() {
-  const curve = new THREE.CatmullRomCurve3(OUTER_CTRL.map(([x, z]) => V3(x, 0, z)), true, 'centripetal');
-  const N = 150, pts = curve.getSpacedPoints(N).slice(0, N); OUTER.pts = pts.map((p) => [p.x, p.z]);
-  const b = SB, stone = MAT.stone, cap = MAT.stoneCap, H = 3.0, T = 1.1;
-  const gi = pts.reduce((bi, p, i) => (p.distanceTo(OUTER.gate) < pts[bi].distanceTo(OUTER.gate) ? i : bi), 0);
-  const inGate = (i) => { const d = Math.min(Math.abs(i - gi), N - Math.abs(i - gi)); return d <= 2; };
-  // the wall: a stone piece between each pair of points, a cap along its top and crenellations on the outside edge
-  for (let i = 0; i < N; i++) {
-    const a = pts[i], c = pts[(i + 1) % N]; if (inGate(i) || inGate(i + 1)) continue;
-    const len = a.distanceTo(c) + 0.06, mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2, ry = Math.atan2(c.x - a.x, c.z - a.z);
-    b.add(boxGeo(T, H, len), stone, mx, H / 2, mz, 0, ry, 0);
-    b.add(boxGeo(T + 0.2, 0.18, len), cap, mx, H + 0.05, mz, 0, ry, 0);
-    const ox = Math.cos(ry) * (T / 2 - 0.15), oz = -Math.sin(ry) * (T / 2 - 0.15), out = insideOuter(mx + ox * 4, mz + oz * 4) ? -1 : 1;
-    if (i % 2 === 0) b.add(boxGeo(0.32, 0.42, Math.min(len * 0.55, 0.8)), cap, mx + ox * out, H + 0.35, mz + oz * out, 0, ry, 0);
-  }
-  // the towers, at the bends: round ones with pointed roofs and square ones with battlements, of different heights
-  const roofs = [MAT.roofBlue, MAT.roofRed || MAT.roofBlue], flags = [0xe2557a, 0x2f8f8a, 0xf0c35a, 0x7a68d0];
-  const grp = new THREE.Group(); world.add(grp); grp.userData.keep = true;
-  OUTER_CTRL.forEach(([x, z], k) => {
-    if (k === 0) return;   // the gate has its own towers
-    const round = k % 3 !== 1, h = 5.2 + ((k * 7) % 5) * 0.7;
-    if (round) {
-      const r = 1.5 + (k % 2) * 0.4;
-      b.add(cylGeo(r, r + 0.15, h, 18), stone, x, h / 2, z); b.add(cylGeo(r + 0.2, r + 0.05, 0.36, 18), cap, x, h - 0.15, z);
-      mesh(roofGeo(r + 0.45, 2.6 + (k % 3) * 0.6), roofs[k % 2], x, h + 1.3 + (k % 3) * 0.3, z, grp);
-      addFlag(grp, x, h + 2.6 + (k % 3) * 0.6, z, flags[k % flags.length], 1.0);
-    } else {
-      const w = 3.2;
-      b.add(boxGeo(w, h, w), stone, x, h / 2, z); b.add(boxGeo(w + 0.3, 0.3, w + 0.3), cap, x, h + 0.1, z);
-      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const a = i * Math.PI / 2, nx = Math.sin(a), nz = Math.cos(a); b.add(boxGeo(0.62, 0.5, 0.42), cap, x + nx * (w / 2 - 0.2) + nz * s * w * 0.28, h + 0.5, z + nz * (w / 2 - 0.2) - nx * s * w * 0.28, 0, a, 0); }
-      addFlag(grp, x, h + 0.2, z, flags[k % flags.length], 1.1);
-    }
-  });
-  // the outer gatehouse over the road: two round towers and an arch with the castle's colours over it
-  const g = OUTER.gate, ry = Math.atan2(pts[(gi + 1) % N].x - pts[(gi - 1 + N) % N].x, pts[(gi + 1) % N].z - pts[(gi - 1 + N) % N].z);
-  for (const s of [-1, 1]) {
-    const x = g.x + Math.sin(ry) * 3.4 * s, z = g.z + Math.cos(ry) * 3.4 * s;
-    b.add(cylGeo(1.7, 1.85, 6.6, 20), stone, x, 3.3, z); b.add(cylGeo(1.95, 1.8, 0.36, 20), cap, x, 6.5, z);
-    mesh(roofGeo(2.2, 3.4), MAT.roofBlue, x, 6.6 + 1.7, z, grp); addFlag(grp, x, 9.9, z, 0xe2557a, 1.2);
-  }
-  const arch = portalGeo(4.2, 2.8, 0.9, 0.5, 1.3, 0.6); arch.translate(0, 0, -0.65);
-  b.add(arch, stone, g.x, 0, g.z, 0, ry - Math.PI / 2, 0);
-}
-function buildStream() {
-  // a stream winding across the land in front of the outer wall, under a stone bridge on the road
-  const C = new THREE.CatmullRomCurve3(STREAM_CTRL.map(([x, z]) => V3(x, 0, z)));
-  OUTER.stream = C;
-  const bank = hazeMat(MAT.plain(0xcfc08f, { roughness: 1 })), water = hazeMat(MAT.plain(0x5fb3c4, { roughness: 0.25, metalness: 0.1 }));
-  ribbon(C, 5.0, 0.012, bank, 240); const w = ribbon(C, 3.6, 0.016, water, 240); w.userData.noAO = true;
-  // the bridge: a stone deck with low parapets and a hump of arches either side
-  const b = SB, [bx, bz] = [1.35, 34.5], deck = MAT.flag || MAT.stone;
-  b.add(boxGeo(4.4, 0.12, 6.2), deck, bx, 0.06, bz);
-  for (const s of [-1, 1]) { b.add(boxGeo(0.35, 0.6, 6.2), MAT.stone, bx + s * 2.3, 0.3, bz); b.add(boxGeo(0.45, 0.1, 6.3), MAT.stoneCap, bx + s * 2.3, 0.64, bz); }
-}
-function buildHills() {
-  // rolling hills beyond the woods, fading into the haze: the castle and its village sit up high in the middle
-  const m = hazeMat(MAT.grass), r = mulberry32(777);
-  for (let i = 0; i < 14; i++) {
-    const a = i / 14 * TAU + r() * 0.3, d = 120 + r() * 35, x = Math.cos(a) * d * 1.1 + 20, z = Math.sin(a) * d + 30;
-    const h = mesh(G.sph, m, x, -6 - r() * 4, z, world, { cast: false }); h.scale.set(28 + r() * 26, 14 + r() * 8, 22 + r() * 18); h.rotation.y = r() * TAU; h.userData.noAO = true;
-  }
-}
-
 // ---------- the outside view (version 18; the showpiece castle in version 19) ----------
 // View.outside keeps every wall and tower standing and puts the showpiece castle on, seen zoomed out. The normal view
 // lifts it off again, dollhouse style.
@@ -1746,6 +1670,16 @@ onTick((t) => { WIND.uTime.value = t; });
 
 // ---------- outdoors: trees, flowers, ducks, clouds ----------
 const DUCKS = [];
+// how far a point is from the paths friends walk to the places joined to the castle (the garden, the paddock, ...)
+function nearWay(x, z) {
+  let d = 1e9;
+  for (const pl of PLACE_LIST) {
+    if (!pl.joined || !pl.portal || (pl.parent || 'castle') !== 'castle') continue;
+    const P = pl.portal, pts = [P.outside, ...P.castleSide, P.arrive, ...P.placeSide, P.foot];
+    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], dx = b.x - a.x, dz = b.z - a.z, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1); d = Math.min(d, Math.hypot(a.x + dx * t - x, a.z + dz * t - z)); }
+  }
+  return d;
+}
 function buildOutdoors() {
   const b = SB;
   const inside = (x, z, m) => x > -22.5 - m && x < 22.5 + m && z > -17 - m && z < 16.5 + m;
@@ -1754,6 +1688,7 @@ function buildOutdoors() {
     const x = srange(-25.5, 25.5), z = srange(-19.5, 25.5);
     if (inside(x, z, 1.4)) continue;
     if (Math.abs(x) < 12.5 && z > 16) continue;
+    if (placeOf(x, z) !== 'castle' || nearWay(x, z) < 2.4) continue;   // not in a place joined to the castle, nor on the way to one (version 48)
     if (trees.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < 2.6)) continue;
     trees.push([x, z]);
   }
@@ -1775,12 +1710,12 @@ function buildOutdoors() {
       const px = srange(-12.5, 12.5), pz = srange(17.2, 25.2), col = FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], tul = srand() < 0.3;
       for (let i = 0; i < 9; i++) { const x = px + srange(-0.9, 0.9), z = pz + srange(-0.7, 0.7); if ((Math.abs(x) < 0.9 && z < 19.8) || (Math.abs(x + 7) < 4.3 && Math.abs(z - 19.9) < 1.3)) continue; add(x, z, srand() < 0.75 ? col : FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], tul); }
     }
-    for (let i = 0; i < 180; i++) { const x = srange(-26, 26), z = srange(-20.5, 26); if (inside(x, z, 0.6)) continue; add(x, z, FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], srand() < 0.25); }
+    for (let i = 0; i < 180; i++) { const x = srange(-26, 26), z = srange(-20.5, 26); if (inside(x, z, 0.6) || placeOf(x, z) !== 'castle') continue; add(x, z, FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], srand() < 0.25); }
   });
   // grass tufts on the meadow and the land round the moat
   scatterGrass(world, (add) => {
     for (let i = 0; i < 1400; i++) { const x = srange(-13, 13), z = srange(16.8, 26); if ((Math.abs(x) < 1.1 && z < 19.8) || (Math.abs(x + 7) < 3.9 && Math.abs(z - 19.9) < 0.95)) continue; add(x, z); }
-    for (let i = 0; i < 1600; i++) { const x = srange(-27, 27), z = srange(-21, 26); if (inside(x, z, 0.8) || (Math.abs(x) < 13 && z > 16)) continue; add(x, z); }
+    for (let i = 0; i < 1600; i++) { const x = srange(-27, 27), z = srange(-21, 26); if (inside(x, z, 0.8) || (Math.abs(x) < 13 && z > 16) || placeOf(x, z) !== 'castle') continue; add(x, z); }
   });
   // lily pads
   for (let i = 0; i < 16; i++) {
@@ -1857,8 +1792,9 @@ function buildWorld() {
   buildCurtain(); decorateCurtain();
   cornerTower(17.8, -12.3, TEX.shinglePink ? std({ map: TEX.shinglePink, roughness: 0.7 }) : MAT.roofBlue, 0x9a4ae0);   // the Secret Tower is up in this one cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
   buildGatehouse(); buildWitchTower();
-  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOuterWall(); buildOutdoors(); buildBeyond(); buildStream(); buildHills(); buildRoofs();
+  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOuterWall(); buildOutdoors(); buildBeyond(); buildStream(); buildHills(); buildOrchard(); buildRoofs();
   for (const pl of PLACE_LIST) if (pl.build) pl.build();   // every other place: the dungeon, the Secret Tower, the ballroom...
+  for (const pl of PLACE_LIST) if (pl.flatten && pl.group && pl.group !== world) flattenInto(pl.group);   // (a place built of many small plain-coloured pieces asks for them to be merged, version 48)
   SB.build(world);
   buildOverlays();
   finalizeSpots();
@@ -4088,7 +4024,7 @@ function updateWalls(dt) {
   const rt = focus ? 0.08 : nearest ? 0.35 : 1;
   WT.roof.cur = damp(WT.roof.cur, rt, 4, dt); fadeMats(WT.roof.mats, WT.roof.cur); WT.roof.group.visible = ROOFS.k < 0.5;
   for (const pl of PLACE_LIST) for (const w of pl.walls) {   // other places' walls nearest the camera sink the same way
-    w.k = damp(w.k, w.n.dot(d) > 0.1 ? 0.2 : 1, 4, dt); w.group.scale.y = w.k; w.texK.value = w.k;
+    w.k = damp(w.k, w.n.dot(d) > 0.1 && (!w.near || (!out && w.near(Cam.goal, Cam.view))) ? 0.2 : 1, 4, dt); w.group.scale.y = w.k; w.texK.value = w.k;   // (`near`: only when the camera is close, version 48)
     for (const o of w.deco) o.visible = w.k > 0.6;
   }
 }
@@ -4729,6 +4665,9 @@ function start() {
 
 // Hands each place file the parts of the game it uses that are still in this file (see useKit in src/places/*.js).
 function installKits() {
+  useGroundsKit({ NATURE_MAT, SB, addFlag, hazeMat, ribbon, roofGeo, world });
+  useGardenKit({ FX, HIT_MAT, NATURE_MAT, addProp, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot });
+  usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
   useVillageKit({ FX, Glow, HIT_MAT, NATURE_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot });

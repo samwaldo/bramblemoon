@@ -32,23 +32,35 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    place; leave `light` out and the place has the castle's sky, sun and time of day.
 3. **The way in.** A place can sit inside another (`parent`, version 37: the inn's is the village); its `entrance`, `overlay` door patch and `doorLabel` are then in the parent, and the route planner walks through each door in turn. `portal` holds the walk on the castle side (`outside`, `castleSide` waypoints), where a friend
    appears (`arrive`), the walk on the place's side (`placeSide`) and `foot`. The route planner adds these and one
-   warp. Friends outside the castle walls wait for the drawbridge on the way back.
+   warp. Make `foot` the last point of `placeSide` too: a route walks on from the last step in without visiting the
+   foot, and leaves by walking to it. Friends outside the castle walls wait for the drawbridge on the way back.
+   **A place out in the open on the castle's own ground** (the village, the kitchen garden, the pony paddock) is
+   `joined: true` with an `area(x, z)`: no plot, no warp, no curtain; it is drawn with the castle and the camera glides
+   there. Copy `src/places/garden.js`. Set its `portal` when the file loads, not in `build()`: the castle's trees keep
+   clear of every joined place's way in (`nearWay` in `main.js`) and out of its area.
 4. **The floor plan.** A place is an open floor with round obstacles (`posts`) and open points (`hub`, `wander`).
    Anything tall between the camera and the action goes in `walls`, each with the direction it faces, so it sinks out
-   of the way like the castle's near walls.
-5. **Scenery.** Merge static scenery into batches (`Batch`) to keep draw calls down. Colours come from the style
+   of the way like the castle's near walls (give a wall `near(goal, view)` to sink it only when the camera is close,
+   as the outer wall does). A walk on the floor is a straight line, or two with one stop at the hub or a wander
+   point, so a fence (a ring of posts) needs a wide gate and every spot in sight of it or of a wander point. Check
+   with a test that records friends' tracks and measures them against `posts` (see "Testing").
+5. **Scenery.** Merge static scenery into batches (`Batch`) to keep draw calls down. A place made of many small
+   plain-coloured pieces sets `flatten: true` to have them merged into a few meshes after it is built; anything that
+   moves then goes in a group marked `userData.keep`. Colours come from the style
    guide's palette. Sourced buildings come through a kit file (see the `free-model-kit` skill). Window materials go
    in `WINDOW_MATS` so they glow at night. Always include a plain fallback if a model fails to load.
 6. **Spots.** Add spots in the place's room so friends have somewhere to sit, play, eat or sleep, including one a
    four-legged friend can use.
 7. **The room and its words.** Add the room to `src/content/rooms.js` (name, icon, label position), the narrator and
-   arrival lines to `src/content/lines.js`, the same lines to `tools/export_lines.mjs`, and an icon to
-   `src/ui/icons.js` if it needs one. Give every friend at least two arrival lines.
+   arrival lines to `src/content/lines.js` (an object with `narrator` and `arrive`, listed in `PLACE_LINES` there,
+   which the voice tools read: since version 48 `tools/export_lines.mjs` needs no change), and an icon to
+   `src/ui/icons.js` if it needs one. Give every friend at least two arrival lines. A new room adds a recording of every
+   line that names a room ("Off to the {room}!"), about 40 clips.
 8. **Things to do.** A place needs something to click: the village has a well that sparkles and a bell that rings.
    Add an entry or two to the to-do scroll.
    **People who live there.** A ghost or a talking mirror that stays put is a resident: an entry in `RESIDENTS`
    (name and colours for the bubble, an anchor that follows them), `residentSay`, a voice role in
-   `tools/voice_lines.py` and their lines in `src/content/lines.js` and `tools/export_lines.mjs`. Someone who walks
+   `tools/voice_lines.py` and their lines in the place's lines object, named in its `speakers` (as the dungeon's ghost). Someone who walks
    about and has a day (the village's Mum, girl and stable boy since version 38) is a second-tier friend instead: a
    `DEFS` entry in `src/content/cast.js` with `tier: 2`, a `home` and a schedule that uses the new place's spots, a
    model in `FOLK_MODELS` in `main.js` (a Meshy character on `meshyOutfits`, loaded in the background so it never holds
@@ -66,7 +78,8 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
   the new one, and prints the frame's triangle count. Keep a frame well under a million triangles.
 - `node tools/shoot_places.mjs http://localhost:8768/index.html <prefix>` pictures every place. For one place by
   hand: `__castle.View.set('<id>')` then `__castle.sim()`. Take day and night pictures of an outdoor place.
-- Send all seven friends there and look at where they stand.
+- Send all seven friends there and look at where they stand. Record their tracks once a second while they walk there
+  and check no step passes through a post (the version 48 garden and paddock test did this and found two problems).
 
 ## What tends to go wrong
 

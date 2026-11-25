@@ -73,7 +73,11 @@
   "The riding clothes.": "narrator/2041172dca0a.mp3",
   "The cosy nightgown.": "narrator/ddd92c856603.mp3",
   "Her own glossy black.": "narrator/781043f303db.mp3",
-  "Bramblemoon Castle!": "narrator/1ce26adcf8db.mp3"
+  "Bramblemoon Castle!": "narrator/1ce26adcf8db.mp3",
+  "Here is the kitchen garden, full of good things growing.": "narrator/9d79e08437f4.mp3",
+  "The kitchen garden! Look at the giant pumpkins.": "narrator/e19be30a295a.mp3",
+  "Here is the pony paddock, where the ponies run and jump.": "narrator/cccf1ae0f821.mp3",
+  "The paddock! Watch out for the jumps.": "narrator/c9b2733274ef.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -349,7 +353,17 @@
   "Wait for me!": "isla/dd11cbf67231.mp3",
   "I am still outside!": "isla/ff2f2ae37385.mp3",
   "That is my favourite one yet!": "isla/3a7c86946769.mp3",
-  "Ooh, so sparkly! You look like a snow queen!": "isla/9446784677c9.mp3"
+  "Ooh, so sparkly! You look like a snow queen!": "isla/9446784677c9.mp3",
+  "Sunflowers! They are taller than me!": "isla/51317ae1d0c0.mp3",
+  "Can I try a jump? A little one?": "isla/cecf5123c289.mp3",
+  "Oh! The strawberries are ripe!": "isla/86b44a76d706.mp3",
+  "The sand is all sparkly!": "isla/6a57507b9e86.mp3",
+  "Off to the kitchen garden!": "isla/5016442030ab.mp3",
+  "Off to the pony paddock!": "isla/c0278e7464a9.mp3",
+  "To the kitchen garden I go!": "isla/fd81fc8d5d93.mp3",
+  "To the pony paddock I go!": "isla/bf7e802e7242.mp3",
+  "The kitchen garden? Lovely!": "isla/2652f90df934.mp3",
+  "The pony paddock? Lovely!": "isla/be146f1a788f.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -620,7 +634,15 @@
   "Wait for me!": "nocturna/dd11cbf67231.mp3",
   "I am still outside!": "nocturna/ff2f2ae37385.mp3",
   "Dazzling. Almost as dramatic as me.": "nocturna/af63538dc8fe.mp3",
-  "Mwa-ha-ha! A truly spellbinding outfit.": "nocturna/64c5c0f96fed.mp3"
+  "Mwa-ha-ha! A truly spellbinding outfit.": "nocturna/64c5c0f96fed.mp3",
+  "A garden. I shall grow a pumpkin for my lantern.": "nocturna/819e9d7f539e.mp3",
+  "Jumping? I would rather fly.": "nocturna/197b33fd44b2.mp3",
+  "Mwa-ha-ha! The scarecrow does not scare me.": "nocturna/947377700b75.mp3",
+  "Mwa-ha-ha! The jumps are no match for me.": "nocturna/607ebfb8fb23.mp3",
+  "To the pony paddock! Away!": "nocturna/7e05808af360.mp3",
+  "To the kitchen garden! Away!": "nocturna/7d4f0cd34223.mp3",
+  "The kitchen garden? How delightfully dramatic.": "nocturna/1867d8e9205b.mp3",
+  "The pony paddock? How delightfully dramatic.": "nocturna/dc7aa6c654a5.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -833,7 +855,13 @@
   "Wait for me!": "mochi/dd11cbf67231.mp3",
   "I am still outside!": "mochi/ff2f2ae37385.mp3",
   "Mmm. Pretty.": "mochi/4a9fd1223956.mp3",
-  "Ooh. Shiny.": "mochi/5618d6ed322f.mp3"
+  "Ooh. Shiny.": "mochi/5618d6ed322f.mp3",
+  "Mmm. Cabbages. My favourite.": "mochi/b518cbc0a8c4.mp3",
+  "So many carrots. I will just have one. Or five.": "mochi/dea280827fc4.mp3",
+  "Running? No thank you. I will watch.": "mochi/0f92b32b6139.mp3",
+  "Hay. Soft hay. Nap time.": "mochi/f285234c2e22.mp3",
+  "The kitchen garden. Okay.": "mochi/9208b59c9f99.mp3",
+  "The pony paddock. Okay.": "mochi/750856e25cf3.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1022,7 +1050,15 @@
   "Wait for me!": "stardust/dd11cbf67231.mp3",
   "I am still outside!": "stardust/ff2f2ae37385.mp3",
   "So pretty! Can I wear sparkles too?": "stardust/6c5cef118289.mp3",
-  "Neigh! You look magical!": "stardust/31fe61bb4d00.mp3"
+  "Neigh! You look magical!": "stardust/31fe61bb4d00.mp3",
+  "Neigh! Carrots! Yum yum!": "stardust/84227088f778.mp3",
+  "Clip clop! Can I have an apple?": "stardust/4025cf60bc1b.mp3",
+  "Watch me jump! Wheee!": "stardust/9ae0e2738405.mp3",
+  "Clip clop! My favourite place!": "stardust/0289dfaf3831.mp3",
+  "Giddy-up! To the kitchen garden!": "stardust/4cfdbbca4d9b.mp3",
+  "Giddy-up! To the pony paddock!": "stardust/17fc0fc5577f.mp3",
+  "Race you to the kitchen garden!": "stardust/b96531d1f4f5.mp3",
+  "Race you to the pony paddock!": "stardust/8fd799513e63.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1182,7 +1218,13 @@
   "Wait for me!": "iris/dd11cbf67231.mp3",
   "I am still outside!": "iris/ff2f2ae37385.mp3",
   "Wow! You look like a rainbow fairy!": "iris/746906210804.mp3",
-  "Twirl again! Twirl again!": "iris/2d9ee816c1a9.mp3"
+  "Twirl again! Twirl again!": "iris/2d9ee816c1a9.mp3",
+  "Hello, little seedlings! Grow, grow!": "iris/b9f3a1c2713f.mp3",
+  "The bees are my friends! Buzz buzz!": "iris/4b8d14bc08fa.mp3",
+  "Fly over the jumps, everyone! Like me!": "iris/82a96bdb920e.mp3",
+  "Hee hee! Rainbow jumps!": "iris/8c77a9f566d9.mp3",
+  "Whee! To the kitchen garden!": "iris/e8d43fa1e7de.mp3",
+  "Whee! To the pony paddock!": "iris/b25081745c35.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1454,7 +1496,15 @@
   "Wait for me!": "julia/dd11cbf67231.mp3",
   "I am still outside!": "julia/ff2f2ae37385.mp3",
   "Fabulous, darling. Simply fabulous.": "julia/f242e1994a37.mp3",
-  "Gorgeous, sweetie! You are a real princess.": "julia/49df969f82c5.mp3"
+  "Gorgeous, sweetie! You are a real princess.": "julia/49df969f82c5.mp3",
+  "What a splendid garden. The roses must be next.": "julia/ed336e6894b0.mp3",
+  "Such fine vegetables. Tell the cook!": "julia/64819f7ba863.mp3",
+  "A fine paddock for a royal pony.": "julia/7384cd05a4e1.mp3",
+  "Shall we have a gymkhana?": "julia/7bcf45a8a20f.mp3",
+  "The kitchen garden? Make way!": "julia/53fd366f7b22.mp3",
+  "The pony paddock? Make way!": "julia/3d944a1d0a4f.mp3",
+  "The kitchen garden. Time for an entrance.": "julia/cf1ad1036f5e.mp3",
+  "The pony paddock. Time for an entrance.": "julia/322c0a728f8a.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1684,7 +1734,15 @@
   "Wait for me!": "clementine/dd11cbf67231.mp3",
   "I am still outside!": "clementine/ff2f2ae37385.mp3",
   "Mommy, you look so beautiful!": "clementine/fef67bc71175.mp3",
-  "Wow, Mommy! You look like a queen in a storybook!": "clementine/74a01c6508ec.mp3"
+  "Wow, Mommy! You look like a queen in a storybook!": "clementine/74a01c6508ec.mp3",
+  "Can I pick a strawberry? Just one?": "clementine/4f2f90b04049.mp3",
+  "Hello, Mister Scarecrow!": "clementine/48b297222a59.mp3",
+  "Can I ride a pony? Please, please?": "clementine/8804d23f6ea1.mp3",
+  "Stardust! Do a jump!": "clementine/7c920c9c2fe5.mp3",
+  "To the kitchen garden! Follow me!": "clementine/cb275459b1bf.mp3",
+  "To the pony paddock! Follow me!": "clementine/937f5261a9ce.mp3",
+  "Race you to the pony paddock!": "clementine/8fd799513e63.mp3",
+  "Race you to the kitchen garden!": "clementine/b96531d1f4f5.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -1928,7 +1986,15 @@
   "Mind the crumbs, my lambs.": "mum/28889b988982.mp3",
   "What a lovely spread, Clementine.": "mum/77df654ca1c0.mp3",
   "Well, look at you! Pretty as a picture.": "mum/2d3adcf74cf7.mp3",
-  "Oh, my lamb. You look lovely.": "mum/5f5af29ea6b8.mp3"
+  "Oh, my lamb. You look lovely.": "mum/5f5af29ea6b8.mp3",
+  "Mind your boots in that sand!": "mum/199a203e59e2.mp3",
+  "Look at those cabbages. Soup tonight!": "mum/8aa307d3be23.mp3",
+  "Lovely carrots! I could make a stew.": "mum/d2ccaa41667f.mp3",
+  "Ooh, fresh hay. That smells like summer.": "mum/b0896d7ee380.mp3",
+  "Off to the pony paddock, then.": "mum/89269d32bd4f.mp3",
+  "The kitchen garden? Right you are.": "mum/6202d26ad212.mp3",
+  "Off to the kitchen garden, then.": "mum/473d7efe1d87.mp3",
+  "The pony paddock? Right you are.": "mum/698dca967840.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2091,7 +2157,15 @@
   "Can I have the pink cake?": "girl/ff175ba90251.mp3",
   "This is the fanciest tea ever!": "girl/6a292240e3b5.mp3",
   "Whoa! Can I try that on next?": "girl/f6f076b80cfe.mp3",
-  "You look like a real princess!": "girl/58248bb1ff7b.mp3"
+  "You look like a real princess!": "girl/58248bb1ff7b.mp3",
+  "I bet I can find the biggest pumpkin!": "girl/5aa99d84a536.mp3",
+  "Hee hee! The scarecrow has a silly hat!": "girl/3127e8dcce89.mp3",
+  "Race you round the paddock!": "girl/f425dc2dadb1.mp3",
+  "I can jump higher than a pony!": "girl/8407521bc377.mp3",
+  "To the kitchen garden! Race you!": "girl/88766f63063f.mp3",
+  "To the pony paddock! Race you!": "girl/d0fcb459c818.mp3",
+  "Ooh, the kitchen garden! Coming!": "girl/cb666de7ddb9.mp3",
+  "Ooh, the pony paddock! Coming!": "girl/608ba0460c09.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2253,7 +2327,15 @@
   "The horses would love these biscuits.": "stableboy/578d45b7f2d8.mp3",
   "I washed my hands. Twice.": "stableboy/0f032cd22ca7.mp3",
   "Um. You look really nice.": "stableboy/b725a7b84ac7.mp3",
-  "Wow. Even the ponies would stare.": "stableboy/183e4f1e60d6.mp3"
+  "Wow. Even the ponies would stare.": "stableboy/183e4f1e60d6.mp3",
+  "A few carrots for the horses. They will not mind.": "stableboy/c05b45fabda9.mp3",
+  "Um. Hello, bees. Please do not sting me.": "stableboy/1a14e67f0548.mp3",
+  "Easy now. Nice and steady.": "stableboy/ae7bc94da722.mp3",
+  "Water, hay, and a good brush. Perfect.": "stableboy/3207d8ae9439.mp3",
+  "To the kitchen garden, then.": "stableboy/7056d7f8afc3.mp3",
+  "The pony paddock? Okay.": "stableboy/e530bae0ba3e.mp3",
+  "The kitchen garden? Okay.": "stableboy/d9b9d913e02f.mp3",
+  "To the pony paddock, then.": "stableboy/3db3d2b29743.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -2433,6 +2515,14 @@
   "I suppose this is... nice.": "moth/c3a6b9a14ead.mp3",
   "Moonflower honey in mine, please.": "moth/9309c38c15b5.mp3",
   "Hmm. Not bad. Not bad at all.": "moth/6f6efc59098f.mp3",
-  "Very... sparkly. I approve.": "moth/0ddc3325ba93.mp3"
+  "Very... sparkly. I approve.": "moth/0ddc3325ba93.mp3",
+  "Pumpkins. Good for spells. And pie.": "moth/a553b0bb7ca8.mp3",
+  "Even witches like a garden. A little.": "moth/9a4ecaee9a1f.mp3",
+  "The ponies like me. Animals always do.": "moth/db7407c94b62.mp3",
+  "Hm. The jumps are quite small.": "moth/8bc91726abf4.mp3",
+  "The kitchen garden. Fine.": "moth/01e17e966f0e.mp3",
+  "The pony paddock. Fine.": "moth/9c4e0f0cd441.mp3",
+  "If I must. The kitchen garden.": "moth/0be1e07d6a39.mp3",
+  "If I must. The pony paddock.": "moth/0a4e2ff16658.mp3"
  }
 }

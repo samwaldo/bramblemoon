@@ -15,6 +15,8 @@ const ROOMS = {
   village: { name: 'Village', icon: 'house', label: [52, 7.5, 60] },   // over the village square, down the road (version 45)
   inn: { name: 'Inn', icon: 'mug', label: [7.5, 2.6, 37.6] },   // inside the village: its label floats over the inn's door there (PLACES.inn.doorLabel)
   hideout: { name: "Moth's Hideout", icon: 'moon', label: [7.5, 2.6, 37.6] },   // inside the village (version 40): its label floats over the old sawmill's door there
+  garden: { name: 'Kitchen Garden', icon: 'carrot', label: [-30.2, 3.0, 6.75] },   // on the west lawn inside the outer wall (version 48)
+  paddock: { name: 'Pony Paddock', icon: 'fence', label: [31, 3.0, 1.6] },         // on the east lawn, beside the stable (version 48)
   nest: { name: 'Secret Tower', icon: 'bat', label: [17.8, 7.6, -12.3] },   // up in the north-east tower; in the tower, over its middle   // over the stairwell; in the dungeon, over its middle
 };
 const ROOM_IDS = Object.keys(ROOMS);

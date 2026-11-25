@@ -30,15 +30,20 @@
 //                 down the road from the castle). It is drawn with its parent, the camera pans there without a
 //                 curtain, and its way in is the road itself, with no jump. `area(x, z)` says where it is; give it an
 //                 x (and z, the offset of its own north-south coordinates) on the parent's ground.
+//     flatten:    true to merge the place's plain-coloured pieces into a few meshes once it is built (version 48: the
+//                 garden and the paddock). Anything that moves must then be in a group marked userData.keep (props
+//                 are kept already). Not for a place whose walls sink: they must stay groups of their own.
 //   })
-// The build function fills in: group (everything drawn there), walls (that sink when they face the camera), posts
+// A walls entry may carry near(goal, view): it then sinks only while that says the camera is close (the outer wall).
+// The build function fills in: group (everything drawn there), walls (that sink when they face the camera: { group, n, k, deco }), posts
 // ([x, z, radius] obstacles), hub and wander (open points on the floor), and
 //   portal: { outside, castleSide, arrive, placeSide, foot }
 //     outside     the point in the parent (the castle, mostly) where the way in starts
 //     castleSide  the steps from there to the doorway (points on the parent's plot)
 //     arrive      where the friend appears on the place's own plot
 //     placeSide   the steps from there down (or up) to the floor
-//     foot        the first point on the open floor
+//     foot        the first point on the open floor (make it placeSide's last point too: a route walks on from the
+//                 last step in, and leaves by walking to the foot)
 import { clamp, pick, rand } from './util.js';
 
 const PLOT = 100;
@@ -52,7 +57,7 @@ function definePlace(def) {
   else if (x == null) { x = 2 * PLOT; while (taken.includes(x)) x += PLOT; }
   const place = {
     name: def.id, floor: 0, parent: 'castle', group: null, walls: [], posts: [], wander: [], hub: null, portal: null,
-    joined: false, area: null, z: 0, camera: null, labelAt: null, button: null, key: null, light: null, narration: null, entrance: null, overlay: null, onArrive: null, music: null, build: null,
+    joined: false, area: null, z: 0, camera: null, labelAt: null, button: null, key: null, light: null, narration: null, entrance: null, overlay: null, onArrive: null, music: null, build: null, flatten: false,
     ...def, x,
   };
   PLACES[place.id] = place; PLACE_LIST.push(place);

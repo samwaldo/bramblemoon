@@ -199,6 +199,7 @@ const PORTRAIT_LINES = {
 };
 // the dungeon: what each friend says on arriving, and its two residents, Boo the ghost and Mr. Bones the skeleton
 const DUNGEON_LINES = {
+  speakers: { ghost: 'ghost', ghostHi: 'ghost', bones: 'bones', bonesDoor: 'bones' },
   arrive: {
     isla: ["Ooh, it's chilly down here. Just how I like it!", 'Hello, Boo! Would you like a snowflake?'],
     nocturna: ['Ah, the dungeon. Delightfully gloomy.', 'Mwa-ha-ha! The echo down here is perfect!'],
@@ -216,6 +217,7 @@ const DUNGEON_LINES = {
 };
 // the Secret Tower: what each friend says on arriving, the Magic Mirror, and the storyteller
 const NEST_LINES = {
+  speakers: { mirror: 'mirror', mirrorHi: 'mirror' },
   arrive: {
     isla: ["Clementine's secret tower! It's so cozy!", 'Ooh, a rocking horse! Can I have a turn?'],
     nocturna: ['Bats and pink cushions. Darling, I approve.', 'A secret tower. How deliciously mysterious.'],
@@ -424,6 +426,41 @@ const VILLAGE_LINES = {
   },
 };
 
+// the kitchen garden and the pony paddock (version 48, castle stage 2): the storyteller on the first visit, and what
+// each friend says on arriving
+const GARDEN_LINES = {
+  narrator: ['Here is the kitchen garden, full of good things growing.', 'The kitchen garden! Look at the giant pumpkins.'],
+  arrive: {
+    isla: ['Oh! The strawberries are ripe!', 'Sunflowers! They are taller than me!'],
+    nocturna: ['A garden. I shall grow a pumpkin for my lantern.', 'Mwa-ha-ha! The scarecrow does not scare me.'],
+    mochi: ['Mmm. Cabbages. My favourite.', 'So many carrots. I will just have one. Or five.'],
+    stardust: ['Clip clop! Can I have an apple?', 'Neigh! Carrots! Yum yum!'],
+    iris: ['Hello, little seedlings! Grow, grow!', 'The bees are my friends! Buzz buzz!'],
+    julia: ['What a splendid garden. The roses must be next.', 'Such fine vegetables. Tell the cook!'],
+    clementine: ['Can I pick a strawberry? Just one?', 'Hello, Mister Scarecrow!'],
+    mum: ['Lovely carrots! I could make a stew.', 'Look at those cabbages. Soup tonight!'],
+    girl: ['I bet I can find the biggest pumpkin!', 'Hee hee! The scarecrow has a silly hat!'],
+    stableboy: ['A few carrots for the horses. They will not mind.', 'Um. Hello, bees. Please do not sting me.'],
+    moth: ['Pumpkins. Good for spells. And pie.', 'Even witches like a garden. A little.'],
+  },
+};
+const PADDOCK_LINES = {
+  narrator: ['Here is the pony paddock, where the ponies run and jump.', 'The paddock! Watch out for the jumps.'],
+  arrive: {
+    isla: ['Can I try a jump? A little one?', 'The sand is all sparkly!'],
+    nocturna: ['Jumping? I would rather fly.', 'Mwa-ha-ha! The jumps are no match for me.'],
+    mochi: ['Running? No thank you. I will watch.', 'Hay. Soft hay. Nap time.'],
+    stardust: ['Clip clop! My favourite place!', 'Watch me jump! Wheee!'],
+    iris: ['Fly over the jumps, everyone! Like me!', 'Hee hee! Rainbow jumps!'],
+    julia: ['A fine paddock for a royal pony.', 'Shall we have a gymkhana?'],
+    clementine: ['Can I ride a pony? Please, please?', 'Stardust! Do a jump!'],
+    mum: ['Mind your boots in that sand!', 'Ooh, fresh hay. That smells like summer.'],
+    girl: ['I can jump higher than a pony!', 'Race you round the paddock!'],
+    stableboy: ['Water, hay, and a good brush. Perfect.', 'Easy now. Nice and steady.'],
+    moth: ['The ponies like me. Animals always do.', 'Hm. The jumps are quite small.'],
+  },
+};
+
 // inside the inn (version 37): the storyteller on the first visit, and what each friend says on coming in
 const INN_LINES = {
   narrator: ['Inside the inn, by the crackling fire.', 'Welcome to the inn! Mind the step.'],
@@ -481,4 +518,8 @@ for (const [id, pool] of Object.entries(COMPLIMENTS)) LINES[id].compliment = poo
 // what any friend calls out when the drawbridge goes up with them still outside
 for (const L of Object.values(LINES)) L.outside = ['Wait for me!', 'I am still outside!'];
 
-export { BALLROOM_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+// every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
+// storyteller, unless `speakers` names someone else for a list (version 48)
+const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES };
+
+export { BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
