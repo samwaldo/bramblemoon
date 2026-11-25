@@ -11,10 +11,16 @@ plain words ("saved on the session branch", "now on the live site").
 The game is `index.html`, `css/style.css`, `src/` and `vendor/three/`, with no build step. `main` is the good copy and
 Netlify publishes it to https://starbramble.netlify.app/ the moment it changes.
 
-## What needs Sam's yes, every time
+## Going live: Sam's standing authority
 
-- Merging into `main` (it goes live).
-- Spending Meshy credits, or buying anything.
+Since 25 November 2026 Sam does not need to approve each release: every change that passes its tests (the smoke
+test in both looks, and pictures checked for anything visual) is put live on `main` straight away, and Sam is told
+afterwards what went live. Sam can take this back at any time.
+
+## What still needs Sam's yes, every time
+
+- Spending Meshy credits beyond the standing budget, or buying anything.
+- Deleting files (move them to a `to-delete` folder instead).
 - Making a new character playable, or redesigning the cast. Sam judges how characters look.
 
 Recording missing voice lines and painting pictures with the environment's OpenAI and ElevenLabs credentials is
@@ -36,20 +42,24 @@ routine, but say what was used. Never ask Sam for a key or write one into a file
 4. **Dialogue changed?** Run `python3 tools/voice_lines.py` so new lines get recordings and removed lines lose theirs.
 5. **Commit** only the files of this change, with a short message saying what changed for the player, and push the
    session branch. One version, one commit.
-6. **Show Sam**: pictures first, then a few plain sentences, then the decision needed.
+6. **Put it live** (below) and **tell Sam**: pictures first, then a few plain sentences, then any decision needed.
 
-## Going live (after Sam's yes)
+## Going live (Sam's standing authority since 25 November 2026)
 
-`assets/incoming/` holds the big originals (Meshy files, model packs) and must never reach `main`. So the merge is a
-squash that leaves it out:
+`assets/incoming/` holds the big originals (Meshy files, model packs) and must never reach `main`. So `main` is set
+to the session branch's files, less that folder, as one commit. (A plain `git merge --squash` works the first time,
+but squashes leave no history in common, so a second release from the same branch conflicts with the first; making
+`main`'s files match the branch's always works, and it brings deletions across too.)
 
 ```bash
 git fetch origin main
 git checkout -B main origin/main
-git merge --squash <session branch>
+git read-tree --reset -u <session branch>          # main's files become the branch's
 git rm -r -q --cached assets/incoming
 mv assets/incoming <scratchpad>/to-delete/incoming-main   # moved aside, not deleted: see below
 ```
+Check `git diff --cached --stat origin/main` shows only this release's changes (if `main` has commits the branch
+lacks, merge `main` into the session branch first).
 
 Sam asked (17 and 18 November 2026) that nothing be deleted or trashed as you go: each deletion stops for Sam's
 permission. Move files into a `to-delete` folder instead (in the scratchpad, or in Drive; switching back to the session

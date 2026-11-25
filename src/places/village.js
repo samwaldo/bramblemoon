@@ -14,16 +14,21 @@ import { TEX, canvasTex, textTex } from '../engine/textures.js';
 import { Models } from '../engine/assets.js';
 import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
+import { treeKinds } from '../engine/nature.js';
 
 // What this file takes from the rest of the game until those parts are modules of their own (see ballroom.js).
-let FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot;
-function useKit(k) { ({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot } = k); }
+let FX, Glow, HIT_MAT, NATURE_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot;
+function useKit(k) { ({ FX, Glow, HIT_MAT, NATURE_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot } = k); }
 
-// the way there from the castle: out of the meadow, down the road and along the east path at the signpost
-const WAY = { out: V3(0, 0, 22.0), road: [V3(0.2, 0, 27), V3(1.3, 0, 35), V3(5.8, 0, 37.7)] };
+// the way there from the castle: out of the meadow, down the road, and along the east path from the signpost to the
+// village's north lane (version 45: the village is down the road, part of the castle's own ground)
+const WAY = { out: V3(0, 0, 22.0), road: [V3(0.2, 0, 27), V3(1.3, 0, 35), V3(5.8, 0, 37.7), V3(16, 0, 38.5), V3(26, 0, 42.5), V3(38, 0, 44.5), V3(50, 0, 42.5), V3(60.2, 0, 43.5)] };
 
 const VILLAGE = definePlace({
   id: 'village', name: 'Village', floor: 0, key: 'v',
+  // joined to the castle's ground (version 45), down the road to the south-east: no curtain, no jump, the same world
+  joined: true, x: 52, z: 69.5,
+  area: (x, z) => Math.hypot(x - 52, z - 70) < 27,
   models: ['village'],
   // no `light`: it is outdoors, so it has the castle's sky and time of day
   button: { icon: 'house', label: 'Village', go: 'Go to the village', back: 'Go back to the castle' },
@@ -33,15 +38,15 @@ const VILLAGE = definePlace({
     const pa = new THREE.PlaneGeometry(9, 2.4); pa.rotateX(-Math.PI / 2);
     mesh(pa, mat, 7.5, 0.06, 37.6, castleGrp, { cast: false, receive: false }).renderOrder = 3;
     const sq = new THREE.CircleGeometry(SQ.r, 40); sq.rotateX(-Math.PI / 2);
-    mesh(sq, mat, this.x, 0.07, SQ.z, this.group, { cast: false, receive: false }).renderOrder = 3;
+    mesh(sq, mat, this.x, 0.07, this.z + SQ.z, this.group, { cast: false, receive: false }).renderOrder = 3;
   },
   onArrive(a) { const pool = VILLAGE_LINES.arrive[a.id]; if (!pool) return false; sayLine(a, pickLine(a.id, pool), 1); return true; },
   build() { buildVillage(); },
 });
-const SQ = { r: 8.2, z: 0.5 };   // the cobbled square
-VILLAGE.camera = { home: [VILLAGE.x, 0, 0.5], zoom: 0.92, min: 20, max: 58, bounds: [VILLAGE.x - 15, VILLAGE.x + 15, -15, 15] };
-VILLAGE.labelAt = [VILLAGE.x, 10.5, -13];
-const VP = (lx, y, lz) => V3(VILLAGE.x + lx, y, lz);
+const SQ = { r: 8.2, z: 0.5 };   // the cobbled square (in the village's own coordinates: add VILLAGE.x and VILLAGE.z)
+VILLAGE.camera = { home: [VILLAGE.x, 0, VILLAGE.z + 0.5], zoom: 0.92, min: 20, max: 58, bounds: [VILLAGE.x - 15, VILLAGE.x + 15, VILLAGE.z - 15, VILLAGE.z + 15] };
+VILLAGE.labelAt = [VILLAGE.x, 10.5, VILLAGE.z - 13];
+const VP = (lx, y, lz) => V3(VILLAGE.x + lx, y, VILLAGE.z + lz);
 
 // ---------- colours ----------
 // What each material in the building kit becomes. A building can override any of them (its roof, mostly).
@@ -90,7 +95,7 @@ function readKit() {
 // towards the camera's home), scaled, and painted. Buildings between the camera and the square sink like the
 // castle's walls do, so they are added to the place's `walls`.
 function building(name, lx, lz, ry, s, colours = {}) {
-  const grp = new THREE.Group(); grp.position.set(VILLAGE.x + lx, 0, lz); VILLAGE.group.add(grp);
+  const grp = new THREE.Group(); grp.position.set(VILLAGE.x + lx, 0, VILLAGE.z + lz); VILLAGE.group.add(grp);
   const b = new Batch(), k = KIT[name];
   if (k) {
     b.push(0, 0, 0, ry, s);
@@ -107,31 +112,29 @@ function building(name, lx, lz, ry, s, colours = {}) {
   b.build(grp);
   const size = k ? k.size.map((v) => v * s) : [5.5, 6, 4.4], r = Math.hypot(lx, lz - SQ.z) || 1;
   VILLAGE.walls.push({ group: grp, n: V3(lx / r, 0, (lz - SQ.z) / r), k: 1, deco: [] });
-  VILLAGE.posts.push([VILLAGE.x + lx, lz, Math.max(size[0], size[2]) * 0.56]);
+  VILLAGE.posts.push([VILLAGE.x + lx, VILLAGE.z + lz, Math.max(size[0], size[2]) * 0.56]);
   return { grp, size };
 }
 
 function buildVillage() {
-  const g = new THREE.Group(); scene.add(g); g.visible = false; VILLAGE.group = g;
-  const X = VILLAGE.x, r = mulberry32(3131);
+  const g = new THREE.Group(); scene.add(g); g.visible = VILLAGE.joined; VILLAGE.group = g;   // (joined: seen from the castle from the start)
+  const X = VILLAGE.x, Z = VILLAGE.z, r = mulberry32(3131);
   glass = std({ color: 0xa6d2cf, roughness: 0.3, emissive: 0x000000 });
   WINDOW_MATS.push({ mat: glass, glow: new THREE.Color(0xffc46b) });
   readKit();
-  const b = new Batch(); b.push(X, 0, 0);
+  const b = new Batch(); b.push(X, 0, Z);
 
   // ---- the ground: a wide green, the cobbled square, and the road in from the north ----
-  const grass = new THREE.PlaneGeometry(170, 170); grass.rotateX(-Math.PI / 2);
-  { const uv = grass.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 42, uv.getY(i) * 42); }
-  mesh(grass, MAT.grass, X, -0.02, 0, g, { cast: false });
-  flatCircle(SQ.r, 0.012, MAT.cobble, X, SQ.z, g, 5);
-  flatCircle(SQ.r + 0.7, 0.006, paint(0xe9d9b0), X, SQ.z, g);   // a pale rim round the cobbles
+  // (the grass is the castle's own meadow since version 45: the village sits on it)
+  flatCircle(SQ.r, 0.012, MAT.cobble, X, Z + SQ.z, g, 5);
+  flatCircle(SQ.r + 0.7, 0.006, paint(0xe9d9b0), X, Z + SQ.z, g);   // a pale rim round the cobbles
   const roadMat = TEX.road ? std({ map: TEX.road, roughness: 1 }) : paint(0xdcc79e);
   const strip = (x0, z0, x1, z1, w, mat = roadMat) => {
     const len = Math.hypot(x1 - x0, z1 - z0), geo = new THREE.PlaneGeometry(w, len); geo.rotateX(-Math.PI / 2);
     const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * len / w);
-    const m = mesh(geo, mat, X + (x0 + x1) / 2, 0.009, (z0 + z1) / 2, g, { cast: false }); m.rotation.y = Math.atan2(x1 - x0, z1 - z0); return m;
+    const m = mesh(geo, mat, X + (x0 + x1) / 2, 0.009, Z + (z0 + z1) / 2, g, { cast: false }); m.rotation.y = Math.atan2(x1 - x0, z1 - z0); return m;
   };
-  strip(8.2, -60, 8.2, -14, 3.2); strip(8.2, -14.4, 5.2, -5.6, 3.2);            // in from the castle
+  strip(8.2, -28, 8.2, -14, 3.2); strip(8.2, -14.4, 5.2, -5.6, 3.2);            // in from the castle
   strip(-7.2, 3.6, -13, 7.4, 2.2); strip(7.4, 4, 12, 9, 2.2); strip(0, 8, 0.6, 30, 2.6);   // lanes to the mill, the stable and on south
 
   // ---- the buildings, round the square; every roof a different colour ----
@@ -147,7 +150,7 @@ function buildVillage() {
   VILLAGE.sawmill = {
     group: mill.grp, ry: hry, size: mill.size, front: mill.size[2] / 2, door: -2.3,
     at: (x, y, z) => VP(HX + x * mc + z * ms, y, HZ - x * ms + z * mc),
-    local: (wx, wz) => { const dx = wx - VILLAGE.x - HX, dz = wz - HZ; return [dx * mc - dz * ms, dx * ms + dz * mc]; },
+    local: (wx, wz) => { const dx = wx - VILLAGE.x - HX, dz = wz - VILLAGE.z - HZ; return [dx * mc - dz * ms, dx * ms + dz * mc]; },
   };
   building('Mill', -15.5, 10, Math.PI / 2 + 0.5, 2.3, { RoofTiles: ROOF.pink, Green: 0xfff3d6 });
   building('Blacksmith', 17, 1.5, -Math.PI / 2, 2.3, { RoofTiles_Red: ROOF.orange });
@@ -159,7 +162,7 @@ function buildVillage() {
   const innZ = -13.2 + inn.size[2] / 2;
   // its door, for the way inside (src/places/inn.js): the step at the door and a point on the square in front of it
   VILLAGE.innDoor = { at: VP(0, 0, innZ + 0.35), front: VP(0, 0, innZ + 1.9), z: innZ };
-  const sign = mesh(new THREE.BoxGeometry(1.9, 0.62, 0.08), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('The Inn', { w: 512, h: 168, size: 84, bg: '#b53221', fg: '#fff3d6', border: '#7a1f14' }), roughness: 0.8 }), MAT.wood], X - 4.5, 2.75, innZ + 0.75, g);
+  const sign = mesh(new THREE.BoxGeometry(1.9, 0.62, 0.08), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('The Inn', { w: 512, h: 168, size: 84, bg: '#b53221', fg: '#fff3d6', border: '#7a1f14' }), roughness: 0.8 }), MAT.wood], X - 4.5, 2.75, Z + innZ + 0.75, g);
   b.add(boxGeo(0.14, 3.3, 0.14), MAT.woodDark, -5.6, 1.65, innZ + 0.75); b.add(boxGeo(1.5, 0.1, 0.1), MAT.woodDark, -4.9, 3.2, innZ + 0.75);
   Glow.add(VP(-5.6, 3.45, innZ + 0.75), 0xffc070, 1.0, 0.45);
   const BENCH = [-2.7, 2.7];
@@ -177,9 +180,9 @@ function buildVillage() {
   b.add(G.cylLo, MAT.woodDark, 0, 1.75, wz, 0, 0, Math.PI / 2, 0.07, 1.84, 0.07);
   for (const s of [-1, 1]) b.add(boxGeo(2.5, 0.08, 1.05), paint(ROOF.blue), 0, 2.55, wz + s * 0.38, s * 0.62, 0, 0);
   b.add(G.cylLo, MAT.woodDark, 0.2, 1.3, wz, 0, 0, 0, 0.015, 0.9, 0.015); b.add(cylGeo(0.16, 0.13, 0.22, 10), MAT.wood, 0.2, 0.95, wz);   // rope and bucket
-  const wellHit = mesh(new THREE.CylinderGeometry(1.3, 1.3, 2.9, 10), HIT_MAT, X, 1.45, wz, g, { cast: false, receive: false });
+  const wellHit = mesh(new THREE.CylinderGeometry(1.3, 1.3, 2.9, 10), HIT_MAT, X, 1.45, Z + wz, g, { cast: false, receive: false });
   addProp(wellHit, 'well', () => { FX.burst('sparkle', VP(0, 1.2, wz), 22, { color: 0x9fe6ff }); FX.burst('star', VP(0, 1.6, wz), 6); AudioSys.sparkle(); });
-  VILLAGE.posts.push([X, wz, 1.75]);
+  VILLAGE.posts.push([X, Z + wz, 1.75]);
 
   // ---- the market: two stalls with striped awnings, baskets of fruit, barrels and crates ----
   const stripes = (a, c) => canvasTex(64, 64, (ctx, w) => { for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? a : c; ctx.fillRect(i * w / 4, 0, w / 4, w); } });
@@ -194,7 +197,7 @@ function buildVillage() {
       for (let j = 0; j < 5; j++) { const a = j / 5 * TAU; b.add(G.sphLo, paint(col), fx + Math.cos(a) * 0.14, 1.1 + (j % 2) * 0.05, Math.sin(a) * 0.14, 0, 0, 0, 0.1, 0.1, 0.1); }
     });
     b.pop();
-    VILLAGE.posts.push([X + lx, lz, 1.7]);
+    VILLAGE.posts.push([X + lx, Z + lz, 1.7]);
   };
   stall(-5.6, -6.2, 0.5, stripes('#d43d2c', '#fff3d6'), [0xe8452e, 0xf2a93a, 0x7ac74f]);
   stall(6.2, 7.6, Math.PI - 0.6, stripes('#2f9aa8', '#fff3d6'), [0xf6d24a, 0xee7fa8, 0x8a5cc8]);
@@ -237,45 +240,54 @@ function buildVillage() {
   };
   fence(-21, 4.5, -21, 16); fence(-21, 16, -12, 21.5); fence(19, 19, 9.5, 21.5); fence(21.5, -6, 21.5, 8);
   // wild flowers in the grass, and woods all round: the three kinds of tree the castle's woods have
-  for (let i = 0; i < 150; i++) {
-    const a = r() * TAU, d = 10 + r() * 30, x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (Math.hypot(x, z - SQ.z) < SQ.r + 1.2 || VILLAGE.posts.some(([px, pz, pr]) => Math.hypot(X + x - px, z - pz) < pr + 0.3) || (Math.abs(x - 8.2) < 2.2 && z < -5)) continue;
-    b.add(G.cylLo, MAT.leafDark, x, 0.13, z, 0, 0, 0, 0.015, 0.26, 0.015); b.add(G.sphLo, paint(petals[i % petals.length]), x, 0.3, z, 0, 0, 0, 0.09, 0.07, 0.09);
-  }
+  // (version 44: the nature kit's flowers with petals and leaves, grass tufts, and storybook trees)
+  const clear = (x, z, m) => Math.hypot(x, z - SQ.z) < SQ.r + m || VILLAGE.posts.some(([px, pz, pr]) => Math.hypot(X + x - px, Z + z - pz) < pr + 0.3) || (Math.abs(x - 8.2) < 2.2 && z < -5) || X + x < 28;   // (and not out towards the castle's road)
+  scatterFlowers(g, (add) => {
+    for (let p = 0; p < 26; p++) {
+      const a = r() * TAU, d = 10 + r() * 30, px = Math.cos(a) * d, pz = Math.sin(a) * d, c = petals[p % petals.length], tul = r() < 0.3;
+      for (let i = 0; i < 7; i++) { const x = px + (r() - 0.5) * 1.6, z = pz + (r() - 0.5) * 1.3; if (!clear(x, z, 1.2)) add(X + x, Z + z, c, tul); }
+    }
+  });
+  scatterGrass(g, (add) => { for (let i = 0; i < 1500; i++) { const a = r() * TAU, d = 8 + r() * 34, x = Math.cos(a) * d, z = Math.sin(a) * d; if (!clear(x, z, 0.6)) add(X + x, Z + z); } });
+  // the woods round the edge: in four batches, one per corner, so the ones out of sight are not drawn (the village is
+  // part of the castle's world since version 45), and the outer trees in the lighter kind the far woods use
+  const TK = treeKinds('near'), TF = treeKinds('far'), woods = [0, 1, 2, 3].map(() => { const w = new Batch(); w.push(X, 0, Z); return w; });
   const tree = (x, z, s, kind) => {
-    if (kind === 1) { b.add(cylGeo(0.12, 0.18, 0.7, 6), MAT.trunk, x, 0.35 * s, z, 0, 0, 0, s, s, s); for (let j = 0; j < 3; j++) b.add(G.coneLo, MAT.leafDark, x, (0.9 + j * 0.62 + 0.5) * s, z, 0, 0, 0, (1.05 - j * 0.28) * s, s, (1.05 - j * 0.28) * s); return; }
-    b.add(cylGeo(0.14, 0.22, 1.2, 7), MAT.trunk, x, 0.6 * s, z, 0, 0, 0, s, s, s);
-    b.add(new THREE.IcosahedronGeometry(1, 0), kind === 2 ? MAT.blossom : MAT.leaf, x, 1.75 * s, z, 0, r() * TAU, 0, s, 1.05 * s, s);
+    const ry = r() * TAU, w = woods[(x < 0 ? 0 : 1) + (z < 0 ? 0 : 2)], kit = Math.hypot(x, z - SQ.z) > 27 ? TF : TK;
+    for (const [geo, key, y] of kit[kind]) w.add(geo, NATURE_MAT[key], x, y * s, z, 0, ry, 0, s, s, s);
   };
   for (let i = 0, n = 0; i < 1400 && n < 150; i++) {
-    const a = r() * TAU, d = 19 + Math.pow(r(), 0.8) * 50, x = Math.cos(a) * d * 1.05, z = Math.sin(a) * d;
+    const a = r() * TAU, d = 19 + Math.pow(r(), 0.8) * 30, x = Math.cos(a) * d * 1.05, z = Math.sin(a) * d;
     if (Math.abs(x - 8.2) < 3.4 && z < 0) continue;                 // the road in
+    if (X + x < 30 || (z < -18 && x < 14 && x > -22)) continue;     // clear of the castle's road and the path in (version 45)
     if (Math.abs(x) < 3 && z > 0) continue;                         // the lane south
-    if (VILLAGE.posts.some(([px, pz, pr]) => Math.hypot(X + x - px, z - pz) < pr + 2.2)) continue;
+    if (VILLAGE.posts.some(([px, pz, pr]) => Math.hypot(X + x - px, Z + z - pz) < pr + 2.2)) continue;
     const k = r(); tree(x, z, 0.9 + r() * 0.8, k < 0.42 ? 0 : k < 0.84 ? 1 : 2); n++;
   }
   b.build(g);
+  for (const w of woods) w.build(g);
 
   // ---- the way in: down the road from the castle, in past the inn to the edge of the square ----
   VILLAGE.portal = { outside: WAY.out, castleSide: WAY.road, arrive: VP(8.2, 0, -24), placeSide: [VP(8.2, 0, -15)], foot: VP(5.6, 0, -6.6) };
-  // clicking the road north takes the camera back to the castle
-  const back = mesh(boxGeo(4, 0.5, 9), HIT_MAT, X + 8.2, 0.25, -22, g, { cast: false, receive: false });
+  // clicking the road north takes the camera back up to the castle
+  const back = mesh(boxGeo(4, 0.5, 9), HIT_MAT, X + 8.2, 0.25, Z - 22, g, { cast: false, receive: false });
   addProp(back, 'roadHome', () => View.go('castle'));
 
-  // ---- where friends can go ----
+  // ---- where friends can go (in the village's own coordinates) ----
+  const sp = (x, z, o = {}) => spot('village', x, Z + z, o.approach ? { ...o, approach: [o.approach[0], Z + o.approach[1]] } : o);
   VILLAGE.hub = VP(0, 0, SQ.z + 3.6);
   VILLAGE.wander = [VP(3.6, 0, -3.4), VP(-3.8, 0, -2.6), VP(-4.4, 0, 4.4), VP(4.2, 0, 4.0), VP(0.4, 0, -5.8), VP(-6.2, 0, 0.8), VP(6.4, 0, 0.2), VP(0, 0, 6.4)];
-  spot('village', X + 1.9, wz - 0.9, { face: faceTo(1.9, wz - 0.9, 0, wz), verbs: ['look', 'drink', 'water', 'idle'], sp: 'hqf' });
-  spot('village', X - 1.9, wz + 0.9, { face: faceTo(-1.9, wz + 0.9, 0, wz), verbs: ['look', 'drink', 'magic', 'idle'], sp: 'hqf' });
-  for (const sx of BENCH) spot('village', X + sx, innZ + 0.75, { y: 0.42, face: 0, verbs: ['sit', 'nap', 'eat'], sp: 'hf', approach: [X + sx, innZ + 1.9], hop: 0.3, pose: 'bench' });
-  spot('village', X - 4.6, -4.6, { face: faceTo(-4.6, -4.6, -5.6, -6.2), verbs: ['eat', 'look'], sp: 'hqf' });
-  spot('village', X + 5.2, 6.1, { face: faceTo(5.2, 6.1, 6.2, 7.6), verbs: ['eat', 'look'], sp: 'hqf' });
-  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.5, x = Math.cos(a) * 4.6, z = SQ.z + Math.sin(a) * 4.6; spot('village', X + x, z, { face: faceTo(x, z, 0, SQ.z), verbs: ['dance', 'play', 'magic', 'sing', 'idle'], sp: 'hqf' }); }
-  spot('village', X + 10.6, 9.6, { face: faceTo(10.6, 9.6, 14, 13.5), verbs: ['eat', 'idle', 'prance'], sp: 'q' });   // outside the stable
-  spot('village', X - 8.6, -8.2, { face: faceTo(-8.6, -8.2, -11.5, -12), verbs: ['look', 'stargaze', 'idle'], sp: 'hfq' });   // looking up at the bell tower
+  sp(X + 1.9, wz - 0.9, { face: faceTo(1.9, wz - 0.9, 0, wz), verbs: ['look', 'drink', 'water', 'idle'], sp: 'hqf' });
+  sp(X - 1.9, wz + 0.9, { face: faceTo(-1.9, wz + 0.9, 0, wz), verbs: ['look', 'drink', 'magic', 'idle'], sp: 'hqf' });
+  for (const sx of BENCH) sp(X + sx, innZ + 0.75, { y: 0.42, face: 0, verbs: ['sit', 'nap', 'eat'], sp: 'hf', approach: [X + sx, innZ + 1.9], hop: 0.3, pose: 'bench' });
+  sp(X - 4.6, -4.6, { face: faceTo(-4.6, -4.6, -5.6, -6.2), verbs: ['eat', 'look'], sp: 'hqf' });
+  sp(X + 5.2, 6.1, { face: faceTo(5.2, 6.1, 6.2, 7.6), verbs: ['eat', 'look'], sp: 'hqf' });
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.5, x = Math.cos(a) * 4.6, z = SQ.z + Math.sin(a) * 4.6; sp(X + x, z, { face: faceTo(x, z, 0, SQ.z), verbs: ['dance', 'play', 'magic', 'sing', 'idle'], sp: 'hqf' }); }
+  sp(X + 10.6, 9.6, { face: faceTo(10.6, 9.6, 14, 13.5), verbs: ['eat', 'idle', 'prance'], sp: 'q' });   // outside the stable
+  sp(X - 8.6, -8.2, { face: faceTo(-8.6, -8.2, -11.5, -12), verbs: ['look', 'stargaze', 'idle'], sp: 'hfq' });   // looking up at the bell tower
 
   // ---- everything that moves: the bell rings when its tower is clicked ----
-  const bellHit = mesh(boxGeo(4.6, 11, 5), HIT_MAT, X - 11.5, 5.5, -12, g, { cast: false, receive: false });
+  const bellHit = mesh(boxGeo(4.6, 11, 5), HIT_MAT, X - 11.5, 5.5, Z - 12, g, { cast: false, receive: false });
   let ring = 0;
   addProp(bellHit, 'bell', () => { ring = 1.6; AudioSys.bell(523, 0, 0.14, 2.2); AudioSys.bell(659, 0.5, 0.12, 2.2); FX.burst('note', VP(-11.5, 9.5, -12), 10); });
   onTick((t, dt) => { if (ring > 0) { ring -= dt; if (ring > 0.9 && Math.random() < dt * 6) FX.burst('note', VP(-11.5, 9.5, -12), 1); } sign.rotation.x = Math.sin(t * 1.3) * 0.05; });

@@ -24,7 +24,7 @@ import { DEFS } from './content/cast.js';
 import { LINES, MOMENT_LINES, NARRATION, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
-import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut } from './engine/places.js';
+import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut, viewOf, viewOfPlace } from './engine/places.js';
 import { CASTLE } from './places/castle.js';
 import { DUNGEON, SW, inStairwell, useKit as useDungeonKit } from './places/dungeon.js';
 import { NEST, useKit as useNestKit } from './places/nest.js';
@@ -32,6 +32,8 @@ import { useKit as useBallroomKit } from './places/ballroom.js';
 import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
 import { useKit as useHideoutKit } from './places/hideout.js';
+import { Atelier } from './ui/atelier.js';
+import { WIND, bushGeo, butterfly, flowerGeos, swaying, treeKinds, tuftGeo } from './engine/nature.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -224,7 +226,7 @@ function topArc(from, to) {   // walk around the cauldron on the upper floor
 }
 const REGION_ROOM = { tower: 'tower', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow' };
 function roomAt(x, z, y = 0) {
-  const here = placeOf(x);
+  const here = placeOf(x, z);
   for (const pl of PLACE_LIST) if (pl.parent === here && pl.id !== here && pl.entrance && pl.entrance(x, z)) return pl.id;   // its stairwell or door in the castle (or the inn's door in the village)
   if (here !== 'castle') return here;
   if (y > 2.2 && Math.hypot(x - TW.x, z - TW.z) < TW.rout + 0.2) return 'tower';
@@ -243,7 +245,7 @@ function spot(room, x, z, o = {}) {
 function finalizeSpots() {
   for (const s of SPOTS) {
     if (s.level === 1) { s.approach = s._ap ? V3(s._ap[0], TW.top, s._ap[1]) : V3(s.pos.x, TW.top, s.pos.z); continue; }
-    if (placeOf(s.pos.x) !== 'castle') { s.approach = s._ap ? V3(s._ap[0], 0, s._ap[1]) : V3(s.pos.x, 0, s.pos.z); continue; }
+    if (placeOf(s.pos.x, s.pos.z) !== 'castle') { s.approach = s._ap ? V3(s._ap[0], 0, s._ap[1]) : V3(s.pos.x, 0, s.pos.z); continue; }
     if (s._ap) { s.approach = V3(s._ap[0], 0, s._ap[1]); continue; }
     if (s.pos.y < 0.05 && pointClear(s.pos.x, s.pos.z)) { s.approach = V3(s.pos.x, 0, s.pos.z); continue; }
     const regs = Object.keys(REGION_ROOM).filter((k) => REGION_ROOM[k] === s.room);
@@ -747,7 +749,9 @@ function buildGatehouse() {
     addFlag(grp, x, 9.0, z, 0xe2557a, 1.0, gold);
     addWindow(grp, x, 3.2, z + 1.42, 0, 0.36, 0.8, { mat: win, frame: cap, sill: false, mull: false });
   }
-  // portcullis
+  // portcullis. Raised, it clears the top of the arch (version 43: at 2.2 its spikes hung at the height of Julia's crown
+  // and tall friends walked through them); the part above the gatehouse's top is clipped away
+  iron.clippingPlanes = [new THREE.Plane(V3(0, -1, 0), H - 0.05)]; renderer.localClippingEnabled = true;
   const port = new THREE.Group(); port.position.set(0, 0, 13.35); grp.add(port); port.userData.keep = true;
   for (let i = 0; i < 8; i++) mesh(boxGeo(0.08, 3.05, 0.08), iron, -1.75 + i * 0.5, 1.55, 0, port, { cast: false });
   for (let j = 0; j < 5; j++) mesh(boxGeo(3.8, 0.07, 0.07), iron, 0, 0.35 + j * 0.65, 0.02, port, { cast: false });
@@ -779,8 +783,8 @@ function setBridge(open) {
 }
 function toggleBridge(fromUser) {
   const goingUp = BRIDGE.want;
-  if (goingUp && AGENTS.some((a) => ['bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'))) {
-    if (fromUser) { const a = AGENTS.find((q) => roomAt(q.pos.x, q.pos.z) === 'meadow' || (q.dest && q.dest.room === 'meadow')); if (a) sayLine(a, pick(['Wait for me!', 'I am still outside!']), 2); }
+  if (goingUp && AGENTS.some((a) => ['gate', 'bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'))) {
+    if (fromUser) { const a = AGENTS.find((q) => roomAt(q.pos.x, q.pos.z) === 'meadow' || (q.dest && q.dest.room === 'meadow')); if (a) sayLine(a, pickLine(a.id, LINES[a.id].outside), 2); }
     return;
   }
   setBridge(!goingUp); AudioSys.chain(goingUp ? 3.0 : 3.2);
@@ -794,7 +798,7 @@ onTick((t, dt) => {
   BRIDGE.angle += clamp(BRIDGE.target - BRIDGE.angle, -sp, sp);
   BRIDGE.port += clamp(BRIDGE.portTarget - BRIDGE.port, -0.7 * dt, 0.7 * dt);
   BRIDGE.hinge.rotation.x = BRIDGE.angle;
-  BRIDGE.port3d.position.y = BRIDGE.port * 2.2;
+  BRIDGE.port3d.position.y = BRIDGE.port * 2.95;
   for (let i = 0; i < 2; i++) {
     const a = worldPos(BRIDGE.anchors[i]), b = BRIDGE.tops[i], ch = BRIDGE.chains[i];
     const mid = a.clone().add(b).multiplyScalar(0.5), dir = b.clone().sub(a), len = dir.length();
@@ -1311,7 +1315,7 @@ function buildMeadow() {
   b.add(boxGeo(0.14, 1.5, 0.14), MAT.woodDark, 3.4, 0.75, 17.6);
   const sign = mesh(new THREE.BoxGeometry(1.9, 0.5, 0.08), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('Bramblemoon', { w: 512, h: 128, size: 58 }), roughness: 0.8 }), MAT.wood], 3.4, 1.35, 17.6, world);
   sign.rotation.y = -0.35;
-  addProp(sign, 'sign', () => { Speech.narrate('Bramblemoon Castle!'); FX.burst('sparkle', V3(3.4, 1.6, 17.6), 16, { color: 0xffe39a }); });
+  addProp(sign, 'sign', () => { Speech.narrate(MOMENT_LINES.common.sign[1]); FX.burst('sparkle', V3(3.4, 1.6, 17.6), 16, { color: 0xffe39a }); });
   blockAt(3.4, 17.6);
   // big meadow rainbow (appears at midday)
   const rm = new THREE.MeshBasicMaterial({ map: TEX.rainbowRing, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
@@ -1326,93 +1330,145 @@ function buildMeadow() {
 // ---------- the tea party table in the meadow ----------
 // A garden table with a tuffet (or a floor cushion) for each friend is always there; the Tea party button lays it
 // for tea (a sparkle, then the teapot, cups, cakes and fairy lights appear) and calls everyone over (see Tea).
-const TEA = { c: V3(-8, 0, 19.4), seats: {}, set: null, k: 0, lights: [], cups: [] };
-const TEA_SEATS = [   // friend, angle around the table (the camera looks from about 45 degrees), radius
-  ['clementine', 225, 1.45], ['isla', 276, 1.45], ['iris', 328, 1.45], ['mochi', 19, 1.75], ['stardust', 71, 2.05], ['julia', 122, 1.45], ['nocturna', 174, 1.45],
+const TEA = { c: V3(-7, 0, 19.9), seats: {}, set: null, k: 0, lights: [], cups: [] };
+// The tea party (redesigned in version 44, Sam: "let's make the tea party bigger"): a long garden table in the
+// meadow under bunting and lantern posts, open to the sky so the camera sees everyone, with a place for all eleven
+// friends. Clementine hosts at the west end, Stardust has a big cushion at the east end, Mochi a cushion at the side.
+// friend, x and z from the table's middle (x runs along the table), and which way they face
+const TEA_SEATS = [
+  ['clementine', -3.75, 0, 'E'],
+  ['isla', -2.4, -1.15, 'S'], ['iris', -1.2, -1.15, 'S'], ['julia', 0, -1.15, 'S'], ['nocturna', 1.2, -1.15, 'S'], ['moth', 2.4, -1.15, 'S'],
+  ['mum', -2.4, 1.15, 'N'], ['girl', -1.2, 1.15, 'N'], ['mochi', 0, 1.4, 'N'], ['stableboy', 1.2, 1.15, 'N'],
+  ['stardust', 4.3, 0, 'W'],
 ];
+const TEA_DIR = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };   // which way a seat faces the table
 function buildTeaTable() {
-  const b = SB, { x: cx, z: cz } = TEA.c;
-  const cloth = MAT.plain(0xfff3f6, { roughness: 0.9 }), lace = MAT.plain(0xffb8d2, { roughness: 0.8 });
-  b.add(cylGeo(0.42, 0.46, 0.06, 20), MAT.woodPale, cx, 0.03, cz);
-  b.add(cylGeo(0.1, 0.14, 0.62, 12), MAT.woodPale, cx, 0.33, cz);
-  b.add(cylGeo(1.0, 1.0, 0.04, 32), cloth, cx, 0.68, cz);
-  b.add(cylGeo(1.0, 1.07, 0.22, 32, 0.5, true), cloth, cx, 0.57, cz);
-  b.add(new THREE.TorusGeometry(1.07, 0.03, 6, 40), lace, cx, 0.46, cz, Math.PI / 2);
-  for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; b.add(G.sphLo, lace, cx + Math.cos(a) * 1.07, 0.43, cz + Math.sin(a) * 1.07, 0, 0, 0, 0.06, 0.06, 0.06); }
-  blockCircle(cx, cz, 1.05);
-  for (const [id, deg, r] of TEA_SEATS) {
-    const a = deg * DEG, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, face = faceTo(x, z, cx, cz);
-    const def = DEFS.find((d) => d.id === id), col = new THREE.Color(def.color).getHex();
-    const ax = cx + Math.cos(a) * (r + 0.9), az = cz + Math.sin(a) * (r + 0.9);
+  const b = SB, { x: cx, z: cz } = TEA.c, L = 6.6, W = 1.3, H = 0.7;
+  const cloth = MAT.plain(0xfff6ea, { roughness: 0.9 }), lace = MAT.plain(0xf2b8a2, { roughness: 0.8 }), runner = MAT.plain(0x2f8f8a, { roughness: 0.85 });
+  const gold = MAT.gold, pole = MAT.woodPale;
+  // the table: a long cloth-covered board with a lace edge and a teal runner down the middle
+  b.add(boxGeo(L, 0.05, W), cloth, cx, H - 0.025, cz);
+  b.add(boxGeo(L + 0.08, 0.26, W + 0.08), cloth, cx, H - 0.17, cz);
+  for (const [sx, sz, len, rot] of [[0, W / 2 + 0.05, L, 0], [0, -W / 2 - 0.05, L, 0], [L / 2 + 0.05, 0, W, Math.PI / 2], [-L / 2 - 0.05, 0, W, Math.PI / 2]]) {
+    const n = Math.round(len / 0.22);
+    for (let i = 0; i <= n; i++) { const t = -len / 2 + i * len / n; b.add(G.sphLo, lace, cx + sx + (rot ? 0 : t), H - 0.31, cz + sz + (rot ? t : 0), 0, 0, 0, 0.07, 0.06, 0.07); }
+  }
+  b.add(boxGeo(L - 0.3, 0.006, 0.42), runner, cx, H + 0.003, cz);
+  for (let i = -L / 2 + 0.15; i <= L / 2 - 0.1; i += 0.3) b.add(boxGeo(0.12, 0.007, 0.43), MAT.plain(0xf0c35a), cx + i, H + 0.004, cz);
+  for (let x = -L / 2 + 0.6; x <= L / 2 - 0.5; x += 0.55) blockCircle(cx + x, cz, 0.72);
+  // four lantern posts with flower garlands, and bunting strung between them
+  const posts = [[-L / 2 - 0.45, -W / 2 - 0.9], [L / 2 + 0.45, -W / 2 - 0.9], [L / 2 + 0.45, W / 2 + 0.9], [-L / 2 - 0.45, W / 2 + 0.9]];
+  const flowers = [0xf2b8a2, 0xf6d24a, 0xffffff, 0xc8a8ff, 0xff9fc4];
+  for (const [px, pz] of posts) {
+    b.add(cylGeo(0.05, 0.06, 2.7, 8), pole, cx + px, 1.35, cz + pz);
+    b.add(G.sphLo, gold, cx + px, 2.75, cz + pz, 0, 0, 0, 0.09, 0.09, 0.09);
+    for (let i = 0; i < 14; i++) { const y = 0.4 + i * 0.16, a = i * 1.7; b.add(G.sphLo, i % 3 ? MAT.leafDark : MAT.plain(flowers[i % flowers.length], { roughness: 0.6 }), cx + px + Math.cos(a) * 0.07, y, cz + pz + Math.sin(a) * 0.07, 0, 0, 0, 0.055, 0.055, 0.055); }
+    blockCircle(cx + px, cz + pz, 0.3);
+  }
+  const flagCols = [0x2f8f8a, 0xf0c35a, 0xf2b8a2, 0xfff6ea, 0xc8a8ff];
+  const flag = new THREE.ConeGeometry(0.11, 0.24, 3); flag.rotateX(Math.PI); flag.scale(1, 1, 0.12);
+  const strings = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3]];
+  let fi = 0;
+  for (const [i, j] of strings) {
+    const [ax, az] = posts[i], [bx, bz] = posts[j], len = Math.hypot(bx - ax, bz - az), n = Math.round(len / 0.32), ry = Math.atan2(bx - ax, bz - az);
+    for (let k = 1; k < n; k++) {
+      const t = k / n, sag = Math.sin(t * Math.PI) * (len > 5 ? 0.55 : 0.3);
+      b.add(flag, MAT.plain(flagCols[fi++ % flagCols.length], { roughness: 0.8 }), cx + ax + (bx - ax) * t, 2.55 - sag, cz + az + (bz - az) * t, 0, ry + Math.PI / 2, 0);
+    }
+  }
+  // the seats
+  for (const [id, sx, sz, dir] of TEA_SEATS) {
+    const def = DEFS.find((d) => d.id === id); if (!def) continue;
+    const x = cx + sx, z = cz + sz, [dx, dz] = TEA_DIR[dir], face = Math.atan2(dx, dz), col = new THREE.Color(def.color).getHex();
+    const ax = x - dx * 0.9, az = z - dz * 0.9;
     if (def.species === 'q') {   // a big round floor cushion with a button in the middle
       const s = id === 'stardust' ? 1.35 : 1;
       b.add(G.sph, MAT.cloth(col), x, 0.05, z, 0, 0, 0, 0.5 * s, 0.07, 0.5 * s);
-      b.add(G.sphLo, MAT.gold, x, 0.11, z, 0, 0, 0, 0.05, 0.03, 0.05);
+      b.add(G.sphLo, gold, x, 0.11, z, 0, 0, 0, 0.05, 0.03, 0.05);
       TEA.seats[id] = spot('meadow', x, z, { y: 0.04, face, verbs: ['tea'], sp: 'q', owner: id, tea: true, approach: [ax, az], hop: 0.15 });
     } else {   // a tuffet: a little wooden drum with a buttoned cushion on top
-      b.add(cylGeo(0.26, 0.22, 0.26, 14), MAT.woodPale, x, 0.13, z);
+      b.add(cylGeo(0.26, 0.22, 0.26, 14), pole, x, 0.13, z);
       b.add(G.sph, MAT.cloth(col), x, 0.32, z, 0, 0, 0, 0.3, 0.11, 0.3);
-      b.add(G.sphLo, MAT.gold, x, 0.43, z, 0, 0, 0, 0.035, 0.02, 0.035);
+      b.add(G.sphLo, gold, x, 0.43, z, 0, 0, 0, 0.035, 0.02, 0.035);
       TEA.seats[id] = spot('meadow', x, z, { y: 0.42, face, verbs: ['tea'], sp: 'hf', owner: id, tea: true, approach: [ax, az], hop: 0.3, pose: 'tuffet' });
     }
   }
-  // the tea set, laid only during a party: built as its own small batch so it can pop in and out
-  const g = new THREE.Group(); g.position.set(cx, 0.7, cz); g.userData.keep = true; g.visible = false; g.scale.setScalar(0.01); world.add(g);
+  // the tea things, laid only during a party: their own small batch so they can pop in and out
+  const g = new THREE.Group(); g.position.set(cx, H, cz); g.userData.keep = true; g.visible = false; g.scale.setScalar(0.01); world.add(g);
   const tb = new Batch(), china = MAT.plain(0xfffaf4, { roughness: 0.3 }), pink = MAT.plain(0xff8fb8, { roughness: 0.4 }), tea = MAT.plain(0xb8682e, { roughness: 0.2 });
-  // three-tier cake stand
-  tb.add(cylGeo(0.018, 0.018, 0.6, 8), MAT.gold, 0, 0.3, 0); tb.add(G.sphLo, MAT.gold, 0, 0.62, 0, 0, 0, 0, 0.04, 0.04, 0.04);
   const cakeCols = [0xff9fc4, 0xffe07a, 0xc8a8ff, 0xffffff, 0x9fe0c0];
-  [[0.32, 0.06, 6], [0.24, 0.27, 5], [0.16, 0.47, 3]].forEach(([r, y, n], ti) => {
-    tb.add(cylGeo(r, r * 0.85, 0.02, 24), china, 0, y, 0);
-    tb.add(new THREE.TorusGeometry(r, 0.008, 4, 28), MAT.gold, 0, y + 0.01, 0, Math.PI / 2);
-    for (let i = 0; i < n; i++) {
-      const a = i / n * TAU + ti, px = Math.cos(a) * r * 0.62, pz = Math.sin(a) * r * 0.62, c = cakeCols[(i + ti * 2) % cakeCols.length];
-      tb.add(cylGeo(0.045, 0.05, 0.05, 10), MAT.plain(0xf3d29a), px, y + 0.035, pz);
-      tb.add(G.sphLo, MAT.plain(c, { roughness: 0.5 }), px, y + 0.065, pz, 0, 0, 0, 0.047, 0.025, 0.047);
-      tb.add(G.sphLo, MAT.plain(0xe0304a, { roughness: 0.3 }), px, y + 0.095, pz, 0, 0, 0, 0.016, 0.016, 0.016);
-    }
+  const stand = (ox) => {   // a three-tier cake stand of little cakes
+    tb.add(cylGeo(0.018, 0.018, 0.6, 8), gold, ox, 0.3, 0); tb.add(G.sphLo, gold, ox, 0.62, 0, 0, 0, 0, 0.04, 0.04, 0.04);
+    [[0.3, 0.06, 6], [0.22, 0.27, 5], [0.15, 0.47, 3]].forEach(([r, y, n], ti) => {
+      tb.add(cylGeo(r, r * 0.85, 0.02, 24), china, ox, y, 0);
+      tb.add(new THREE.TorusGeometry(r, 0.008, 4, 28), gold, ox, y + 0.01, 0, Math.PI / 2);
+      for (let i = 0; i < n; i++) {
+        const a = i / n * TAU + ti, px = ox + Math.cos(a) * r * 0.62, pz = Math.sin(a) * r * 0.62, c = cakeCols[(i + ti * 2) % cakeCols.length];
+        tb.add(cylGeo(0.045, 0.05, 0.05, 10), MAT.plain(0xf3d29a), px, y + 0.035, pz);
+        tb.add(G.sphLo, MAT.plain(c, { roughness: 0.5 }), px, y + 0.065, pz, 0, 0, 0, 0.047, 0.025, 0.047);
+        tb.add(G.sphLo, MAT.plain(0xe0304a, { roughness: 0.3 }), px, y + 0.095, pz, 0, 0, 0, 0.016, 0.016, 0.016);
+      }
+    });
+  };
+  stand(-2.0); stand(2.0);
+  // the celebration cake in the middle: three tiers with pink icing and a heart on top
+  const icing = MAT.plain(0xffc6dc, { roughness: 0.5 }), sponge = MAT.plain(0xfff3e0, { roughness: 0.6 });
+  tb.add(cylGeo(0.36, 0.38, 0.03, 32), china, 0, 0.015, 0);
+  [[0.3, 0.16, 0.03], [0.22, 0.14, 0.19], [0.14, 0.12, 0.33]].forEach(([r, h, y], i) => {
+    tb.add(cylGeo(r, r, h, 28), i % 2 ? icing : sponge, 0, y + h / 2, 0);
+    tb.add(new THREE.TorusGeometry(r, 0.018, 6, 28), i % 2 ? sponge : icing, 0, y + h, 0, Math.PI / 2);
+    for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; tb.add(G.sphLo, MAT.plain(0xe0304a, { roughness: 0.3 }), Math.cos(a) * r, y + h * 0.5, Math.sin(a) * r, 0, 0, 0, 0.02, 0.02, 0.02); }
   });
-  // teapot by the host's place
-  const ta = 225 * DEG, tx = Math.cos(ta - 0.45) * 0.55, tz = Math.sin(ta - 0.45) * 0.55, tr = faceTo(tx, tz, 0, 0) + Math.PI / 2;
-  tb.push(tx, 0, tz, tr);
-  tb.add(G.sph, china, 0, 0.13, 0, 0, 0, 0, 0.15, 0.13, 0.15);
-  tb.add(new THREE.TorusGeometry(0.15, 0.012, 6, 24), pink, 0, 0.13, 0, Math.PI / 2);
-  tb.add(G.sph, pink, 0, 0.245, 0, 0, 0, 0, 0.08, 0.035, 0.08); tb.add(G.sphLo, MAT.gold, 0, 0.29, 0, 0, 0, 0, 0.025, 0.025, 0.025);
-  tb.add(cylGeo(0.018, 0.035, 0.2, 8), china, 0.18, 0.17, 0, 0, 0, -0.9);
-  tb.add(new THREE.TorusGeometry(0.07, 0.016, 6, 14, Math.PI * 1.2), china, -0.15, 0.14, 0, 0, 0, Math.PI * 0.4);
-  tb.pop();
-  TEA.spout = V3(tx, 0, tz).add(V3(Math.cos(-tr) * 0.26, 0, Math.sin(-tr) * 0.26)).add(V3(cx, 0.95, cz));
-  // milk jug and sugar bowl
-  const mx = Math.cos(ta + 0.5) * 0.55, mz = Math.sin(ta + 0.5) * 0.55;
-  tb.add(cylGeo(0.05, 0.06, 0.12, 12), pink, mx, 0.06, mz); tb.add(G.sphLo, china, mx + 0.13, 0.06, mz + 0.05, 0, 0, 0, 0.07, 0.05, 0.07);
-  for (let i = 0; i < 3; i++) tb.add(boxGeo(0.025, 0.025, 0.025), MAT.plain(0xffffff), mx + 0.11 + i * 0.03, 0.11, mz + 0.04 + (i % 2) * 0.02);
-  // a saucer with a biscuit at each tuffet; friends on cushions get a cup on the grass in front of them
-  for (const [id, deg, r] of TEA_SEATS) {
-    const a = deg * DEG, q = DEFS.find((d) => d.id === id).species === 'q';
-    if (q) {
-      const rr = r - 0.62, px = Math.cos(a) * rr, pz = Math.sin(a) * rr;
-      tb.add(cylGeo(0.13, 0.1, 0.02, 16), china, px, -0.69, pz);
-      tb.add(cylGeo(0.09, 0.065, 0.1, 14), china, px, -0.63, pz); tb.add(cylGeo(0.082, 0.082, 0.01, 14), tea, px, -0.585, pz);
-      tb.add(new THREE.TorusGeometry(0.09, 0.008, 4, 20), pink, px, -0.6, pz, Math.PI / 2);
+  const heart = new THREE.Shape(); heart.moveTo(0, -0.06); heart.bezierCurveTo(-0.075, -0.015, -0.07, 0.045, -0.035, 0.045); heart.bezierCurveTo(-0.012, 0.045, 0, 0.03, 0, 0.018);
+  heart.bezierCurveTo(0, 0.03, 0.012, 0.045, 0.035, 0.045); heart.bezierCurveTo(0.07, 0.045, 0.075, -0.015, 0, -0.06);
+  tb.add(new THREE.ExtrudeGeometry(heart, { depth: 0.025, bevelEnabled: false }), MAT.plain(0xe0304a, { roughness: 0.35 }), 0, 0.53, -0.012);
+  // two teapots (the host's one pours: TEA.spout), milk and sugar
+  const pot = (ox, oz, ry) => {
+    tb.push(ox, 0, oz, ry);
+    tb.add(G.sph, china, 0, 0.13, 0, 0, 0, 0, 0.15, 0.13, 0.15);
+    tb.add(new THREE.TorusGeometry(0.15, 0.012, 6, 24), pink, 0, 0.13, 0, Math.PI / 2);
+    tb.add(G.sph, pink, 0, 0.245, 0, 0, 0, 0, 0.08, 0.035, 0.08); tb.add(G.sphLo, gold, 0, 0.29, 0, 0, 0, 0, 0.025, 0.025, 0.025);
+    tb.add(cylGeo(0.018, 0.035, 0.2, 8), china, 0.18, 0.17, 0, 0, 0, -0.9);
+    tb.add(new THREE.TorusGeometry(0.07, 0.016, 6, 14, Math.PI * 1.2), china, -0.15, 0.14, 0, 0, 0, Math.PI * 0.4);
+    tb.pop();
+  };
+  pot(-3.0, 0.2, 0); pot(1.0, -0.25, Math.PI);
+  TEA.spout = V3(cx - 3.0 + 0.26, H + 0.25, cz + 0.2);
+  for (const ox of [-1.0, 3.0]) {
+    tb.add(cylGeo(0.05, 0.06, 0.12, 12), pink, ox, 0.06, 0.15); tb.add(G.sphLo, china, ox + 0.13, 0.06, 0.2, 0, 0, 0, 0.07, 0.05, 0.07);
+    for (let i = 0; i < 3; i++) tb.add(boxGeo(0.025, 0.025, 0.025), MAT.plain(0xffffff), ox + 0.11 + i * 0.03, 0.11, 0.19 + (i % 2) * 0.02);
+  }
+  // a cup and saucer at every place; friends on cushions get a cup on the grass in front of them
+  for (const [id, sx, sz, dir] of TEA_SEATS) {
+    const def = DEFS.find((d) => d.id === id); if (!def) continue;
+    const [dx, dz] = TEA_DIR[dir];
+    if (def.species === 'q') {
+      const px = sx + dx * 0.62, pz = sz + dz * 0.62;
+      tb.add(cylGeo(0.13, 0.1, 0.02, 16), china, px, -H + 0.01, pz);
+      tb.add(cylGeo(0.09, 0.065, 0.1, 14), china, px, -H + 0.07, pz); tb.add(cylGeo(0.082, 0.082, 0.01, 14), tea, px, -H + 0.115, pz);
+      tb.add(new THREE.TorusGeometry(0.09, 0.008, 4, 20), pink, px, -H + 0.1, pz, Math.PI / 2);
       TEA.cups.push(V3(cx + px, 0.15, cz + pz));
     } else {
-      const px = Math.cos(a) * 0.74, pz = Math.sin(a) * 0.74;
+      const px = sx + dx * 0.5, pz = sz + dz * 0.5;
       tb.add(cylGeo(0.1, 0.075, 0.015, 16), china, px, 0.008, pz);
       tb.add(new THREE.TorusGeometry(0.095, 0.006, 4, 20), pink, px, 0.017, pz, Math.PI / 2);
-      tb.add(cylGeo(0.045, 0.045, 0.015, 12), MAT.plain(0xe0a860), px, 0.025, pz);
+      tb.add(cylGeo(0.045, 0.045, 0.015, 12), MAT.plain(0xe0a860), px + dz * 0.12, 0.025, pz + dx * 0.12);
     }
   }
   tb.build(g, { cast: true, receive: true });
   g.traverse((o) => { if (o.isMesh) o.matrixAutoUpdate = true; });
   TEA.set = g;
-  // fairy lights that float over the table during the party
-  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; TEA.lights.push({ a, gl: Glow.add(V3(cx + Math.cos(a) * 1.2, 2.0, cz + Math.sin(a) * 1.2), [0xffd36b, 0xff9fd2, 0xbfe6ff][i % 3], 0.5, 0) }); }
+  // lanterns hanging along the bunting, lit during the party (brighter at night)
+  for (const [i, j] of [[0, 1], [3, 2], [0, 2], [1, 3]]) for (const t of [0.3, 0.7]) {
+    const [ax, az] = posts[i], [bx, bz] = posts[j], p = V3(cx + ax + (bx - ax) * t, 2.2, cz + az + (bz - az) * t);
+    TEA.lights.push({ p, a: TEA.lights.length, gl: Glow.add(p, [0xffd36b, 0xff9fd2, 0xbfe6ff][TEA.lights.length % 3], 0.45, 0) });
+  }
 }
 
 // ---------- beyond the castle (version 18): open country, a road and woods fading into the haze ----------
 // The castle no longer floats: its land sits in a wide meadow. A road runs south from the drawbridge with paths off
 // into the woods, and everything far away fades into the sky colour (hazeMat), so the kingdom seems to go on.
-const HAZE = { uHaze: { value: new THREE.Color(0xcfefff) }, uNear: { value: 40 }, uFar: { value: 118 }, uCenter: { value: new THREE.Vector2(0, 4) } };
+const HAZE = { uHaze: { value: new THREE.Color(0xcfefff) }, uNear: { value: 72 }, uFar: { value: 150 }, uCenter: { value: new THREE.Vector2(22, 32) } };   // (version 45: centred between the castle and the village, which share the ground)
 function hazeMat(base) {
   const m = base.clone();
   m.onBeforeCompile = (sh) => {
@@ -1450,7 +1506,7 @@ function buildBeyond() {
   const roadM = hazeMat(TEX.road ? std({ map: TEX.road, roughness: 1 }) : MAT.plain(0xd8b47a, { roughness: 1 }));
   const C = (pts) => new THREE.CatmullRomCurve3(pts.map(([x, z]) => V3(x, 0, z)));
   ROAD.main = C([[0, 20.2], [0.2, 27], [1.6, 36], [-1.2, 47], [2.8, 61], [-0.5, 80], [-4.5, 101], [0, 132], [3, 165]]);
-  ROAD.paths = [C([[-0.6, 44], [-9, 47.5], [-19, 49], [-30, 46], [-41, 51]]), C([[1.2, 39], [8, 37], [16, 38.5], [26, 42.5], [36, 39]])];
+  ROAD.paths = [C([[-0.6, 44], [-9, 47.5], [-19, 49], [-30, 46], [-41, 51]]), C([[1.2, 39], [8, 37], [16, 38.5], [26, 42.5], [38, 44.5], [50, 42.5], [60.2, 43.5], [60.2, 52]])];   // (the east one on down to the village, version 45)
   ribbon(ROAD.main, 3.4, 0.022, roadM, 160);
   for (const p of ROAD.paths) ribbon(p, 2.0, 0.018, roadM, 70);
   const b = SB;
@@ -1469,13 +1525,11 @@ function buildBeyond() {
     if (r() > 1.15 - d / 110) { /* thinner far out */ } else if (d > 70) continue;
     if (nearRoad(x, z) < (d < 60 ? 3.2 : 2.6)) continue;
     if (Math.hypot(x + 41, z - 51) < 6 || Math.hypot(x - 36, z - 39) < 5) continue;   // clearings where the paths end
+    if (Math.hypot(x - 52, z - 70) < 36) continue;   // the village (version 45)
+    if (insideOuter(x, z, 4.5) || nearStream(x, z) < 4) continue;   // the outer wall and the stream (version 46)
     const k = r(); trees[k < 0.4 ? 0 : k < 0.85 ? 1 : 2].push([x, z, 0.8 + r() * 0.8 + d * 0.004, r() * TAU]);
   }
-  const parts = [   // per kind: [geometry, material, y] pieces drawn as one instanced mesh each
-    [[cylGeo(0.14, 0.22, 1.2, 7), MAT.trunk, 0.6], [new THREE.IcosahedronGeometry(1, 0).scale(1.0, 1.1, 1.0), MAT.leaf, 1.75]],
-    [[cylGeo(0.12, 0.18, 0.7, 6), MAT.trunk, 0.35], [mergeGeos([0, 1, 2].map((j) => G.coneLo.clone().scale(1.05 - j * 0.28, 1.0, 1.05 - j * 0.28).translate(0, j * 0.62, 0))), MAT.leafDark, 0.9]],
-    [[cylGeo(0.13, 0.2, 1.1, 7), MAT.trunk, 0.55], [new THREE.IcosahedronGeometry(1, 0).scale(0.95, 0.9, 0.95), MAT.blossom, 1.6]],
-  ];
+  const parts = treeKinds('far').map((pieces) => pieces.map(([geo, key, y]) => [geo, NATURE_MAT[key], y]));   // the storybook trees, lighter (nature.js)
   const mtx = new THREE.Matrix4();
   trees.forEach((list, k) => {
     for (const [geo, mat, y] of parts[k]) {
@@ -1484,6 +1538,85 @@ function buildBeyond() {
       im.castShadow = false; im.receiveShadow = false; im.userData.keep = true; im.userData.noAO = true; world.add(im);
     }
   });
+}
+
+// ---------- the outer wall, the stream and the hills (version 46: castle stage 1, docs/concepts/castle-concept.jpg) ----------
+// A curving curtain wall now rings the whole castle (the moat, the meadow and the tea lawn inside it), following the
+// lie of the land rather than a rectangle, with round and square towers of different heights and an outer gatehouse
+// where the road leaves. In front of it a stream winds across the land under a stone bridge, and rolling hills rise
+// beyond the woods. Today's rooms are the upper ward inside it, unchanged. Nothing here is walked on but the road.
+const OUTER = { pts: null, gate: V3(0.8, 0, 31), stream: null };
+const STREAM_CTRL = [[-170, 30], [-110, 41], [-60, 33], [-30, 38.5], [-12, 35], [1.3, 34.5], [16, 33.8], [34, 30.5], [52, 34], [78, 31], [120, 38], [170, 33]];
+const STREAM_PTS = new THREE.CatmullRomCurve3(STREAM_CTRL.map(([x, z]) => V3(x, 0, z))).getSpacedPoints(300);
+const nearStream = (x, z) => STREAM_PTS.reduce((d, p) => Math.min(d, Math.hypot(p.x - x, p.z - z)), 1e9);
+const OUTER_CTRL = [[0.8, 31], [12, 30.5], [24, 27.5], [33, 18], [37.5, 4], [35, -10], [30, -23], [18, -31], [2, -33.5], [-14, -31.5], [-27, -26], [-35.5, -13], [-38, 2], [-34.5, 16], [-25, 26.5], [-12, 30.8]];
+function insideOuter(x, z, margin = 0) {   // inside the outer wall (with a margin outwards)
+  const P = OUTER.pts; let inside = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside; }
+  if (inside || !margin) return inside;
+  return P.some(([px, pz]) => Math.hypot(px - x, pz - z) < margin);
+}
+function buildOuterWall() {
+  const curve = new THREE.CatmullRomCurve3(OUTER_CTRL.map(([x, z]) => V3(x, 0, z)), true, 'centripetal');
+  const N = 150, pts = curve.getSpacedPoints(N).slice(0, N); OUTER.pts = pts.map((p) => [p.x, p.z]);
+  const b = SB, stone = MAT.stone, cap = MAT.stoneCap, H = 3.0, T = 1.1;
+  const gi = pts.reduce((bi, p, i) => (p.distanceTo(OUTER.gate) < pts[bi].distanceTo(OUTER.gate) ? i : bi), 0);
+  const inGate = (i) => { const d = Math.min(Math.abs(i - gi), N - Math.abs(i - gi)); return d <= 2; };
+  // the wall: a stone piece between each pair of points, a cap along its top and crenellations on the outside edge
+  for (let i = 0; i < N; i++) {
+    const a = pts[i], c = pts[(i + 1) % N]; if (inGate(i) || inGate(i + 1)) continue;
+    const len = a.distanceTo(c) + 0.06, mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2, ry = Math.atan2(c.x - a.x, c.z - a.z);
+    b.add(boxGeo(T, H, len), stone, mx, H / 2, mz, 0, ry, 0);
+    b.add(boxGeo(T + 0.2, 0.18, len), cap, mx, H + 0.05, mz, 0, ry, 0);
+    const ox = Math.cos(ry) * (T / 2 - 0.15), oz = -Math.sin(ry) * (T / 2 - 0.15), out = insideOuter(mx + ox * 4, mz + oz * 4) ? -1 : 1;
+    if (i % 2 === 0) b.add(boxGeo(0.32, 0.42, Math.min(len * 0.55, 0.8)), cap, mx + ox * out, H + 0.35, mz + oz * out, 0, ry, 0);
+  }
+  // the towers, at the bends: round ones with pointed roofs and square ones with battlements, of different heights
+  const roofs = [MAT.roofBlue, MAT.roofRed || MAT.roofBlue], flags = [0xe2557a, 0x2f8f8a, 0xf0c35a, 0x7a68d0];
+  const grp = new THREE.Group(); world.add(grp); grp.userData.keep = true;
+  OUTER_CTRL.forEach(([x, z], k) => {
+    if (k === 0) return;   // the gate has its own towers
+    const round = k % 3 !== 1, h = 5.2 + ((k * 7) % 5) * 0.7;
+    if (round) {
+      const r = 1.5 + (k % 2) * 0.4;
+      b.add(cylGeo(r, r + 0.15, h, 18), stone, x, h / 2, z); b.add(cylGeo(r + 0.2, r + 0.05, 0.36, 18), cap, x, h - 0.15, z);
+      mesh(roofGeo(r + 0.45, 2.6 + (k % 3) * 0.6), roofs[k % 2], x, h + 1.3 + (k % 3) * 0.3, z, grp);
+      addFlag(grp, x, h + 2.6 + (k % 3) * 0.6, z, flags[k % flags.length], 1.0);
+    } else {
+      const w = 3.2;
+      b.add(boxGeo(w, h, w), stone, x, h / 2, z); b.add(boxGeo(w + 0.3, 0.3, w + 0.3), cap, x, h + 0.1, z);
+      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const a = i * Math.PI / 2, nx = Math.sin(a), nz = Math.cos(a); b.add(boxGeo(0.62, 0.5, 0.42), cap, x + nx * (w / 2 - 0.2) + nz * s * w * 0.28, h + 0.5, z + nz * (w / 2 - 0.2) - nx * s * w * 0.28, 0, a, 0); }
+      addFlag(grp, x, h + 0.2, z, flags[k % flags.length], 1.1);
+    }
+  });
+  // the outer gatehouse over the road: two round towers and an arch with the castle's colours over it
+  const g = OUTER.gate, ry = Math.atan2(pts[(gi + 1) % N].x - pts[(gi - 1 + N) % N].x, pts[(gi + 1) % N].z - pts[(gi - 1 + N) % N].z);
+  for (const s of [-1, 1]) {
+    const x = g.x + Math.sin(ry) * 3.4 * s, z = g.z + Math.cos(ry) * 3.4 * s;
+    b.add(cylGeo(1.7, 1.85, 6.6, 20), stone, x, 3.3, z); b.add(cylGeo(1.95, 1.8, 0.36, 20), cap, x, 6.5, z);
+    mesh(roofGeo(2.2, 3.4), MAT.roofBlue, x, 6.6 + 1.7, z, grp); addFlag(grp, x, 9.9, z, 0xe2557a, 1.2);
+  }
+  const arch = portalGeo(4.2, 2.8, 0.9, 0.5, 1.3, 0.6); arch.translate(0, 0, -0.65);
+  b.add(arch, stone, g.x, 0, g.z, 0, ry - Math.PI / 2, 0);
+}
+function buildStream() {
+  // a stream winding across the land in front of the outer wall, under a stone bridge on the road
+  const C = new THREE.CatmullRomCurve3(STREAM_CTRL.map(([x, z]) => V3(x, 0, z)));
+  OUTER.stream = C;
+  const bank = hazeMat(MAT.plain(0xcfc08f, { roughness: 1 })), water = hazeMat(MAT.plain(0x5fb3c4, { roughness: 0.25, metalness: 0.1 }));
+  ribbon(C, 5.0, 0.012, bank, 240); const w = ribbon(C, 3.6, 0.016, water, 240); w.userData.noAO = true;
+  // the bridge: a stone deck with low parapets and a hump of arches either side
+  const b = SB, [bx, bz] = [1.35, 34.5], deck = MAT.flag || MAT.stone;
+  b.add(boxGeo(4.4, 0.12, 6.2), deck, bx, 0.06, bz);
+  for (const s of [-1, 1]) { b.add(boxGeo(0.35, 0.6, 6.2), MAT.stone, bx + s * 2.3, 0.3, bz); b.add(boxGeo(0.45, 0.1, 6.3), MAT.stoneCap, bx + s * 2.3, 0.64, bz); }
+}
+function buildHills() {
+  // rolling hills beyond the woods, fading into the haze: the castle and its village sit up high in the middle
+  const m = hazeMat(MAT.grass), r = mulberry32(777);
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * TAU + r() * 0.3, d = 120 + r() * 35, x = Math.cos(a) * d * 1.1 + 20, z = Math.sin(a) * d + 30;
+    const h = mesh(G.sph, m, x, -6 - r() * 4, z, world, { cast: false }); h.scale.set(28 + r() * 26, 14 + r() * 8, 22 + r() * 18); h.rotation.y = r() * TAU; h.userData.noAO = true;
+  }
 }
 
 // ---------- the outside view (version 18; the showpiece castle in version 19) ----------
@@ -1580,6 +1713,35 @@ function buildRoofs() {
   for (const [x, y, z, c] of flags) addFlag(grp, x, y, z, c, 1.5);
 }
 
+// ---------- the nature kit's materials and scatterers (version 44, src/engine/nature.js) ----------
+const NATURE_MAT = { trunk: MAT.trunk, leaf: MAT.leaf, leafDark: MAT.leafDark, blossom: MAT.blossom, petal: MAT.plain(0xfff4f0, { roughness: 0.7 }) };
+const FLOWER_COLS = LOOK.ink ? [0xf2b8a2, 0xf6d24a, 0xfff6ea, 0xc8a8ff, 0xe8857a, 0x8fc9d8, 0xff9fc4] : [0xff6b8a, 0xffd35c, 0xb28dff, 0xffffff, 0xff9f5a, 0x7ec8ff];
+// flowers: fill(add) calls add(x, z, colour, tulip) for each; drawn as four instanced meshes (heads, middles, tulips, greens)
+function scatterFlowers(parent, fill) {
+  const list = []; fill((x, z, c, tulip) => list.push([x, z, c, tulip]));
+  const F = flowerGeos(), petals = swaying(std({ roughness: 0.8, side: THREE.DoubleSide }), 0.05), greenM = swaying(MAT.leafDark.clone(), 0.05);
+  const tul = list.filter((f) => f[3]), dai = list.filter((f) => !f[3]);
+  const mk = (geo, mat, items, colour) => {
+    const im = new THREE.InstancedMesh(geo, mat, Math.max(1, items.length)); im.count = items.length; im.userData.noAO = true; im.castShadow = false;
+    items.forEach(([x, z, c], i) => { const s = 1.15 + ((x * 7.3 + z * 3.1) % 1 + 1) % 1 * 0.45; im.setMatrixAt(i, xform(x, 0, z, 0, (x * 13.7 + z) % TAU, 0, s, s, s)); if (colour) im.setColorAt(i, new THREE.Color(colour(c))); });
+    parent.add(im); return im;
+  };
+  mk(F.green, greenM, list);   // every flower has a stem and leaves
+  mk(F.daisy, petals, dai, (c) => c);
+  mk(F.middle, swaying(MAT.plain(0xf0b030, { roughness: 0.7 }).clone(), 0.05), dai);
+  mk(F.tulip, petals, tul, (c) => c);
+}
+// grass tufts: fill(add) calls add(x, z); one instanced mesh, in a few greens, swaying in the breeze
+function scatterGrass(parent, fill) {
+  const list = []; fill((x, z) => list.push([x, z]));
+  const greens = LOOK.ink ? [0xa6d3a4, 0x94c79a, 0xb4dcae, 0x88bd92] : [0x6fc25a, 0x5aae4a, 0x86d36a];
+  const im = new THREE.InstancedMesh(tuftGeo(), swaying(std({ roughness: 0.9, side: THREE.DoubleSide }), 0.07), list.length);
+  im.userData.noAO = true; im.castShadow = false;
+  list.forEach(([x, z], i) => { const s = 0.8 + ((x * 3.7 + z * 5.3) % 1 + 1) % 1 * 0.7; im.setMatrixAt(i, xform(x, 0, z, 0, (x * 11.1 + z * 7.7) % TAU, 0, s, s * (0.8 + (i % 5) * 0.1), s)); im.setColorAt(i, new THREE.Color(greens[i % greens.length])); });
+  parent.add(im); return im;
+}
+onTick((t) => { WIND.uTime.value = t; });
+
 // ---------- outdoors: trees, flowers, ducks, clouds ----------
 const DUCKS = [];
 function buildOutdoors() {
@@ -1593,31 +1755,31 @@ function buildOutdoors() {
     if (trees.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < 2.6)) continue;
     trees.push([x, z]);
   }
+  // the storybook trees (version 44, src/engine/nature.js): round clustered canopies, pines, blossom
+  const TK = treeKinds('near');
   for (const [x, z] of trees) {
-    const k = srand(), s = 0.8 + srand() * 0.5;
-    if (k < 0.45) { b.add(cylGeo(0.14 * s, 0.22 * s, 1.2 * s, 7), MAT.trunk, x, 0.6 * s, z); b.add(new THREE.IcosahedronGeometry(1, 0), MAT.leaf, x, 1.75 * s, z, srand(), srand(), 0, 1.0 * s, 1.1 * s, 1.0 * s); }
-    else if (k < 0.8) { b.add(cylGeo(0.12 * s, 0.18 * s, 0.7 * s, 6), MAT.trunk, x, 0.35 * s, z); for (let j = 0; j < 3; j++) b.add(G.coneLo, MAT.leafDark, x, (0.9 + j * 0.62) * s, z, 0, srand(), 0, (1.05 - j * 0.28) * s, 1.0 * s, (1.05 - j * 0.28) * s); }
-    else { b.add(cylGeo(0.13 * s, 0.2 * s, 1.1 * s, 7), MAT.trunk, x, 0.55 * s, z); b.add(new THREE.IcosahedronGeometry(1, 0), MAT.blossom, x, 1.6 * s, z, srand(), srand(), 0, 0.95 * s, 0.9 * s, 0.95 * s); }
+    const k = srand(), s = 0.8 + srand() * 0.5, ry = srand() * TAU, kind = k < 0.45 ? 0 : k < 0.8 ? 1 : 2;
+    for (const [geo, key, y] of TK[kind]) b.add(geo, NATURE_MAT[key], x, y * s, z, 0, ry, 0, s, s, s);
   }
   // bushes on the island berm
   for (let i = 0; i < 26; i++) {
     const side = i % 4; let x, z;
     if (side === 0) { x = srange(-18.6, 18.6); z = -13.2; } else if (side === 1) { x = 18.7; z = srange(-13, 10); } else if (side === 2) { x = -18.7; z = srange(-2, 12.6); } else { x = srange(-18, 18); z = 12.8; if (Math.abs(x) < 5) continue; }
-    b.add(new THREE.IcosahedronGeometry(1, 0), MAT.leaf, x, 0.25, z, srand(), srand(), 0, 0.45, 0.4, 0.45);
+    b.add(bushGeo(), MAT.leaf, x, 0.25, z, 0, srand() * TAU, 0, 1, 0.9, 1);
   }
-  // flowers (instanced)
-  const heads = [], cols = [0xff6b8a, 0xffd35c, 0xb28dff, 0xffffff, 0xff9f5a, 0x7ec8ff];
-  for (let i = 0; i < 420; i++) {
-    let x, z;
-    if (i < 260) { x = srange(-13, 13); z = srange(16.9, 25.5); if (Math.abs(x) < 0.9 && z < 19.8) continue; }
-    else { x = srange(-26, 26); z = srange(-20.5, 26); if (inside(x, z, 0.6)) continue; }
-    heads.push([x, z, cols[(srand() * cols.length) | 0]]);
-  }
-  const stemI = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 4), MAT.leafDark, heads.length);
-  const headI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 7, 5), std({ roughness: 0.8 }), heads.length);
-  stemI.userData.noAO = headI.userData.noAO = true;   // too small for contact shadows or ink lines (they turn into black specks)
-  heads.forEach(([x, z, c], i) => { stemI.setMatrixAt(i, xform(x, 0.15, z)); headI.setMatrixAt(i, xform(x, 0.32, z, 0, 0, 0, 1, 0.7, 1)); headI.setColorAt(i, new THREE.Color(c)); });
-  world.add(stemI); world.add(headI);
+  // flowers (instanced, version 44): daisies and tulips in patches, each with a stem and leaves, swaying a little
+  scatterFlowers(world, (add) => {
+    for (let p = 0; p < 34; p++) {   // patches in the meadow
+      const px = srange(-12.5, 12.5), pz = srange(17.2, 25.2), col = FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], tul = srand() < 0.3;
+      for (let i = 0; i < 9; i++) { const x = px + srange(-0.9, 0.9), z = pz + srange(-0.7, 0.7); if ((Math.abs(x) < 0.9 && z < 19.8) || (Math.abs(x + 7) < 4.3 && Math.abs(z - 19.9) < 1.3)) continue; add(x, z, srand() < 0.75 ? col : FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], tul); }
+    }
+    for (let i = 0; i < 180; i++) { const x = srange(-26, 26), z = srange(-20.5, 26); if (inside(x, z, 0.6)) continue; add(x, z, FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], srand() < 0.25); }
+  });
+  // grass tufts on the meadow and the land round the moat
+  scatterGrass(world, (add) => {
+    for (let i = 0; i < 1400; i++) { const x = srange(-13, 13), z = srange(16.8, 26); if ((Math.abs(x) < 1.1 && z < 19.8) || (Math.abs(x + 7) < 3.9 && Math.abs(z - 19.9) < 0.95)) continue; add(x, z); }
+    for (let i = 0; i < 1600; i++) { const x = srange(-27, 27), z = srange(-21, 26); if (inside(x, z, 0.8) || (Math.abs(x) < 13 && z > 16)) continue; add(x, z); }
+  });
   // lily pads
   for (let i = 0; i < 16; i++) {
     const a = srand() * TAU; const x = Math.cos(a) * 21, z = Math.sin(a) * 15.3 + (Math.sin(a) > 0 ? 0 : -0.3);
@@ -1693,7 +1855,7 @@ function buildWorld() {
   buildCurtain(); decorateCurtain();
   cornerTower(17.8, -12.3, TEX.shinglePink ? std({ map: TEX.shinglePink, roughness: 0.7 }) : MAT.roofBlue, 0x9a4ae0);   // the Secret Tower is up in this one cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
   buildGatehouse(); buildWitchTower();
-  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOutdoors(); buildBeyond(); buildRoofs();
+  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOuterWall(); buildOutdoors(); buildBeyond(); buildStream(); buildHills(); buildRoofs();
   for (const pl of PLACE_LIST) if (pl.build) pl.build();   // every other place: the dungeon, the Secret Tower, the ballroom...
   SB.build(world);
   buildOverlays();
@@ -1952,7 +2114,20 @@ function buildMochiShapes() {
 }
 
 // ---------- Stardust the unicorn ----------
-function buildStardust() { return Models.has('stardust') ? buildStardustModel() : buildStardustShapes(); }
+function buildStardust() { return STORYBOOK && Models.has('storybook/stardust') ? buildStardustStory() : Models.has('stardust') ? buildStardustModel() : buildStardustShapes(); }
+// The storybook Stardust (version 44): the Meshy model from her design picture, which Meshy could not rig (it rigs only
+// people), with the game's four-legged skeleton put on it by tools/models/rig_quad_meshy.py. animQuad turns her head,
+// leg and tail bones; the body group above the model sits at the ground, as the figurine's does, so it can move her.
+function buildStardustStory() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const model = cloneSkinned(Models.gltf['storybook/stardust'].scene); body.add(model);
+  const bone = (n) => { let b = null; model.traverse((o) => { if (!b && o.name === n) b = o; }); return b; };
+  model.traverse((o) => { if (o.isSkinnedMesh) { o.material = storyMat(o.material.map); o.frustumCulled = false; o.castShadow = true; } });
+  const hornM = { emissiveIntensity: 0 };   // (her horn is in her texture; the glow sprite does the shining)
+  const hornGlow = new THREE.Sprite(glowMat(0xffd76a, 0)); hornGlow.scale.setScalar(0.6); bone('horn_tip').add(hornGlow);
+  return { root, body, head: bone('head'), eyes: [], mouth: null, legs: [0, 1, 2, 3].map((i) => bone('leg_' + i)), tail: bone('tail'),
+    height: 1.75, species: 'q', props: { hornGlow, hornM }, headC: V3(0, 0.33, 0), noOptimize: true };
+}
 function buildStardustModel() {
   const root = new THREE.Group(), model = ninModel('stardust', 1.0); root.add(model); const get = (n) => model.getObjectByName(n);
   const hornM = glossMat({ color: 0xffe28a, roughness: 0.35, emissive: 0xffb830, emissiveIntensity: 0.25 });
@@ -2285,15 +2460,20 @@ function buildClementineShapes() {
 // are fetched in the background as soon as it has started (STORY_LATER), so they never hold up the gates.
 const STORYBOOK = LOOK.ink;
 const storyMat = (map) => glossMat({ map, roughness: 0.62 });
-const CLEM_GOWNS = { 0: 'storybook/clementine', 1: 'storybook/clementine-crimson', 2: 'storybook/clementine-violet', 3: 'storybook/clementine-fairy' };
-// Julia's own wardrobe (versions 33 and 41): her rainbow gown, the sea-queen gown, and from version 41 the queen-bee,
-// sunset-rose and starlight gowns, her pop-star dress, her riding clothes and her nightgown, which she puts on at
-// midnight. Keys follow on from Clementine's four (0 to 3), as the wardrobe and portraits use them.
-const JULIA_SEA = 5, JULIA_NIGHT = 11, JULIA_GOWNS = { [JULIA_HOME]: 'storybook/julia', [JULIA_SEA]: 'storybook/julia-sea', 6: 'storybook/julia-bee',
-  7: 'storybook/julia-rose', 8: 'storybook/julia-star', 9: 'storybook/julia-pop', 10: 'storybook/julia-ride', [JULIA_NIGHT]: 'storybook/julia-night' };
-const JULIA_ICONS = { 4: '🌈', 5: '🐚', 6: '🐝', 7: '🌹', 8: '⭐', 9: '🎤', 10: '🐴', 11: '🌙' };
-const STORY_FIRST = STORYBOOK ? [CLEM_GOWNS[0], JULIA_GOWNS[JULIA_HOME]] : [];
-const STORY_LATER = STORYBOOK ? [CLEM_GOWNS[1], CLEM_GOWNS[2], CLEM_GOWNS[3], ...Object.entries(JULIA_GOWNS).filter(([k]) => +k !== JULIA_HOME).map(([, f]) => f)] : [];
+// Everyone who dresses up can wear every gown (version 43): a key is the same gown for everyone (0 to 3 Clementine's
+// gold, crimson, violet and dark-fairy gowns, 4 to 11 Julia's rainbow, sea-queen, queen-bee, sunset-rose, starlight,
+// pop-star, riding and nightgown looks), each a whole Meshy model of that character in it. Julia puts on her nightgown
+// at midnight; Clementine changes gown with the time of day (0 to 3).
+const GOWNS = [[0, 'Sunrise gown', '🌅'], [1, 'Rose gown', '🌹'], [2, 'Starry gown', '🌙'], [3, 'Spooky gown', '🦇'], [4, 'Rainbow gown', '🌈'],
+  [5, 'Sea-queen gown', '🐚'], [6, 'Queen-bee gown', '🐝'], [7, 'Sunset-rose gown', '🌷'], [8, 'Starlight ball gown', '⭐'], [9, 'Pop-star dress', '🎤'],
+  [10, 'Riding clothes', '🐴'], [11, 'Cosy nightgown', '🛌']];
+const gownFiles = (who, tags) => Object.fromEntries(tags.map((t, k) => [k, `storybook/${who}${t}`]));
+const CLEM_GOWNS = gownFiles('clementine', ['', '-crimson', '-violet', '-fairy', '-rainbow', '-sea', '-bee', '-rose', '-star', '-pop', '-ride', '-night']);
+const JULIA_GOWNS = gownFiles('julia', ['-gold', '-crimson', '-violet', '-fairy', '', '-sea', '-bee', '-rose', '-star', '-pop', '-ride', '-night']);
+const JULIA_SEA = 5, JULIA_NIGHT = 11;
+// what comes with the game and what follows in the background; any other gown is fetched when it is first tried on
+const STORY_FIRST = STORYBOOK ? [CLEM_GOWNS[0], JULIA_GOWNS[JULIA_HOME], 'storybook/stardust'] : [];
+const STORY_LATER = STORYBOOK ? [CLEM_GOWNS[1], CLEM_GOWNS[2], CLEM_GOWNS[3], JULIA_GOWNS[JULIA_NIGHT]] : [];
 function loadStoryLater() {
   Models.load([...STORY_LATER, ...Object.values(FOLK_MODELS).map(([f]) => f)]).then(() => { for (const a of AGENTS) if (a.rig.refresh) { a.rig.refresh(); Portrait.trayFace(a); a.headTop.position.y = a.rig.height; } });
 }
@@ -2308,24 +2488,41 @@ const FOLK_MODELS = {
 // (one outfit each, so a home outfit: without it the time-of-day gown change, meant for Clementine, would dress them in
 // outfits they do not have from midday on and they would vanish)
 function buildFolk(id) { const [file, o] = FOLK_MODELS[id], R = meshyOutfits({ 0: file }, { ...o, material: storyMat }); R.homeOutfit = 0; return R; }
-// Clementine: arms held out a little over her wide skirt, and a shorter stride in an ankle-length gown. Her hair can
-// be dyed at the wardrobe (version 34): each gown's model has a hair mask beside it (tools/models/hair_mask.py).
-function buildClementineStory() {
-  const st = { hair: 'brown', wear: new Set() }, dyes = [], worn = [];
-  const R = meshyOutfits(CLEM_GOWNS, { height: 1.5, armHang: 0.42, stride: 0.75, material: storyMat }, (r, k) => {
-    const U = hairDye(r.skins[0], `assets/models/${CLEM_GOWNS[k]}-hair.webp`); dyes.push(U); setDye(U, st.hair, HAIR);
+// A storybook character who dresses up: every gown is its own model (loaded when first worn), and each has a hair
+// mask beside it for the dye (versions 34 and 41, tools/models/hair_mask.py) and the sparkly things to wear hung on
+// its bones (version 35). Hair and things carry over when the gown changes.
+function storyDresser(files, opts, hairs, lift) {
+  const st = { hair: hairs[0][0], wear: new Set() }, dyes = [], worn = [];
+  const R = meshyOutfits(files, { ...opts, material: storyMat }, (r, k) => {
+    const U = hairDye(r.skins[0], `assets/models/${files[k]}-hair.webp`, lift); dyes.push(U); setDye(U, st.hair, hairs);
     for (const [key, make] of Object.entries(ACCESSORIES)) { const g = make(r); g.visible = st.wear.has(key); worn.push([key, g]); }
   });
-  R.hair = R.hairHome = 'brown'; R.hairs = HAIR; R.wear = st.wear;
-  R.setHair = (key) => { st.hair = R.hair = key; for (const U of dyes) setDye(U, key, HAIR); };
-  // accessories (version 35): put one on or take it off, on every gown at once
+  R.hair = R.hairHome = hairs[0][0]; R.hairs = hairs; R.wear = st.wear; R.files = files;
+  R.setHair = (key) => { st.hair = R.hair = key; for (const U of dyes) setDye(U, key, hairs); };
   R.setAccessory = (key, on) => { if (on) st.wear.add(key); else st.wear.delete(key); for (const [k, g] of worn) if (k === key) g.visible = on; };
-  // her fairy wings flutter
+  // put a gown on, fetching it first if nobody has worn it yet (until it arrives the old one stays on)
+  R.wearGown = (k) => { R.setOutfit(k); if (!Models.has(files[k])) Models.load([files[k]]).then(() => { R.refresh(); for (const a of AGENTS) if (a.rig === R) Portrait.trayFace(a); }); };
+  // the fairy wings flutter
   const pose = R.meshyPose;
   R.meshyPose = (agent, v, dt) => {
     pose(agent, v, dt);
     if (st.wear.has('wings')) { const t = performance.now() / 1000, f = v === 'walk' || v === 'dance' ? 14 : 4; for (const [k, g] of worn) if (k === 'wings') for (const w of g.children) w.rotation.y = w.userData.sx * (0.35 + Math.sin(t * f) * 0.3); }
   };
+  return R;
+}
+// What "Wear it!" in the wardrobe does: the gown, hair and sparkly things go on at once, wherever she is, with a
+// burst of sparkles; it all stays on until the next morning (onSlotChange)
+function wearLook(id, d) {
+  const a = ag(id), R = a.rig;
+  R.wearGown(d.gown); a.outfitHold = true; R.setHair(d.hair);
+  for (const key of Object.keys(ACCESSORIES)) R.setAccessory(key, d.wear.has(key));
+  Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a);
+  const p = a.root.position.clone(); FX.burst('sparkle', p.clone().add(V3(0, 1.0, 0)), 34); FX.burst(d.hair === 'rainbow' ? 'star' : 'heart', p.clone().add(V3(0, 1.6, 0)), 6);
+  AudioSys.sparkle(); AudioSys.twirl(); a.doGreet();
+}
+// Clementine: arms held out a little over her wide skirt, and a shorter stride in an ankle-length gown
+function buildClementineStory() {
+  const R = storyDresser(CLEM_GOWNS, { height: 1.5, armHang: 0.42, stride: 0.75 }, HAIR);
   R.setOutfit(0); return R;
 }
 // ---------- accessories (dress-up, version 35) ----------
@@ -2386,6 +2583,9 @@ const HAIR = [
 ];
 // Queen Julia's (version 41): her own glossy black, then the same dyes
 const HAIR_JULIA = [['black', null, '#1d1a24'], ...HAIR.slice(1)];
+const JULIA_LIFT = [0.012, 0.65, 1.5];   // the dye's brightness for black hair (see hairDye)
+const HAIR_NAMES = { brown: 'Chestnut brown', black: 'Glossy black', gold: 'Sunshine gold', ginger: 'Fox ginger', pink: 'Bubblegum pink', blue: 'Mermaid blue', lilac: 'Lilac', rainbow: 'Rainbow' };
+const ACC_NAMES = { wand: ['Star wand', '🪄'], wings: ['Fairy wings', '🧚'], pearls: ['Pearl necklace', '📿'], bow: ['Big pink bow', '🎀'], purse: ['Heart purse', '👛'] };
 // A material that can dye the hair: the mask says where the hair is; the dye keeps each strand's own light and shade
 // (the original brightness scales the new colour), and the rainbow runs in bands from the crown down. `lift` is the
 // hair's usual brightness and how far the shade may go below and above it: black hair (Julia) is far darker than
@@ -2425,12 +2625,7 @@ function setDye(U, key, list = HAIR) {
 // a short stride in a mermaid gown, a lower seat on the throne, and her golden microphone in her right hand while
 // she sings. Her hair can be dyed at the wardrobe too (version 41), with masks made for black hair.
 function buildJuliaStory() {
-  const st = { hair: 'black' }, dyes = [];
-  const R = meshyOutfits(JULIA_GOWNS, { height: 2.05, armHang: 0.16, stride: 0.6, material: storyMat }, (r, k) => {
-    const U = hairDye(r.skins[0], `assets/models/${JULIA_GOWNS[k]}-hair.webp`, [0.012, 0.65, 1.5]); dyes.push(U); setDye(U, st.hair, HAIR_JULIA);
-  });
-  R.hair = R.hairHome = 'black'; R.hairs = HAIR_JULIA;
-  R.setHair = (key) => { st.hair = R.hair = key; for (const U of dyes) setDye(U, key, HAIR_JULIA); };
+  const R = storyDresser(JULIA_GOWNS, { height: 2.05, armHang: 0.16, stride: 0.6 }, HAIR_JULIA, JULIA_LIFT);
   R.sitSink = 0.42; R.homeOutfit = JULIA_HOME; R.nightOutfit = JULIA_NIGHT; R.setOutfit(JULIA_HOME);
   const mic = new THREE.Group(); mic.visible = false; R.body.add(mic);
   mesh(new THREE.CylinderGeometry(0.02, 0.014, 0.2, 10), MAT.gold, 0, -0.08, 0, mic, { cast: false });
@@ -2604,10 +2799,11 @@ const FX = (() => {
   // ---- butterflies by day ----
   const bfTex = canvasTex(64, 64, (g) => { const cols = ['#ff9ad2', '#ffd35c']; for (const sx of [-1, 1]) { g.fillStyle = cols[0]; g.beginPath(); g.ellipse(32 + sx * 13, 24, 13, 15, sx * 0.4, 0, TAU); g.fill(); g.fillStyle = cols[1]; g.beginPath(); g.ellipse(32 + sx * 10, 44, 9, 10, -sx * 0.3, 0, TAU); g.fill(); } g.fillStyle = '#3a2a4a'; g.fillRect(30, 16, 4, 34); }, { repeat: false });
   const bflies = [];
-  for (let i = 0; i < 8; i++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: bfTex, transparent: true, depthWrite: false, color: new THREE.Color().setHSL(rand(0, 1), 0.6, 0.75) })); s.scale.set(0.45, 0.45, 1); scene.add(s);
-    const home = i < 5 ? V3(rand(-9, 9), 0.8, rand(18, 23)) : V3(rand(-3.5, 3.5), 1.2, rand(2, 10));
-    bflies.push({ s, home, ph: rand(0, 10) });
+  for (let i = 0; i < 14; i++) {
+    // (version 44: two wings that flap, instead of a flat picture)
+    const s = butterfly(bfTex, new THREE.Color().setHSL(rand(0, 1), 0.6, 0.78)); s.scale.setScalar(1.25); scene.add(s);
+    const home = i < 9 ? V3(rand(-11, 11), 0.7, rand(17.5, 24.5)) : V3(rand(-3.5, 3.5), 1.1, rand(2, 10));
+    bflies.push({ s, home, ph: rand(0, 10), last: home.clone() });
   }
   function update(dt, t, night, pxPerUnit) {
     glow.mat.uniforms.uScale.value = soft.mat.uniforms.uScale.value = pxPerUnit;
@@ -2631,9 +2827,10 @@ const FX = (() => {
       b.s.visible = day > 0.4;
       if (!b.s.visible) continue;
       b.ph += dt;
+      b.last.copy(b.s.position);
       b.s.position.set(b.home.x + Math.sin(b.ph * 0.6) * 2.2, b.home.y + Math.sin(b.ph * 1.7) * 0.35 + 0.2, b.home.z + Math.sin(b.ph * 0.45 + 1) * 1.8);
-      b.s.scale.x = 0.45 * (0.25 + 0.75 * Math.abs(Math.sin(t * 14 + b.ph)));
-      b.s.material.opacity = Math.min(1, (day - 0.4) * 4);
+      const dx = b.s.position.x - b.last.x, dz = b.s.position.z - b.last.z; if (dx * dx + dz * dz > 1e-6) b.s.rotation.y = Math.atan2(dx, dz);
+      b.s.userData.flap(t * 13 + b.ph);
     }
     if (night > 0.5 && Math.random() < dt * 5 * night) {
       const where = Math.random();
@@ -2646,8 +2843,8 @@ const FX = (() => {
 
 // ---------- recorded voices (assets/voices/index.json maps each role's line text to a clip) ----------
 const Voices = {
-  map: {},
-  load() { if (location.protocol === 'file:') return; fetch('assets/voices/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => { this.map = m || {}; }).catch(() => { /* no recordings: browser speech only */ }); },
+  map: {}, loaded: false,
+  load() { if (location.protocol === 'file:') return; fetch('assets/voices/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => { this.map = m || {}; this.loaded = Object.keys(this.map).length > 0; }).catch(() => { /* no recordings: browser speech only */ }); },
   url(role, text) { const f = this.map[role] && this.map[role][text]; return f ? 'assets/voices/' + f : null; },
   has(role, text) { return !!(this.map[role] && this.map[role][text]); },
 };
@@ -2726,8 +2923,10 @@ const Speech = {
     }
     this.speakTTS(it, speakText, key, done, est);
   },
+  // The browser's own speech sounds robotic beside the recorded voices (Sam, version 42), so it is only used when
+  // there are no recordings at all (the page opened from disk); a line that has no recording shows its bubble quietly.
   speakTTS(it, speakText, key, done, est) {
-    if (!this.ok || this.muted || !speakText) { clearTimeout(it.timer); it.timer = setTimeout(done, est * 1000); return; }
+    if (!this.ok || this.muted || !speakText || Voices.loaded) { clearTimeout(it.timer); it.timer = setTimeout(done, est * 1000); return; }
     try {
       const u = new SpeechSynthesisUtterance(speakText);
       const a = this.assigned[key] || {};
@@ -2753,7 +2952,7 @@ function sayLine(a, text, pri = 1, opts = {}) {
 // jumps between the two plots), then across its open floor; the reverse on the way out. The castle is the hub, so a
 // trip between two other places goes out of one, across the castle and into the other.
 function planRoute(start, level, spot) {
-  const out = [], ap = spot.approach, from = placeAt(start.x), to = placeAt(spot.pos.x);
+  const out = [], ap = spot.approach, from = placeAt(start.x, start.z), to = placeAt(spot.pos.x, spot.pos.z);
   if (from !== CASTLE || to !== CASTLE) {
     if (from === to) out.push(...openFloorWalk(start, ap, to));
     else {
@@ -2836,7 +3035,7 @@ class Agent {
     this.pos = V3(); this.faceCur = 0; this.faceTarget = 0; this.level = 0;
     this.mode = 'act'; this.verb = 'idle'; this.path = []; this.pi = 0; this.spot = null; this.dest = null;
     this.seed = Math.random() * 10; this.walkPh = 0; this.blinkT = rand(2, 5); this.blink = 0; this.verbT = 0;
-    this.pose = { by: 0, brx: 0, brz: 0, hx: 0, hy: 0, hz: 0, aLx: 0, aLz: 0.12, aRx: 0, aRz: -0.12, lie: 0, sink: 0, fold: 0, spin: 0 };
+    this.pose = { by: 0, brx: 0, brz: 0, hx: 0, hy: 0, hz: 0, aLx: 0, aLz: 0.12, aRx: 0, aRz: -0.12, lie: 0, sink: 0, fold: 0, spin: 0, lap: 0 };
     this.offset = V3(); this.offTarget = V3(); this.greetT = 0; this.faceOverride = null;
     this.lastGreet = {}; this.manualHold = 0; this.depart = 0; this.pending = null; this.fxT = 0; this.selected = false; this.hover = false;
     // click target
@@ -2905,8 +3104,8 @@ class Agent {
     if (this.level === 0 && !wp.hop) {
       const here = regionAt(this.pos.x, this.pos.z), there = regionAt(wp.p.x, wp.p.z);
       // outside the walls: the bridge, the meadow, and the road beyond it (which is off the castle's floor plan)
-      const out = (r, p) => r === 'bridge' || r === 'meadow' || p.z > GZ0 + GH;
-      const onPlot = placeOf(this.pos.x) === 'castle' && placeOf(wp.p.x) === 'castle';
+      const out = (r, p) => r === 'gate' || r === 'bridge' || r === 'meadow' || p.z > GZ0 + GH;   // (the gate passage too: wait in the courtyard, not under the portcullis)
+      const onPlot = placeOf(this.pos.x, this.pos.z) === 'castle' && placeOf(wp.p.x, wp.p.z) === 'castle';
       if (onPlot && (out(here, this.pos) !== out(there, wp.p) || here === 'bridge' || there === 'bridge')) {
         if (!bridgeOpen()) {
           if (!BRIDGE.want) { setBridge(true); AudioSys.chain(3.2); }
@@ -2984,7 +3183,7 @@ class Agent {
   }
   animHuman(dt, t) {
     const R = this.rig, P = this.pose, fairy = this.species === 'f';
-    const T = { by: 0, brx: 0, brz: 0, hx: 0, hy: 0, hz: 0, aLx: 0, aLz: 0.12, aRx: 0, aRz: -0.12, lie: 0, sink: 0, fold: 0, spin: 0 };
+    const T = { by: 0, brx: 0, brz: 0, hx: 0, hy: 0, hz: 0, aLx: 0, aLz: 0.12, aRx: 0, aRz: -0.12, lie: 0, sink: 0, fold: 0, spin: 0, lap: 0 };
     const atTea = this.mode === 'act' && this.verb === 'tea';
     const v = this.greetT > 0 && !atTea ? 'greet' : this.mode === 'act' ? this.verb : this.mode;
     let sip = 0;
@@ -3002,7 +3201,7 @@ class Agent {
       case 'dance': case 'play': if (this.spot && this.spot.pose === 'rock') { const k = Math.sin(t * 3.2); T.sink = 0.3; T.brx = k * 0.18; T.aLx = T.aRx = -1.0; T.aLz = 0.3; T.aRz = -0.3; T.by = k * 0.04; break; }
         T.spin = 1; T.by = Math.abs(Math.sin(t * 5)) * 0.12; T.aLz = 1.3 + Math.sin(t * 5) * 0.3; T.aRz = -1.3 - Math.sin(t * 5) * 0.3; break;
       case 'brush': T.aRx = -2.5; T.aRz = -0.25 + Math.sin(t * 7) * 0.2; T.aLx = -0.4; T.hz = Math.sin(t * 1.4) * 0.12; if (fairy) { T.aLx = -1.2; T.aRx = -1.4 + Math.sin(t * 8) * 0.3; } break;
-      case 'read': T.aLx = T.aRx = -1.15; T.aLz = 0.35; T.aRz = -0.35; T.hx = 0.35; break;
+      case 'read': T.aLx = T.aRx = -1.15; T.aLz = 0.35; T.aRz = -0.35; T.hx = 0.35; if (this.spot && this.spot.pose === 'bench') T.sink = R.sitSink ?? 0.3; break;   // on a seat, sitting down
       case 'water': T.aRx = -1.1 + Math.sin(t * 6) * 0.15; T.aLz = 0.5; T.brx = 0.15; break;
       case 'stargaze': T.brx = 0.12; T.hx = -0.4; T.aLx = T.aRx = -1.35; T.aLz = 0.2; T.aRz = -0.2; break;
       case 'splash': { const k = Math.sin(t * 6); T.aLx = T.aRx = -1.3 + k * 0.5; T.aLz = 0.3; T.aRz = -0.3; T.hy = Math.sin(t * 2) * 0.3; break; }
@@ -3026,6 +3225,9 @@ class Agent {
         break;
       }
     }
+    // the storybook characters' long arms: sitting, napping and reading rest the upper arms down and bend the elbows,
+    // hands in the lap or holding a book, rather than reaching forward and out like the figurines' short arms (version 43)
+    if (R.meshyPose && (v === 'sit' || v === 'nap' || v === 'read')) { T.aLx = T.aRx = v === 'read' ? -0.45 : -0.2; T.aLz = 0.1; T.aRz = -0.1; T.lap = v === 'read' ? 1.25 : 1; }
     if (this.sadT > 0 && v !== 'sleep' && v !== 'walk') { T.hx = Math.max(T.hx, 0.4); T.aLz = 0.05; T.aRz = -0.05; T.by -= 0.02; T.spin = 0; }
     for (const k in T) if (k !== 'spin') P[k] = damp(P[k], T[k], k === 'lie' ? 4 : 9, dt);
     P.spin = T.spin ? P.spin + dt * 5.5 * T.spin : dampAngle(P.spin, 0, 6, dt);
@@ -3211,11 +3413,11 @@ const Tea = {
     if (!Game.started || Moments.cur) return;
     this.picking = true; this.wasPlaying = Day.playing; UI.setPlaying(false);
     if (View.place !== 'castle') View.go('castle');
-    const el = document.getElementById('moment'), box = el.querySelector('.choices'), chosen = new Set(FRIENDS().map((a) => a.id));
+    const guests = AGENTS.filter((a) => TEA.seats[a.id]), el = document.getElementById('moment'), box = el.querySelector('.choices'), chosen = new Set(FRIENDS().map((a) => a.id));   // (the castle seven ticked to start; the village folk can be added)
     el.querySelector('.q').textContent = TEA_LINES.host.ask; box.innerHTML = '';
-    for (const a of FRIENDS()) {
+    for (const a of guests) {
       if (a.id === 'clementine') continue;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'pick';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pick' + (chosen.has(a.id) ? '' : ' off');
       const face = Portrait.face(a);
       b.innerHTML = `<span class="ic">${face ? `<img src="${face}" alt="">` : '💌'}</span><span>${a.def.short}</span>`;
       b.addEventListener('click', () => { if (chosen.has(a.id)) chosen.delete(a.id); else chosen.add(a.id); b.classList.toggle('off', !chosen.has(a.id)); AudioSys.select(); });
@@ -3228,15 +3430,15 @@ const Tea = {
     el.classList.add('on');
     sayLine(ag('clementine'), TEA_LINES.host.ask, 3);
   },
-  start(ids = FRIENDS().map((a) => a.id)) {
+  start(ids = AGENTS.filter((a) => TEA.seats[a.id]).map((a) => a.id)) {
     if (!Game.started) return;
     this.invited = new Set([...ids, 'clementine']);
     this.active = true; this.opened = false; this.t = 0; this.idle = 0;
     if (View.place !== 'castle') View.go('castle');
-    Cam.follow = null; Cam.goal.set(TEA.c.x + 0.8, 0.5, TEA.c.z - 1.2); Cam.viewGoal = Math.min(Cam.viewGoal, 19); Cam.clampGoal();
+    Cam.follow = null; Cam.goal.set(TEA.c.x + 0.3, 0.5, TEA.c.z); Cam.viewGoal = Math.min(Cam.viewGoal, 20); Cam.clampGoal();
     FX.burst('sparkle', TEA.c.clone().add(V3(0, 1.1, 0)), 40, { color: 0xffc6dc, jitter: 0.6 }); FX.burst('heart', TEA.c.clone().add(V3(0, 1.4, 0)), 6, { jitter: 0.5 });
     AudioSys.chime(0);
-    sayLine(ag('clementine'), this.invited.size === FRIENDS().length ? TEA_LINES.host.all : TEA_LINES.host.some, 3);
+    sayLine(ag('clementine'), this.invited.size >= FRIENDS().length ? TEA_LINES.host.all : TEA_LINES.host.some, 3);
     // like an order from Sam, the party holds until the next change of time (or the one after, if this one is close)
     const hold = Day.secondsLeftInSlot() < 40 ? 2 : 1;
     AGENTS.forEach((a, i) => { const s = TEA.seats[a.id]; if (!s || !this.invited.has(a.id)) return; a.manualHold = hold; a.goTo('meadow', { verb: 'tea', spot: s, delay: 0.8 + i * 0.4 }); });
@@ -3254,7 +3456,7 @@ const Tea = {
     // lay or clear the table
     const k = TEA.k = damp(TEA.k, this.active ? 1 : 0, 5, dt), g = TEA.set;
     g.visible = k > 0.02; g.scale.setScalar(Math.max(0.01, k < 0.999 ? k * (1 + Math.sin(k * Math.PI) * 0.25) : 1));
-    for (const L of TEA.lights) { const a = L.a + t * 0.25; Glow.move(L.gl, TEA.c.x + Math.cos(a) * 1.25, 1.9 + Math.sin(t * 1.3 + L.a * 3) * 0.12, TEA.c.z + Math.sin(a) * 1.25); Glow.set(L.gl, 0.45 + Math.sin(t * 3 + L.a) * 0.06, k * (0.35 + Day.night * 0.5)); }
+    for (const L of TEA.lights) { Glow.move(L.gl, L.p.x, L.p.y + Math.sin(t * 1.3 + L.a * 2) * 0.05, L.p.z); Glow.set(L.gl, 0.42 + Math.sin(t * 3 + L.a) * 0.05, k * (0.35 + Day.night * 0.55)); }
     if (k > 0.5 && Math.random() < dt * 2.5) FX.emit('steam', TEA.spout, { scale: 0.4 });
     if (!this.active) return;
     this.t += dt;
@@ -3313,7 +3515,7 @@ const Kind = {
   },
   celebrate() {
     Speech.say('narrator', MOMENT_LINES.common.full[1], 3);
-    for (const a of AGENTS) if (placeOf(a.pos.x) === View.place && a.mode === 'act' && a.verb !== 'sleep') setTimeout(() => a.doGreet(), rand(0, 1500));
+    for (const a of AGENTS) if (viewOf(a.pos.x, a.pos.z) === View.place && a.mode === 'act' && a.verb !== 'sleep') setTimeout(() => a.doGreet(), rand(0, 1500));
     for (let i = 0; i < 14; i++) setTimeout(() => {
       const p = Cam.goal.clone().add(V3(rand(-7, 7), rand(5, 9), rand(-7, 7)));
       FX.burst(pick(['rainbow', 'sparkle', 'star', 'heart']), p, 36, { color: pick([undefined, 0xffd35c, 0xff9fd2, 0x9fe3ff]) }); AudioSys.pop();
@@ -3361,11 +3563,12 @@ const Moments = {
     Chat.busy = true; clearTimeout(Chat.safety); Speech.queue = [];
     this.wasPlaying = Day.playing; UI.setPlaying(false);   // the day waits while she decides
     try { await this[id](arg); } catch (e) { console.error(e); }
-    this.hide(); this.cur = null; this.lastEnd = nowS(); if (id !== 'wardrobe') this.cool = rand(150, 220); endChat(8);
+    this.hide(); this.cur = null; this.lastEnd = nowS(); if (id !== 'wardrobe' && id !== 'dressWho') this.cool = rand(150, 220); endChat(8);
     if (this.wasPlaying) UI.setPlaying(true);
   },
-  // show the picture cards and read them aloud; resolves with the chosen key
-  ask(q, choices) {
+  // Ask a question with picture buttons. The kindness lessons read every choice aloud; dress-up menus (`read: false`,
+  // version 43, Sam: not every gown and accessory every time) only ask the question.
+  ask(q, choices, { read = true } = {}) {
     const el = document.getElementById('moment');
     el.querySelector('.q').textContent = q[1];
     const box = el.querySelector('.choices'); box.innerHTML = '';
@@ -3373,12 +3576,12 @@ const Moments = {
       for (const ch of choices) {
         const b = document.createElement('button'); b.type = 'button';
         b.innerHTML = `<span class="ic">${ch.icon}</span><span>${ch.line[1]}</span>`;
-        b.addEventListener('pointerenter', () => { if (!Speech.cur) Speech.say('narrator', ch.line[1], 2); });
+        if (read) b.addEventListener('pointerenter', () => { if (!Speech.cur) Speech.say('narrator', ch.line[1], 2); });
         b.addEventListener('click', () => { if (!el.classList.contains('on')) return; AudioSys.select(); Speech.stopCurrent(); Speech.queue = []; this.hide(); res(ch.key); });
         box.appendChild(b);
       }
       el.classList.add('on');
-      talk(q).then(() => choices.reduce((p, ch) => p.then(() => (el.classList.contains('on') ? talk(ch.line, 2) : null)), Promise.resolve()));
+      talk(q).then(() => read && choices.reduce((p, ch) => p.then(() => (el.classList.contains('on') ? talk(ch.line, 2) : null)), Promise.resolve()));
     });
   },
   hide() { document.getElementById('moment').classList.remove('on'); },
@@ -3433,8 +3636,9 @@ const Moments = {
   },
   // who is dressing up? Clementine, or Queen Julia borrowing from her closet; they walk to the wardrobe (or start at once)
   async dressWho() {
+    if (STORYBOOK) { await this.wardrobe(null); return; }   // the wardrobe screen chooses who (version 43)
     const W = MOMENT_LINES.wardrobe, img = (k) => { const f = Portrait.faces[k] || Portrait.painted[k]; return f ? `<img src="${f}" alt="">` : '👗'; };
-    const who = await this.ask(W.who, [{ key: 'clementine', icon: img('clementine-' + ag('clementine').rig.outfit), line: W.whoClem }, { key: 'julia', icon: img('julia'), line: W.whoJulia }]);
+    const who = await this.ask(W.who, [{ key: 'clementine', icon: img('clementine-' + ag('clementine').rig.outfit), line: W.whoClem }, { key: 'julia', icon: img('julia'), line: W.whoJulia }], { read: false });
     const a = ag(who), sp = who === 'julia' ? NEST.wardrobeJulia : NEST.wardrobe;
     if (a.spot === sp && a.mode === 'act') { setTimeout(() => Moments.start('wardrobe', who), 300); return; }
     a.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; a.goTo('nest', { verb: 'look', spot: sp });
@@ -3443,27 +3647,28 @@ const Moments = {
   // dressing up: Clementine picks one of her four gowns at the wardrobe in her Secret Tower, or Julia borrows one (or
   // puts her rainbow gown back on); it stays on until the next morning
   async wardrobe(who = 'clementine') {
+    if (STORYBOOK) {   // the wardrobe screen (version 43): try everything on, then "Wear it!" (Atelier, kit.apply below)
+      const r = await Atelier.show(who); if (!r) return;
+      const W = MOMENT_LINES.wardrobe, c = ag(r.who); await wait(0.6);
+      if (r.who === 'julia') { await talk(W.tadaJulia); const cl = ag('clementine'); if (cl.room === c.room && cl.mode === 'act') { cl.lookAtAgent(c); await talk(W.clemMommy); } }
+      else { await talk(W.tada); if (c.room === 'nest' && Math.random() < 0.7) await talk(W.mirror); }
+      return;
+    }
     const W = MOMENT_LINES.wardrobe, c = ag(who), mom = who === 'julia', icons = ['🌅', '🌹', '🌙', '🦇', '🌈'];
     const face = (k) => (mom && Portrait.faces['julia-' + k]) || Portrait.faces['clementine-' + k] || Portrait.painted['clementine-' + k];
     let choices = [0, 1, 2, 3].map((i) => ({ key: i, icon: face(i) ? `<img src="${face(i)}" alt="">` : icons[i], line: W['g' + i] }));
     if (mom) choices.push({ key: JULIA_HOME, icon: Portrait.faces.julia ? `<img src="${Portrait.faces.julia}" alt="">` : icons[4], line: W.g4 });
-    const own = mom && c.rig.has && c.rig.has(JULIA_SEA);   // the storybook Julia has gowns of her own (versions 33 and 41)
-    if (own) {
-      const jf = (k) => Portrait.faces['julia-' + k] || (k === JULIA_HOME && Portrait.faces.julia);
-      choices = Object.keys(JULIA_GOWNS).map(Number).filter((k) => k === JULIA_HOME || Models.has(JULIA_GOWNS[k]))   // the ones that have arrived
-        .map((k) => ({ key: k, icon: jf(k) ? `<img src="${jf(k)}" alt="">` : JULIA_ICONS[k], line: W['g' + k] }));
-    }
-    const k = await this.ask(own ? W.askJuliaOwn : mom ? W.askJulia : W.ask, choices);
+    const k = await this.ask(mom ? W.askJulia : W.ask, choices, { read: false });   // (the classic look's figurines)
     c.rig.setOutfit(k); c.outfitHold = true; Portrait.trayFace(c); if (Portrait.cur === c) Portrait.show(c);
     FX.burst('sparkle', c.root.position.clone().add(V3(0, 1.0, 0)), 34); FX.burst('heart', c.root.position.clone().add(V3(0, 1.6, 0)), 5); AudioSys.sparkle(); AudioSys.twirl(); c.doGreet();
     if (c.rig.setHair) {   // and her hair (version 34; Julia's too since version 41)
-      const hk = await this.ask(mom ? W.askHairJulia : W.askHair, c.rig.hairs.map(([key, , css]) => ({ key, icon: `<span class="swatch" style="background:${css}"></span>`, line: W['hair_' + key] })));
+      const hk = await this.ask(mom ? W.askHairJulia : W.askHair, c.rig.hairs.map(([key, , css]) => ({ key, icon: `<span class="swatch" style="background:${css}"></span>`, line: W['hair_' + key] })), { read: false });
       c.rig.setHair(hk); FX.burst(hk === 'rainbow' ? 'star' : 'sparkle', c.root.position.clone().add(V3(0, 1.3, 0)), 28); AudioSys.sparkle();
     }
     if (!mom && c.rig.setAccessory) {   // and something special to wear (version 35): pick one at a time, again to take it off
       const icons = { wand: '🪄', wings: '🧚', pearls: '📿', bow: '🎀', purse: '👛' };
       for (let n = 0; n < 8; n++) {
-        const ak = await this.ask(n ? W.askMore : W.askThings, [...Object.keys(ACCESSORIES).map((key) => ({ key, icon: icons[key] + (c.rig.wear.has(key) ? '<span class="tick">✓</span>' : ''), line: W['acc_' + key] })), { key: 'done', icon: '✨', line: W.acc_done }]);
+        const ak = await this.ask(n ? W.askMore : W.askThings, [...Object.keys(ACCESSORIES).map((key) => ({ key, icon: icons[key] + (c.rig.wear.has(key) ? '<span class="tick">✓</span>' : ''), line: W['acc_' + key] })), { key: 'done', icon: '✨', line: W.acc_done }], { read: false });
         if (ak === 'done') break;
         const on = !c.rig.wear.has(ak); c.rig.setAccessory(ak, on);
         if (on) { FX.burst('sparkle', c.root.position.clone().add(V3(0, 1.0, 0)), 18); AudioSys.sparkle(); } else AudioSys.poof();
@@ -3535,7 +3740,14 @@ function agentHello(a) {
   const asleep = a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap');
   if (asleep) { sayLine(a, pickLine(a.id, LINES[a.id].sleepy), 3); if (a.id === 'mochi') AudioSys.snore(); return; }
   a.greetT = 1.2; greetFX(a);
-  sayLine(a, pickLine(a.id, LINES[a.id].hello), 3);
+  const L = LINES[a.id];
+  // a rare, quiet line for the right moment (Moth tells you her real name at home in her hideout, or at night)
+  if (L.name && (a.room === 'hideout' || Day.slot === 3) && Math.random() < 0.17) { sayLine(a, pickLine(a.id, L.name), 3); return; }
+  // not the same thing twice in a row: the last few lines are left out while there are others (version 43)
+  const recent = a.recentHello = a.recentHello || [], pool = L.hello.filter((t) => !recent.includes(t));
+  const line = pickLine(a.id, pool.length ? pool : L.hello);
+  recent.push(line); if (recent.length > Math.min(4, L.hello.length - 1)) recent.shift();
+  sayLine(a, line, 3);
 }
 function commandTo(a, room, { quiet = false } = {}) {
   if (!a || !room) return;
@@ -3551,7 +3763,7 @@ function commandTo(a, room, { quiet = false } = {}) {
   a.viewOnWarp = false;   // the camera stays put when a friend goes down or up (Sam's call); follow them (double-click) to go along
 }
 function onWarp(a) {
-  const place = placeOf(a.pos.x);
+  const place = viewOf(a.pos.x, a.pos.z);
   if ((Cam.follow === a || a.viewOnWarp) && View.place !== place && (place !== 'castle' || Cam.follow === a)) View.go(place, Cam.follow === a ? a : null);
   a.viewOnWarp = false;
 }
@@ -3653,8 +3865,10 @@ function applyLighting(t) {
   for (const w of WINDOW_MATS) { w.mat.color.lerpColors(WIN_DAY, WIN_NIGHT, n); w.mat.emissive.copy(w.glow); w.mat.emissiveIntensity = n * 1.7; }
   if (CLOUD_MAT.m) { CLOUD_MAT.m.color.lerpColors(CLOUD_DAY, CLOUD_NIGHT, n); CLOUD_MAT.m.emissiveIntensity = 0.25 * (1 - n); CLOUD_MAT.m.opacity = 0.95 - n * 0.35; }
   // an outdoor place (one with no lighting of its own) has the same sun, moved over to its own plot
-  const px = PLACES[View.place].x || 0;
-  sun.position.x += px; sun.target.position.set(px, 0, 3);
+  // In the castle's view the sun and its shadows follow the camera (version 45: the village is down the road, past
+  // the shadow map's reach from the castle), moving in steps of 4 so the shadows do not shimmer as it pans.
+  const px = View.place === 'castle' ? Math.round(Cam.goal.x / 4) * 4 : PLACES[View.place].x || 0, pz = View.place === 'castle' ? Math.round((Cam.goal.z - 3) / 4) * 4 : 0;
+  sun.position.x += px; sun.position.z += pz; sun.target.position.set(px, 0, 3 + pz);
   if (PLACES[View.place].light) { placeLighting(PLACES[View.place]); return 1; }
   return n;
 }
@@ -3727,7 +3941,7 @@ const Cam = {
   },
   rotate(dir) { this.azT += dir * Math.PI / 2; AudioSys.pop(); },
   focusOn(a) {
-    if (placeOf(a.pos.x) !== View.place) { View.go(placeOf(a.pos.x), a); return; }
+    if (viewOf(a.pos.x, a.pos.z) !== View.place) { View.go(viewOf(a.pos.x, a.pos.z), a); return; }
     this.goal.set(a.pos.x, a.pos.y, a.pos.z); this.clampGoal(); this.viewGoal = Math.min(this.viewGoal, 17);
   },
   clampGoal() {
@@ -3738,7 +3952,7 @@ const Cam = {
   update(dt) {
     if (this.follow) {
       const fp = this.follow.root.position;
-      if (placeOf(fp.x) !== View.place) View.go(placeOf(fp.x), this.follow); else this.goal.set(fp.x, fp.y, fp.z);
+      if (viewOf(fp.x, fp.z) !== View.place) View.go(viewOf(fp.x, fp.z), this.follow); else this.goal.set(fp.x, fp.y, fp.z);
     }
     this.target.lerp(this.goal, 1 - Math.exp(-6 * dt));
     this.view = damp(this.view, this.viewGoal, 7, dt);
@@ -3759,6 +3973,15 @@ const View = {
   place: 'castle', busy: false, visited: {}, outside: true,
   get down() { return this.place === 'dungeon'; },
   go(place, focus = null) {
+    // a joined place (the village, version 45) is part of its parent's ground: be in that view and glide over
+    if (PLACES[place] && PLACES[place].joined) {
+      const host = viewOfPlace(place), glide = () => {
+        const c = PLACES[place].camera; Cam.follow = focus || null; Cam.goal.set(...(focus ? [focus.pos.x, 0, focus.pos.z] : c.home)); Cam.viewGoal = Math.min(Cam.viewGoal, (c.max || 50) * 0.75); Cam.clampGoal();
+        if (PLACES[place].narration && !this.visited[place]) { this.visited[place] = true; Speech.narrate(pick(PLACES[place].narration), 2); }
+      };
+      if (this.place !== host) { this.go(host, focus); setTimeout(glide, 400); } else glide();
+      return;
+    }
     if (this.busy || place === this.place) return;
     this.busy = true; const veil = document.getElementById('veil'); veil.classList.add('on');
     if (PLACES[place].floor < PLACES[this.place].floor) AudioSys.descend(); else AudioSys.ascend();
@@ -3768,12 +3991,17 @@ const View = {
     }, 340);
   },
   set(place, focus = null) {
+    if (PLACES[place].joined) {   // (version 45) a joined place is seen from its parent's view, with the camera over it
+      this.set(viewOfPlace(place), focus); const c = PLACES[place].camera;
+      if (!focus) { Cam.goal.set(...c.home); Cam.clampGoal(); Cam.target.copy(Cam.goal); }
+      return;
+    }
     const from = this.place;
-    const follow = Cam.follow && placeOf(Cam.follow.pos.x) === place ? Cam.follow : null;
-    this.place = place; for (const pl of PLACE_LIST) if (pl.group) pl.group.visible = pl.id === place;   // only the place the camera is in is drawn
+    const follow = Cam.follow && viewOf(Cam.follow.pos.x, Cam.follow.pos.z) === place ? Cam.follow : null;
+    this.place = place; for (const pl of PLACE_LIST) if (pl.group) pl.group.visible = viewOfPlace(pl.id) === place;   // only the place the camera is in is drawn (and the places joined to it)
     AudioSys.mood = PLACES[place].music;
     Cam.home(); Cam.follow = follow;
-    if (focus && placeOf(focus.pos.x) === place) { Cam.goal.copy(focus.pos); Cam.clampGoal(); Cam.viewGoal = Math.min(Cam.viewGoal, 17); }
+    if (focus && viewOf(focus.pos.x, focus.pos.z) === place) { Cam.goal.copy(focus.pos); Cam.clampGoal(); Cam.viewGoal = Math.min(Cam.viewGoal, 17); }
     Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal); Cam.target.y += PLACES[place].floor < PLACES[from].floor ? 3 : -2;
     UI.setPlaceBtns();
   },
@@ -4164,6 +4392,19 @@ const UI = {
     $('soundBtn').onclick = () => this.setMuted(!AudioSys.muted);
     $('helpBtn').onclick = () => { $('help').hidden = !$('help').hidden; if (!$('help').hidden) Todo.show(false); };
     $('todoBtn').onclick = () => Todo.show($('todo').hidden);
+    // the wardrobe (version 43): the tailoring screen, from anywhere (the storybook look's models only)
+    $('wardBtn').innerHTML = ICON.dress;
+    if (STORYBOOK && ag('clementine').rig.files && ag('julia').rig.files) {
+      const dresser = (id, name, height, armHang, lift) => {
+        const a = ag(id);
+        return { name, height, lift, files: a.rig.files, hairs: a.rig.hairs, rigOpts: { armHang, material: storyMat }, scale: () => a.rig.baseScale(), face: () => Portrait.face(a) };
+      };
+      Atelier.init({ THREE, Models, meshyRig, hairDye, setDye, GOWNS, ACCESSORIES, ACC_NAMES, HAIR_NAMES, toneMapping: renderer.toneMapping,
+        DRESSERS: { clementine: dresser('clementine', 'Princess Clementine', 1.5, 0.42), julia: dresser('julia', 'Queen Julia', 2.05, 0.16, JULIA_LIFT) },
+        current: (id) => { const r = ag(id).rig; return { gown: r.outfit, hair: r.hair, wear: r.wear }; },
+        apply: wearLook, sound: (n) => AudioSys[n] && AudioSys[n]() });
+      $('wardBtn').onclick = () => { if (Game.started) Moments.start('wardrobe', null); };
+    } else $('wardBtn').hidden = true;
     Todo.build();
     $('rotL').onclick = () => Cam.rotate(-1); $('rotR').onclick = () => Cam.rotate(1);
     $('zoomIn').onclick = () => Cam.zoomAt(0.8); $('zoomOut').onclick = () => Cam.zoomAt(1.25);
@@ -4206,9 +4447,9 @@ const UI = {
       const here = View.place === pl.id, up = PLACES[pl.parent || 'castle'];
       b.innerHTML = `${ICON[here ? (up.button ? up.button.icon : 'castle') : pl.button.icon]}<span>${here ? (up.button ? up.button.label : 'Castle') : pl.button.label}</span>`;
       b.setAttribute('aria-label', here ? pl.button.back : pl.button.go);
-      b.hidden = pl.parent !== 'castle' && View.place !== pl.id && View.place !== pl.parent;   // the inn's button shows in the village and the inn
+      b.hidden = pl.parent !== 'castle' && View.place !== pl.id && viewOfPlace(pl.parent) !== View.place;   // the inn's button shows where the village is seen (the castle's view since version 45) and in the inn
       // and its parent's button takes you home to the castle from inside it
-      if (View.place !== pl.id && PLACES[View.place] && PLACES[View.place].parent === pl.id) { b.innerHTML = `${ICON.castle}<span>Castle</span>`; b.setAttribute('aria-label', 'Go back to the castle'); b.onclick = () => View.go('castle'); }
+      if (!pl.joined && View.place !== pl.id && PLACES[View.place] && PLACES[View.place].parent === pl.id) { b.innerHTML = `${ICON.castle}<span>Castle</span>`; b.setAttribute('aria-label', 'Go back to the castle'); b.onclick = () => View.go('castle'); }
       else b.onclick = () => View.go(View.place === pl.id ? pl.parent || 'castle' : pl.id);
     }
     document.getElementById('outBtn').hidden = View.place !== 'castle';
@@ -4300,9 +4541,9 @@ const UI = {
     for (const r of ROOM_IDS) {
       const o = OVERLAYS[r]; const tgt = showRooms && hot === r ? 0.32 + Math.sin(performance.now() / 180) * 0.06 : 0;
       o.mat.opacity = damp(o.mat.opacity, tgt, 12, dt);
-      const inner = PLACES[r] && PLACES[r].parent === View.place && PLACES[r].doorLabel;   // the inn's label over its door in the village
-      const el = this.labels[r], away = !inner && (View.place !== 'castle' || (PLACES[r] && PLACES[r].parent !== 'castle')) && r !== View.place;
-      el.classList.toggle('away', away);
+      const inner = PLACES[r] && PLACES[r].parent !== 'castle' && viewOfPlace(PLACES[r].parent) === View.place && PLACES[r].doorLabel;   // the inn's label over its door in the village (seen from the castle since version 45)
+      const el = this.labels[r], away = !inner && (View.place !== 'castle' || !!(PLACES[r] && PLACES[r].parent !== 'castle')) && r !== View.place;
+      el.classList.toggle('away', !!away);   // (a force of undefined would flip it every frame: the blinking labels, version 43)
       if (showRooms && !away) {
         const p = r === View.place ? V3(...PLACES[r].labelAt) : inner ? V3(...PLACES[r].doorLabel) : V3(...ROOMS[r].label); if (r === 'tower' && !WT.focus) p.y += 3.5;
         const [x, y] = toScreen(p);
@@ -4314,8 +4555,8 @@ const UI = {
     for (const b of this.bubbles.values()) {
       if (!b.el.classList.contains('show') && b.el.style.opacity === '0') continue;
       // someone talking in the castle while the camera is in the dungeon (or the other way round) is heard, not seen
-      const where = b.who === 'narrator' ? null : (b.who.anchor || b.who.pos).x;
-      b.el.style.visibility = where != null && placeOf(where) !== View.place ? 'hidden' : '';
+      const where = b.who === 'narrator' ? null : (b.who.anchor || b.who.pos);
+      b.el.style.visibility = where != null && viewOf(where.x, where.z) !== View.place ? 'hidden' : '';
       let x, y;
       if (b.who === 'narrator') { x = innerWidth / 2; y = 150; }
       else {
@@ -4495,7 +4736,7 @@ function onSlotChange(slot, { scrub = false } = {}) {
   for (const a of AGENTS) if (a.rig.setOutfit && a.rig.homeOutfit == null && a.rig.outfit !== slot && !a.outfitHold) { a.rig.setOutfit(slot); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
   Speech.narrate(pick(NARRATION[slot]), 2);
   applySchedule(slot, { stagger: !scrub, force: scrub });
-  const outside = () => AGENTS.some((a) => ['bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'));
+  const outside = () => AGENTS.some((a) => ['gate', 'bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'));
   if (slot === 0 || slot === 1) { if (!BRIDGE.want) setTimeout(() => { if (!BRIDGE.want) { setBridge(true); AudioSys.chain(3.2); } }, 1200); }
   else if (slot === 3) setTimeout(() => { if (Day.slot === 3 && BRIDGE.want && !outside()) { setBridge(false); AudioSys.chain(3.0); } }, 9000);
   if (slot === 1) setRainbow('meadow', 30);
@@ -4537,27 +4778,30 @@ function step(dt) {
 }
 // quietly lower the render resolution if a machine can't keep up
 const Perf = { acc: 0, n: 0, pr: renderer.getPixelRatio(), cool: 4 };
-function watchPerf(raw) {
+function watchPerf(raw, fps = 60) {   // slow means well behind the pace the frame was meant to keep
   if (raw > 0.25 || document.visibilityState !== 'visible') return;
   Perf.acc += raw; Perf.n++; Perf.cool -= raw;
   if (Perf.n < 90) return;
   const avg = Perf.acc / Perf.n; Perf.acc = Perf.n = 0;
-  if (avg <= 0.024 || Perf.cool > 0) return;
+  if (avg <= 1.45 / fps || Perf.cool > 0) return;
   if (Perf.pr > 1) { Perf.pr = Math.max(1, Perf.pr - 0.25); renderer.setPixelRatio(Perf.pr); renderer.setSize(innerWidth, innerHeight); Post.setSize(); Perf.cool = 2.5; }
   else if (Post.shed()) Perf.cool = 2.5;
 }
 // Pacing: the picture is drawn at most 60 times a second however fast the screen refreshes (a 120 Hz screen would
-// otherwise double the work for nothing), and 30 times a second once nobody has touched anything for a while, since
-// then you're just watching the friends potter about. Any touch, key or mouse move brings it straight back to 60.
-const Pace = { drawn: 0, touched: performance.now(), idle: false };
+// otherwise double the work for nothing), and only while you are touching or moving the view; otherwise 30, since
+// then you're watching the friends potter about, and 20 once nobody has touched anything for a while (QUALITY).
+const Pace = { drawn: 0, touched: performance.now(), idle: false, fps: 60 };
 for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, () => { Pace.touched = performance.now(); }, { passive: true, capture: true });
 function frame(now) {
   requestAnimationFrame(frame);
   const idle = now - Pace.touched > QUALITY.idleAfter * 1000 && !Cam.follow && !View.busy;
   if (idle !== Pace.idle) { Pace.idle = idle; Perf.acc = Perf.n = 0; }
-  if (now - Pace.drawn < 1000 / (idle ? QUALITY.idleFps : QUALITY.fps) - 3) return;   // 3 ms of slack so a 60 Hz screen never skips a beat
+  const busy = now - Pace.touched < QUALITY.busyFor * 1000 || Ptr.down || View.busy || Atelier.open;
+  const fps = idle ? QUALITY.idleFps : busy ? QUALITY.fps : QUALITY.calmFps;
+  if (fps !== Pace.fps) { Pace.fps = fps; Perf.acc = Perf.n = 0; }
+  if (now - Pace.drawn < 1000 / fps - 3) return;   // 3 ms of slack so a 60 Hz screen never skips a beat
   Pace.drawn = now;
-  const raw = Math.max(0, (now - last) / 1000); if (!idle) watchPerf(raw);
+  const raw = Math.max(0, (now - last) / 1000); if (!idle) watchPerf(raw, fps);
   const dt = Math.min(0.05, raw) * DEBUG.speed; last = now; FRAMES++;
   step(dt);
   renderer.shadowMap.needsUpdate = idle || (FRAMES & 1) === 0;   // shadows at about 30 a second either way
@@ -4592,7 +4836,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, TexPack, TEX, ROOFS, PLACES, LOOK };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {
@@ -4611,7 +4855,7 @@ function start() {
 function installKits() {
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
-  useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
+  useVillageKit({ FX, Glow, HIT_MAT, NATURE_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot });
   useInnKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
   useHideoutKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, onTick, pickLine, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });

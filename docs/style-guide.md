@@ -147,6 +147,15 @@ Six more whole-model outfits for Julia, made exactly as above from her approved 
 - The portraits (`tools/portraits.py julia-6` to `julia-11`) are repaints of her rainbow portrait with the design picture for the clothes. The image service refused a nightgown "in her bedroom"; a robe-gown by a castle window at night was fine.
 - Black hair needs `hair_mask.py`'s dark mode (see "Hair colours" in the design notes).
 
+### Everyone can wear every dress (24 November 2026)
+
+Clementine in Julia's eight looks and Julia in Clementine's four: twelve whole models, 420 credits. The route is "Clementine's other gowns" above, with these changes:
+
+- **Two new templates** in `char_sheet.py`: `CWEAR` (Clementine's approved picture first, then Julia's design picture of the outfit, "a child-sized version") and `JWEAR` (the other way round, "a grown-up version"). The first Clementine round came out taller and slimmer, like an older girl; saying "above all keep her proportions exactly: a small, chubby little girl about three and a half heads tall ... the same height and width on the page" fixed it. Always compare a new picture beside the approved one.
+- **Measure the size with a face-height band** for Clementine too: `rig_height.mjs ... --band 0.7:0.86`. With the default band a seashell neckline or a brooch was found instead of her nose and the sizes came out 20% too big.
+- **Hair masks:** brown hair `--nose 0.7:0.86` (plus `--from 0.56` to 0.63 where a brown belt or marks sit at the waist, and `--eyewhite` where the face finder misses her brown eyes, as with the ponytail); black hair as in "Hair colours" in the design notes, plus `--top 0.915` for the dark-fairy horns. Check every mask by dyeing a copy pink and photographing it (`shoot_glb.mjs`).
+- Portraits: `tools/portraits.py clementine-4` to `clementine-11` (repaints of her gold portrait with the design picture); Julia's in Clementine's gowns already existed (`julia-0` to `julia-3`).
+
 ## How the game draws it (versions 28 and 29)
 
 The look is a switch, `LOOK` in `src/engine/look.js`. The ink look is the default; `?look=classic` in the address shows the candy-coloured look the game had before.

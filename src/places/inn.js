@@ -31,10 +31,10 @@ const INN = definePlace({
   music: { bpm: 112, per: 8, root: 62, prog: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], lead: 'flute', arp: 'box', dens: 0.45 },
   narration: INN_LINES.narrator,
   // in the village: the step in front of the inn's door
-  entrance: (x, z) => { const d = VILLAGE.innDoor; return !!d && Math.abs(x - VILLAGE.x) < 1.4 && z > d.z - 0.3 && z < d.z + 1.5; },
+  entrance: (x, z) => { const d = VILLAGE.innDoor; if (!d) return false; const dz = VILLAGE.z + d.z; return Math.abs(x - VILLAGE.x) < 1.4 && z > dz - 0.3 && z < dz + 1.5; },
   overlay(mat) {
     const d = VILLAGE.innDoor, step = new THREE.PlaneGeometry(2.4, 1.6); step.rotateX(-Math.PI / 2);
-    mesh(step, mat, VILLAGE.x, 0.08, d.z + 0.7, VILLAGE.group, { cast: false, receive: false }).renderOrder = 3;
+    mesh(step, mat, VILLAGE.x, 0.08, VILLAGE.z + d.z + 0.7, VILLAGE.group, { cast: false, receive: false }).renderOrder = 3;
     const fl = new THREE.PlaneGeometry(IN.W, IN.D); fl.rotateX(-Math.PI / 2);
     mesh(fl, mat, this.x, 0.06, 0, this.group, { cast: false, receive: false }).renderOrder = 3;
   },
@@ -174,9 +174,9 @@ function buildInn() {
   const doorHit = mesh(boxGeo(1.7, 2.3, 0.6), HIT_MAT, X, 1.15, hd + 0.2, g, { cast: false, receive: false });
   addProp(doorHit, 'innDoorOut', () => View.go('village'));
   // and in the village, clicking the inn's door comes in here
-  const d = VILLAGE.innDoor, inHit = mesh(boxGeo(2.0, 2.6, 1.0), HIT_MAT, VILLAGE.x, 1.3, d.z + 0.2, VILLAGE.group, { cast: false, receive: false });
+  const d = VILLAGE.innDoor, inHit = mesh(boxGeo(2.0, 2.6, 1.0), HIT_MAT, VILLAGE.x, 1.3, VILLAGE.z + d.z + 0.2, VILLAGE.group, { cast: false, receive: false });
   addProp(inHit, 'innDoorIn', () => View.go('inn'));
-  INN.doorLabel = [VILLAGE.x, 4.0, d.z + 0.6];
+  INN.doorLabel = [VILLAGE.x, 4.0, VILLAGE.z + d.z + 0.6];
 
   // ---- the way in: across the square to the door, through it, a step inside ----
   INN.portal = { outside: d.front, castleSide: [d.at], arrive: IP(0, 0, hd - 0.2), placeSide: [IP(0, 0, hd - 0.9)], foot: IP(0, 0, hd - 1.7) };

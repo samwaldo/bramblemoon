@@ -227,6 +227,55 @@ CAST = {
                "of tiny white crescent moons. Fluffy pink slippers. Her long black hair is loose and falls behind her shoulders, "
                "with her shoulders and arms clear of hair. No crown and no earrings: a lavender satin headband instead.",
     },
+    # ---- Everyone can wear every dress (version 43): Clementine in Julia's looks and Julia in Clementine's gowns ----
+    'clementine-rainbow': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/incoming/julia/reference-front.png', None)],
+        'who': "CWEAR" + 'a rainbow gown in bold flat vertical bands of red, orange, yellow, green, blue and violet, with long fitted rainbow sleeves, a gold neckline and a small gold bee brooch at the shoulder; the full skirt ends just above her ankles. Gold slippers. Her small gold tiara with a red gem.',
+    },
+    'clementine-sea': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/incoming/julia-sea/reference-front.png', None)],
+        'who': "CWEAR" + 'a sea-queen gown: fitted at the bodice, then flaring into a full skirt of layered sea-foam ruffles that ends just above her ankles, shading in flat bands from aqua-teal at the top to deep ocean blue at the hem, with a flat pattern of overlapping scale shapes; a neckline shaped like two pale pink scallop shells and a string of pearls; long fitted sea-teal sleeves. Pearl-white slippers. A small gold tiara set with pearls and one coral-pink gem.',
+    },
+    'clementine-bee': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/incoming/julia-bee/reference-front.png', None)],
+        'who': "CWEAR" + 'a queen-bee gown in honey-amber and gold with a flat pattern of small gold honeycomb cells, a black velvet band under the bodice and another where the skirt flares at the knee, a gold bee brooch at the centre of the neckline, and long fitted black sleeves with gold cuffs; the skirt ends just above her ankles. Gold slippers. Her small gold tiara with an amber gem.',
+    },
+    'clementine-rose': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/incoming/julia-rose/reference-front.png', None)],
+        'who': "CWEAR" + 'a sunset-rose gown: a round neckline edged in gold, a fitted bodice, and a skirt that flares into three big tiers of ruffled petals like an opening rose, shading in flat bands from soft peach at the top to deep coral-pink at the hem and ending just above her ankles; long fitted peach sleeves; a single pearl necklace. Gold slippers. Her small gold tiara with a pink gem.',
+    },
+    'clementine-star': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/incoming/julia-star/reference-front.png', None)],
+        'who': "CWEAR" + 'a starlight ball gown: a fitted bodice with a round neckline edged in silver and a full, wide, bell-shaped skirt in deep midnight blue with a flat pattern of small silver stars and pale-gold crescent moons, ending just above her ankles; long fitted midnight-blue sleeves with silver cuffs; a silver necklace with one star. Silver slippers. A small silver tiara with a star at the front.',
+    },
+    'clementine-pop': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/incoming/julia-pop/reference-front.png', None)],
+        'who': "CWEAR" + 'her pop-star look: a bright magenta-pink party dress with a flared skirt that ends at the knee and a flat pattern of small gold stars, short puffed cap sleeves and a wide shiny gold belt. White boots to just below the knee. Her dark brown hair is pulled up into a high ponytail tied with a pink ribbon at the back of her head, falling down the middle of her back behind her, with her shoulders and arms completely clear of hair. A small gold tiara with a pink star.',
+    },
+    'clementine-ride': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/incoming/julia-ride/reference-front.png', None)],
+        'who': "CWEAR" + 'her riding look: a fitted teal riding jacket with gold buttons and a gold-trimmed collar, belted at the waist with a brown leather belt and ending at the hips, over a cream blouse; slim tan trousers tucked into knee-high brown boots. Her dark brown hair is in one thick plait that hangs down the middle of her back and ends at her waist, completely hidden behind her body (no plait shows below her waist or between her legs), with her shoulders and arms clear of hair. A slim gold circlet with one small red gem instead of a tiara. Nothing in her hands.',
+    },
+    'clementine-night': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/incoming/julia-night/reference-front.png', None)],
+        'who': "CWEAR" + 'her bedtime look: a long, soft lavender nightgown that falls straight to her ankles, with a little white frill at the hem and at the cuffs of its long fitted sleeves, a round neckline with a small pink satin bow, and a pattern of tiny white crescent moons. Fluffy pink slippers. Her hair is loose and falls behind her shoulders, with her shoulders and arms clear of hair. No tiara: a lavender satin headband instead.',
+    },
+    'julia-gold': {
+        'refs': [('assets/incoming/julia/reference-front.png', None), ('assets/incoming/clementine/reference-front.png', None)],
+        'who': "JWEAR" + 'a golden ball gown with long fitted sleeves, trimmed with black lace at the neckline and cuffs, a fitted bodice and a full skirt ending just above her ankles so that the toes of gold shoes show. Her small gold crown with red gems.',
+    },
+    'julia-crimson': {
+        'refs': [('assets/incoming/julia/reference-front.png', None), ('assets/incoming/clementine-crimson/reference-front.png', None)],
+        'who': "JWEAR" + 'a deep crimson-red ball gown: big round puffed shoulders with long fitted sleeves to the wrists, a fitted bodice and a full skirt ending just above her ankles. Thin black thorny vines wind round both sleeves and curl down across the skirt, drawn as flat black shapes lying close on the cloth. One large red rose with two green leaves sits at her waist on one side. Dark red shoes. Her crown is a small gold tiara with one red gem at the front.',
+    },
+    'julia-violet': {
+        'refs': [('assets/incoming/julia/reference-front.png', None), ('assets/incoming/clementine-violet/reference-front.png', None)],
+        'who': "JWEAR" + 'a violet-purple ball gown: big round puffed shoulders with long sleeves gathered at the wrists, a small cream lace collar, a fitted bodice and a full skirt ending just above her ankles, scattered with small flat gold five-pointed stars on the skirt and sleeves. Violet shoes. Her crown is a small gold tiara with a gold crescent moon at the front and two tiny gold stars.',
+    },
+    'julia-fairy': {
+        'refs': [('assets/incoming/julia/reference-front.png', None), ('assets/incoming/clementine-fairy/reference-front.png', None)],
+        'who': "JWEAR" + 'the dark-fairy gown: a black ball gown with every edge trimmed in bright glowing green, short round puffed black sleeves, a fitted bodice with a green jewel at the neckline, and a full skirt ending just above her ankles whose hem is cut into pointed petals edged in green. A stiff stand-up collar of pointed black petals edged in green rises close behind her neck, no wider than her head, so that her shoulders and arms stay completely clear. Two short black horns curl up from the top of her head through her hair, with a small dark crown set with green gems between them in place of her crown. Black shoes. No wings.',
+    },
     'julia': {
         'refs': [('assets/portraits/julia.webp', None), STYLE_REF], 'restyle': True,
         'who': "This is Queen Julia, a glamorous grown-up queen: warm tan skin, dark almond eyes with lashes, red lips in a confident "
@@ -266,6 +315,23 @@ JLOOK = ("The first picture is the approved reference picture of Queen Julia in 
          "tall), the pose, the drawing style and the plain background. Change only her clothes, shoes, hairstyle and crown as "
          "described. Draw her now in ")
 
+CWEAR = ("The first picture is the approved reference picture of Princess Clementine in her gold gown. Keep everything in it exactly "
+         "the same: her face (round, full soft cheeks, a short round chin, big brown eyes, rosy cheeks, the small closed smile), "
+         "her skin, the colour of her dark brown hair (falling behind her shoulders with her shoulders and arms completely clear "
+         "of hair, unless a new hairstyle is described), the pose, the drawing style and the plain background. Above all keep her "
+         "proportions exactly as in the first picture: a small, chubby little girl about three and a half heads tall, with the "
+         "same big head, the same short, round body, the same short arms and legs, and the same height and width on the page; "
+         "do not make her taller, slimmer or older. The second picture shows Queen Julia, a grown woman, in the outfit: it "
+         "is a guide to the outfit's design and colours only. Do not copy her face, hair or grown-up figure: draw Clementine in a "
+         "child-sized version of the same outfit, made to fit a little girl. Draw her now wearing ")
+
+JWEAR = ("The first picture is the approved reference picture of Queen Julia in her rainbow gown. Keep everything in it exactly the "
+         "same: her face, skin and make-up, her very long, straight, glossy black hair falling behind her shoulders with her "
+         "shoulders and arms clear of hair, her gold hoop earrings, her proportions (a grown woman about six heads tall), the pose, "
+         "the drawing style and the plain background. The second picture shows Princess Clementine, a small child, in the gown: it "
+         "is a guide to the gown's design and colours only. Do not copy her face, hair or child's figure: draw an elegant, "
+         "grown-up version of the same gown fitted to Julia. Change only her gown, shoes and crown. Draw her now wearing ")
+
 def paint(prompt, images, quality, size='1024x1536'):
     b = uuid.uuid4().hex; parts = []
     for k, v in (('model', 'gpt-image-2'), ('prompt', prompt), ('size', size), ('quality', quality), ('n', '1'), ('stream', 'true'), ('partial_images', '2')):
@@ -304,7 +370,7 @@ for fn, box in c['refs']:
     images.append(im)
 extra = [Image.open(p) for p in opt('--also', '').split(',') if p]
 try:
-    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who'].replace('JLOOK', JLOOK, 1).replace('JGOWN', JGOWN, 1).replace('GOWN', GOWN, 1)}\n\n{POSE[view]}\n\n{COMMON}", images + extra, quality,
+    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who'].replace('CWEAR', CWEAR, 1).replace('JWEAR', JWEAR, 1).replace('JLOOK', JLOOK, 1).replace('JGOWN', JGOWN, 1).replace('GOWN', GOWN, 1)}\n\n{POSE[view]}\n\n{COMMON}", images + extra, quality,
                  '1536x1024' if view == 'quad' else '1024x1536')
 except urllib.error.HTTPError as e:
     sys.exit(f'HTTP {e.code} {e.read()[:400]}')

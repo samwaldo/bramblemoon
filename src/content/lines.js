@@ -86,7 +86,7 @@ LINES.mum = {
   here: ["I'm right here, love."],
   greet: ['Hello there, {name}!', 'Well, look who it is! Hello, {name}!', 'Welcome, {name}!'],
   reply: ['Hello, {name}, love!', 'There you are, {name}!'],
-  verb: { stir: ['A pinch of salt and a pinch of love.', 'Soup for the whole village!'], bake: ['Fresh bread for the castle!', 'Mind the oven, dear. It bites.'], sleep: ['Goodnight, my lambs.', 'Lights out, everyone.'], eat: ['Ah. A sit-down at last.'] },
+  verb: { tea: ['What a lovely spread, Clementine.', 'Mind the crumbs, my lambs.'], stir: ['A pinch of salt and a pinch of love.', 'Soup for the whole village!'], bake: ['Fresh bread for the castle!', 'Mind the oven, dear. It bites.'], sleep: ['Goodnight, my lambs.', 'Lights out, everyone.'], eat: ['Ah. A sit-down at last.'] },
 };
 LINES.girl = {
   chat: ['{name}, wanna explore?', '{name}, have you ever seen a dragon? Up close?', '{name}, I found a secret path!'],
@@ -97,7 +97,7 @@ LINES.girl = {
   here: ["I'm already here! Look!"],
   greet: ['Hi, {name}!', '{name}! Come and play!', "Ooh! It's {name}!"],
   reply: ['Hi, {name}!', 'Hello, {name}!'],
-  verb: { play: ['Hopscotch! One, two, three!', "Tag! You're it!"], dance: ['Spin, spin, spin!', 'Clementine, watch this!'], eat: ["Mum's soup is the best soup.", 'Can I have seconds?'], sleep: ['Night night, Mum.'], look: ['What is that up there?'] },
+  verb: { tea: ['Can I have the pink cake?', 'This is the fanciest tea ever!'], play: ['Hopscotch! One, two, three!', "Tag! You're it!"], dance: ['Spin, spin, spin!', 'Clementine, watch this!'], eat: ["Mum's soup is the best soup.", 'Can I have seconds?'], sleep: ['Night night, Mum.'], look: ['What is that up there?'] },
 };
 LINES.stableboy = {
   chat: ['{name}, the horses like you.', '{name}, do you want to brush a pony?', '{name}... um. Hello again.'],
@@ -108,17 +108,21 @@ LINES.stableboy = {
   here: ["I'm, um, here already."],
   greet: ['Oh! H-hello, {name}.', 'Hello, {name}.', 'Hi, {name}.'],
   reply: ['Oh! Hello, {name}.', 'Hi, {name}.'],
-  verb: { brush: ['There you go. All shiny.', 'Hold still, Stardust. Nearly done.'], look: ['Fresh water for everyone.', 'Is that a hawk? No. Just a cloud.'], sleep: ['Goodnight, horses.'], eat: ['An apple for me, and an apple for the pony.'] },
+  verb: { tea: ['I washed my hands. Twice.', 'The horses would love these biscuits.'], brush: ['There you go. All shiny.', 'Hold still, Stardust. Nearly done.'], look: ['Fresh water for everyone.', 'Is that a hawk? No. Just a cloud.'], sleep: ['Goodnight, horses.'], eat: ['An apple for me, and an apple for the pony.'] },
 };
 LINES.moth = {
   chat: ['{name}. Do you believe in spells?', 'Hmm. {name}, you may stay. For now.', "{name}, don't touch my hat."],
-  hello: ["I'm Moth. Well. Tansy, really. Nobody calls me that.", 'I am a witch. A young one. It still counts.', "I wasn't watching you. I was watching the moon.", 'My cat is around here somewhere.'],
+  hello: ['I am a witch. A young one. It still counts.', "I wasn't watching you. I was watching the moon.", 'My cat is around here somewhere.',
+    'Oh. It is you.', 'Shh. The moon is listening.', 'I was practising. You did not see anything.', 'My hat is not too big. My head is too small.',
+    'Want to see a spell? Later. Maybe.', 'Nocturna says I am her best student. Her only student.', 'Boo. Did I scare you? No? Hmph.'],
+  // her real name, said rarely: only at home in her hideout or at night (Sam, version 43)
+  name: ["Tansy. That's my real name. Shh."],
   sleepy: ['I am not tired. I am resting my eyes.', 'Zzz...'],
   go: ['The {room}. Fine.', 'If I must. The {room}.', 'Coming. Slowly.'],
   here: ['I am already here. Obviously.'],
   greet: ['Oh. Hello, {name}.', 'Greetings, {name}.', 'Hmm. {name}.'],
   reply: ['Hello, {name}.', 'Hmph. Hi, {name}.'],
-  verb: { read: ['Page three hundred and twelve. Toad spells.', 'Shh. I am reading.'], look: ['This painting has secrets. I can tell.'], magic: ['Stars, turn.', 'Watch closely. Nocturna taught me this one.'], stargaze: ['That one is the Owl. That one is the Teacup.', 'The moon is my favourite.'], sleep: ['Goodnight, moon.'] },
+  verb: { tea: ['Moonflower honey in mine, please.', 'I suppose this is... nice.'], read: ['Page three hundred and twelve. Toad spells.', 'Shh. I am reading.'], look: ['This painting has secrets. I can tell.'], magic: ['Stars, turn.', 'Watch closely. Nocturna taught me this one.'], stargaze: ['That one is the Owl. That one is the Teacup.', 'The moon is my favourite.'], sleep: ['Goodnight, moon.'] },
 };
 
 const PAIRS = {
@@ -241,6 +245,7 @@ const MOMENT_LINES = {
     sorry: ['narrator', 'Say sorry.'],
     nothing: ['narrator', 'Do nothing.'],
     full: ['narrator', 'The Kindness Jar is full! Hooray!'],
+    sign: ['narrator', 'Bramblemoon Castle!'],   // the sign by the bridge
   },
   cupcake: {
     intro: ['narrator', 'Oh! There is only one cupcake left. Mochi and Stardust both want it!'],
@@ -456,5 +461,8 @@ const HIDEOUT_LINES = {
     moth: ['Home. Finally, some quiet.', "Hello, cat. Did you miss me? You didn't."],
   },
 };
+
+// what any friend calls out when the drawbridge goes up with them still outside
+for (const L of Object.values(LINES)) L.outside = ['Wait for me!', 'I am still outside!'];
 
 export { BALLROOM_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
