@@ -46,15 +46,16 @@ function pineGeo(tiers, sides) {
 }
 
 // The three kinds of tree (0 round, 1 pine, 2 blossom), each as [geometry, material key, y offset] pieces, at
-// 'near' detail (the grounds you walk round) or 'far' (the woods in the haze). Material keys are MAT names.
+// 'near' detail (the grounds you walk round), 'mid' (the same shapes, less smooth: the orchard, version 48) or 'far'
+// (the woods in the haze). Material keys are MAT names.
 const TREE_CACHE = {};
 function treeKinds(level = 'near') {
   if (TREE_CACHE[level]) return TREE_CACHE[level];
-  const near = level === 'near', d = near ? 1 : 0;
+  const near = level === 'near', mid = level === 'mid', d = near ? 1 : 0, n = near || mid ? 5 : 2, seg = near ? 3 : mid ? 2 : 1, sides = near ? 7 : mid ? 6 : 5;
   const kinds = [
-    [[trunkGeo(1.25, 0.12, 0.22, 0.12, near ? 3 : 1, near ? 7 : 5), 'trunk', 0], [canopyGeo(0.95, near ? 5 : 2, 7, d), 'leaf', 1.85]],
-    [[trunkGeo(0.75, 0.1, 0.17, 0, 1, near ? 6 : 5), 'trunk', 0], [pineGeo(near ? 4 : 3, near ? 10 : 7), 'leafDark', 1.05]],
-    [[trunkGeo(1.1, 0.11, 0.2, -0.15, near ? 3 : 1, near ? 7 : 5), 'trunk', 0], [canopyGeo(0.85, near ? 5 : 2, 31, d), 'blossom', 1.65]],
+    [[trunkGeo(1.25, 0.12, 0.22, 0.12, seg, sides), 'trunk', 0], [canopyGeo(0.95, n, 7, d), 'leaf', 1.85]],
+    [[trunkGeo(0.75, 0.1, 0.17, 0, 1, near ? 6 : 5), 'trunk', 0], [pineGeo(near || mid ? 4 : 3, near ? 10 : mid ? 8 : 7), 'leafDark', 1.05]],
+    [[trunkGeo(1.1, 0.11, 0.2, -0.15, seg, sides), 'trunk', 0], [canopyGeo(0.85, n, 31, d), 'blossom', 1.65]],
   ];
   // a few pale blossoms dotted over the blossom tree's canopy (near trees only)
   if (near) {
@@ -63,6 +64,14 @@ function treeKinds(level = 'near') {
     kinds[2].push([mergeGeos(dots), 'petal', 0]);
   }
   return (TREE_CACHE[level] = kinds);
+}
+// fruit for an orchard tree (version 48): round fruit dotted over a round tree's canopy (kind 0), to batch with it
+const FRUIT = {};
+function fruitGeo(seed = 5, n = 14) {
+  if (FRUIT[seed + ':' + n]) return FRUIT[seed + ':' + n];
+  const R = rng(seed), dots = [];
+  for (let i = 0; i < n; i++) { const a = R() * TAU, e = R() * 1.0 - 0.35, g = new THREE.IcosahedronGeometry(0.1, 0); g.translate(Math.cos(a) * Math.cos(e) * 1.0, 1.85 + Math.sin(e) * 0.9, Math.sin(a) * Math.cos(e) * 1.0); dots.push(g); }
+  return (FRUIT[seed + ':' + n] = mergeGeos(dots));
 }
 // a bush: a small cluster of clumps
 let BUSH = null;
@@ -152,4 +161,4 @@ function butterfly(tex, color) {
   return g;
 }
 
-export { WIND, bushGeo, butterfly, flowerGeos, swaying, treeKinds, tuftGeo };
+export { WIND, bushGeo, butterfly, flowerGeos, fruitGeo, swaying, treeKinds, tuftGeo };

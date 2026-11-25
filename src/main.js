@@ -32,7 +32,9 @@ import { useKit as useBallroomKit } from './places/ballroom.js';
 import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
 import { useKit as useHideoutKit } from './places/hideout.js';
-import { buildHills, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
+import { buildHills, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
+import { useKit as useGardenKit } from './places/garden.js';
+import { useKit as usePaddockKit } from './places/paddock.js';
 import { Atelier } from './ui/atelier.js';
 import { SPARKLE_MAKERS, WING_TEX, sparkleClash, storyDresser } from './engine/dressup.js';
 import { GOWNS, gownFiles } from './content/wardrobe.js';
@@ -1668,6 +1670,16 @@ onTick((t) => { WIND.uTime.value = t; });
 
 // ---------- outdoors: trees, flowers, ducks, clouds ----------
 const DUCKS = [];
+// how far a point is from the paths friends walk to the places joined to the castle (the garden, the paddock, ...)
+function nearWay(x, z) {
+  let d = 1e9;
+  for (const pl of PLACE_LIST) {
+    if (!pl.joined || !pl.portal || (pl.parent || 'castle') !== 'castle') continue;
+    const P = pl.portal, pts = [P.outside, ...P.castleSide, P.arrive, ...P.placeSide, P.foot];
+    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], dx = b.x - a.x, dz = b.z - a.z, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1); d = Math.min(d, Math.hypot(a.x + dx * t - x, a.z + dz * t - z)); }
+  }
+  return d;
+}
 function buildOutdoors() {
   const b = SB;
   const inside = (x, z, m) => x > -22.5 - m && x < 22.5 + m && z > -17 - m && z < 16.5 + m;
@@ -1676,6 +1688,7 @@ function buildOutdoors() {
     const x = srange(-25.5, 25.5), z = srange(-19.5, 25.5);
     if (inside(x, z, 1.4)) continue;
     if (Math.abs(x) < 12.5 && z > 16) continue;
+    if (placeOf(x, z) !== 'castle' || nearWay(x, z) < 2.4) continue;   // not in a place joined to the castle, nor on the way to one (version 48)
     if (trees.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < 2.6)) continue;
     trees.push([x, z]);
   }
@@ -1697,12 +1710,12 @@ function buildOutdoors() {
       const px = srange(-12.5, 12.5), pz = srange(17.2, 25.2), col = FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], tul = srand() < 0.3;
       for (let i = 0; i < 9; i++) { const x = px + srange(-0.9, 0.9), z = pz + srange(-0.7, 0.7); if ((Math.abs(x) < 0.9 && z < 19.8) || (Math.abs(x + 7) < 4.3 && Math.abs(z - 19.9) < 1.3)) continue; add(x, z, srand() < 0.75 ? col : FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], tul); }
     }
-    for (let i = 0; i < 180; i++) { const x = srange(-26, 26), z = srange(-20.5, 26); if (inside(x, z, 0.6)) continue; add(x, z, FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], srand() < 0.25); }
+    for (let i = 0; i < 180; i++) { const x = srange(-26, 26), z = srange(-20.5, 26); if (inside(x, z, 0.6) || placeOf(x, z) !== 'castle') continue; add(x, z, FLOWER_COLS[(srand() * FLOWER_COLS.length) | 0], srand() < 0.25); }
   });
   // grass tufts on the meadow and the land round the moat
   scatterGrass(world, (add) => {
     for (let i = 0; i < 1400; i++) { const x = srange(-13, 13), z = srange(16.8, 26); if ((Math.abs(x) < 1.1 && z < 19.8) || (Math.abs(x + 7) < 3.9 && Math.abs(z - 19.9) < 0.95)) continue; add(x, z); }
-    for (let i = 0; i < 1600; i++) { const x = srange(-27, 27), z = srange(-21, 26); if (inside(x, z, 0.8) || (Math.abs(x) < 13 && z > 16)) continue; add(x, z); }
+    for (let i = 0; i < 1600; i++) { const x = srange(-27, 27), z = srange(-21, 26); if (inside(x, z, 0.8) || (Math.abs(x) < 13 && z > 16) || placeOf(x, z) !== 'castle') continue; add(x, z); }
   });
   // lily pads
   for (let i = 0; i < 16; i++) {
@@ -1779,8 +1792,9 @@ function buildWorld() {
   buildCurtain(); decorateCurtain();
   cornerTower(17.8, -12.3, TEX.shinglePink ? std({ map: TEX.shinglePink, roughness: 0.7 }) : MAT.roofBlue, 0x9a4ae0);   // the Secret Tower is up in this one cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
   buildGatehouse(); buildWitchTower();
-  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOuterWall(); buildOutdoors(); buildBeyond(); buildStream(); buildHills(); buildRoofs();
+  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOuterWall(); buildOutdoors(); buildBeyond(); buildStream(); buildHills(); buildOrchard(); buildRoofs();
   for (const pl of PLACE_LIST) if (pl.build) pl.build();   // every other place: the dungeon, the Secret Tower, the ballroom...
+  for (const pl of PLACE_LIST) if (pl.flatten && pl.group && pl.group !== world) flattenInto(pl.group);   // (a place built of many small plain-coloured pieces asks for them to be merged, version 48)
   SB.build(world);
   buildOverlays();
   finalizeSpots();
@@ -4010,7 +4024,7 @@ function updateWalls(dt) {
   const rt = focus ? 0.08 : nearest ? 0.35 : 1;
   WT.roof.cur = damp(WT.roof.cur, rt, 4, dt); fadeMats(WT.roof.mats, WT.roof.cur); WT.roof.group.visible = ROOFS.k < 0.5;
   for (const pl of PLACE_LIST) for (const w of pl.walls) {   // other places' walls nearest the camera sink the same way
-    w.k = damp(w.k, w.n.dot(d) > 0.1 ? 0.2 : 1, 4, dt); w.group.scale.y = w.k; w.texK.value = w.k;
+    w.k = damp(w.k, w.n.dot(d) > 0.1 && (!w.near || (!out && w.near(Cam.goal, Cam.view))) ? 0.2 : 1, 4, dt); w.group.scale.y = w.k; w.texK.value = w.k;   // (`near`: only when the camera is close, version 48)
     for (const o of w.deco) o.visible = w.k > 0.6;
   }
 }
@@ -4651,7 +4665,9 @@ function start() {
 
 // Hands each place file the parts of the game it uses that are still in this file (see useKit in src/places/*.js).
 function installKits() {
-  useGroundsKit({ SB, addFlag, hazeMat, ribbon, roofGeo, world });
+  useGroundsKit({ NATURE_MAT, SB, addFlag, hazeMat, ribbon, roofGeo, world });
+  useGardenKit({ FX, HIT_MAT, NATURE_MAT, addProp, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot });
+  usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
   useVillageKit({ FX, Glow, HIT_MAT, NATURE_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot });

@@ -92,8 +92,8 @@ Sam: "much bigger and more interesting, more like a real castle, not just a big 
 
 Proposed in stages, one version each, so the game keeps working throughout:
 1. **The hill and the wall:** the castle stands on a hill; the rectangle of walls becomes a curving curtain wall with mixed towers, the gatehouse and the stream. Today's rooms stay where they are as the upper ward, so every friend's day, spot and route keeps working. **Done in version 46** (the wall, the outer gatehouse, the stream and bridge, hills far off); the ground itself is still flat: a real hill needs friends' walking to follow the ground's height, so it is left for later. **Version 45 joined the village to the castle's ground** (Sam: one world, no curtain).
-2. **The lower courtyard:** a new walkable open area inside the outer wall (stables and paddock move there, a kitchen garden, the fountain, the tea lawn), with a ramp up to today's courtyard.
-3. **The corners:** the witch's tower on its crag with a bridge, Clementine's tower as her big room (roadmap D), the greenhouse, the orchard, the lake and boathouse.
+2. **The lower courtyard:** a new walkable open area inside the outer wall (stables and paddock move there, a kitchen garden, the fountain, the tea lawn), with a ramp up to today's courtyard. **Done in version 48 as two joined places on the lawns inside the outer wall** (no ramp needed while the ground is flat): the kitchen garden with a greenhouse, beehives and apple trees (west), the pony paddock with jumps and a field shelter (east), and an orchard on the north lawn. The stables and the tea lawn stay where they are.
+3. **The corners:** the witch's tower on its crag with a bridge, Clementine's tower as her big room (roadmap D), the lake and boathouse (the greenhouse and the orchard came in version 48).
 4. **Interiors as places:** a great hall, a library and more rooms off existing doors.
 Stages 1 and 2 touch the castle's floor grid (`GW`, `GH`, `fillRect` in main.js) and the places system; read "Architecture roadmap" in the design notes first.
 

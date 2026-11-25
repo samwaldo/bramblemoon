@@ -3,11 +3,13 @@
 // Built into the castle's static batch (SB) and its world group, which main.js hands in through the kit.
 import * as THREE from 'three';
 import { TAU, V3, mulberry32 } from '../engine/util.js';
-import { G, boxGeo, cylGeo, mesh, portalGeo } from '../engine/geometry.js';
+import { Batch, G, boxGeo, cylGeo, mesh, portalGeo } from '../engine/geometry.js';
 import { MAT } from '../engine/materials.js';
+import { fruitGeo, treeKinds } from '../engine/nature.js';
+import { CASTLE } from './castle.js';
 
-let SB, addFlag, hazeMat, ribbon, roofGeo, world;
-function useKit(k) { ({ SB, addFlag, hazeMat, ribbon, roofGeo, world } = k); }
+let NATURE_MAT, SB, addFlag, hazeMat, ribbon, roofGeo, world;
+function useKit(k) { ({ NATURE_MAT, SB, addFlag, hazeMat, ribbon, roofGeo, world } = k); }
 
 // A curving curtain wall now rings the whole castle (the moat, the meadow and the tea lawn inside it), following the
 // lie of the land rather than a rectangle, with round and square towers of different heights and an outer gatehouse
@@ -24,16 +26,25 @@ function insideOuter(x, z, margin = 0) {   // inside the outer wall (with a marg
   if (inside || !margin) return inside;
   return P.some(([px, pz]) => Math.hypot(px - x, pz - z) < margin);
 }
+// The wall is built in sectors round the ring (by angle from the castle's middle), each its own group that sinks like the
+// castle's walls when it stands between the camera and where it is looking, close up (version 48: it hid the paddock).
+const SECTORS = 8;
 function buildOuterWall() {
   const curve = new THREE.CatmullRomCurve3(OUTER_CTRL.map(([x, z]) => V3(x, 0, z)), true, 'centripetal');
   const N = 150, pts = curve.getSpacedPoints(N).slice(0, N); OUTER.pts = pts.map((p) => [p.x, p.z]);
-  const b = SB, stone = MAT.stone, cap = MAT.stoneCap, H = 3.0, T = 1.1;
+  const stone = MAT.stone, cap = MAT.stoneCap, H = 3.0, T = 1.1;
+  const secs = [];
+  for (let k = 0; k < SECTORS; k++) {
+    const a = (k + 0.5) / SECTORS * TAU, group = new THREE.Group(); group.userData.keep = true; world.add(group);
+    secs.push({ b: new Batch(), group, n: V3(Math.cos(a), 0, Math.sin(a)), sum: V3(0, 0, 0), cnt: 0, deco: [] });
+  }
+  const secOf = (x, z) => { const s = secs[Math.floor((((Math.atan2(z, x) / TAU) % 1 + 1) % 1) * SECTORS) % SECTORS]; s.sum.x += x; s.sum.z += z; s.cnt++; return s; };
   const gi = pts.reduce((bi, p, i) => (p.distanceTo(OUTER.gate) < pts[bi].distanceTo(OUTER.gate) ? i : bi), 0);
   const inGate = (i) => { const d = Math.min(Math.abs(i - gi), N - Math.abs(i - gi)); return d <= 2; };
   // the wall: a stone piece between each pair of points, a cap along its top and crenellations on the outside edge
   for (let i = 0; i < N; i++) {
     const a = pts[i], c = pts[(i + 1) % N]; if (inGate(i) || inGate(i + 1)) continue;
-    const len = a.distanceTo(c) + 0.06, mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2, ry = Math.atan2(c.x - a.x, c.z - a.z);
+    const len = a.distanceTo(c) + 0.06, mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2, ry = Math.atan2(c.x - a.x, c.z - a.z), b = secOf(mx, mz).b;
     b.add(boxGeo(T, H, len), stone, mx, H / 2, mz, 0, ry, 0);
     b.add(boxGeo(T + 0.2, 0.18, len), cap, mx, H + 0.05, mz, 0, ry, 0);
     const ox = Math.cos(ry) * (T / 2 - 0.15), oz = -Math.sin(ry) * (T / 2 - 0.15), out = insideOuter(mx + ox * 4, mz + oz * 4) ? -1 : 1;
@@ -41,31 +52,37 @@ function buildOuterWall() {
   }
   // the towers, at the bends: round ones with pointed roofs and square ones with battlements, of different heights
   const roofs = [MAT.roofBlue, MAT.roofRed || MAT.roofBlue], flags = [0xe2557a, 0x2f8f8a, 0xf0c35a, 0x7a68d0];
-  const grp = new THREE.Group(); world.add(grp); grp.userData.keep = true;
+  const deco = (sec, o) => { sec.deco.push(o); return o; };
   OUTER_CTRL.forEach(([x, z], k) => {
     if (k === 0) return;   // the gate has its own towers
-    const round = k % 3 !== 1, h = 5.2 + ((k * 7) % 5) * 0.7;
+    const round = k % 3 !== 1, h = 5.2 + ((k * 7) % 5) * 0.7, sec = secOf(x, z), b = sec.b;
     if (round) {
       const r = 1.5 + (k % 2) * 0.4;
       b.add(cylGeo(r, r + 0.15, h, 18), stone, x, h / 2, z); b.add(cylGeo(r + 0.2, r + 0.05, 0.36, 18), cap, x, h - 0.15, z);
-      mesh(roofGeo(r + 0.45, 2.6 + (k % 3) * 0.6), roofs[k % 2], x, h + 1.3 + (k % 3) * 0.3, z, grp);
-      addFlag(grp, x, h + 2.6 + (k % 3) * 0.6, z, flags[k % flags.length], 1.0);
+      deco(sec, mesh(roofGeo(r + 0.45, 2.6 + (k % 3) * 0.6), roofs[k % 2], x, h + 1.3 + (k % 3) * 0.3, z, sec.group));
+      deco(sec, addFlag(sec.group, x, h + 2.6 + (k % 3) * 0.6, z, flags[k % flags.length], 1.0));
     } else {
       const w = 3.2;
       b.add(boxGeo(w, h, w), stone, x, h / 2, z); b.add(boxGeo(w + 0.3, 0.3, w + 0.3), cap, x, h + 0.1, z);
       for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const a = i * Math.PI / 2, nx = Math.sin(a), nz = Math.cos(a); b.add(boxGeo(0.62, 0.5, 0.42), cap, x + nx * (w / 2 - 0.2) + nz * s * w * 0.28, h + 0.5, z + nz * (w / 2 - 0.2) - nx * s * w * 0.28, 0, a, 0); }
-      addFlag(grp, x, h + 0.2, z, flags[k % flags.length], 1.1);
+      deco(sec, addFlag(sec.group, x, h + 0.2, z, flags[k % flags.length], 1.1));
     }
   });
   // the outer gatehouse over the road: two round towers and an arch with the castle's colours over it
-  const g = OUTER.gate, ry = Math.atan2(pts[(gi + 1) % N].x - pts[(gi - 1 + N) % N].x, pts[(gi + 1) % N].z - pts[(gi - 1 + N) % N].z);
+  const g = OUTER.gate, ry = Math.atan2(pts[(gi + 1) % N].x - pts[(gi - 1 + N) % N].x, pts[(gi + 1) % N].z - pts[(gi - 1 + N) % N].z), gs = secOf(g.x, g.z);
   for (const s of [-1, 1]) {
     const x = g.x + Math.sin(ry) * 3.4 * s, z = g.z + Math.cos(ry) * 3.4 * s;
-    b.add(cylGeo(1.7, 1.85, 6.6, 20), stone, x, 3.3, z); b.add(cylGeo(1.95, 1.8, 0.36, 20), cap, x, 6.5, z);
-    mesh(roofGeo(2.2, 3.4), MAT.roofBlue, x, 6.6 + 1.7, z, grp); addFlag(grp, x, 9.9, z, 0xe2557a, 1.2);
+    gs.b.add(cylGeo(1.7, 1.85, 6.6, 20), stone, x, 3.3, z); gs.b.add(cylGeo(1.95, 1.8, 0.36, 20), cap, x, 6.5, z);
+    deco(gs, mesh(roofGeo(2.2, 3.4), MAT.roofBlue, x, 6.6 + 1.7, z, gs.group)); deco(gs, addFlag(gs.group, x, 9.9, z, 0xe2557a, 1.2));
   }
   const arch = portalGeo(4.2, 2.8, 0.9, 0.5, 1.3, 0.6); arch.translate(0, 0, -0.65);
-  b.add(arch, stone, g.x, 0, g.z, 0, ry - Math.PI / 2, 0);
+  gs.b.add(arch, stone, g.x, 0, g.z, 0, ry - Math.PI / 2, 0);
+  // each sector sinks only when it is near where the camera looks, and the camera is close in
+  for (const s of secs) {
+    s.b.build(s.group);
+    const c = s.cnt ? V3(s.sum.x / s.cnt, 0, s.sum.z / s.cnt) : s.n.clone().multiplyScalar(30);
+    CASTLE.walls.push({ group: s.group, n: s.n, k: 1, deco: s.deco, near: (goal, view) => view < 44 && Math.hypot(goal.x - c.x, goal.z - c.z) < 21 });
+  }
 }
 function buildStream() {
   // a stream winding across the land in front of the outer wall, under a stone bridge on the road
@@ -87,4 +104,24 @@ function buildHills() {
   }
 }
 
-export { OUTER, buildHills, buildOuterWall, buildStream, insideOuter, nearStream, useKit };
+// the orchard (version 48, castle stage 2): rows of apple, pear and plum trees on the north lawn behind the castle,
+// between the moat and the outer wall, with fruit in the grass and a ladder against one tree
+function buildOrchard() {
+  const b = SB, r = mulberry32(919), TK = treeKinds('mid');
+  const fruit = [MAT.plain(0xe0443a, { roughness: 0.5 }), MAT.plain(0xf2c14e, { roughness: 0.5 }), MAT.plain(0x7a68d0, { roughness: 0.5 })];
+  for (const [row, z] of [[0, -22.4], [1, -26.4]]) for (let i = 0; i < 9; i++) {
+    const x = -20 + i * 5 + (row ? 2.5 : 0) + (r() - 0.5) * 0.8, zz = z + (r() - 0.5) * 0.8;
+    if (!insideOuter(x, zz - 2.5) || Math.abs(x) > 23) continue;
+    const s = 0.85 + r() * 0.25, ry = r() * TAU;
+    for (const [geo, key, y] of TK[0]) b.add(geo, NATURE_MAT[key], x, y * s, zz, 0, ry, 0, s, s, s);
+    b.add(fruitGeo(20 + i + row * 9, 12), fruit[(i + row) % 3], x, 0, zz, 0, ry, 0, s, s, s);
+    for (let k = 0; k < 3; k++) { const a = r() * TAU; b.add(G.sphLo, fruit[(i + row) % 3], x + Math.cos(a) * (0.6 + r()), 0.08, zz + Math.sin(a) * (0.6 + r()), 0, 0, 0, 0.1, 0.1, 0.1); }
+  }
+  // a ladder against a tree, and a wheelbarrow of apples
+  b.add(boxGeo(0.06, 2.4, 0.06), MAT.wood, 4.6, 1.15, -22.0, 0.3, 0, 0); b.add(boxGeo(0.06, 2.4, 0.06), MAT.wood, 5.2, 1.15, -22.0, 0.3, 0, 0);
+  for (let k = 0; k < 6; k++) b.add(boxGeo(0.6, 0.05, 0.05), MAT.wood, 4.9, 0.25 + k * 0.36, -22.0 - 0.1 - k * 0.11);
+  b.add(boxGeo(1.0, 0.35, 0.7), MAT.woodDark, -8.0, 0.5, -24.4); b.add(cylGeo(0.25, 0.25, 0.08, 10), MAT.woodDark, -8.6, 0.25, -24.4, 0, 0, Math.PI / 2);
+  for (let k = 0; k < 7; k++) b.add(G.sphLo, fruit[0], -8.2 + (k % 4) * 0.2, 0.72, -24.55 + (k > 3 ? 0.25 : 0), 0, 0, 0, 0.11, 0.11, 0.11);
+}
+
+export { OUTER, buildHills, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit };
