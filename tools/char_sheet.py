@@ -149,6 +149,18 @@ PROPS = {
                "roses, lilac and white daisies and a few green leaves, their stems wrapped in cream paper tied with a big pink ribbon "
                "bow. Chunky, simple, toy-like shapes. ",
     },
+    'hen': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a plump, round little hen standing on two orange legs: soft "
+               "cream and honey-brown feathers, a small red comb and wattle, a short orange beak, big dark shiny eyes and rosy cheeks, "
+               "wearing a tiny blue-and-white checked kerchief. Cute, chunky, simple, toy-like shapes. ",
+    },
+    'cat': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a round, fluffy ginger-and-white cat curled up asleep in a "
+               "cosy loaf shape, eyes closed in happy curves, its tail wrapped round its paws, a little pink nose and a blue collar "
+               "with a gold bell. Cute, chunky, simple, toy-like shapes. ",
+    },
     'treehouse': {
         'refs': [STYLE_REF], 'pose': 'prop',
         'who': "The last picture is only a guide to the drawing style. Draw a storybook treehouse: a big friendly oak tree with a "

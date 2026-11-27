@@ -280,4 +280,4 @@ const Atelier = {
   jobs() { const out = []; for (const id of Object.keys(DRESSERS)) for (const [k, f] of Object.entries(gownFiles(id))) out.push([id, +k, f]); return out; },
 };
 
-export { Atelier };
+export { Atelier, Looks };

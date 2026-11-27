@@ -15,6 +15,7 @@ import { Batch, G, boxGeo, cylGeo, mesh } from '../engine/geometry.js';
 import { MAT, std } from '../engine/materials.js';
 import { AudioSys } from '../engine/audio.js';
 import { sourcedProp } from '../engine/assets.js';
+import { Looks } from '../ui/atelier.js';
 import { NEST } from './nest.js';
 
 let AGENTS, FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot;
@@ -154,9 +155,27 @@ function buildDream() {
   b.push(px, 0, pz, pr);
   b.add(boxGeo(2.6, 1.9, 0.1), paint(C.pink), 0, 2.0, 0); b.add(boxGeo(2.8, 0.12, 0.14), gold, 0, 3.0, 0); b.add(boxGeo(2.8, 0.12, 0.14), gold, 0, 1.0, 0);
   for (const s of [-1, 1]) { b.add(boxGeo(0.12, 2.1, 0.14), gold, s * 1.36, 2.0, 0); b.add(boxGeo(0.12, 2.0, 0.12), gold, s * 1.1, 0.5, -0.05); }
-  [C.rose, C.sky, C.gold, C.mint, C.lilac, 0xe8452e].forEach((c, i) => { const x = -0.8 + (i % 3) * 0.8, y = 2.45 - Math.floor(i / 3) * 0.85; b.add(boxGeo(0.62, 0.72, 0.04), paint(C.white), x, y, 0.07, 0, 0, (i % 2 ? 0.08 : -0.06)); b.add(new THREE.ConeGeometry(0.17, 0.46, 6), paint(c), x, y - 0.06, 0.1, 0, 0, (i % 2 ? 0.08 : -0.06)); b.add(G.sphLo, paint(0xffd9c2), x, y + 0.22, 0.1, 0, 0, 0, 0.07, 0.07, 0.07); });
+  [C.rose, C.sky, C.gold, C.mint, C.lilac, 0xe8452e].forEach((c, i) => { const x = -0.8 + (i % 3) * 0.8, y = 2.45 - Math.floor(i / 3) * 0.85; b.add(boxGeo(0.62, 0.72, 0.04), paint(C.white), x, y, 0.07, 0, 0, (i % 2 ? 0.08 : -0.06)); b.add(new THREE.ConeGeometry(0.17, 0.46, 6), paint(c), x, y - 0.06, 0.09, 0, 0, (i % 2 ? 0.08 : -0.06), 1, 1, 0.3); b.add(G.sphLo, paint(0xffd9c2), x, y + 0.22, 0.09, 0, 0, 0, 0.07, 0.07, 0.03); });
   b.pop();
   DREAM.posts.push([X + px, pz, 0.9]);
+  // the photos (version 62): her real saved looks from the wardrobe, as polaroids pinned to the board (the drawn ones
+  // underneath show until she has saved one); refreshed whenever the room comes into view
+  const pc = document.createElement('canvas'); pc.width = 512; pc.height = 400;
+  const ptex = new THREE.CanvasTexture(pc); ptex.colorSpace = THREE.SRGBColorSpace;
+  const pg = new THREE.Group(); pg.position.set(X + px, 0, pz); pg.rotation.y = pr; g.add(pg); pg.userData.keep = true;
+  const photo = mesh(new THREE.PlaneGeometry(2.5, 1.86), new THREE.MeshBasicMaterial({ map: ptex, toneMapped: false }), 0, 2.0, 0.15, pg, { cast: false, receive: false });
+  photo.visible = false;   // (solid and in the depth pass, so the ink lines of the drawn pictures behind it are hidden too)
+  let shown = '';
+  DREAM.refreshPhotos = () => {
+    const all = Looks.all(), pics = [...(all.clementine || []), ...(all.julia || [])].filter((L) => L.img).slice(0, 6), key = pics.map((L) => L.img.length).join(',');
+    if (key === shown) return; shown = key; photo.visible = pics.length > 0; if (!pics.length) return;
+    const c = pc.getContext('2d'); c.fillStyle = '#ffd0e6'; c.fillRect(0, 0, 512, 400);   // (the board's pink: the panel stands in front of the drawn pictures and hides them)
+    pics.forEach((L, i) => {
+      const x = 14 + (i % 3) * 166, y = 8 + Math.floor(i / 3) * 196, im = new Image();
+      im.onload = () => { c.save(); c.translate(x + 75, y + 95); c.rotate((i % 2 ? 1 : -1) * 0.05); c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 6; c.fillRect(-72, -92, 144, 184); c.shadowBlur = 0; c.drawImage(im, -64, -84, 128, 150); c.fillStyle = '#e2557a'; c.beginPath(); c.arc(0, -86, 6, 0, TAU); c.fill(); c.restore(); ptex.needsUpdate = true; };
+      im.src = L.img;
+    });
+  };
   const picHit = mesh(boxGeo(2.8, 2.4, 0.4), HIT_MAT, 0, 2.0, 0, g, { cast: false, receive: false }); picHit.position.set(X + px, 2.0, pz); picHit.rotation.y = pr;
   addProp(picHit, 'looksWall', () => { FX.burst('heart', DP(px, 2.4, pz), 5); open('looks'); });
 
@@ -218,7 +237,9 @@ function buildDream() {
   // fairy lights along the pillar tops and twinkles in the air
   for (let i = 0; i < 18; i++) { const a = Math.PI * (1.1 + i * 0.045), d = DR.R - 0.55; Glow.add(DP(Math.cos(a) * d, 4.2 - Math.abs(Math.sin(i * 1.3)) * 0.3, Math.sin(a) * d), [0xff9fd2, 0xc49bff, 0xffe39a, 0x9fe0c8][i % 4], 0.3, 0.7); }
   let tw = 0;
-  onTick((t, dt) => { if (!g.visible) return; tw -= dt; if (tw < 0) { tw = 0.8 + Math.random() * 1.2; const a = Math.random() * TAU, d = Math.random() * 8; FX.burst('sparkle', DP(Math.cos(a) * d, 1 + Math.random() * 3, Math.sin(a) * d), 3, { color: [0xffc8ec, 0xc8b4ff, 0xffe39a][(Math.random() * 3) | 0] }); } });
+  let wasVisible = false, photoT = 0;
+  // (the photos refresh on coming in, and every few seconds while here, so a look saved here appears)
+  onTick((t, dt) => { if (g.visible && (!wasVisible || (photoT -= dt) < 0)) { DREAM.refreshPhotos(); photoT = 3; } wasVisible = g.visible; if (!g.visible) return; tw -= dt; if (tw < 0) { tw = 0.8 + Math.random() * 1.2; const a = Math.random() * TAU, d = Math.random() * 8; FX.burst('sparkle', DP(Math.cos(a) * d, 1 + Math.random() * 3, Math.sin(a) * d), 3, { color: [0xffc8ec, 0xc8b4ff, 0xffe39a][(Math.random() * 3) | 0] }); } });
 
   // ---- the way in: up through the Secret Tower, into its wardrobe and out of this one ----
   const foot = DP(0, 0, wz + 2.4);
