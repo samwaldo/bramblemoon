@@ -36,6 +36,7 @@ import { buildHills, buildOrchard, buildOuterWall, buildStream, insideOuter, nea
 import { useKit as useGardenKit } from './places/garden.js';
 import { useKit as usePaddockKit } from './places/paddock.js';
 import { useKit as useLakeKit } from './places/lake.js';
+import { useKit as useDreamKit } from './places/dream.js';
 import { Atelier } from './ui/atelier.js';
 import { SPARKLE_MAKERS, WING_TEX, sparkleClash, storyDresser } from './engine/dressup.js';
 import { GOWNS, gownFiles } from './content/wardrobe.js';
@@ -3435,8 +3436,9 @@ const Moments = {
   // dressing up: Clementine picks one of her four gowns at the wardrobe in her Secret Tower, or Julia borrows one (or
   // puts her rainbow gown back on); it stays on until the next morning
   async wardrobe(who = 'clementine') {
+    const tab = who && typeof who === 'object' ? who.tab : null; if (who && typeof who === 'object') who = who.who;   // (the Dream Room's stations open a page of their own, version 52)
     if (STORYBOOK) {   // the wardrobe screen (version 43): try everything on, then "Wear it!" (Atelier, kit.apply below)
-      const r = await Atelier.show(who); if (!r) return;
+      const r = await Atelier.show(who, { tab }); if (!r) return;
       const W = MOMENT_LINES.wardrobe, c = ag(r.who); await wait(0.6);
       await talk(r.who === 'julia' ? W.tadaJulia : W.tada);
       if (r.wish) {   // the Magic Mirror's wish came true (version 49): a style star, and at three the star tiara
@@ -3782,12 +3784,13 @@ const View = {
       return;
     }
     if (this.busy || place === this.place) return;
-    this.busy = true; const veil = document.getElementById('veil'); veil.classList.add('on');
+    this.busy = true; const veil = document.getElementById('veil'), theme = PLACES[place].veil || PLACES[this.place].veil || '';   // (a place may have its own veil: the Dream Room's swirl, version 52)
+    veil.className = theme; veil.classList.add('on'); if (theme === 'magic') AudioSys.twirl && AudioSys.twirl();
     if (PLACES[place].floor < PLACES[this.place].floor) AudioSys.descend(); else AudioSys.ascend();
     setTimeout(() => {
       this.set(place, focus); veil.classList.remove('on'); this.busy = false;
       if (PLACES[place].narration && !this.visited[place]) { this.visited[place] = true; Speech.narrate(pick(PLACES[place].narration), 2); }
-    }, 340);
+    }, theme ? 620 : 340);
   },
   set(place, focus = null) {
     if (PLACES[place].joined) {   // (version 45) a joined place is seen from its parent's view, with the camera over it
@@ -4650,6 +4653,7 @@ function installKits() {
   useGroundsKit({ SB, addFlag, hazeMat, ribbon, roofGeo, world });
   useGardenKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
+  useDreamKit({ FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot });
   useLakeKit({ FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });

@@ -52,9 +52,9 @@ const Atelier = {
   open: false, who: null, draft: null, tab: 'gowns', resolve: null,
   init(kit) { K = kit; this.kit = kit; },
   // open the wardrobe, for one character or with the choice of who; resolves with the draft worn, or null if closed
-  show(who = null) {
+  show(who = null, { tab = null } = {}) {
     if (this.open) return Promise.resolve(null);
-    this.build();
+    this.build(); if (tab) this.tab = tab;
     this.open = true; this.el.hidden = false; document.body.classList.add('atelier-on');
     this.faces();
     this.pick(who || this.who || Object.keys(DRESSERS)[0]);

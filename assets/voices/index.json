@@ -79,7 +79,9 @@
   "Here is the pony paddock, where the ponies run and jump.": "narrator/cccf1ae0f821.mp3",
   "The paddock! Watch out for the jumps.": "narrator/c9b2733274ef.mp3",
   "Here is the lake, with the swans and the little boathouse.": "narrator/9581b70875d3.mp3",
-  "The lake! Look, there is a rowing boat by the jetty.": "narrator/db87431ceacb.mp3"
+  "The lake! Look, there is a rowing boat by the jetty.": "narrator/db87431ceacb.mp3",
+  "Through the magic wardrobe, into Clementine's Dream Room!": "narrator/fed1cf73aade.mp3",
+  "Welcome to the Dream Room, floating on the clouds.": "narrator/f4665700867d.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -370,7 +372,12 @@
   "Hello, swans! You look like little snow clouds.": "isla/520a1b3b60f0.mp3",
   "Off to the lake!": "isla/c0a999e6fdcc.mp3",
   "To the lake I go!": "isla/028a271ea2c8.mp3",
-  "The lake? Lovely!": "isla/53f5c0325103.mp3"
+  "The lake? Lovely!": "isla/53f5c0325103.mp3",
+  "Oh my! A room in the clouds!": "isla/2153e6802e5a.mp3",
+  "It is like a snow globe, but pink!": "isla/a72141e4ab11.mp3",
+  "Off to the dream room!": "isla/f049c4986798.mp3",
+  "To the dream room I go!": "isla/8dc38188a1e6.mp3",
+  "The dream room? Lovely!": "isla/ef1ac3960c93.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -653,7 +660,11 @@
   "A lake. At night it holds the whole moon.": "nocturna/deafd2986cf6.mp3",
   "Mwa-ha-ha! The boathouse looks wonderfully creaky.": "nocturna/52dcd6406255.mp3",
   "To the lake! Away!": "nocturna/c0d0f0fe9580.mp3",
-  "The lake? How delightfully dramatic.": "nocturna/6c9fc6eb8a6f.mp3"
+  "The lake? How delightfully dramatic.": "nocturna/6c9fc6eb8a6f.mp3",
+  "A room in the sky. I approve.": "nocturna/dc464b281354.mp3",
+  "Mwa-ha-ha! Even witches love a wardrobe.": "nocturna/3b55f17596a3.mp3",
+  "To the dream room! Away!": "nocturna/d82159605a62.mp3",
+  "The dream room? How delightfully dramatic.": "nocturna/97fe4ea23aa3.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -875,7 +886,10 @@
   "The pony paddock. Okay.": "mochi/750856e25cf3.mp3",
   "A lake. Capybaras love a lake.": "mochi/699634939fda.mp3",
   "Water. Lovely, lovely water.": "mochi/432b402167d4.mp3",
-  "The lake. Okay.": "mochi/d6cfbc51ebf2.mp3"
+  "The lake. Okay.": "mochi/d6cfbc51ebf2.mp3",
+  "Soft clouds. Perfect for a nap.": "mochi/620c7f4cf70f.mp3",
+  "So many cushions. Mmm.": "mochi/5e3d76891589.mp3",
+  "The dream room. Okay.": "mochi/46240d0cc436.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1076,7 +1090,11 @@
   "Clip clop! Can unicorns swim?": "stardust/0bdb8ac148eb.mp3",
   "Ooh, sparkly water! Neigh!": "stardust/7241a1a36c13.mp3",
   "Giddy-up! To the lake!": "stardust/4e8acb8f99ea.mp3",
-  "Race you to the lake!": "stardust/90c6f0b859db.mp3"
+  "Race you to the lake!": "stardust/90c6f0b859db.mp3",
+  "Clip clop! The floor is sparkly!": "stardust/f16ffa282393.mp3",
+  "Neigh! Look at the moon!": "stardust/0003c516211a.mp3",
+  "Giddy-up! To the dream room!": "stardust/20984c3e359a.mp3",
+  "Race you to the dream room!": "stardust/fcce44453c0a.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1245,7 +1263,10 @@
   "Whee! To the pony paddock!": "iris/b25081745c35.mp3",
   "Look, dragonflies! Hello, little cousins!": "iris/5a5558c08926.mp3",
   "Hee hee! The lily pads are like stepping stones!": "iris/0308eba20cbb.mp3",
-  "Whee! To the lake!": "iris/7283d49b16ca.mp3"
+  "Whee! To the lake!": "iris/7283d49b16ca.mp3",
+  "It is like flying, but inside!": "iris/01145a73294d.mp3",
+  "Hee hee! Everything is pink and purple!": "iris/690d76a1ec7b.mp3",
+  "Whee! To the dream room!": "iris/06a7aa076f39.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1529,7 +1550,11 @@
   "How lovely. A royal boat trip, perhaps?": "julia/c283550eba9a.mp3",
   "The swans are almost as graceful as me.": "julia/108044ab0637.mp3",
   "The lake? Make way!": "julia/88931585a3bc.mp3",
-  "The lake. Time for an entrance.": "julia/23bd3076796d.mp3"
+  "The lake. Time for an entrance.": "julia/23bd3076796d.mp3",
+  "What a magnificent room, my darling.": "julia/7f40dba7cf23.mp3",
+  "A vanity fit for a queen!": "julia/579d4bd505a2.mp3",
+  "The dream room? Make way!": "julia/da6bc2c846d2.mp3",
+  "The dream room. Time for an entrance.": "julia/1d156a5af7f0.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1771,7 +1796,11 @@
   "Can we go in the boat? Please?": "clementine/e4a4c186eb1b.mp3",
   "Swans! Hello, swans!": "clementine/9fb420c820ec.mp3",
   "Race you to the lake!": "clementine/90c6f0b859db.mp3",
-  "To the lake! Follow me!": "clementine/d0d807dafc09.mp3"
+  "To the lake! Follow me!": "clementine/d0d807dafc09.mp3",
+  "My Dream Room! Come in, come in!": "clementine/117eaf57eff1.mp3",
+  "This is my favourite place in the whole world!": "clementine/b0efd39e000d.mp3",
+  "To the dream room! Follow me!": "clementine/2e70990dbfb6.mp3",
+  "Race you to the dream room!": "clementine/fcce44453c0a.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2045,7 +2074,11 @@
   "A picnic by the lake. Just the thing.": "mum/5b4e403db3b8.mp3",
   "Mind you do not fall in, now!": "mum/9e1501a80aa4.mp3",
   "Off to the lake, then.": "mum/3bbc4cfd72ba.mp3",
-  "The lake? Right you are.": "mum/0f36acec060b.mp3"
+  "The lake? Right you are.": "mum/0f36acec060b.mp3",
+  "What a lot of dresses!": "mum/cc4615cbb107.mp3",
+  "My goodness, a room in the sky!": "mum/ddf39c000a2b.mp3",
+  "Off to the dream room, then.": "mum/9c9213636af8.mp3",
+  "The dream room? Right you are.": "mum/a0a528d0c106.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2220,7 +2253,11 @@
   "Race you to the end of the jetty!": "girl/706a701bf20a.mp3",
   "I bet I can skip a stone five times!": "girl/4e17aa908e03.mp3",
   "To the lake! Race you!": "girl/fec6bc569208.mp3",
-  "Ooh, the lake! Coming!": "girl/c6820e7a8509.mp3"
+  "Ooh, the lake! Coming!": "girl/c6820e7a8509.mp3",
+  "This is the best room ever!": "girl/e08b8605617d.mp3",
+  "Whoa! Can I try on the jewels?": "girl/30a0d3662d96.mp3",
+  "To the dream room! Race you!": "girl/2e77f4149c8b.mp3",
+  "Ooh, the dream room! Coming!": "girl/63c24053c6d7.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2394,7 +2431,11 @@
   "The horses like to drink here.": "stableboy/45a2af07a001.mp3",
   "Um. I cannot swim. I will stay on the grass.": "stableboy/a2f1c004073a.mp3",
   "The lake? Okay.": "stableboy/e5b53e6ba9e1.mp3",
-  "To the lake, then.": "stableboy/f186193aaf24.mp3"
+  "To the lake, then.": "stableboy/f186193aaf24.mp3",
+  "It smells like strawberries in here.": "stableboy/a80111124d8f.mp3",
+  "Um. Is the floor safe? It is very high up.": "stableboy/62e0ee1bf721.mp3",
+  "The dream room? Okay.": "stableboy/100d3ce87749.mp3",
+  "To the dream room, then.": "stableboy/1e7a7f0a0cb8.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -2586,6 +2627,10 @@
   "The lake. A good place for thinking.": "moth/1526e4efac6f.mp3",
   "Hm. I think something lives in that boathouse.": "moth/4d2c9112103c.mp3",
   "The lake. Fine.": "moth/9b75da9cb9df.mp3",
-  "If I must. The lake.": "moth/05d723fe44ee.mp3"
+  "If I must. The lake.": "moth/05d723fe44ee.mp3",
+  "A secret room. My favourite kind.": "moth/fe36e8315712.mp3",
+  "Hm. The moon in here is very pretty.": "moth/a6d81f34990d.mp3",
+  "If I must. The dream room.": "moth/12ac274e85c1.mp3",
+  "The dream room. Fine.": "moth/618a3c7f77cc.mp3"
  }
 }
