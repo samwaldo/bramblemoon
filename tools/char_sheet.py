@@ -99,6 +99,37 @@ PROPS = {
                "a pink cushioned seat for two inside, and a gold crown on the swan's head. Floating level, seen whole. Chunky, "
                "simple, toy-like shapes. ",
     },
+    # little animals for the grounds (version 60, src/features/critters.js): storybook-cute, chunky, one clear pose
+    'bunny': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a small, round, fluffy cream-white bunny with long upright "
+               "ears with pink insides, big dark shiny eyes, a pink nose, a fluffy white tail and a tiny pink bow on one ear, sitting "
+               "up on its hind legs. Cute, chunky, simple, toy-like shapes. ",
+    },
+    'hedgehog': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a small round hedgehog with soft brown spines in neat "
+               "rows, a cream face and tummy, big dark shiny eyes, rosy cheeks, a little black nose and tiny pink feet, carrying a "
+               "red apple on its back. Cute, chunky, simple, toy-like shapes. ",
+    },
+    'owl': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a round, fluffy little owl standing upright: soft grey "
+               "and lilac feathers, a pale heart-shaped face, very big round golden eyes, a tiny orange beak, little ear tufts, wings "
+               "folded at its sides and small orange feet, wearing a tiny purple witch's hat. Cute, chunky, simple, toy-like shapes. ",
+    },
+    'frog': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a small, round, cheerful bright green frog sitting, with a "
+               "pale yellow tummy, big round eyes on top of its head, rosy cheeks, a wide smile and a tiny gold crown, its feet "
+               "tucked under it. Cute, chunky, simple, toy-like shapes. ",
+    },
+    'fox': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a small, friendly orange fox standing on all four legs, "
+               "with a white chest and tail tip, black socks, big pointed ears, big dark shiny eyes and a big fluffy tail, wearing a "
+               "little green scarf. Cute, chunky, simple, toy-like shapes. ",
+    },
     'treehouse': {
         'refs': [STYLE_REF], 'pose': 'prop',
         'who': "The last picture is only a guide to the drawing style. Draw a storybook treehouse: a big friendly oak tree with a "
@@ -434,7 +465,7 @@ for fn, box in c['refs']:
     images.append(im)
 extra = [Image.open(p) for p in opt('--also', '').split(',') if p]
 try:
-    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who'].replace('CWEAR', CWEAR, 1).replace('JWEAR', JWEAR, 1).replace('JLOOK', JLOOK, 1).replace('JGOWN', JGOWN, 1).replace('GOWN', GOWN, 1)}\n\n{POSE[view]}\n\n{PROP_COMMON if view == 'prop' else COMMON}", images + extra, quality,
+    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who'].replace('CWEAR', CWEAR, 1).replace('JWEAR', JWEAR, 1).replace('JLOOK', JLOOK, 1).replace('JGOWN', JGOWN, 1).replace('GOWN', GOWN, 1)}\n\n{POSE[view]}\n\n{PROP_COMMON if who in PROPS else COMMON}", images + extra, quality,
                  '1536x1024' if view == 'quad' else '1024x1024' if view == 'prop' else '1024x1536')
 except urllib.error.HTTPError as e:
     sys.exit(f'HTTP {e.code} {e.read()[:400]}')
