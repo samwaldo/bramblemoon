@@ -125,6 +125,7 @@ class Batch {
   at(x, y, z, ry, fn) { this.push(x, y, z, ry); fn(); this.pop(); }
   add(geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
     const m = xform(x, y, z, rx, ry, rz, sx, sy, sz).premultiply(this.base);
+    geo = lighter(geo, m);   // (a small ball, post or cone is drawn with fewer sides: version 51)
     let b = this.buckets.get(mat); if (!b) this.buckets.set(mat, b = []);
     const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(m); b.push(g);
     return this;
@@ -150,9 +151,19 @@ const G = {
   ico: new THREE.IcosahedronGeometry(1, 0),
   dodec: new THREE.DodecahedronGeometry(1, 0),
 };
+// The shared round shapes have a light version (fewer sides). Anything drawn small on screen looks the same with it,
+// and a castle full of cushions, cups and knobs drew hundreds of thousands of triangles more without (version 51).
+// `lighter(geo, matrix)` gives the light version when the shape's largest size under that matrix is under 0.4.
+const LIGHTER = new Map();
+function lighter(geo, mx) {
+  if (!LIGHTER.size) { LIGHTER.set(G.sph, G.sphLo); LIGHTER.set(G.cyl, G.cylLo); LIGHTER.set(G.cone, G.coneLo); }
+  const lo = LIGHTER.get(geo); if (!lo) return geo;
+  const e = mx.elements, size = Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10]));
+  return size < 0.4 ? lo : geo;
+}
 function mesh(geo, mat, x = 0, y = 0, z = 0, parent = null, { cast = true, receive = true } = {}) {
   const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = receive;
   if (parent) parent.add(m); return m;
 }
 
-export { Batch, G, arcPts, archWindowShape, bakeKey, bakedMat, boxGeo, cylGeo, extrudeXZ, mergeGeos, mesh, portalGeo, roundedRectPts, shapeFromXZ, taperTube, xform };
+export { Batch, G, lighter, arcPts, archWindowShape, bakeKey, bakedMat, boxGeo, cylGeo, extrudeXZ, mergeGeos, mesh, portalGeo, roundedRectPts, shapeFromXZ, taperTube, xform };

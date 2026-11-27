@@ -141,7 +141,7 @@ function buildLake() {
   LAKE.posts.push([bx, bz, 0.9]);
 
   // ---- trees round the far shore ----
-  const TK = treeKinds('near');
+  const TK = treeKinds('mid');
   for (let i = 0; i < 9; i++) {
     const a = -1.4 + i * 0.36 + r() * 0.15, x = 63 + Math.cos(a) * 13.5, z = 1 + Math.sin(a) * 12;   // (the east and south shores: the west is the way in)
     if (inWater(x, z, 1.6)) continue;

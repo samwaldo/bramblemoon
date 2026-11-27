@@ -16,7 +16,7 @@ import { LOOK } from './engine/look.js';
 import { TEX, bannerTex, canvasTex, star5, textTex } from './engine/textures.js';
 import { MAT, TOON_GRAD, celMat, glowMat, std, toon } from './engine/materials.js';
 import { Models, TexPack } from './engine/assets.js';
-import { Batch, G, arcPts, archWindowShape, bakeKey, bakedMat, boxGeo, cylGeo, extrudeXZ, mergeGeos, mesh, portalGeo, roundedRectPts, shapeFromXZ, taperTube, xform } from './engine/geometry.js';
+import { Batch, G, lighter, arcPts, archWindowShape, bakeKey, bakedMat, boxGeo, cylGeo, extrudeXZ, mergeGeos, mesh, portalGeo, roundedRectPts, shapeFromXZ, taperTube, xform } from './engine/geometry.js';
 import { AudioSys } from './engine/audio.js';
 import { meshyOutfits, meshyRig } from './engine/meshy.js';
 import { ROOMS, ROOM_IDS, roomWord } from './content/rooms.js';
@@ -318,7 +318,8 @@ function flattenInto(root, keep = () => false) {
         const bk = bakeKey(c.material), key = bk || c.material;
         let b = buckets.get(key); if (!b) buckets.set(key, b = { geos: [], cast: false, receive: false, order: c.renderOrder, mat: bk ? bakedMat(bk, c.material) : c.material });
         const m = inv.clone().multiply(c.matrixWorld);
-        let g = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone();
+        const cg = lighter(c.geometry, m);   // (small balls, posts and cones merge with fewer sides, version 51)
+        let g = cg.index ? cg.toNonIndexed() : cg.clone();
         if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
         if (!g.attributes.normal) g.computeVertexNormals();
         for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
@@ -1669,7 +1670,7 @@ function buildOutdoors() {
     trees.push([x, z]);
   }
   // the storybook trees (version 44, src/engine/nature.js): round clustered canopies, pines, blossom
-  const TK = treeKinds('near');
+  const TK = treeKinds('mid');
   for (const [x, z] of trees) {
     const k = srand(), s = 0.8 + srand() * 0.5, ry = srand() * TAU, kind = k < 0.45 ? 0 : k < 0.8 ? 1 : 2;
     for (const [geo, key, y] of TK[kind]) b.add(geo, NATURE_MAT[key], x, y * s, z, 0, ry, 0, s, s, s);
