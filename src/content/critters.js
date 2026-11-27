@@ -13,6 +13,10 @@ const CRITTERS = [
   { id: 'hedgehog', model: 'props/hedgehog', height: 0.62, place: 'castle', home: [1.5, -24.6], range: 5, move: 'waddle', when: 'any', sound: 'squeak', fx: 'heart' },
   { id: 'owl', model: 'props/owl', height: 0.9, place: 'garden', home: [-32.8, 15.6], y: 2.26, move: 'perch', when: 'night', sound: 'flutter', fx: 'star' },   // on the scarecrow's hat
   { id: 'frog', model: 'props/frog', height: 0.6, place: 'lake', home: [62, -3], move: 'lily', pads: [[62, -3], [66, 2.5], [60.5, 5.6], [57, -4.2], [68.5, -2.5], [64, 5.5]], when: 'any', sound: 'boing', fx: 'splash' },
+  // the village (version 62): two hens pecking about the square, and a ginger cat strolling by the inn
+  { id: 'hen', model: 'props/hen', height: 0.85, place: 'village', home: [47.6, 73.8], range: 2.4, move: 'waddle', when: 'day', sound: 'pop', fx: 'heart' },
+  { id: 'hen2', model: 'props/hen', height: 0.75, place: 'village', home: [56.8, 66.6], range: 2.2, move: 'waddle', when: 'day', sound: 'pop', fx: 'heart' },
+  { id: 'cat', model: 'props/cat', height: 0.8, place: 'village', home: [49.4, 63.6], range: 1.8, move: 'waddle', when: 'any', sound: 'meow', fx: 'heart' },
   { id: 'fox', model: 'props/fox', height: 1.1, place: 'castle', home: [44.6, 21.2], out: [47.6, 23.4], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
 ];
 
