@@ -13,6 +13,7 @@ import { TEX, textTex } from '../engine/textures.js';
 import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
 import { NATURE_MAT, scatterFlowers, scatterGrass, treeKinds } from '../engine/nature.js';
+import { sourcedProp } from '../engine/assets.js';
 
 let FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot;
 function useKit(k) { ({ FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot } = k); }
@@ -22,6 +23,7 @@ const JETTY = { root: V3(53.4, 0, 6.9), end: V3(57.6, 0, 5.6) };
 const LAKE = definePlace({
   id: 'lake', name: 'Lake', floor: 0, key: 'l',
   joined: true, flatten: true, x: 60, z: 2,
+  models: ['props/swanboat'],
   area: (x, z) => x > 44.5 && Math.hypot(x - 60, z - 2) < 17.5,
   narration: LAKE_LINES.narrator,
   overlay(mat) {
@@ -98,6 +100,23 @@ function buildLake() {
   boat.position.set(dock.x, 0, dock.z); boat.rotation.y = dock.ry;
   let row = -1;
   addProp(boat, 'rowboat', () => { if (row < 0) { row = 0; AudioSys.splash && AudioSys.splash(); FX.burst('splash', boat.position.clone().add(V3(0, 0.5, 0)), 10); } });
+
+  // ---- the swan boat (version 59, made in Meshy): moored at the boathouse's water door; tapped, it glides a loop of the
+  // little pool and comes home ----
+  const swan = sourcedProp('props/swanboat', 1.5);
+  if (swan) {
+    const sh = V3(55.2, 0.02, -2.9); swan.position.copy(sh); swan.rotation.y = Math.PI / 2; g.add(swan);
+    let glide = -1;
+    addProp(swan, 'swanboat', () => { if (glide >= 0) return; glide = 0; AudioSys.splash && AudioSys.splash(); FX.burst('heart', sh.clone().add(V3(0, 1.4, 0)), 4); });
+    onTick((t, dt) => {
+      if (glide < 0) { swan.position.y = 0.02 + Math.sin(t * 1.4) * 0.025; return; }
+      glide = Math.min(1, glide + dt * 0.09); const a = glide * TAU, cx = 57.6, cz = -3.1, R = 2.4;
+      swan.position.set(cx + Math.cos(a + Math.PI) * R, 0.02 + Math.sin(t * 2) * 0.03, cz - Math.sin(a + Math.PI) * R * 0.85);
+      swan.rotation.y = a + Math.PI;   // (heading round the pool)
+      if (Math.random() < dt * 4) FX.burst('splash', swan.position.clone(), 2);
+      if (glide >= 1) { glide = -1; swan.position.copy(sh); swan.rotation.y = Math.PI / 2; }
+    });
+  }
 
   // ---- the boathouse on the west shore: wooden walls, a teal roof, its water door open on the small pool ----
   const hx = 51.6, hz = -2.8, hw = 3.4, hd = 4.0, hh = 2.4;

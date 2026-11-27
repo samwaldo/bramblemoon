@@ -20,6 +20,7 @@ function useKit(k) { ({ FX, SB, addFlag, addProp, blockCircle, hazeMat, onTick, 
 const OUTER = { pts: null, gate: V3(0.8, 0, 31), stream: null };
 // the witch's crag (version 58) stands outside the north-west corner; the far woods keep clear of it (inClearing)
 const CRAG = [-31.5, -30.3], CRAG_H = 16, CRAG_PIER = [-28.7, -27.7];   // (the pier holds up the bridge's far end, just outside the corner tower)
+const FAIRY = [15.2, -27.6];   // Iris's fairy house (version 59)
 const CLEARINGS = [[CRAG[0], CRAG[1], 8]];
 const inClearing = (x, z) => CLEARINGS.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
 const STREAM_CTRL = [[-170, 30], [-110, 41], [-60, 33], [-30, 38.5], [-12, 35], [1.3, 34.5], [16, 33.8], [34, 30.5], [52, 34], [78, 31], [120, 38], [170, 33]];
@@ -118,6 +119,7 @@ function buildOrchard() {
   for (const [row, z] of [[0, -22.4], [1, -26.4]]) for (let i = 0; i < 9; i++) {
     const x = -20 + i * 5 + (row ? 2.5 : 0) + (r() - 0.5) * 0.8, zz = z + (r() - 0.5) * 0.8;
     if (!insideOuter(x, zz - 2.5) || Math.abs(x) > 23) continue;
+    if (Math.hypot(x - FAIRY[0], zz - FAIRY[1]) < 3.6) continue;   // (the fairy house's corner)
     if (Math.hypot(x + 24.2, zz + 21.8) < 5.6) continue;   // (the treehouse's corner)
     const s = 0.85 + r() * 0.25, ry = r() * TAU;
     for (const [geo, key, y] of TK[0]) b.add(geo, NATURE_MAT[key], x, y * s, zz, 0, ry, 0, s, s, s);
@@ -187,6 +189,15 @@ function buildMeadowToys() {
         bt.b.rotation.y = -a; const f = Math.sin(t * 16 + bt.ph) * 0.7; bt.wl.rotation.y = f; bt.wr.rotation.y = -f;
       }
     });
+  }
+  // Iris's fairy house (version 59): a red-spotted toadstool with a rainbow flag in the orchard's north-east corner;
+  // tapped, rainbow sparkles pour from its chimney and it gives a little hop
+  const fh = sourcedProp('props/fairyhouse', 2.7);
+  if (fh) {
+    const [hx, hz] = FAIRY; fh.position.set(hx, 0, hz); fh.rotation.y = 0.35; world.add(fh); blockCircle(hx, hz, 1.4);
+    let hop = 0;
+    addProp(fh, 'fairyhouse', () => { hop = 1; FX.burst('rainbow', V3(hx + 0.4, 2.6, hz - 0.2), 24); FX.burst('sparkle', V3(hx, 1.4, hz + 1), 14, { color: 0xffe39a }); AudioSys.magic && AudioSys.magic('iris'); });
+    onTick((t, dt) => { if (hop <= 0) return; hop = Math.max(0, hop - dt * 1.8); fh.position.y = Math.abs(Math.sin(hop * Math.PI * 2)) * 0.25 * hop; fh.scale.set(1 + hop * 0.05, 1 - hop * 0.05, 1 + hop * 0.05); });
   }
   // the rainbow hot-air balloon, east of the gate road: it sways on its ropes, and tapped it floats up, drifts round and comes back down
   const bal = sourcedProp('props/balloon', 4.4);
