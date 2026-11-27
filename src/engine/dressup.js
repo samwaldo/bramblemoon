@@ -109,6 +109,17 @@ const SPARKLE_MAKERS = {
     mesh(G_BALL, MAT.plain(0xe2557a, { roughness: 0.3 }), 0, hr * 0.05, hr * 1.05, g, { cast: false }).scale.setScalar(hr * 0.11);
     return g;
   },
+  gemNecklace(r) {   // a gold chain with a gem of every colour at the front, the middle one biggest (version 57: the treasure hunt's reward)
+    const g = r.attach('Spine', r.at('neck').add(V3(0, -0.035, 0.015)));
+    const bead = new THREE.SphereGeometry(0.008, 6, 4), gem = new THREE.OctahedronGeometry(1, 0);
+    for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; mesh(bead, MAT.gold, Math.sin(a) * 0.072, -Math.max(0, Math.cos(a)) * 0.03, Math.cos(a) * 0.062, g, { cast: false }); }
+    [0xe2557a, 0xf2a93a, 0xf6d24a, 0x58b377, 0x4fa3e0, 0x7a68d0, 0xff9fc4].forEach((c, i) => {
+      const a = (i - 3) * 0.32, s = i === 3 ? 0.022 : 0.014;
+      const m = mesh(gem, MAT.plain(c, { emissive: c, emissiveIntensity: 0.45, roughness: 0.2 }), Math.sin(a) * 0.074, -Math.cos(a) * 0.032 - (i === 3 ? 0.012 : 0), Math.cos(a) * 0.066, g, { cast: false });
+      m.scale.set(s, s * 1.3, s);
+    });
+    return g;
+  },
   clips(r) {
     const H = headOf(r), hr = H.r * 0.92;
     const g = r.attach('Head', H.at.clone().add(V3(0, -hr * 0.45, 0)));

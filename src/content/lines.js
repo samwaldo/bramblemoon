@@ -587,8 +587,29 @@ const WEATHER_LINES = {
   star: ['A shooting star! Make a wish!', 'Look up! A shooting star!'],
 };
 
+// the treasure hunt (version 57, src/features/treasure.js): the storyteller, when a gem is found, when they all are,
+// and a hint for each gem (by its id in src/content/treasures.js)
+const TREASURE_LINES = {
+  found: ['You found a treasure gem!', 'Ooh, a sparkly gem! Well done!', 'Another gem for the treasure chest!'],
+  all: ['You found every treasure gem! Look at the fireworks! And look in the wardrobe for a new necklace!'],
+  hint: {
+    scarecrow: "Look down by the scarecrow's feet in the kitchen garden.",
+    hay: "Something sparkles in the hay, in the pony paddock's shelter.",
+    reeds: 'Something blue is hiding in the reeds on the far side of the lake.',
+    ladder: 'Look at the foot of the treehouse ladder in the orchard.',
+    barrow: 'Peek in the wheelbarrow of apples in the orchard.',
+    balloon: 'Something is hiding under the hot-air balloon. Can you make it float away?',
+    well: 'Look beside the well in the village square.',
+    cat: "Moth's black cat is sitting near something shiny.",
+    dollhouse: 'Look behind the tiny castle in the Secret Tower.',
+    bed: 'Something glitters on the round bed in the Dream Room.',
+    mushrooms: 'Down in the dungeon, look by the glowing mushrooms.',
+    piano: 'Something sparkles on top of the piano in the ballroom.',
+  },
+};
+
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
 const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES };
 
-export { WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

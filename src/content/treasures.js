@@ -1,0 +1,20 @@
+// The treasure hunt (version 57): twelve gems hidden round the world, one in each corner of it. Plain data.
+// Each: an id, the place it is in, where (`at`: the world position for the castle and the places joined to it; for a
+// place on its own plot, measured from the plot, so add the place's x), its colour, and the storyteller's hint, which is
+// in TREASURE_LINES.hint in lines.js by the same id. To hide another, add it here and its hint there, then record.
+const TREASURES = [
+  { id: 'scarecrow', place: 'garden', at: [-32.2, 0.18, 16.3], color: 0xe2557a },
+  { id: 'hay', place: 'paddock', at: [31.0, 0.6, -6.4], color: 0xf2c14e },
+  { id: 'reeds', place: 'lake', at: [73.5, 0.18, 1.5], color: 0x4fa3e0 },
+  { id: 'ladder', place: 'castle', at: [-23.0, 0.18, -20.3], color: 0x58b377 },
+  { id: 'barrow', place: 'castle', at: [-8.0, 0.85, -24.4], color: 0xe8703c },
+  { id: 'balloon', place: 'castle', at: [9.2, 0.18, 27.6], color: 0x7a68d0 },   // under the balloon's basket: found when it floats away
+  { id: 'well', place: 'village', at: [53.6, 0.18, 71.4], color: 0x2f9aa8 },
+  { id: 'cat', place: 'hideout', at: [-4.2, 0.18, 0.4], color: 0xc8b4ff },
+  { id: 'dollhouse', place: 'nest', at: [3.7, 0.18, 2.3], color: 0xff9fc4 },
+  { id: 'bed', place: 'dream', at: [6.8, 0.98, 3.4], color: 0xfff2b0 },
+  { id: 'mushrooms', place: 'dungeon', at: [-1.6, 0.18, -4.0], color: 0x9fe0c8 },
+  { id: 'piano', place: 'ballroom', at: [-7.1, 1.98, -4.5], color: 0xffd24a },
+];
+
+export { TREASURES };
