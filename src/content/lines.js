@@ -591,6 +591,19 @@ const WEATHER_LINES = {
 
 // the treasure hunt (version 57, src/features/treasure.js): the storyteller, when a gem is found, when they all are,
 // and a hint for each gem (by its id in src/content/treasures.js)
+// the world map (version 64, src/ui/worldmap.js): the storyteller on the places not built yet, by spot id
+const MAP_LINES = {
+  soon: {
+    forest: ["Bramblemoon Forest! The path into the woods isn't ready yet. One day soon, we'll go exploring under the trees.",
+      "Deep in Bramblemoon Forest, they say the trees whisper stories. The path isn't finished yet. Soon!"],
+    ice: ["The Ice Kingdom, high in the snowy mountains. Princess Tindra dreams of skating there. It isn't ready yet, but one day!",
+      "Brrr! The Ice Kingdom is still being built, snowflake by snowflake."],
+    caves: ["The caves and mines, full of glittering crystals. Bring a lantern! The way in isn't open yet.",
+      "Deep in the caves, the old mine cart is waiting. The tunnels aren't ready yet. One day!"],
+    unicorn: ["Unicorn Island, under its rainbow! Stardust says her cousins live there. We need a boat to get there. Soon!",
+      "Look, the rainbow over Unicorn Island! Nobody can visit just yet. One day, we'll sail across."],
+  },
+};
 // the little errands (version 63, src/features/quests.js): each friend's lost thing. `ask` when they first ask for help,
 // `again` when tapped while it is still lost, `thanks` when it is found (all spoken by the friend), and `hint` when the
 // errand badge is tapped (the storyteller). `all` is the storyteller once everyone has been helped.
@@ -662,4 +675,4 @@ const TREASURE_LINES = {
 // storyteller, unless `speakers` names someone else for a list (version 48)
 const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES };
 
-export { QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
