@@ -38,6 +38,7 @@ import { useKit as usePaddockKit } from './places/paddock.js';
 import { useKit as useLakeKit } from './places/lake.js';
 import { useKit as useDreamKit } from './places/dream.js';
 import { Atelier } from './ui/atelier.js';
+import { Weather } from './engine/weather.js';
 import { SPARKLE_MAKERS, WING_TEX, sparkleClash, storyDresser } from './engine/dressup.js';
 import { GOWNS, gownFiles } from './content/wardrobe.js';
 import { FLOWER_COLS, NATURE_MAT, WIND, bushGeo, butterfly, flowerGeos, scatterFlowers, scatterGrass, swaying, treeKinds, tuftGeo } from './engine/nature.js';
@@ -3670,7 +3671,7 @@ function applyLighting(t) {
   for (const key of ['top', 'bot', 'sun', 'hs', 'hg']) L[key].lerpColors(A[key], B[key], k);
   const n = lerp(A.n, B.n, k); Day.night = n;
   const el = lerp(A.el, B.el, k) * DEG, az = lerp(A.az, B.az, k) * DEG;
-  sun.color.copy(L.sun); sun.intensity = lerp(A.sI, B.sI, k);
+  sun.color.copy(L.sun); sun.intensity = lerp(A.sI, B.sI, k) * Weather.dim;   // (dimmer in a shower or the snow, version 56)
   sun.position.set(Math.cos(el) * Math.sin(az) * 70, Math.sin(el) * 70, 3 + Math.cos(el) * Math.cos(az) * 70);
   hemi.color.copy(L.hs); hemi.groundColor.copy(L.hg); hemi.intensity = lerp(A.hI, B.hI, k);
   amb.intensity = lerp(A.a, B.a, k);
@@ -4540,7 +4541,7 @@ const Game = {
   },
 };
 function onSlotChange(slot, { scrub = false } = {}) {
-  UI.banner(slot); AudioSys.slotCue(slot);
+  UI.banner(slot); AudioSys.slotCue(slot); Weather.onSlot(slot);
   for (const a of AGENTS) if (slot === 0) {   // a dress (and hair, and accessories) picked at the wardrobe stays until the next morning
     a.outfitHold = false;
     if (a.rig.setHair && a.rig.hair !== a.rig.hairHome) a.rig.setHair(a.rig.hairHome);
@@ -4641,6 +4642,7 @@ function start() {
     Voices.load();
     TexPack.applyImages();
     buildWorld();
+    Weather.init({ Cam, Day, AGENTS, FX, outdoor: () => !PLACES[View.place].light, setRainbow, narrate: (t) => Speech.narrate(t, 1) }); onTick((t, dt) => Weather.update(dt, t));   // (rain, snow, fireflies and shooting stars, version 56)
     TexPack.applyNormals([scene]);
     DEFS.forEach((d) => AGENTS.push(new Agent(d)));
     placeAtSchedule(3);
@@ -4652,7 +4654,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {

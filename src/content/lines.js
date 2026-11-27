@@ -578,8 +578,17 @@ const DREAM_LINES = {
   },
 };
 
+// the weather (version 56, src/engine/weather.js): the storyteller, when a shower starts and stops, when it snows,
+// and at the first shooting star of a night
+const WEATHER_LINES = {
+  rain: ['Pitter, patter! A little shower.', 'Here comes the rain! Splish, splash!'],
+  rainbow: ['The rain has stopped. Look, a rainbow!', 'What a lovely rainbow after the rain!'],
+  snow: ['Oh! It is snowing on the castle!', 'Snowflakes are falling. How magical!'],
+  star: ['A shooting star! Make a wish!', 'Look up! A shooting star!'],
+};
+
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
 const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES };
 
-export { DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
