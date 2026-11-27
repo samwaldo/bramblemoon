@@ -6,7 +6,7 @@
 // Usage: node tools/export_lines.mjs > lines.json
 import { ROOMS, roomWord } from '../src/content/rooms.js';
 import { DEFS } from '../src/content/cast.js';
-import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES } from '../src/content/lines.js';
+import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES } from '../src/content/lines.js';
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
 for (const [id, L] of Object.entries(LINES)) for (const [k, v] of Object.entries(L)) (k === 'verb' ? Object.values(v).flat() : v).forEach((t) => add(id, t));
@@ -22,6 +22,8 @@ for (const L of Object.values(PLACE_LINES)) {
 }
 // the Magic Mirror's wishes in the wardrobe
 [...Object.values(WISH_LINES.ask), ...WISH_LINES.met, ...WISH_LINES.tiara].forEach((t) => add('mirror', t));
+// the weather
+Object.values(WEATHER_LINES).flat().forEach((t) => add('narrator', t));
 // kindness Moments: every line is [who, text]
 for (const m of Object.values(MOMENT_LINES)) for (const [who, t] of Object.values(m)) add(who, t);
 // the tea party: the storyteller, each host's welcome and toast
