@@ -5,7 +5,9 @@
 // Shapes are kept light, since a phone draws hundreds of them: a near tree is about 900 triangles, a far one about
 // 200, a flower about 60, a grass tuft 5.
 import * as THREE from 'three';
-import { mergeGeos as mergeFlat } from './geometry.js';
+import { mergeGeos as mergeFlat, xform } from './geometry.js';
+import { MAT, std } from './materials.js';
+import { LOOK } from './look.js';
 
 // (mergeGeos expects shapes without an index: give it those, or far-apart points join into long thin triangles)
 const mergeGeos = (list) => mergeFlat(list.map((g) => (g.index ? g.toNonIndexed() : g)));
@@ -161,4 +163,33 @@ function butterfly(tex, color) {
   return g;
 }
 
-export { WIND, bushGeo, butterfly, flowerGeos, fruitGeo, swaying, treeKinds, tuftGeo };
+// ---------- scattering them (moved here from main.js in version 49, so places import them directly) ----------
+// the materials trees are drawn with, by the keys treeKinds names
+const NATURE_MAT = { trunk: MAT.trunk, leaf: MAT.leaf, leafDark: MAT.leafDark, blossom: MAT.blossom, petal: MAT.plain(0xfff4f0, { roughness: 0.7 }) };
+const FLOWER_COLS = LOOK.ink ? [0xf2b8a2, 0xf6d24a, 0xfff6ea, 0xc8a8ff, 0xe8857a, 0x8fc9d8, 0xff9fc4] : [0xff6b8a, 0xffd35c, 0xb28dff, 0xffffff, 0xff9f5a, 0x7ec8ff];
+// flowers: fill(add) calls add(x, z, colour, tulip) for each; drawn as four instanced meshes (heads, middles, tulips, greens)
+function scatterFlowers(parent, fill) {
+  const list = []; fill((x, z, c, tulip) => list.push([x, z, c, tulip]));
+  const F = flowerGeos(), petals = swaying(std({ roughness: 0.8, side: THREE.DoubleSide }), 0.05), greenM = swaying(MAT.leafDark.clone(), 0.05);
+  const tul = list.filter((f) => f[3]), dai = list.filter((f) => !f[3]);
+  const mk = (geo, mat, items, colour) => {
+    const im = new THREE.InstancedMesh(geo, mat, Math.max(1, items.length)); im.count = items.length; im.userData.noAO = true; im.castShadow = false;
+    items.forEach(([x, z, c], i) => { const s = 1.15 + ((x * 7.3 + z * 3.1) % 1 + 1) % 1 * 0.45; im.setMatrixAt(i, xform(x, 0, z, 0, (x * 13.7 + z) % TAU, 0, s, s, s)); if (colour) im.setColorAt(i, new THREE.Color(colour(c))); });
+    parent.add(im); return im;
+  };
+  mk(F.green, greenM, list);   // every flower has a stem and leaves
+  mk(F.daisy, petals, dai, (c) => c);
+  mk(F.middle, swaying(MAT.plain(0xf0b030, { roughness: 0.7 }).clone(), 0.05), dai);
+  mk(F.tulip, petals, tul, (c) => c);
+}
+// grass tufts: fill(add) calls add(x, z); one instanced mesh, in a few greens, swaying in the breeze
+function scatterGrass(parent, fill) {
+  const list = []; fill((x, z) => list.push([x, z]));
+  const greens = LOOK.ink ? [0xa6d3a4, 0x94c79a, 0xb4dcae, 0x88bd92] : [0x6fc25a, 0x5aae4a, 0x86d36a];
+  const im = new THREE.InstancedMesh(tuftGeo(), swaying(std({ roughness: 0.9, side: THREE.DoubleSide }), 0.07), list.length);
+  im.userData.noAO = true; im.castShadow = false;
+  list.forEach(([x, z], i) => { const s = 0.8 + ((x * 3.7 + z * 5.3) % 1 + 1) % 1 * 0.7; im.setMatrixAt(i, xform(x, 0, z, 0, (x * 11.1 + z * 7.7) % TAU, 0, s, s * (0.8 + (i % 5) * 0.1), s)); im.setColorAt(i, new THREE.Color(greens[i % greens.length])); });
+  parent.add(im); return im;
+}
+
+export { FLOWER_COLS, NATURE_MAT, scatterFlowers, scatterGrass, WIND, bushGeo, butterfly, flowerGeos, fruitGeo, swaying, treeKinds, tuftGeo };

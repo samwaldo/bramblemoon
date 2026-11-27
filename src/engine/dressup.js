@@ -95,6 +95,20 @@ const SPARKLE_MAKERS = {
     }
     return g;
   },
+  tiara(r) {   // a gold band with five stars standing up from it, the middle one tallest (version 49: a style-star reward)
+    const H = headOf(r), hr = H.r * 0.9;
+    const g = r.attach('Head', H.at.clone().add(V3(0, -hr * 0.05, -hr * 0.05)));
+    const gold = MAT.plain(0xf2c14e, { roughness: 0.3, metalness: 0.4 }), shine = MAT.plain(0xffd24a, { emissive: 0xffb020, emissiveIntensity: 0.55, roughness: 0.3 });
+    const band = mesh(new THREE.TorusGeometry(hr * 1.0, hr * 0.07, 6, 28, Math.PI * 1.15), gold, 0, 0, 0, g, { cast: false });
+    band.rotation.set(Math.PI / 2, 0, -Math.PI * 0.075);   // (the arc centred on her front, +z)
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI / 2 + (i - 2) * 0.42, s = i === 2 ? 0.5 : i % 2 ? 0.36 : 0.3;
+      const st = mesh(STAR_GEO, shine, Math.cos(a) * hr * 1.0, hr * (0.18 + s * 0.45), Math.sin(a) * hr * 1.0, g, { cast: false });
+      st.scale.setScalar(hr * s); st.rotation.y = -a + Math.PI / 2;
+    }
+    mesh(G_BALL, MAT.plain(0xe2557a, { roughness: 0.3 }), 0, hr * 0.05, hr * 1.05, g, { cast: false }).scale.setScalar(hr * 0.11);
+    return g;
+  },
   clips(r) {
     const H = headOf(r), hr = H.r * 0.92;
     const g = r.attach('Head', H.at.clone().add(V3(0, -hr * 0.45, 0)));

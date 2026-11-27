@@ -7,14 +7,16 @@
 // dressing-up machinery src/engine/dressup.js; what it needs from the game comes through init(kit), so this module
 // never imports main.js:
 //   kit.current(id) -> { gown, hair, wear: Set }, kit.apply(id, draft), kit.sound(name), kit.face(id) -> picture url,
-//   kit.scale(id) -> the game rig's scale, kit.material(map) -> the characters' material, kit.toneMapping
+//   kit.scale(id) -> the game rig's scale, kit.material(map) -> the characters' material, kit.toneMapping,
+//   kit.say(text) -> the Magic Mirror speaks (her wishes, version 49)
 // Card pictures are pre-rendered (assets/wardrobe/<id>-<gown>.webp, made by tools/shoot_wardrobe.mjs from snapshot()).
 // Saved looks are kept in this browser (localStorage), up to MAX_LOOKS per character.
 import * as THREE from 'three';
 import { Models } from '../engine/assets.js';
 import { meshyRig } from '../engine/meshy.js';
 import { SPARKLE_MAKERS, hairDye, setDye, sparkleClash } from '../engine/dressup.js';
-import { DRESSERS, GOWNS, SPARKLES, gownFiles, hairsFor } from '../content/wardrobe.js';
+import { DRESSERS, GOWNS, SPARKLES, WISHES, gownFiles, hairsFor, wishMet } from '../content/wardrobe.js';
+import { WISH_LINES } from '../content/lines.js';
 
 let K = null;
 const $ = (s, el = document) => el.querySelector(s);
@@ -28,6 +30,24 @@ const Looks = {
   forget(id, i) { const a = this.all(); (a[id] || []).splice(i, 1); try { localStorage.setItem(LOOKS_KEY, JSON.stringify(a)); } catch (e) { /* no storage */ } },
 };
 
+// The Magic Mirror's wish (version 49): one at a time, kept in this browser with the style stars earned. A new wish
+// comes after each one is met, never one already met until all have been.
+const WISH_KEY = 'bramblemoon.wish';
+const Wishes = {
+  get() { try { return JSON.parse(localStorage.getItem(WISH_KEY) || '{}') || {}; } catch (e) { return {}; } },
+  put(v) { try { localStorage.setItem(WISH_KEY, JSON.stringify(v)); } catch (e) { /* no storage */ } },
+  now() { const s = this.get(); return WISHES.find((w) => w.key === s.key) || this.next(s); },
+  next(s) {
+    let pool = WISHES.filter((w) => w.key !== s.key && !(s.done || []).includes(w.key));
+    if (!pool.length) { s.done = []; pool = WISHES.filter((w) => w.key !== s.key); }
+    const w = pool[(Math.random() * pool.length) | 0]; s.key = w.key; s.said = false; this.put(s); return w;
+  },
+  stars() { return this.get().stars || 0; },
+  win() { const s = this.get(); s.stars = (s.stars || 0) + 1; s.done = [...(s.done || []), s.key]; this.next(s); return s.stars; },
+  said() { const s = this.get(); const was = !!s.said; s.said = true; this.put(s); return was; },
+};
+const locked = (sp) => sp.stars && Wishes.stars() < sp.stars;
+
 const Atelier = {
   open: false, who: null, draft: null, tab: 'gowns', resolve: null,
   init(kit) { K = kit; this.kit = kit; },
@@ -39,6 +59,7 @@ const Atelier = {
     this.faces();
     this.pick(who || this.who || Object.keys(DRESSERS)[0]);
     this.whoRow.hidden = !!who;
+    const w = Wishes.now(); if (!Wishes.said() && K.say) setTimeout(() => this.open && K.say(WISH_LINES.ask[w.key]), 600);   // (each wish is spoken once; tap the wish to hear it again)
     requestAnimationFrame(() => this.loop());
     return new Promise((res) => { this.resolve = res; });
   },
@@ -71,6 +92,7 @@ const Atelier = {
       <div class="at-side">
         <div class="at-head"><h2>The Wardrobe</h2><div class="at-who"></div><button type="button" class="at-x" aria-label="Close the wardrobe">✕</button></div>
         <div class="at-tabs" role="tablist"><button type="button" data-tab="gowns" role="tab">Gowns</button><button type="button" data-tab="hair" role="tab">Hair</button><button type="button" data-tab="things" role="tab">Sparkles</button><button type="button" data-tab="looks" role="tab">Looks</button></div>
+        <button type="button" class="at-wish" title="The Magic Mirror's wish: tap to hear it"><span class="at-wish-e"></span><span class="at-wish-t"></span><span class="at-wish-ok" aria-hidden="true">✓</span><span class="at-stars"></span></button>
         <div class="at-grid"></div>
         <div class="at-actions"><button type="button" class="at-surprise">🎲 Surprise me!</button><button type="button" class="at-reset">As she was</button><button type="button" class="at-wear">Wear it!</button></div>
       </div>`;
@@ -81,10 +103,14 @@ const Atelier = {
       this.whoRow.appendChild(b);
     }
     for (const t of el.querySelectorAll('.at-tabs button')) t.onclick = () => { K.sound('select'); this.tab = t.dataset.tab; this.fill(); };
+    this.wishEl = $('.at-wish', el); this.wishEl.onclick = () => { K.sound('chime'); if (K.say) K.say(WISH_LINES.ask[Wishes.now().key]); };
     $('.at-x', el).onclick = () => { K.sound('select'); this.close(null); };
     $('.at-reset', el).onclick = () => { K.sound('select'); this.pick(this.who); };
     $('.at-surprise', el).onclick = () => { K.sound('sparkle'); this.surprise(); };
-    $('.at-wear', el).onclick = () => { const d = this.draft; this.close({ who: this.who, gown: d.gown, hair: d.hair, wear: new Set(d.wear) }); K.apply(this.who, d); };
+    $('.at-wear', el).onclick = () => {
+      const d = this.draft, w = Wishes.now(), met = wishMet(w, d), stars = met ? Wishes.win() : Wishes.stars();
+      this.close({ who: this.who, gown: d.gown, hair: d.hair, wear: new Set(d.wear), wish: met ? w.key : null, stars, tiara: met && stars === 3 }); K.apply(this.who, d);
+    };
     for (const b of el.querySelectorAll('.at-turn button')) b.onclick = () => { this.spinTo += +b.dataset.turn * Math.PI / 2; };
     // drag the preview to turn her
     let drag = null;
@@ -94,6 +120,7 @@ const Atelier = {
     addEventListener('keydown', (e) => { if (this.open && e.key === 'Escape') this.close(null); });
   },
   fill() {
+    this.showWish();
     const d = this.draft, files = gownFiles(this.who), g = this.grid; g.innerHTML = ''; g.dataset.tab = this.tab;
     for (const t of this.el.querySelectorAll('.at-tabs button')) t.setAttribute('aria-selected', String(t.dataset.tab === this.tab));
     const card = (on, html, title, click, cls = '') => {
@@ -110,9 +137,12 @@ const Atelier = {
     } else if (this.tab === 'hair') {
       for (const [key, , css, name] of hairsFor(this.who)) card(d.hair === key, `<span class="at-swatch" style="background:${css}"></span><span>${name}</span>`, name, () => { if (d.hair !== key) this.burst('✨'); d.hair = key; });
     } else if (this.tab === 'things') {
-      for (const s of SPARKLES) card(d.wear.has(s.key), `<span class="at-emoji">${s.emoji}</span><span>${s.name}</span>`, s.name, () => {
-        if (d.wear.has(s.key)) d.wear.delete(s.key); else { for (const k of sparkleClash(s.key)) d.wear.delete(k); d.wear.add(s.key); this.burst(s.emoji); }
-      });
+      for (const s of SPARKLES) {
+        if (locked(s)) { card(false, `<span class="at-emoji">🔒</span><span>${s.name}: ${s.stars} ⭐</span>`, `Earn ${s.stars} style stars from the Magic Mirror's wishes`, () => this.burst('⭐'), 'at-locked'); continue; }
+        card(d.wear.has(s.key), `<span class="at-emoji">${s.emoji}</span><span>${s.name}</span>`, s.name, () => {
+          if (d.wear.has(s.key)) d.wear.delete(s.key); else { for (const k of sparkleClash(s.key)) d.wear.delete(k); d.wear.add(s.key); this.burst(s.emoji); }
+        });
+      }
     } else {
       // saved looks: the first card keeps the one being tried on; the others put a saved one back on (✕ forgets it)
       card(false, '<span class="at-emoji">＋</span><span>Save this look</span>', 'Save this look', () => this.saveLook(), 'at-save');
@@ -125,6 +155,14 @@ const Atelier = {
       });
       if (!Looks.of(this.who).length) { const p = document.createElement('p'); p.className = 'at-hint'; p.textContent = 'Dress her up, then save the look here to put it back on any time.'; g.appendChild(p); }
     }
+  },
+  // the Mirror's wish, lit up (with a little cheer) as soon as the outfit being tried on fits it
+  showWish() {
+    const w = Wishes.now(), met = wishMet(w, this.draft), el = this.wishEl;
+    $('.at-wish-e', el).textContent = w.emoji; $('.at-wish-t', el).textContent = WISH_LINES.ask[w.key];
+    $('.at-stars', el).textContent = '⭐ ' + Wishes.stars();
+    if (met && !el.classList.contains('met') && this.wasShown === w.key) { this.burst('⭐'); K.sound('chime'); }
+    el.classList.toggle('met', met); this.wasShown = w.key;
   },
   // a name for a look, from its gown, hair and first sparkle ("Pink-haired Pop-star dress with Fairy wings")
   lookName(d, who = this.who) {
@@ -143,7 +181,7 @@ const Atelier = {
     d.gown = keys[(Math.random() * keys.length) | 0];
     d.hair = Math.random() < 0.5 ? hairs[0][0] : hairs[1 + ((Math.random() * (hairs.length - 1)) | 0)][0];
     d.wear = new Set();
-    for (let i = 0, n = (Math.random() * 3) | 0; i < n; i++) { const s = SPARKLES[(Math.random() * SPARKLES.length) | 0]; for (const k of sparkleClash(s.key)) d.wear.delete(k); d.wear.add(s.key); }
+    for (let i = 0, n = (Math.random() * 3) | 0; i < n; i++) { const open = SPARKLES.filter((x) => !locked(x)), s = open[(Math.random() * open.length) | 0]; for (const k of sparkleClash(s.key)) d.wear.delete(k); d.wear.add(s.key); }
     this.twirl(); this.burst('🎲'); this.fill(); this.refreshPreview();
   },
   // a little celebration over the preview: floating sparkles

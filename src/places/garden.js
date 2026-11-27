@@ -12,10 +12,10 @@ import { MAT, std } from '../engine/materials.js';
 import { textTex } from '../engine/textures.js';
 import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
-import { fruitGeo, treeKinds } from '../engine/nature.js';
+import { NATURE_MAT, fruitGeo, scatterFlowers, scatterGrass, treeKinds } from '../engine/nature.js';
 
-let FX, HIT_MAT, NATURE_MAT, addProp, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot;
-function useKit(k) { ({ FX, HIT_MAT, NATURE_MAT, addProp, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot } = k); }
+let FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot;
+function useKit(k) { ({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot } = k); }
 
 const PX = -30.2;                       // the path down the middle
 const BEDS = { cols: [-32.8, -27.6], rows: [1.5, 5, 8.5, 12], w: 3.2, d: 1.4 };

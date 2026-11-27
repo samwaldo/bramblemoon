@@ -13,9 +13,10 @@ import { MAT, std } from '../engine/materials.js';
 import { textTex } from '../engine/textures.js';
 import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
+import { scatterFlowers, scatterGrass } from '../engine/nature.js';
 
-let FX, HIT_MAT, addProp, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot;
-function useKit(k) { ({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot } = k); }
+let FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot;
+function useKit(k) { ({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot } = k); }
 
 const RING = { x: 31, z: 1.6, rx: 4.4, rz: 9.6, gate: 0.36 };   // the fence's oval; the gate is the gap either side of its south tip
 const PADDOCK = definePlace({

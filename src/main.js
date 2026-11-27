@@ -21,7 +21,7 @@ import { AudioSys } from './engine/audio.js';
 import { meshyOutfits, meshyRig } from './engine/meshy.js';
 import { ROOMS, ROOM_IDS, roomWord } from './content/rooms.js';
 import { DEFS } from './content/cast.js';
-import { LINES, MOMENT_LINES, NARRATION, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
+import { LINES, MOMENT_LINES, NARRATION, WISH_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
 import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut, viewOf, viewOfPlace } from './engine/places.js';
@@ -38,7 +38,7 @@ import { useKit as usePaddockKit } from './places/paddock.js';
 import { Atelier } from './ui/atelier.js';
 import { SPARKLE_MAKERS, WING_TEX, sparkleClash, storyDresser } from './engine/dressup.js';
 import { GOWNS, gownFiles } from './content/wardrobe.js';
-import { WIND, bushGeo, butterfly, flowerGeos, swaying, treeKinds, tuftGeo } from './engine/nature.js';
+import { FLOWER_COLS, NATURE_MAT, WIND, bushGeo, butterfly, flowerGeos, scatterFlowers, scatterGrass, swaying, treeKinds, tuftGeo } from './engine/nature.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -1640,32 +1640,6 @@ function buildRoofs() {
 }
 
 // ---------- the nature kit's materials and scatterers (version 44, src/engine/nature.js) ----------
-const NATURE_MAT = { trunk: MAT.trunk, leaf: MAT.leaf, leafDark: MAT.leafDark, blossom: MAT.blossom, petal: MAT.plain(0xfff4f0, { roughness: 0.7 }) };
-const FLOWER_COLS = LOOK.ink ? [0xf2b8a2, 0xf6d24a, 0xfff6ea, 0xc8a8ff, 0xe8857a, 0x8fc9d8, 0xff9fc4] : [0xff6b8a, 0xffd35c, 0xb28dff, 0xffffff, 0xff9f5a, 0x7ec8ff];
-// flowers: fill(add) calls add(x, z, colour, tulip) for each; drawn as four instanced meshes (heads, middles, tulips, greens)
-function scatterFlowers(parent, fill) {
-  const list = []; fill((x, z, c, tulip) => list.push([x, z, c, tulip]));
-  const F = flowerGeos(), petals = swaying(std({ roughness: 0.8, side: THREE.DoubleSide }), 0.05), greenM = swaying(MAT.leafDark.clone(), 0.05);
-  const tul = list.filter((f) => f[3]), dai = list.filter((f) => !f[3]);
-  const mk = (geo, mat, items, colour) => {
-    const im = new THREE.InstancedMesh(geo, mat, Math.max(1, items.length)); im.count = items.length; im.userData.noAO = true; im.castShadow = false;
-    items.forEach(([x, z, c], i) => { const s = 1.15 + ((x * 7.3 + z * 3.1) % 1 + 1) % 1 * 0.45; im.setMatrixAt(i, xform(x, 0, z, 0, (x * 13.7 + z) % TAU, 0, s, s, s)); if (colour) im.setColorAt(i, new THREE.Color(colour(c))); });
-    parent.add(im); return im;
-  };
-  mk(F.green, greenM, list);   // every flower has a stem and leaves
-  mk(F.daisy, petals, dai, (c) => c);
-  mk(F.middle, swaying(MAT.plain(0xf0b030, { roughness: 0.7 }).clone(), 0.05), dai);
-  mk(F.tulip, petals, tul, (c) => c);
-}
-// grass tufts: fill(add) calls add(x, z); one instanced mesh, in a few greens, swaying in the breeze
-function scatterGrass(parent, fill) {
-  const list = []; fill((x, z) => list.push([x, z]));
-  const greens = LOOK.ink ? [0xa6d3a4, 0x94c79a, 0xb4dcae, 0x88bd92] : [0x6fc25a, 0x5aae4a, 0x86d36a];
-  const im = new THREE.InstancedMesh(tuftGeo(), swaying(std({ roughness: 0.9, side: THREE.DoubleSide }), 0.07), list.length);
-  im.userData.noAO = true; im.castShadow = false;
-  list.forEach(([x, z], i) => { const s = 0.8 + ((x * 3.7 + z * 5.3) % 1 + 1) % 1 * 0.7; im.setMatrixAt(i, xform(x, 0, z, 0, (x * 11.1 + z * 7.7) % TAU, 0, s, s * (0.8 + (i % 5) * 0.1), s)); im.setColorAt(i, new THREE.Color(greens[i % greens.length])); });
-  parent.add(im); return im;
-}
 onTick((t) => { WIND.uTime.value = t; });
 
 // ---------- outdoors: trees, flowers, ducks, clouds ----------
@@ -3462,6 +3436,11 @@ const Moments = {
       const r = await Atelier.show(who); if (!r) return;
       const W = MOMENT_LINES.wardrobe, c = ag(r.who); await wait(0.6);
       await talk(r.who === 'julia' ? W.tadaJulia : W.tada);
+      if (r.wish) {   // the Magic Mirror's wish came true (version 49): a style star, and at three the star tiara
+        FX.burst('star', c.root.position.clone().add(V3(0, 1.4, 0)), 30); AudioSys.chime(3);
+        await talk(['mirror', pick(r.tiara ? WISH_LINES.tiara : WISH_LINES.met)]);
+        return;
+      }
       // a friend nearby says something nice (version 47); in the Secret Tower the Magic Mirror may too
       const fans = AGENTS.filter((a) => a !== c && LINES[a.id].compliment && a.mode !== 'walk' && !(a.mode === 'act' && a.verb === 'sleep') && viewOf(a.pos.x, a.pos.z) === viewOf(c.pos.x, c.pos.z) && a.pos.distanceTo(c.pos) < 9);
       if (fans.length) {
@@ -3485,7 +3464,7 @@ const Moments = {
     if (!mom && c.rig.setAccessory) {   // and something special to wear (version 35): pick one at a time, again to take it off
       const icons = { wand: '🪄', wings: '🧚', pearls: '📿', bow: '🎀', purse: '👛' };
       for (let n = 0; n < 8; n++) {
-        const ak = await this.ask(n ? W.askMore : W.askThings, [...Object.keys(SPARKLE_MAKERS).map((key) => ({ key, icon: icons[key] + (c.rig.wear.has(key) ? '<span class="tick">✓</span>' : ''), line: W['acc_' + key] })), { key: 'done', icon: '✨', line: W.acc_done }], { read: false });
+        const ak = await this.ask(n ? W.askMore : W.askThings, [...Object.keys(icons).map((key) => ({ key, icon: icons[key] + (c.rig.wear.has(key) ? '<span class="tick">✓</span>' : ''), line: W['acc_' + key] })), { key: 'done', icon: '✨', line: W.acc_done }], { read: false });
         if (ak === 'done') break;
         const on = !c.rig.wear.has(ak); c.rig.setAccessory(ak, on);
         if (on) { FX.burst('sparkle', c.root.position.clone().add(V3(0, 1.0, 0)), 18); AudioSys.sparkle(); } else AudioSys.poof();
@@ -4214,7 +4193,7 @@ const UI = {
     if (STORYBOOK && ag('clementine').rig.files && ag('julia').rig.files) {
       Atelier.init({ toneMapping: renderer.toneMapping, material: storyMat, face: (id) => Portrait.face(ag(id)), scale: (id) => ag(id).rig.baseScale(),
         current: (id) => { const r = ag(id).rig; return { gown: r.outfit, hair: r.hair, wear: r.wear }; },
-        apply: wearLook, sound: (n) => AudioSys[n] && AudioSys[n]() });
+        apply: wearLook, sound: (n) => AudioSys[n] && AudioSys[n](), say: (t) => residentSay('mirror', t, 2) });
       $('wardBtn').onclick = () => { if (Game.started) Moments.start('wardrobe', null); };
     } else $('wardBtn').hidden = true;
     Todo.build();
@@ -4665,12 +4644,12 @@ function start() {
 
 // Hands each place file the parts of the game it uses that are still in this file (see useKit in src/places/*.js).
 function installKits() {
-  useGroundsKit({ NATURE_MAT, SB, addFlag, hazeMat, ribbon, roofGeo, world });
-  useGardenKit({ FX, HIT_MAT, NATURE_MAT, addProp, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot });
-  usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot });
+  useGroundsKit({ SB, addFlag, hazeMat, ribbon, roofGeo, world });
+  useGardenKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
+  usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
-  useVillageKit({ FX, Glow, HIT_MAT, NATURE_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot });
+  useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
   useInnKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
   useHideoutKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, onTick, pickLine, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
