@@ -130,6 +130,25 @@ PROPS = {
                "with a white chest and tail tip, black socks, big pointed ears, big dark shiny eyes and a big fluffy tail, wearing a "
                "little green scarf. Cute, chunky, simple, toy-like shapes. ",
     },
+    # things to hold in the wardrobe (version 61): one object, upright, its handle at the bottom
+    'parasol': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a little princess's parasol, open, seen from the side and a "
+               "little above: a round pastel pink canopy with a white lace ruffle round its edge and a tiny bow, on a slim gold "
+               "handle with a curled hook at the bottom. Chunky, simple, toy-like shapes. ",
+    },
+    'teddy': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a small, soft honey-coloured teddy bear sitting upright, "
+               "with round ears, a cream muzzle and tummy, little dark eyes, a stitched smile and a big pink ribbon bow at its neck. "
+               "Cute, chunky, simple, toy-like shapes. ",
+    },
+    'bouquet': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a small round bouquet of flowers standing upright: pink "
+               "roses, lilac and white daisies and a few green leaves, their stems wrapped in cream paper tied with a big pink ribbon "
+               "bow. Chunky, simple, toy-like shapes. ",
+    },
     'treehouse': {
         'refs': [STYLE_REF], 'pose': 'prop',
         'who': "The last picture is only a guide to the drawing style. Draw a storybook treehouse: a big friendly oak tree with a "

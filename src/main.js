@@ -43,7 +43,7 @@ import { Treasure } from './features/treasure.js';
 import { Critters } from './features/critters.js';
 import { CRITTERS } from './content/critters.js';
 import { SPARKLE_MAKERS, WING_TEX, sparkleClash, storyDresser } from './engine/dressup.js';
-import { GOWNS, gownFiles } from './content/wardrobe.js';
+import { GOWNS, SPARKLES, gownFiles } from './content/wardrobe.js';
 import { FLOWER_COLS, NATURE_MAT, WIND, bushGeo, butterfly, flowerGeos, scatterFlowers, scatterGrass, swaying, treeKinds, tuftGeo } from './engine/nature.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
@@ -4671,7 +4671,7 @@ function start() {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', ...(STORYBOOK ? STORY_FIRST : ['clementine', 'julia']), 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust', ...PLACE_LIST.flatMap((pl) => pl.models || []), ...new Set(CRITTERS.map((c) => c.model))]), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
+  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', ...(STORYBOOK ? STORY_FIRST : ['clementine', 'julia']), 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust', ...PLACE_LIST.flatMap((pl) => pl.models || []), ...new Set(CRITTERS.map((c) => c.model)), ...SPARKLES.filter((sp) => sp.model).map((sp) => sp.model)]), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
   start();
 })();
 
