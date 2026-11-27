@@ -14,6 +14,7 @@ import { scene } from '../engine/renderer.js';
 import { Batch, G, boxGeo, cylGeo, mesh } from '../engine/geometry.js';
 import { MAT, std } from '../engine/materials.js';
 import { AudioSys } from '../engine/audio.js';
+import { sourcedProp } from '../engine/assets.js';
 import { NEST } from './nest.js';
 
 let AGENTS, FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot;
@@ -26,6 +27,7 @@ const NWARD = { x: -0.25, z: -3.85 };   // the wardrobe in the Secret Tower (its
 
 const DREAM = definePlace({
   id: 'dream', name: 'Dream Room', parent: 'nest', floor: 2, key: 'd',
+  models: ['props/carousel'],
   veil: 'magic',   // a swirl of her colours on the way in and out, not the dark curtain
   // soft pastel light, the same at any time of day: a pink and lilac sky
   light: { sun: 0xfff2fa, sunI: 1.35, sky: 0xffe6f6, ground: 0xb8a6e0, hemiI: 1.0, amb: 0.3, exposure: 1.0, fog: 0xe6d0ff, env: 0.12,
@@ -171,7 +173,7 @@ function buildDream() {
   DREAM.posts.push([X + bx, bz, 1.9]);
 
   // ---- poufs round a little tea table, and a heart rug ----
-  const tx = -2.6, tz = 4.6;
+  const tx = -5.4, tz = 4.6;   // (moved aside for the carousel, version 55)
   b.add(cylGeo(0.7, 0.6, 0.5, 16), paint(C.cream, { roughness: 0.4 }), tx, 0.25, tz); b.add(cylGeo(0.75, 0.75, 0.06, 16), gold, tx, 0.52, tz);
   b.add(cylGeo(0.14, 0.11, 0.18, 10), paint(C.white, { roughness: 0.3 }), tx + 0.15, 0.64, tz); b.add(cylGeo(0.08, 0.08, 0.1, 8), paint(C.rose), tx - 0.25, 0.6, tz + 0.15);
   const poufs = [];
@@ -200,6 +202,19 @@ function buildDream() {
     L.fog = skyFrom[2].clone().lerp(new THREE.Color(fog), k).getHex();
   });
 
+  // ---- the unicorn carousel (version 55, made in Meshy): it turns slowly; tapped, it whirls with a music-box tune ----
+  const car = sourcedProp('props/carousel', 3.6);
+  if (car) {
+    const cx = -1.5, cz = 7.0; car.position.set(X + cx, 0, cz); g.add(car); DREAM.posts.push([X + cx, cz, 2.0]);
+    let spin = 0.25, whirl = 0;
+    const tune = [72, 76, 79, 84, 79, 76, 74, 77, 81, 77, 72];
+    addProp(car, 'carousel', () => {
+      whirl = 6; FX.burst('star', DP(cx, 3.8, cz), 18, { color: 0xffc8ec }); FX.burst('sparkle', DP(cx, 1.5, cz), 20, { color: 0xffe39a });
+      tune.forEach((n, i) => AudioSys.bell && AudioSys.bell(440 * Math.pow(2, (n - 69) / 12), i * 0.22, 0.07, 1.0));
+    });
+    onTick((t, dt) => { if (!g.visible) return; whirl = Math.max(0, whirl - dt); spin += ((whirl > 0 ? 2.2 : 0.25) - spin) * Math.min(1, dt * 1.5); car.rotation.y += spin * dt; car.position.y = whirl > 0 ? Math.abs(Math.sin(t * 6)) * 0.03 : 0; });
+  }
+
   // fairy lights along the pillar tops and twinkles in the air
   for (let i = 0; i < 18; i++) { const a = Math.PI * (1.1 + i * 0.045), d = DR.R - 0.55; Glow.add(DP(Math.cos(a) * d, 4.2 - Math.abs(Math.sin(i * 1.3)) * 0.3, Math.sin(a) * d), [0xff9fd2, 0xc49bff, 0xffe39a, 0x9fe0c8][i % 4], 0.3, 0.7); }
   let tw = 0;
@@ -211,7 +226,7 @@ function buildDream() {
 
   // ---- where friends can go ----
   DREAM.hub = DP(0, 0, 0.5);
-  DREAM.wander = [DP(-3, 0, -2.5), DP(3, 0, -2.5), DP(-4.5, 0, 1.5), DP(3.6, 0, 0.8), DP(0, 0, 3.0), DP(-1, 0, 7.2), DP(3.5, 0, 6.5), DP(-6, 0, -1.5)];
+  DREAM.wander = [DP(-3, 0, -2.5), DP(3, 0, -2.5), DP(-4.5, 0, 1.5), DP(3.6, 0, 0.8), DP(0, 0, 3.0), DP(1.6, 0, 7.8), DP(3.5, 0, 6.5), DP(-6, 0, -1.5)];
   const sp = (x, z, fx, fz, verbs, o = {}) => spot('dream', X + x, z, { face: faceTo(x, z, fx, fz), verbs, sp: 'hqf', ...o, ...(o.approach ? { approach: [X + o.approach[0], o.approach[1]] } : {}) });   // (in the room's own x: the approach too)
   sp(0.9, wz + 2.0, 0, wz, ['look', 'magic', 'dance', 'idle']);                         // admiring the gowns
   sp(vx + 0.85, vz + 0.95, vx, vz, ['brush', 'look', 'sing'], { owner: 'clementine' });  // at the vanity

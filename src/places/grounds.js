@@ -7,7 +7,7 @@ import { Batch, G, boxGeo, cylGeo, mesh, portalGeo } from '../engine/geometry.js
 import { MAT } from '../engine/materials.js';
 import { NATURE_MAT, fruitGeo, treeKinds } from '../engine/nature.js';
 import { CASTLE } from './castle.js';
-import { Models } from '../engine/assets.js';
+import { sourcedProp } from '../engine/assets.js';
 import { AudioSys } from '../engine/audio.js';
 
 let FX, SB, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world;
@@ -114,6 +114,7 @@ function buildOrchard() {
   for (const [row, z] of [[0, -22.4], [1, -26.4]]) for (let i = 0; i < 9; i++) {
     const x = -20 + i * 5 + (row ? 2.5 : 0) + (r() - 0.5) * 0.8, zz = z + (r() - 0.5) * 0.8;
     if (!insideOuter(x, zz - 2.5) || Math.abs(x) > 23) continue;
+    if (Math.hypot(x + 24.2, zz + 21.8) < 5.6) continue;   // (the treehouse's corner)
     const s = 0.85 + r() * 0.25, ry = r() * TAU;
     for (const [geo, key, y] of TK[0]) b.add(geo, NATURE_MAT[key], x, y * s, zz, 0, ry, 0, s, s, s);
     b.add(fruitGeo(20 + i + row * 9, 12), fruit[(i + row) % 3], x, 0, zz, 0, ry, 0, s, s, s);
@@ -131,21 +132,6 @@ function buildOrchard() {
 // in assets/CREDITS.md). Each stands on the meadow inside the outer wall, clear of the ways friends walk, and does
 // something when tapped: the golden pumpkin carriage goes for a little drive, the rainbow balloon floats up and away
 // and drifts back down.
-function sourcedProp(name, height) {   // a Meshy prop, stood on the ground and scaled to a height, its material made matte
-  if (!Models.has(name)) return null;
-  const m = Models.clone(name), g = new THREE.Group(); g.add(m);
-  const box = new THREE.Box3().setFromObject(m), s = height / (box.max.y - box.min.y);
-  m.scale.setScalar(s); m.position.set(-(box.min.x + box.max.x) / 2 * s, -box.min.y * s, -(box.min.z + box.max.z) / 2 * s);
-  m.traverse((o) => {
-    if (!o.isMesh) return;
-    o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.metalness = 0; o.material.roughness = 0.75; }
-    // a Meshy model can carry a few normals of zero length, which turn into NaN in the shading and the bloom spreads
-    // them over half the screen as black (the carriage had ten): point any such normal straight up
-    const n = o.geometry.attributes.normal; if (n) for (let i = 0; i < n.count; i++) if (Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) < 1e-4) n.setXYZ(i, 0, 1, 0);
-  });
-  g.userData.keep = true;
-  return g;
-}
 function buildMeadowToys() {
   // the golden pumpkin carriage, on the west of the meadow, its door to the camera: tap it and it drives a little loop
   const car = sourcedProp('props/carriage', 2.3);
@@ -161,6 +147,14 @@ function buildMeadowToys() {
       if (Math.random() < dt * 3) FX.burst('sparkle', car.position.clone().add(V3(0, 0.3, 0)), 2, { color: 0xffe39a });
       if (drive >= 1) { drive = -1; car.position.copy(home); car.rotation.y = 0.5; }
     });
+  }
+  // the treehouse (version 55), in the orchard's north-west corner: tapped, the tree shakes and rustles and its flag flutters
+  const th = sourcedProp('props/treehouse', 6.4);
+  if (th) {
+    const home = V3(-24.2, 0, -21.8); th.position.copy(home); th.rotation.y = 0.55; world.add(th); blockCircle(home.x, home.z, 1.4);
+    let shake = 0;
+    addProp(th, 'treehouse', () => { shake = 1.6; AudioSys.rustle && AudioSys.rustle(); FX.burst('sparkle', home.clone().add(V3(0, 4.6, 0)), 16, { color: 0x9fe0c8 }); FX.burst('heart', home.clone().add(V3(0, 3.8, 0)), 3); });
+    onTick((t, dt) => { if (shake <= 0) return; shake = Math.max(0, shake - dt); th.rotation.z = Math.sin(t * 22) * 0.025 * shake; th.rotation.x = Math.cos(t * 17) * 0.015 * shake; });
   }
   // the rainbow hot-air balloon, east of the gate road: it sways on its ropes, and tapped it floats up, drifts round and comes back down
   const bal = sourcedProp('props/balloon', 4.4);

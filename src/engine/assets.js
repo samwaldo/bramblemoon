@@ -57,4 +57,23 @@ const TexPack = {
   },
 };
 
-export { Models, TexPack };
+// A prop made in Meshy (assets/models/props/, version 54): a copy stood on the ground, centred, scaled to a height, its
+// material made matte. Gives null when the file is not loaded (the caller then leaves the prop out). Mark the group's
+// moving parts yourself; the group is `keep`, so merging the scenery leaves it whole.
+function sourcedProp(name, height) {
+  if (!Models.has(name)) return null;
+  const m = Models.clone(name), g = new THREE.Group(); g.add(m);
+  const box = new THREE.Box3().setFromObject(m), s = height / (box.max.y - box.min.y);
+  m.scale.setScalar(s); m.position.set(-(box.min.x + box.max.x) / 2 * s, -box.min.y * s, -(box.min.z + box.max.z) / 2 * s);
+  m.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.metalness = 0; o.material.roughness = 0.75; }
+    // a Meshy model can carry a few normals of zero length, which turn into NaN in the shading and the bloom spreads
+    // them over half the screen as black (the carriage had ten): point any such normal straight up
+    const n = o.geometry.attributes.normal; if (n) for (let i = 0; i < n.count; i++) if (Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) < 1e-4) n.setXYZ(i, 0, 1, 0);
+  });
+  g.userData.keep = true;
+  return g;
+}
+
+export { Models, TexPack, sourcedProp };
