@@ -161,6 +161,33 @@ PROPS = {
                "cosy loaf shape, eyes closed in happy curves, its tail wrapped round its paws, a little pink nose and a blue collar "
                "with a gold bell. Cute, chunky, simple, toy-like shapes. ",
     },
+    # Bramblemoon Forest (version 65)
+    'hollowtree': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a big, friendly old oak tree for a storybook forest: a "
+               "thick, gnarled trunk with a round hollow at its foot that has a tiny arched green door and a little round window "
+               "in it, big roots spreading over the ground with moss on them, and a full round crown of soft green leaves. "
+               "Chunky, simple, toy-like shapes. ",
+    },
+    'toadstool': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a fairy's toadstool cottage: a big round red mushroom "
+               "cap with white spots for a roof, a fat cream stalk for the walls with a small arched wooden door, two round "
+               "windows with warm yellow light, a little chimney poking out of the cap and a few small mushrooms at its foot. "
+               "Chunky, simple, toy-like shapes. ",
+    },
+    'deer': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a gentle young deer, a fawn: soft warm brown with a "
+               "cream chest and white spots on its back, big dark shiny eyes, large soft ears, a little black nose, slender legs "
+               "and a small white tail. Cute, chunky, simple, toy-like shapes. ",
+    },
+    'squirrel': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a little red squirrel standing on all fours, with a "
+               "huge fluffy curled tail, tufted ears, big dark shiny eyes, a cream tummy, and an acorn held in its mouth. Cute, "
+               "chunky, simple, toy-like shapes. ",
+    },
     # the lost things of the little errands (version 63)
     'spellbook': {
         'refs': [STYLE_REF], 'pose': 'prop',

@@ -591,6 +591,24 @@ const WEATHER_LINES = {
 
 // the treasure hunt (version 57, src/features/treasure.js): the storyteller, when a gem is found, when they all are,
 // and a hint for each gem (by its id in src/content/treasures.js)
+// Bramblemoon Forest (version 65, src/places/forest.js)
+const FOREST_LINES = {
+  narrator: ['Into Bramblemoon Forest, where the sunbeams dance through the leaves.', 'Welcome to the glade in the middle of Bramblemoon Forest.'],
+  fairies: ['Shh! The fairies are dancing in their ring!', 'Round and round the fairy ring! Can you see them twinkle?', 'A fairy ring! Make a wish while they dance.'],
+  arrive: {
+    isla: ['What a peaceful forest. I can hear the brook singing.', 'Oh, a fairy ring! I wonder if the fairies like snow?'],
+    nocturna: ['The forest! Perfect for gathering moonlit mushrooms.', 'Ooh, glowing mushrooms. These would be lovely in a potion.'],
+    mochi: ['Mochi likes the forest. So many leaves to sniff.', 'A picnic! Mochi smells a picnic.'],
+    stardust: ['Sunbeams! I love it when they sparkle through the trees!', 'Look, a fawn! Hello, little friend!'],
+    iris: ['A fairy ring! These are my cousins! Hello, cousins!', 'The forest is full of colours, if you look closely.'],
+    julia: ['What a lovely glade. Shall we have a picnic, my dears?', 'Listen to the birds. The forest has its own music.'],
+    clementine: ['A toadstool house! I want to knock on the door!', 'The hollow tree has a little door! Who lives in there?'],
+    mum: ['Fresh air and sunshine. Just what I needed.', 'I used to pick blackberries here when I was little.'],
+    girl: ['The forest! Can we look for the fawn?', 'I love the brook. Let\'s look for frogs!'],
+    stableboy: ['The ponies would love this clover.', 'Mind the roots! The old oak has big feet.'],
+    moth: ['The forest always feels like home.', 'The glowing mushrooms are my favourite. Wait till it gets dark.'],
+  },
+};
 // the world map (version 64, src/ui/worldmap.js): the storyteller on the places not built yet, by spot id
 const MAP_LINES = {
   soon: {
@@ -673,6 +691,6 @@ const TREASURE_LINES = {
 
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
-const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES };
+const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES };
 
-export { MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

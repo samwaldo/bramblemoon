@@ -20,10 +20,11 @@ const Critters = {
     for (const c of CRITTERS) {
       const pl = K.PLACES[c.place]; if (!pl || !pl.group) continue;
       const g = sourcedProp(c.model, c.height); if (!g) continue;
+      const ox = c.place !== 'castle' && !pl.joined ? pl.x : 0;   // (a place on its own plot: its spots are measured from the plot, as in treasures.js)
       const [x, z] = c.move === 'lily' ? c.pads[0] : c.home;
-      g.position.set(x, c.y || (c.move === 'lily' ? 0.06 : 0), z); g.rotation.y = Math.random() * 6.3; pl.group.add(g);
+      g.position.set(x + ox, c.y || (c.move === 'lily' ? 0.06 : 0), z); g.rotation.y = Math.random() * 6.3; pl.group.add(g);
       g.traverse((o) => { if (o.isMesh) o.castShadow = false; });   // (no shadows: they are small, and the shadow map is the dearest part of a frame)
-      const r = { c, g, base: g.position.clone(), from: g.position.clone(), to: g.position.clone(), t: 1, wait: rnd(0.5, 3), jump: 0, pad: 0, state: 0 };
+      const r = { c, g, ox, base: g.position.clone(), from: g.position.clone(), to: g.position.clone(), t: 1, wait: rnd(0.5, 3), jump: 0, pad: 0, state: 0 };
       K.addProp(g, 'critter:' + c.id, () => { r.jump = 1; AudioSys[c.sound] && AudioSys[c.sound](); K.FX.burst(c.fx, g.position.clone().add(new THREE.Vector3(0, c.height + 0.2, 0)), c.fx === 'heart' ? 3 : 10); });
       this.list.push(r);
     }
@@ -40,8 +41,8 @@ const Critters = {
         if (r.t >= 1) {   // pause, then off somewhere new
           if ((r.wait -= dt) <= 0) {
             r.from.copy(g.position);
-            if (c.move === 'peek') { r.state = 1 - r.state; const [px, pz] = r.state ? c.out : c.home; r.to.set(px, 0, pz); r.wait = r.state ? rnd(4, 7) : rnd(6, 12); }
-            else { const a = rnd(0, 6.3), d = rnd(0.6, c.range); r.to.set(c.home[0] + Math.cos(a) * d, 0, c.home[1] + Math.sin(a) * d); r.wait = c.move === 'hop' ? rnd(0.8, 2.6) : rnd(2, 5); }
+            if (c.move === 'peek') { r.state = 1 - r.state; const [px, pz] = r.state ? c.out : c.home; r.to.set(px + r.ox, 0, pz); r.wait = r.state ? rnd(4, 7) : rnd(6, 12); }
+            else { const a = rnd(0, 6.3), d = rnd(0.6, c.range); r.to.set(c.home[0] + r.ox + Math.cos(a) * d, 0, c.home[1] + Math.sin(a) * d); r.wait = c.move === 'hop' ? rnd(0.8, 2.6) : rnd(2, 5); }
             r.t = 0; r.len = r.from.distanceTo(r.to); this.face(r, r.to.x - r.from.x, r.to.z - r.from.z);
           }
         } else {
@@ -57,7 +58,7 @@ const Critters = {
         y = c.y + Math.sin(t * 1.6) * 0.015;
       } else if (c.move === 'lily') {
         if (r.t >= 1) {
-          if ((r.wait -= dt) <= 0) { r.from.copy(g.position); r.pad = (r.pad + 1 + Math.floor(Math.random() * (c.pads.length - 1))) % c.pads.length; const [px, pz] = c.pads[r.pad]; r.to.set(px, 0.06, pz); r.t = 0; r.len = r.from.distanceTo(r.to); r.wait = rnd(3, 7); this.face(r, r.to.x - r.from.x, r.to.z - r.from.z); }
+          if ((r.wait -= dt) <= 0) { r.from.copy(g.position); r.pad = (r.pad + 1 + Math.floor(Math.random() * (c.pads.length - 1))) % c.pads.length; const [px, pz] = c.pads[r.pad]; r.to.set(px + r.ox, 0.06, pz); r.t = 0; r.len = r.from.distanceTo(r.to); r.wait = rnd(3, 7); this.face(r, r.to.x - r.from.x, r.to.z - r.from.z); }
           y = 0.06;
         } else {
           r.t = Math.min(1, r.t + dt * 2.4 / Math.max(1, r.len)); g.position.lerpVectors(r.from, r.to, r.t); y = 0.06 + Math.sin(r.t * Math.PI) * (0.6 + r.len * 0.08);
