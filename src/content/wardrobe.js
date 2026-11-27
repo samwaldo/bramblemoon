@@ -51,6 +51,7 @@ const SPARKLES = [
   { key: 'purse', name: 'Heart purse', emoji: '👛', where: 'left hand' },
   { key: 'balloon', name: 'Heart balloon', emoji: '🎈', where: 'left hand' },
   { key: 'tiara', name: 'Star tiara', emoji: '👑', where: 'crown', stars: 3 },   // a reward: unlocked by three style stars (version 49)
+  { key: 'gemNecklace', name: 'Rainbow gem necklace', emoji: '💎', where: 'neck', unlock: 'gems' },   // a reward: every treasure gem found (version 57)
 ];
 
 // The Magic Mirror's wishes (version 49): one at a time, a dress-up challenge shown in the wardrobe, which lights up as

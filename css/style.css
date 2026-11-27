@@ -319,6 +319,11 @@ html #veil.magic { transition: opacity .55s ease; background: conic-gradient(fro
 /* ---------- kindness jar and moment cards ---------- */
 #jar { position: fixed; left: 16px; top: calc(76px + env(safe-area-inset-top, 0px)); width: 52px; z-index: 5; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
 #jar svg { width: 52px; height: 60px; }
+/* the treasure gems found (version 57), under the kindness jar */
+#gems { position: fixed; left: 10px; top: calc(146px + env(safe-area-inset-top, 0px)); z-index: 5; display: flex; align-items: center; gap: 4px; padding: 4px 9px 4px 6px; border-radius: 999px; border: 2px solid rgba(255,255,255,.7); background: rgba(31,58,92,.72); color: #fff; font: 700 13px/1 inherit; cursor: pointer; filter: drop-shadow(0 3px 8px rgba(0,0,0,.3)); }
+#gems .gem-ico { font-size: 16px; }
+#gems.done { background: linear-gradient(90deg, #e2557a, #f2a93a, #58b377, #4fa3e0, #7a68d0); }
+#gems.pop { animation: at-pop .5s ease-out; }
 #jar .fill { transition: y .6s, height .6s; }
 #jar .stars { color: var(--gilt-hi); font-size: 12px; letter-spacing: 1px; min-height: 14px; }
 #jar.bump { animation: jarBump .5s ease; }
