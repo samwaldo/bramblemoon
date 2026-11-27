@@ -1960,7 +1960,26 @@ function buildNocturnaShapes() {
 }
 
 // ---------- Mochi the capybara (wears a clementine) ----------
-function buildMochi() { return Models.has('mochi') ? buildMochiModel() : buildMochiShapes(); }
+function buildMochi() { return STORYBOOK && Models.has('storybook/mochi') ? buildMochiStory() : Models.has('mochi') ? buildMochiModel() : buildMochiShapes(); }
+// The storybook Mochi (version 53): the Meshy capybara from his design picture, clementine hat and all, rigged with the
+// game's four-legged skeleton by tools/models/rig_quad_meshy.py (no mane: --hair-sat 0.99). His dragon form is still the
+// Blender model (tools/models/build_dragon.py), swapped in by setDragon the same way.
+function buildMochiStory() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const model = cloneSkinned(Models.gltf['storybook/mochi'].scene); body.add(model);
+  const bone = (n) => { let b = null; model.traverse((o) => { if (!b && o.name === n) b = o; }); return b; };
+  model.traverse((o) => { if (o.isSkinnedMesh) { o.material = storyMat(o.material.map); o.frustumCulled = false; o.castShadow = true; } });
+  const rig = { root, model, body, head: bone('head'), eyes: [], mouth: null, legs: [0, 1, 2, 3].map((i) => bone('leg_' + i)), tail: null,
+    height: 1.0, species: 'q', props: { hat: bone('horn_tip') }, headC: V3(0, 0.2, 0), noOptimize: true };   // (the hat's wobble turns the empty at its top: it is part of his head)
+  if (Models.has('mochi_dragon')) {
+    const dm = ninModel('mochi_dragon', 1.0); dm.visible = false; root.add(dm);
+    dm.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+    const g = (n) => dm.getObjectByName(n);
+    rig.dragon = { root, model: dm, body: g('body'), head: g('head'), eyes: [g('eye_l'), g('eye_r')], mouth: g('mouth'), legs: [0, 1, 2, 3].map((i) => g('leg_' + i)),
+      height: 1.55, species: 'q', props: { hat: g('hat') }, wings: [g('wing_l'), g('wing_r')], tail: g('tail'), isDragon: true, noOptimize: true };
+  }
+  return rig;
+}
 // an outline shell for a mesh from a model file (skinned meshes share the skeleton so the shell bends too)
 function addOutline(m, th) {
   const o = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, outlineMat(th)) : new THREE.Mesh(m.geometry, outlineMat(th));
@@ -2377,7 +2396,7 @@ const storyMat = (map) => glossMat({ map, roughness: 0.62 });
 const CLEM_GOWNS = gownFiles('clementine'), JULIA_GOWNS = gownFiles('julia');
 const JULIA_SEA = 5, JULIA_NIGHT = 11;
 // what comes with the game and what follows in the background; any other gown is fetched when it is first tried on
-const STORY_FIRST = STORYBOOK ? [CLEM_GOWNS[0], JULIA_GOWNS[JULIA_HOME], 'storybook/stardust'] : [];
+const STORY_FIRST = STORYBOOK ? [CLEM_GOWNS[0], JULIA_GOWNS[JULIA_HOME], 'storybook/stardust', 'storybook/mochi'] : [];
 const STORY_LATER = STORYBOOK ? [CLEM_GOWNS[1], CLEM_GOWNS[2], CLEM_GOWNS[3], JULIA_GOWNS[JULIA_NIGHT]] : [];
 function loadStoryLater() {
   Models.load([...STORY_LATER, ...Object.values(FOLK_MODELS).map(([f]) => f)]).then(() => { for (const a of AGENTS) if (a.rig.refresh) { a.rig.refresh(); Portrait.trayFace(a); a.headTop.position.y = a.rig.height; } });
@@ -4653,7 +4672,7 @@ function installKits() {
   useGroundsKit({ SB, addFlag, hazeMat, ribbon, roofGeo, world });
   useGardenKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
-  useDreamKit({ FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot });
+  useDreamKit({ AGENTS, FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot });
   useLakeKit({ FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });

@@ -16,8 +16,8 @@ import { MAT, std } from '../engine/materials.js';
 import { AudioSys } from '../engine/audio.js';
 import { NEST } from './nest.js';
 
-let FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot;
-function useKit(k) { ({ FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot } = k); }
+let AGENTS, FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot;
+function useKit(k) { ({ AGENTS, FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot } = k); }
 
 // a five-pointed star as a flat shape, outer radius R and inner radius r
 const star5 = (R, r) => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); } return sh; };
@@ -181,6 +181,24 @@ function buildDream() {
   const hg = new THREE.ShapeGeometry(heart, 12); hg.rotateX(-Math.PI / 2); b.add(hg, paint(C.rose, { roughness: 0.9 }), tx, 0.01, tz, 0, 0, 0, 1.6, 1, 1.6);
 
   b.pop(); b.build(g);
+
+  // a surprise: tap the gold star in the floor and the sky turns to the next colour (pink, lilac, sky blue, sunset,
+  // a starry night), with a shower of stars and everyone in the room doing a little dance
+  const SKIES = [['#ffb8e2', '#a99cff', 0xe6d0ff], ['#d8c4ff', '#8fb6ff', 0xdcd6ff], ['#bfe8ff', '#9fd8c8', 0xd6f0f0], ['#ffd6a8', '#ff9fb8', 0xffe0cc], ['#3a2a6a', '#120c2e', 0x2a2050]];
+  let sky = 0, skyK = 1, skyFrom = null;
+  const starHit = mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.3, 16), HIT_MAT, X, 0.15, 0, g, { cast: false, receive: false });
+  addProp(starHit, 'dreamStar', () => {
+    const L = DREAM.light; if (!L.topC) return;
+    skyFrom = [L.topC.clone(), L.botC.clone(), new THREE.Color(L.fog)]; sky = (sky + 1) % SKIES.length; skyK = 0;
+    FX.burst('star', DP(0, 0.6, 0), 30, { color: 0xffe39a }); FX.burst('rainbow', DP(0, 1.2, 0), 20); AudioSys.twirl && AudioSys.twirl(); AudioSys.chime && AudioSys.chime(3);
+    for (const a of AGENTS) if (a.room === 'dream' && a.mode === 'act') a.doGreet();   // (everyone here cheers)
+  });
+  onTick((t, dt) => {
+    if (skyK >= 1 || !skyFrom) return;
+    skyK = Math.min(1, skyK + dt * 0.8); const L = DREAM.light, [top, bot, fog] = SKIES[sky], k = skyK * skyK * (3 - 2 * skyK);
+    L.topC.copy(skyFrom[0]).lerp(new THREE.Color(top), k); L.botC.copy(skyFrom[1]).lerp(new THREE.Color(bot), k);
+    L.fog = skyFrom[2].clone().lerp(new THREE.Color(fog), k).getHex();
+  });
 
   // fairy lights along the pillar tops and twinkles in the air
   for (let i = 0; i < 18; i++) { const a = Math.PI * (1.1 + i * 0.045), d = DR.R - 0.55; Glow.add(DP(Math.cos(a) * d, 4.2 - Math.abs(Math.sin(i * 1.3)) * 0.3, Math.sin(a) * d), [0xff9fd2, 0xc49bff, 0xffe39a, 0x9fe0c8][i % 4], 0.3, 0.7); }
