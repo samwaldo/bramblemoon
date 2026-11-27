@@ -17,6 +17,7 @@ const ROOMS = {
   hideout: { name: "Moth's Hideout", icon: 'moon', label: [7.5, 2.6, 37.6] },   // inside the village (version 40): its label floats over the old sawmill's door there
   garden: { name: 'Kitchen Garden', icon: 'carrot', label: [-30.2, 3.0, 6.75] },   // on the west lawn inside the outer wall (version 48)
   paddock: { name: 'Pony Paddock', icon: 'fence', label: [31, 3.0, 1.6] },         // on the east lawn, beside the stable (version 48)
+  lake: { name: 'Lake', icon: 'boat', label: [60, 3.0, 2] },   // beyond the outer wall to the north-east (version 50)
   nest: { name: 'Secret Tower', icon: 'bat', label: [17.8, 7.6, -12.3] },   // up in the north-east tower; in the tower, over its middle   // over the stairwell; in the dungeon, over its middle
 };
 const ROOM_IDS = Object.keys(ROOMS);

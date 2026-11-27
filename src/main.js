@@ -35,6 +35,7 @@ import { useKit as useHideoutKit } from './places/hideout.js';
 import { buildHills, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
 import { useKit as useGardenKit } from './places/garden.js';
 import { useKit as usePaddockKit } from './places/paddock.js';
+import { useKit as useLakeKit } from './places/lake.js';
 import { Atelier } from './ui/atelier.js';
 import { SPARKLE_MAKERS, WING_TEX, sparkleClash, storyDresser } from './engine/dressup.js';
 import { GOWNS, gownFiles } from './content/wardrobe.js';
@@ -1532,6 +1533,7 @@ function buildBeyond() {
     if (Math.hypot(x + 41, z - 51) < 6 || Math.hypot(x - 36, z - 39) < 5) continue;   // clearings where the paths end
     if (Math.hypot(x - 52, z - 70) < 36) continue;   // the village (version 45)
     if (insideOuter(x, z, 4.5) || nearStream(x, z) < 4) continue;   // the outer wall and the stream (version 46)
+    if (placeOf(x, z) !== 'castle' || nearWay(x, z) < 3) continue;   // the places joined to the castle and the ways to them (version 50)
     const k = r(); trees[k < 0.4 ? 0 : k < 0.85 ? 1 : 2].push([x, z, 0.8 + r() * 0.8 + d * 0.004, r() * TAU]);
   }
   const parts = treeKinds('far').map((pieces) => pieces.map(([geo, key, y]) => [geo, NATURE_MAT[key], y]));   // the storybook trees, lighter (nature.js)
@@ -1689,7 +1691,7 @@ function buildOutdoors() {
   // grass tufts on the meadow and the land round the moat
   scatterGrass(world, (add) => {
     for (let i = 0; i < 1400; i++) { const x = srange(-13, 13), z = srange(16.8, 26); if ((Math.abs(x) < 1.1 && z < 19.8) || (Math.abs(x + 7) < 3.9 && Math.abs(z - 19.9) < 0.95)) continue; add(x, z); }
-    for (let i = 0; i < 1600; i++) { const x = srange(-27, 27), z = srange(-21, 26); if (inside(x, z, 0.8) || (Math.abs(x) < 13 && z > 16) || placeOf(x, z) !== 'castle') continue; add(x, z); }
+    for (let i = 0; i < 1100; i++) { const x = srange(-27, 27), z = srange(-21, 26); if (inside(x, z, 0.8) || (Math.abs(x) < 13 && z > 16) || placeOf(x, z) !== 'castle') continue; add(x, z); }
   });
   // lily pads
   for (let i = 0; i < 16; i++) {
@@ -4647,6 +4649,7 @@ function installKits() {
   useGroundsKit({ SB, addFlag, hazeMat, ribbon, roofGeo, world });
   useGardenKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
+  useLakeKit({ FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
   useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
