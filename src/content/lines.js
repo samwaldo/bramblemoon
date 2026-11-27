@@ -518,8 +518,31 @@ for (const [id, pool] of Object.entries(COMPLIMENTS)) LINES[id].compliment = poo
 // what any friend calls out when the drawbridge goes up with them still outside
 for (const L of Object.values(LINES)) L.outside = ['Wait for me!', 'I am still outside!'];
 
+// the Magic Mirror's wishes in the wardrobe (version 49, src/content/wardrobe.js WISHES): what she wishes for, and
+// what she says when a wish comes true
+const WISH_LINES = {
+  ask: {
+    sea: 'My wish today: dress like a mermaid queen! The sea-queen gown, or mermaid blue hair.',
+    rainbow: 'I wish for a rainbow! The rainbow gown, or rainbow hair.',
+    spooky: 'I wish for something spooky! Wear the spooky gown. Boo!',
+    party: "Let's have a party! The pop-star dress, or a heart balloon.",
+    garden: 'I wish for something from the garden. Wear the flower crown!',
+    bedtime: 'Yawn! I wish for bedtime. The cosy nightgown, please.',
+    pink: 'I wish for something pink! Pink hair, the big pink bow, or the sunset-rose gown.',
+    fairy: 'I wish for a fairy! Fairy wings and a star wand, both together.',
+    riding: 'Giddy-up! I wish for riding clothes, for a trip to the paddock.',
+    sparkly: 'I wish for extra sparkle! Wear three sparkly things at once.',
+    golden: 'I wish for sunshine! Sunshine gold hair, please.',
+    queen: 'I wish for a real queen! The starlight ball gown, with the pearl necklace.',
+    bees: 'Buzz buzz! I wish for the queen-bee gown.',
+    snow: 'I wish for a snowy night! The starry gown, with blue or lilac hair.',
+  },
+  met: ['Oh, simply perfect! My wish came true. A style star for you!', 'Magnificent! That is exactly my wish. Here is a style star!', 'Ooh, I love it! A shiny style star for you!'],
+  tiara: ['Three style stars! You have earned the star tiara. Find it with the sparkles!'],
+};
+
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
 const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES };
 
-export { BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

@@ -21,7 +21,7 @@ import { AudioSys } from './engine/audio.js';
 import { meshyOutfits, meshyRig } from './engine/meshy.js';
 import { ROOMS, ROOM_IDS, roomWord } from './content/rooms.js';
 import { DEFS } from './content/cast.js';
-import { LINES, MOMENT_LINES, NARRATION, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
+import { LINES, MOMENT_LINES, NARRATION, WISH_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
 import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut, viewOf, viewOfPlace } from './engine/places.js';
@@ -3436,6 +3436,11 @@ const Moments = {
       const r = await Atelier.show(who); if (!r) return;
       const W = MOMENT_LINES.wardrobe, c = ag(r.who); await wait(0.6);
       await talk(r.who === 'julia' ? W.tadaJulia : W.tada);
+      if (r.wish) {   // the Magic Mirror's wish came true (version 49): a style star, and at three the star tiara
+        FX.burst('star', c.root.position.clone().add(V3(0, 1.4, 0)), 30); AudioSys.chime(3);
+        await talk(['mirror', pick(r.tiara ? WISH_LINES.tiara : WISH_LINES.met)]);
+        return;
+      }
       // a friend nearby says something nice (version 47); in the Secret Tower the Magic Mirror may too
       const fans = AGENTS.filter((a) => a !== c && LINES[a.id].compliment && a.mode !== 'walk' && !(a.mode === 'act' && a.verb === 'sleep') && viewOf(a.pos.x, a.pos.z) === viewOf(c.pos.x, c.pos.z) && a.pos.distanceTo(c.pos) < 9);
       if (fans.length) {
@@ -3459,7 +3464,7 @@ const Moments = {
     if (!mom && c.rig.setAccessory) {   // and something special to wear (version 35): pick one at a time, again to take it off
       const icons = { wand: '🪄', wings: '🧚', pearls: '📿', bow: '🎀', purse: '👛' };
       for (let n = 0; n < 8; n++) {
-        const ak = await this.ask(n ? W.askMore : W.askThings, [...Object.keys(SPARKLE_MAKERS).map((key) => ({ key, icon: icons[key] + (c.rig.wear.has(key) ? '<span class="tick">✓</span>' : ''), line: W['acc_' + key] })), { key: 'done', icon: '✨', line: W.acc_done }], { read: false });
+        const ak = await this.ask(n ? W.askMore : W.askThings, [...Object.keys(icons).map((key) => ({ key, icon: icons[key] + (c.rig.wear.has(key) ? '<span class="tick">✓</span>' : ''), line: W['acc_' + key] })), { key: 'done', icon: '✨', line: W.acc_done }], { read: false });
         if (ak === 'done') break;
         const on = !c.rig.wear.has(ak); c.rig.setAccessory(ak, on);
         if (on) { FX.burst('sparkle', c.root.position.clone().add(V3(0, 1.0, 0)), 18); AudioSys.sparkle(); } else AudioSys.poof();
@@ -4188,7 +4193,7 @@ const UI = {
     if (STORYBOOK && ag('clementine').rig.files && ag('julia').rig.files) {
       Atelier.init({ toneMapping: renderer.toneMapping, material: storyMat, face: (id) => Portrait.face(ag(id)), scale: (id) => ag(id).rig.baseScale(),
         current: (id) => { const r = ag(id).rig; return { gown: r.outfit, hair: r.hair, wear: r.wear }; },
-        apply: wearLook, sound: (n) => AudioSys[n] && AudioSys[n]() });
+        apply: wearLook, sound: (n) => AudioSys[n] && AudioSys[n](), say: (t) => residentSay('mirror', t, 2) });
       $('wardBtn').onclick = () => { if (Game.started) Moments.start('wardrobe', null); };
     } else $('wardBtn').hidden = true;
     Todo.build();

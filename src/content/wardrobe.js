@@ -50,6 +50,31 @@ const SPARKLES = [
   { key: 'clips', name: 'Star clips', emoji: '✨', where: 'hair sides' },
   { key: 'purse', name: 'Heart purse', emoji: '👛', where: 'left hand' },
   { key: 'balloon', name: 'Heart balloon', emoji: '🎈', where: 'left hand' },
+  { key: 'tiara', name: 'Star tiara', emoji: '👑', where: 'crown', stars: 3 },   // a reward: unlocked by three style stars (version 49)
 ];
 
-export { DRESSERS, DYES, GOWNS, SPARKLES, gownFiles, hairsFor };
+// The Magic Mirror's wishes (version 49): one at a time, a dress-up challenge shown in the wardrobe, which lights up as
+// soon as the outfit being tried on fits it; wearing it earns a style star. A wish is met when any one of its `any`
+// conditions holds, and a condition holds when all of its parts do: `gown` (one of these gowns), `hair` (one of these
+// colours), `wear` (all of these sparkly things), `count` (at least this many sparkly things). What the Mirror says
+// for each is in WISH_LINES in lines.js, by the same key.
+const WISHES = [
+  { key: 'sea', emoji: '🐚', any: [{ gown: [5] }, { hair: ['blue'] }] },
+  { key: 'rainbow', emoji: '🌈', any: [{ gown: [4] }, { hair: ['rainbow'] }] },
+  { key: 'spooky', emoji: '🦇', any: [{ gown: [3] }] },
+  { key: 'party', emoji: '🎈', any: [{ gown: [9] }, { wear: ['balloon'] }] },
+  { key: 'garden', emoji: '🌼', any: [{ wear: ['flowers'] }] },
+  { key: 'bedtime', emoji: '🛌', any: [{ gown: [11] }] },
+  { key: 'pink', emoji: '🎀', any: [{ hair: ['pink'] }, { wear: ['bow'] }, { gown: [7] }] },
+  { key: 'fairy', emoji: '🧚', any: [{ wear: ['wings', 'wand'] }] },
+  { key: 'riding', emoji: '🐴', any: [{ gown: [10] }] },
+  { key: 'sparkly', emoji: '✨', any: [{ count: 3 }] },
+  { key: 'golden', emoji: '🌟', any: [{ hair: ['gold'] }] },
+  { key: 'queen', emoji: '⭐', any: [{ gown: [8], wear: ['pearls'] }] },
+  { key: 'bees', emoji: '🐝', any: [{ gown: [6] }] },
+  { key: 'snow', emoji: '❄️', any: [{ gown: [2], hair: ['blue', 'lilac'] }] },
+];
+// does an outfit ({ gown, hair, wear: Set }) meet a wish?
+const wishMet = (w, d) => !!w && w.any.some((c) => (!c.gown || c.gown.includes(d.gown)) && (!c.hair || c.hair.includes(d.hair)) && (!c.wear || c.wear.every((k) => d.wear.has(k))) && (!c.count || d.wear.size >= c.count));
+
+export { DRESSERS, DYES, GOWNS, SPARKLES, WISHES, gownFiles, hairsFor, wishMet };

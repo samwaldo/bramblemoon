@@ -365,6 +365,16 @@ body.atelier-on #tray, body.atelier-on #camctl, body.atelier-on #portrait { visi
 .at-who img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .at-x { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--panel); color: var(--text); font-size: 18px; cursor: pointer; }
 .at-tabs { display: flex; gap: 6px; }
+/* the Magic Mirror's wish (version 49) */
+.at-wish { display: flex; align-items: center; gap: 8px; width: 100%; margin: 8px 0 2px; padding: 8px 10px; border-radius: 14px; border: 2px dashed rgba(122, 104, 208, 0.45); background: rgba(191, 230, 255, 0.25); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background 0.3s, border-color 0.3s, transform 0.3s; }
+.at-wish-e { font-size: 1.6em; line-height: 1; }
+.at-wish-t { flex: 1; font-size: 0.86em; line-height: 1.25; }
+.at-wish-ok { width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; background: rgba(0, 0, 0, 0.12); opacity: 0.5; }
+.at-stars { font-weight: 700; white-space: nowrap; }
+.at-wish.met { border-style: solid; border-color: #f2a93a; background: rgba(246, 210, 74, 0.3); transform: scale(1.02); }
+.at-wish.met .at-wish-ok { background: #58b377; opacity: 1; animation: at-pop 0.5s ease-out; }
+@keyframes at-pop { 0% { transform: scale(0.4); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.at-card.at-locked { opacity: 0.6; filter: grayscale(0.5); }
 .at-tabs button { flex: 1; padding: 9px 6px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel); color: var(--text); font: 700 15px var(--ui); cursor: pointer; }
 .at-tabs button[aria-selected="true"] { background: var(--gilt); color: var(--plum); border-color: #fff3c9; }
 .at-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; align-content: start; padding: 2px 4px 2px 2px; }
