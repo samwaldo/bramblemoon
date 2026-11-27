@@ -25,6 +25,10 @@ POSE = {
             "proportions. Draw the whole figure from head to feet, seen straight from behind, standing upright and symmetrical in a "
             "relaxed A-pose: both arms held straight and away from the sides at about 40 degrees with open hands, legs a little "
             "apart, both feet flat and fully visible.",
+    # props (version 54): one object, three-quarter view, so Meshy sees its front, a side and its top
+    'prop': "Draw the whole object alone, standing on level ground, seen from the front left at a three-quarter angle and "
+            "slightly above, so its front, its left side and a little of its top are all visible; every part of it inside the "
+            "picture. Nothing else in the picture: no people, no animals, no scenery.",
     # four-legged friends: Meshy needs to see the face and all four legs, so a three-quarter view standing square
     'quad': "Draw the whole animal standing still and square on all four legs on level ground, seen from the front left at a "
             "three-quarter angle and slightly above, head level and turned a little towards the viewer, all four legs straight, "
@@ -36,6 +40,10 @@ COMMON = ("Keep the art style of the storybook reference exactly: a hand-inked s
           "evenly lit, no ground, no cast shadow, no text, no numbers, no border, no other figures. The whole figure, from the very "
           "top of the head, hat or crown to the soles of the feet, fits inside the picture with a margin all round.")
 
+PROP_COMMON = ("Keep the art style of the storybook reference exactly: a hand-inked storybook illustration with a dark, slightly loose "
+               "ink outline and clean flat colour fills with only one simple shadow tone, no soft airbrushed shading, no gradients, "
+               "no hatching and no sparkles. Plain, flat, pale cream background, evenly lit, no ground line, no cast shadow, no "
+               "text, no border. The whole object fits inside the picture with a margin all round.")
 # A storybook picture that shows the drawing style on a plain background. Characters whose only picture is in another
 # style (the castle friends' painted portraits) are given this as well, so the new picture comes out in Sam's style.
 STYLE_REF = ('village-girl-outfits.jpg', (190, 20, 445, 885))
@@ -44,6 +52,38 @@ RESTYLE = ("The first picture shows the character as she or he is now, painted i
            "last reference picture, which shows a different character and is only a guide to the style: ink line, flat colour, "
            "round face with soft cheeks, a button nose, big dark eyes with lashes and a highlight, and a small closed smile. ")
 
+# Props (version 54) are painted the same way, with the storybook style picture as their only reference: `who`
+# describes the object and 'pose' is 'prop'. They are game scenery, so keep them simple, chunky and readable.
+PROPS = {
+    'carriage': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a fairy-tale golden pumpkin carriage for a little "
+               "princess: the body is a big round pumpkin, warm amber-gold with soft ribbed segments, a small arched door on the side "
+               "with a round window hung with pink curtains, a gold crown on top, four large gold wheels with curly spokes, a little "
+               "curled vine and leaf at the top, and a step under the door. Chunky, simple, toy-like shapes. ",
+    },
+    'balloon': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a hot-air balloon resting on the ground: a big round "
+               "balloon with wide vertical stripes in rainbow colours (red, orange, yellow, green, blue, violet, pink), a small woven "
+               "wicker basket hanging under it on four ropes, little pink bunting flags round the basket's rim, and a gold star at "
+               "the very top of the balloon. Chunky, simple, toy-like shapes. ",
+    },
+    'carousel': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a small, round, toy-like carousel for a little princess's "
+               "bedroom: a round pale pink platform with a gold edge, a striped canopy roof in pink and cream with scalloped edges and "
+               "a gold star on the very top, a gold pole in the middle, and four little white unicorns with pastel rainbow manes on "
+               "gold poles round it, each with a tiny pink saddle. Chunky, simple, toy-like shapes. ",
+    },
+    'treehouse': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a storybook treehouse: a big friendly oak tree with a "
+               "thick curving trunk and a round, puffy green canopy, and in its branches a little wooden house with a red pointed "
+               "roof, a round window with a flower box, a tiny balcony with a railing, a rope ladder hanging down to the ground and a "
+               "small flag on the roof. Chunky, simple, toy-like shapes. ",
+    },
+}
 # Each character: the reference pictures (a file in docs/style, or a path from the repo root, with an optional crop box),
 # who it is, and optionally 'pose': 'quad' for a four-legged friend and 'restyle': True for a painted portrait.
 CAST = {
@@ -360,8 +400,9 @@ opt = lambda name, default: sys.argv[sys.argv.index(name) + 1] if name in sys.ar
 quality, view = opt('--quality', 'high'), opt('--view', 'front')
 args = [a for a in args if a not in (quality, view, opt('--also', ''))]
 who, out = args[0], args[1]
-c = CAST[who]
+c = CAST[who] if who in CAST else PROPS[who]
 if view == 'front' and c.get('pose') == 'quad': view = 'quad'
+if view == 'front' and c.get('pose') == 'prop': view = 'prop'
 images = []
 for fn, box in c['refs']:
     im = Image.open(os.path.join(ROOT, fn) if '/' in fn else os.path.join(STYLE_DIR, fn))
@@ -370,8 +411,8 @@ for fn, box in c['refs']:
     images.append(im)
 extra = [Image.open(p) for p in opt('--also', '').split(',') if p]
 try:
-    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who'].replace('CWEAR', CWEAR, 1).replace('JWEAR', JWEAR, 1).replace('JLOOK', JLOOK, 1).replace('JGOWN', JGOWN, 1).replace('GOWN', GOWN, 1)}\n\n{POSE[view]}\n\n{COMMON}", images + extra, quality,
-                 '1536x1024' if view == 'quad' else '1024x1536')
+    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who'].replace('CWEAR', CWEAR, 1).replace('JWEAR', JWEAR, 1).replace('JLOOK', JLOOK, 1).replace('JGOWN', JGOWN, 1).replace('GOWN', GOWN, 1)}\n\n{POSE[view]}\n\n{PROP_COMMON if view == 'prop' else COMMON}", images + extra, quality,
+                 '1536x1024' if view == 'quad' else '1024x1024' if view == 'prop' else '1024x1536')
 except urllib.error.HTTPError as e:
     sys.exit(f'HTTP {e.code} {e.read()[:400]}')
 open(out, 'wb').write(data)

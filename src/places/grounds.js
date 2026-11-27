@@ -7,9 +7,11 @@ import { Batch, G, boxGeo, cylGeo, mesh, portalGeo } from '../engine/geometry.js
 import { MAT } from '../engine/materials.js';
 import { NATURE_MAT, fruitGeo, treeKinds } from '../engine/nature.js';
 import { CASTLE } from './castle.js';
+import { Models } from '../engine/assets.js';
+import { AudioSys } from '../engine/audio.js';
 
-let SB, addFlag, hazeMat, ribbon, roofGeo, world;
-function useKit(k) { ({ SB, addFlag, hazeMat, ribbon, roofGeo, world } = k); }
+let FX, SB, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world;
+function useKit(k) { ({ FX, SB, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world } = k); }
 
 // A curving curtain wall now rings the whole castle (the moat, the meadow and the tea lawn inside it), following the
 // lie of the land rather than a rectangle, with round and square towers of different heights and an outer gatehouse
@@ -124,4 +126,56 @@ function buildOrchard() {
   for (let k = 0; k < 7; k++) b.add(G.sphLo, fruit[0], -8.2 + (k % 4) * 0.2, 0.72, -24.55 + (k > 3 ? 0.25 : 0), 0, 0, 0, 0.11, 0.11, 0.11);
 }
 
-export { OUTER, buildHills, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit };
+// ---------- the meadow's toys (version 54): props built by Meshy from storybook pictures painted for them ----------
+// (tools/char_sheet.py carriage|balloon, then image-to-3d with smart topology, then tools/models/shrink_glb.py; task ids
+// in assets/CREDITS.md). Each stands on the meadow inside the outer wall, clear of the ways friends walk, and does
+// something when tapped: the golden pumpkin carriage goes for a little drive, the rainbow balloon floats up and away
+// and drifts back down.
+function sourcedProp(name, height) {   // a Meshy prop, stood on the ground and scaled to a height, its material made matte
+  if (!Models.has(name)) return null;
+  const m = Models.clone(name), g = new THREE.Group(); g.add(m);
+  const box = new THREE.Box3().setFromObject(m), s = height / (box.max.y - box.min.y);
+  m.scale.setScalar(s); m.position.set(-(box.min.x + box.max.x) / 2 * s, -box.min.y * s, -(box.min.z + box.max.z) / 2 * s);
+  m.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material.metalness = 0; o.material.roughness = 0.75; }
+    // a Meshy model can carry a few normals of zero length, which turn into NaN in the shading and the bloom spreads
+    // them over half the screen as black (the carriage had ten): point any such normal straight up
+    const n = o.geometry.attributes.normal; if (n) for (let i = 0; i < n.count; i++) if (Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) < 1e-4) n.setXYZ(i, 0, 1, 0);
+  });
+  g.userData.keep = true;
+  return g;
+}
+function buildMeadowToys() {
+  // the golden pumpkin carriage, on the west of the meadow, its door to the camera: tap it and it drives a little loop
+  const car = sourcedProp('props/carriage', 2.3);
+  if (car) {
+    const home = V3(-4.6, 0, 27.3); car.position.copy(home); car.rotation.y = 0.5; world.add(car); blockCircle(home.x, home.z, 1.6);
+    let drive = -1;
+    addProp(car, 'carriage', () => { if (drive >= 0) return; drive = 0; AudioSys.bell && AudioSys.bell(784, 0, 0.1, 1.2); AudioSys.bell && AudioSys.bell(988, 0.25, 0.1, 1.2); FX.burst('sparkle', car.position.clone().add(V3(0, 2, 0)), 20, { color: 0xffe39a }); });
+    onTick((t, dt) => {
+      if (drive < 0) return;
+      drive = Math.min(1, drive + dt * 0.16); const a = drive * TAU, r = 1.6;   // a small circle out and back to where it stood
+      car.position.set(home.x + Math.sin(a) * r, Math.abs(Math.sin(t * 9)) * 0.04, home.z + (1 - Math.cos(a)) * r * -0.6);
+      car.rotation.y = 0.5 + Math.sin(a) * 0.4 + (drive < 1 ? Math.sin(t * 9) * 0.015 : 0);
+      if (Math.random() < dt * 3) FX.burst('sparkle', car.position.clone().add(V3(0, 0.3, 0)), 2, { color: 0xffe39a });
+      if (drive >= 1) { drive = -1; car.position.copy(home); car.rotation.y = 0.5; }
+    });
+  }
+  // the rainbow hot-air balloon, east of the gate road: it sways on its ropes, and tapped it floats up, drifts round and comes back down
+  const bal = sourcedProp('props/balloon', 4.4);
+  if (bal) {
+    const home = V3(9.2, 0, 27.6); bal.position.copy(home); world.add(bal); blockCircle(home.x, home.z, 1.0);
+    let fly = -1;
+    addProp(bal, 'balloon', () => { if (fly >= 0) return; fly = 0; AudioSys.whoosh && AudioSys.whoosh(); FX.burst('rainbow', home.clone().add(V3(0, 1, 0)), 20); });
+    onTick((t, dt) => {
+      bal.rotation.z = Math.sin(t * 0.9) * 0.025; bal.rotation.x = Math.cos(t * 0.7) * 0.02;
+      if (fly < 0) { bal.position.y = 0; return; }
+      fly = Math.min(1, fly + dt / 16); const up = Math.sin(Math.min(fly, 1) * Math.PI), a = fly * TAU;
+      bal.position.set(home.x + Math.sin(a) * 6 * up, up * 13, home.z - (1 - Math.cos(a)) * 5 * up);
+      if (fly >= 1) { fly = -1; bal.position.copy(home); FX.burst('sparkle', home.clone().add(V3(0, 0.5, 0)), 14); }
+    });
+  }
+}
+
+export { OUTER, buildHills, buildMeadowToys, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit };
