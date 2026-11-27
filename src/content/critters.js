@@ -6,6 +6,7 @@
 //         'waddle' a slow walk with a sway, a pause to sniff (the hedgehog)
 //         'perch'  stays put, turning its head now and then (the owl on the scarecrow's hat, `y` its height)
 //         'lily'   sits on a lily pad and leaps to another (`pads`, the frog)
+//         'graze'  ambles to a spot nearby with a gentle nod, then a long pause to graze (the unicorns)
 //         'peek'   waits behind cover (`home`), trots out to look (`out`), then back (the fox)
 const CRITTERS = [
   { id: 'bunny', model: 'props/bunny', height: 0.85, place: 'garden', home: [-30.2, 7.0], range: 3.6, move: 'hop', when: 'day', sound: 'boing', fx: 'heart' },
@@ -21,6 +22,11 @@ const CRITTERS = [
   // the trees by the brook, and a squirrel scampering round the hollow oak
   { id: 'deer', model: 'props/deer', height: 1.25, place: 'forest', home: [-8.6, -9.6], out: [-5.6, -2.6], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
   { id: 'squirrel', model: 'props/squirrel', height: 0.42, place: 'forest', home: [-3.4, -4.2], range: 2.2, move: 'hop', when: 'day', sound: 'squeak', fx: 'heart' },
+  // Unicorn Island (version 66): two grown-up unicorns and two foals grazing and trotting about the meadow
+  { id: 'unicorn', model: 'props/unicorn', height: 1.7, place: 'island', home: [2.6, -2.2], range: 3.2, move: 'graze', when: 'any', sound: 'neigh', fx: 'heart' },
+  { id: 'unicorn2', model: 'props/unicorn', height: 1.55, place: 'island', home: [-2.4, 5.4], range: 2.6, move: 'graze', when: 'any', sound: 'neigh', fx: 'heart' },
+  { id: 'foal', model: 'props/foal', height: 1.0, place: 'island', home: [3.6, -0.8], range: 3.4, move: 'graze', when: 'any', sound: 'boing', fx: 'heart' },
+  { id: 'foal2', model: 'props/foal', height: 0.9, place: 'island', home: [-1.2, 6.6], range: 2.4, move: 'graze', when: 'day', sound: 'boing', fx: 'heart' },
   { id: 'fox', model: 'props/fox', height: 1.1, place: 'castle', home: [44.6, 21.2], out: [47.6, 23.4], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
 ];
 

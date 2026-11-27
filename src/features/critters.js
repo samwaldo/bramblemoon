@@ -37,19 +37,20 @@ const Critters = {
       const { c, g } = r;
       g.visible = out(c, D); if (!g.visible) continue;
       let y = c.y || 0, squash = 1;
-      if (c.move === 'hop' || c.move === 'waddle' || c.move === 'peek') {
+      if (c.move === 'hop' || c.move === 'waddle' || c.move === 'peek' || c.move === 'graze') {
         if (r.t >= 1) {   // pause, then off somewhere new
           if ((r.wait -= dt) <= 0) {
             r.from.copy(g.position);
             if (c.move === 'peek') { r.state = 1 - r.state; const [px, pz] = r.state ? c.out : c.home; r.to.set(px + r.ox, 0, pz); r.wait = r.state ? rnd(4, 7) : rnd(6, 12); }
-            else { const a = rnd(0, 6.3), d = rnd(0.6, c.range); r.to.set(c.home[0] + r.ox + Math.cos(a) * d, 0, c.home[1] + Math.sin(a) * d); r.wait = c.move === 'hop' ? rnd(0.8, 2.6) : rnd(2, 5); }
+            else { const a = rnd(0, 6.3), d = rnd(0.6, c.range); r.to.set(c.home[0] + r.ox + Math.cos(a) * d, 0, c.home[1] + Math.sin(a) * d); r.wait = c.move === 'hop' ? rnd(0.8, 2.6) : c.move === 'graze' ? rnd(4, 9) : rnd(2, 5); }
             r.t = 0; r.len = r.from.distanceTo(r.to); this.face(r, r.to.x - r.from.x, r.to.z - r.from.z);
           }
         } else {
-          const sp = c.move === 'hop' ? 1.6 : c.move === 'peek' ? 2.2 : 0.45;
+          const sp = c.move === 'hop' ? 1.6 : c.move === 'peek' ? 2.2 : c.move === 'graze' ? 0.8 : 0.45;
           r.t = Math.min(1, r.t + dt * sp / Math.max(0.3, r.len)); g.position.lerpVectors(r.from, r.to, r.t);
           if (c.move === 'hop') { const k = (r.t * Math.max(1, Math.round(r.len / 0.6))) % 1; y = Math.sin(k * Math.PI) * 0.22; squash = 1 - Math.sin(k * Math.PI) * 0.08; }
           else if (c.move === 'waddle') g.rotation.z = Math.sin(t * 9) * 0.06;
+          else if (c.move === 'graze') y = Math.abs(Math.sin(t * 7)) * 0.04;
           else { y = Math.abs(Math.sin(t * 12)) * 0.05; }
         }
       } else if (c.move === 'perch') {

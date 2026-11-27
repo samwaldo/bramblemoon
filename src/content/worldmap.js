@@ -18,7 +18,7 @@ const WORLD_MAP = {
     { id: 'forest', name: 'Bramblemoon Forest', at: [42, 10], place: 'forest', holds: ['forest'] },
     { id: 'ice', name: 'The Ice Kingdom', at: [16, 11], soon: true },
     { id: 'caves', name: 'The Caves and Mines', at: [85, 11], soon: true },
-    { id: 'unicorn', name: 'Unicorn Island', at: [88, 90], soon: true },
+    { id: 'unicorn', name: 'Unicorn Island', at: [88, 90], place: 'island', holds: ['island'] },
   ],
 };
 
