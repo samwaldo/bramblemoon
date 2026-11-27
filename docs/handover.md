@@ -75,6 +75,8 @@ Nothing here needs credits. Do it in this order, one version each, testing with 
 
 ### D. Clementine's room (the Secret Tower, `src/places/nest.js`)
 
+- **Done in version 52: the Dream Room** (`src/places/dream.js`, through the Secret Tower's wardrobe, with the magic veil and the four stations). Still open: building the Secret Tower itself bigger, and more stations.
+
 - Today: a small playroom reached by a purple door in the kitchen, drawn as its own place, with the wardrobe in it.
 - Sam's direction: a real magic portal into a room far bigger than the tower, all hers: a wardrobe, a vanity, a jewellery station, each an elaborate station that opens its own picker.
 - On "everything blacks out": every place except the castle is drawn alone on its own plot and `View.go` swaps behind a dark curtain. Two ways to soften it, both worth doing: (1) replace the dark curtain with a themed transition for this portal (sparkles, a swirl of her colours); (2) build the room as an outdoor-lit dream space with its own sky and far scenery, so it feels like a world and not a box in the dark. Look at how the village goes without a `light` record.

@@ -126,7 +126,7 @@ function buildNest() {
   b.pop();
   NEST.posts.push([X - 0.25, -3.85, 0.85]);
   const wardHit = mesh(boxGeo(1.5, 2.4, 0.8), HIT_MAT, X - 0.25, 1.2, -3.85, g, { cast: false, receive: false });
-  addProp(wardHit, 'wardrobe', () => Moments.start('dressWho'));   // Clementine or Queen Julia comes to pick a dress (see Moments.wardrobe)
+  addProp(wardHit, 'wardrobe', () => { FX.burst('sparkle', NW(-0.25, 1.4, -3.4), 18, { color: 0xffc8ec }); View.go('dream'); });   // the magic wardrobe: through it to Clementine's Dream Room (version 52, src/places/dream.js)
   // toy chest in the corner
   b.push(2.8, 0, -2.8, faceTo(2.8, -2.8, 0, 0));
   b.add(boxGeo(1.1, 0.55, 0.65), MAT.plain(0xff8fb8, { roughness: 0.6 }), 0, 0.28, 0); b.add(boxGeo(1.16, 0.06, 0.7), MAT.gold, 0, 0.12, 0);

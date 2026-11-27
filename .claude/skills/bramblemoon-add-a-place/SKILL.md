@@ -29,7 +29,7 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    castle ground that counts as its doorway), `overlay` (the highlight drawn on both sides), `onArrive` (what a friend
    says on arriving) and `build`. Leave `x` out to get the next free plot; `camera` (home, zoom, bounds), `labelAt`
    and `portal` are set just after the record because they use that `x`. Give `light` and `music` for an indoor
-   place; leave `light` out and the place has the castle's sky, sun and time of day.
+   place; leave `light` out and the place has the castle's sky, sun and time of day. A place can name its own curtain for the way in and out with `veil` (a CSS class on `#veil`; `magic` is the Dream Room's swirl). Coordinates in a place on its own plot are easiest written in its own x and offset once (see `sp` in `dream.js`): remember the approach points of spots too.
 3. **The way in.** A place can sit inside another (`parent`, version 37: the inn's is the village); its `entrance`, `overlay` door patch and `doorLabel` are then in the parent, and the route planner walks through each door in turn. `portal` holds the walk on the castle side (`outside`, `castleSide` waypoints), where a friend
    appears (`arrive`), the walk on the place's side (`placeSide`) and `foot`. The route planner adds these and one
    warp. Make `foot` the last point of `placeSide` too: a route walks on from the last step in without visiting the

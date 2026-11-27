@@ -174,6 +174,12 @@ button { font-family: inherit; }
 /* the dark curtain that covers the moment the camera goes down to the dungeon or back up */
 #veil { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .32s ease; background: radial-gradient(circle at 50% 55%, #2a1d45, #07050d 75%); }
 #veil.on { opacity: 1; }
+/* the Dream Room's veil (version 52): a swirl of Clementine's colours with stars, not the dark curtain */
+html #veil.magic { transition: opacity .55s ease; background: conic-gradient(from 0deg at 50% 55%, #ffc9ea, #c8b4ff, #bfe6ff, #fff2b0, #ffc9ea); }
+#veil.magic::after { content: '✦ ✧ ✦ ✧ ✦'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12vmin; letter-spacing: 3vmin; color: #fff; text-shadow: 0 0 2vmin #fff; animation: veilspin 1.2s linear infinite; }
+#veil.magic.on { animation: veilhue 1.2s linear infinite; }
+@keyframes veilspin { from { transform: rotate(0deg) scale(0.8); } to { transform: rotate(360deg) scale(1.1); } }
+@keyframes veilhue { to { filter: hue-rotate(60deg); } }
 .placebtn, #teaBtn, #outBtn { grid-column: span 2; width: auto; display: flex; gap: 7px; justify-content: center; font-size: 13.5px; font-weight: 700; }
 .placebtn svg, #teaBtn svg, #outBtn svg { width: 22px; height: 22px; flex: none; }
 #outBtn[hidden] { display: none; }

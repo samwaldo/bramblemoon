@@ -559,8 +559,27 @@ const LAKE_LINES = {
   },
 };
 
+// Clementine's Dream Room, through the Secret Tower's wardrobe (version 52): the storyteller on the first visit, and
+// what each friend says on stepping out of the wardrobe
+const DREAM_LINES = {
+  narrator: ["Through the magic wardrobe, into Clementine's Dream Room!", 'Welcome to the Dream Room, floating on the clouds.'],
+  arrive: {
+    isla: ['Oh my! A room in the clouds!', 'It is like a snow globe, but pink!'],
+    nocturna: ['A room in the sky. I approve.', 'Mwa-ha-ha! Even witches love a wardrobe.'],
+    mochi: ['Soft clouds. Perfect for a nap.', 'So many cushions. Mmm.'],
+    stardust: ['Clip clop! The floor is sparkly!', 'Neigh! Look at the moon!'],
+    iris: ['It is like flying, but inside!', 'Hee hee! Everything is pink and purple!'],
+    julia: ['What a magnificent room, my darling.', 'A vanity fit for a queen!'],
+    clementine: ['My Dream Room! Come in, come in!', 'This is my favourite place in the whole world!'],
+    mum: ['My goodness, a room in the sky!', 'What a lot of dresses!'],
+    girl: ['Whoa! Can I try on the jewels?', 'This is the best room ever!'],
+    stableboy: ['Um. Is the floor safe? It is very high up.', 'It smells like strawberries in here.'],
+    moth: ['A secret room. My favourite kind.', 'Hm. The moon in here is very pretty.'],
+  },
+};
+
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
-const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES };
+const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES };
 
-export { LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
