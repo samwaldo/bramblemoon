@@ -161,6 +161,31 @@ PROPS = {
                "cosy loaf shape, eyes closed in happy curves, its tail wrapped round its paws, a little pink nose and a blue collar "
                "with a gold bell. Cute, chunky, simple, toy-like shapes. ",
     },
+    # Unicorn Island (version 66)
+    'unicorn': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a gentle grown-up unicorn: a soft pearly white coat, a "
+               "long flowing mane and tail in pastel lilac, mint and pale blue, a golden spiral horn, big kind dark eyes with "
+               "lashes, pale pink hooves and a rosy blush on its cheeks. Graceful but chunky, simple, toy-like shapes. ",
+    },
+    'foal': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a tiny baby unicorn foal: round and wobbly with long "
+               "legs, a pale peach-pink coat, a short fluffy mane and tail in pink and lemon yellow, a small stubby golden horn, huge "
+               "dark shiny eyes and rosy cheeks. Very cute, chunky, simple, toy-like shapes. ",
+    },
+    'crystals': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a cluster of big magic crystals growing out of a mossy "
+               "rock: six tall pointed crystals of different heights in rainbow pastel colours (pink, lilac, sky blue, mint, lemon, "
+               "peach), smooth and clear with a soft inner glow. Chunky, simple, toy-like shapes. ",
+    },
+    'waterfall': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a small rounded rocky cliff with a waterfall pouring "
+               "down its front into a round pool: soft lilac-grey rocks with moss and little flowers on top, the falling water in "
+               "rainbow-tinted stripes, foam at the bottom, a few round stones round the pool. Chunky, simple, toy-like shapes. ",
+    },
     # Bramblemoon Forest (version 65)
     'hollowtree': {
         'refs': [STYLE_REF], 'pose': 'prop',

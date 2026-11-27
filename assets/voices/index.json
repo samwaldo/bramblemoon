@@ -126,7 +126,11 @@
   "Shh! The fairies are dancing in their ring!": "narrator/4c82265a1297.mp3",
   "Welcome to the glade in the middle of Bramblemoon Forest.": "narrator/e8f95f2aee46.mp3",
   "Round and round the fairy ring! Can you see them twinkle?": "narrator/aaf23057ebc9.mp3",
-  "A fairy ring! Make a wish while they dance.": "narrator/3a94305d7e61.mp3"
+  "A fairy ring! Make a wish while they dance.": "narrator/3a94305d7e61.mp3",
+  "Up the rainbow and down again, to Unicorn Island!": "narrator/0e7733c983ec.mp3",
+  "Welcome to Unicorn Island, where the unicorns play.": "narrator/fadc6c863337.mp3",
+  "You played the crystal song! Look, rainbows everywhere!": "narrator/9940a5852b25.mp3",
+  "Do, re, mi, fa, so, la! The crystals sang, and the island is full of rainbows!": "narrator/91370fabbe75.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -430,7 +434,12 @@
   "Oh, a fairy ring! I wonder if the fairies like snow?": "isla/35651995d883.mp3",
   "To the forest I go!": "isla/fdf41eb29b27.mp3",
   "Off to the forest!": "isla/1c7f29cb7672.mp3",
-  "The forest? Lovely!": "isla/2f434ca467a6.mp3"
+  "The forest? Lovely!": "isla/2f434ca467a6.mp3",
+  "A whole island of unicorns! It is like a dream.": "isla/f90435ead6c1.mp3",
+  "The sea sparkles like ice in the sun.": "isla/99f5fbadf5da.mp3",
+  "Off to the island!": "isla/9a890c2f175c.mp3",
+  "To the island I go!": "isla/40d0a64a44da.mp3",
+  "The island? Lovely!": "isla/78e80064c92d.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -724,7 +733,11 @@
   "The forest! Perfect for gathering moonlit mushrooms.": "nocturna/fa94e7c4c6de.mp3",
   "Ooh, glowing mushrooms. These would be lovely in a potion.": "nocturna/e982476d3ac3.mp3",
   "To the forest! Away!": "nocturna/aca7047bc54a.mp3",
-  "The forest? How delightfully dramatic.": "nocturna/c65fb71c8bcd.mp3"
+  "The forest? How delightfully dramatic.": "nocturna/c65fb71c8bcd.mp3",
+  "Crystals! These would make wonderful potions.": "nocturna/5e3779af743b.mp3",
+  "Even a witch has to admit: this is rather lovely.": "nocturna/ecdeb7ab5a35.mp3",
+  "To the island! Away!": "nocturna/611d6cd22efd.mp3",
+  "The island? How delightfully dramatic.": "nocturna/4a20e651656b.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -955,7 +968,10 @@
   "Duck! Duck is back! Mochi is so happy. Mochi might have a little nap now.": "mochi/0c1dd3c266fe.mp3",
   "Mochi likes the forest. So many leaves to sniff.": "mochi/0b28e280aa63.mp3",
   "A picnic! Mochi smells a picnic.": "mochi/5a06106c6929.mp3",
-  "The forest. Okay.": "mochi/a014139cb63b.mp3"
+  "The forest. Okay.": "mochi/a014139cb63b.mp3",
+  "Mochi came down a rainbow. Mochi is very brave.": "mochi/a35474856832.mp3",
+  "Mochi likes the sand. Warm toes.": "mochi/6138d26919d4.mp3",
+  "The island. Okay.": "mochi/60b7feb5b99e.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1167,7 +1183,11 @@
   "Sunbeams! I love it when they sparkle through the trees!": "stardust/93195f2d40ca.mp3",
   "Look, a fawn! Hello, little friend!": "stardust/314e4c9bc254.mp3",
   "Giddy-up! To the forest!": "stardust/41a5787bf50e.mp3",
-  "Race you to the forest!": "stardust/5057258be59b.mp3"
+  "Race you to the forest!": "stardust/5057258be59b.mp3",
+  "My cousins! Hello, hello! I have missed you so!": "stardust/4fa1c2c04989.mp3",
+  "Home sweet home! Come and meet my family!": "stardust/2253bd8d0f2c.mp3",
+  "Giddy-up! To the island!": "stardust/78c61093036b.mp3",
+  "Race you to the island!": "stardust/d25e88126ec1.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1345,7 +1365,10 @@
   "I put my rainbow paint pot down at the village market, and now it's gone! How will I paint the rainbows? Please help!": "iris/d1b78d1472ef.mp3",
   "The forest is full of colours, if you look closely.": "iris/321841c9a699.mp3",
   "A fairy ring! These are my cousins! Hello, cousins!": "iris/0b3e13807464.mp3",
-  "Whee! To the forest!": "iris/992b8441fd36.mp3"
+  "Whee! To the forest!": "iris/992b8441fd36.mp3",
+  "A rainbow road! This is my favourite way to travel!": "iris/ef77ccf38ae5.mp3",
+  "Look at all the colours! I want to paint every one.": "iris/51e104dbcef2.mp3",
+  "Whee! To the island!": "iris/72822455f4eb.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1640,7 +1663,11 @@
   "What a lovely glade. Shall we have a picnic, my dears?": "julia/460cc26263ec.mp3",
   "Listen to the birds. The forest has its own music.": "julia/1fe77dbbe721.mp3",
   "The forest? Make way!": "julia/06b596f95490.mp3",
-  "The forest. Time for an entrance.": "julia/a30d2f35f207.mp3"
+  "The forest. Time for an entrance.": "julia/a30d2f35f207.mp3",
+  "Unicorn Island! What an honour to visit, my dears.": "julia/4ed33775d2ef.mp3",
+  "Listen, the crystals are singing.": "julia/feb4f82c7a57.mp3",
+  "The island? Make way!": "julia/69c40297fcb7.mp3",
+  "The island. Time for an entrance.": "julia/3f7041483549.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1893,7 +1920,11 @@
   "A toadstool house! I want to knock on the door!": "clementine/7410c3763ed9.mp3",
   "The hollow tree has a little door! Who lives in there?": "clementine/8e8ca4f25ff0.mp3",
   "To the forest! Follow me!": "clementine/1bde77464ee3.mp3",
-  "Race you to the forest!": "clementine/5057258be59b.mp3"
+  "Race you to the forest!": "clementine/5057258be59b.mp3",
+  "Baby unicorns! Can I give them a cuddle?": "clementine/c7ca131fd2ab.mp3",
+  "I slid down a rainbow! Can we do it again?": "clementine/f042ff398d81.mp3",
+  "To the island! Follow me!": "clementine/d74c5841e5ae.mp3",
+  "Race you to the island!": "clementine/d25e88126ec1.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2177,7 +2208,11 @@
   "Fresh air and sunshine. Just what I needed.": "mum/77b4b847b99a.mp3",
   "I used to pick blackberries here when I was little.": "mum/effa14144e9b.mp3",
   "Off to the forest, then.": "mum/e2879be3e7be.mp3",
-  "The forest? Right you are.": "mum/9eb7fe14d5d4.mp3"
+  "The forest? Right you are.": "mum/9eb7fe14d5d4.mp3",
+  "Well! I never thought I would see a real unicorn.": "mum/04dafc95aca1.mp3",
+  "What a sight. Wait till I tell the village.": "mum/087128db66b3.mp3",
+  "Off to the island, then.": "mum/61dbde9bc41b.mp3",
+  "The island? Right you are.": "mum/04b0a6002da3.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2360,7 +2395,11 @@
   "The forest! Can we look for the fawn?": "girl/451d36c893b8.mp3",
   "I love the brook. Let's look for frogs!": "girl/e94cd3c539f4.mp3",
   "Ooh, the forest! Coming!": "girl/b79a0bdd5dc2.mp3",
-  "To the forest! Race you!": "girl/86daa08444d5.mp3"
+  "To the forest! Race you!": "girl/86daa08444d5.mp3",
+  "Pink sand! I want to build a sandcastle!": "girl/981c8b568ccb.mp3",
+  "Unicorns! Real ones! Can I ride one?": "girl/b49ca1949872.mp3",
+  "To the island! Race you!": "girl/39d60d3bea64.mp3",
+  "Ooh, the island! Coming!": "girl/78034029db0f.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2542,7 +2581,11 @@
   "The ponies would love this clover.": "stableboy/af740bd1da6b.mp3",
   "Mind the roots! The old oak has big feet.": "stableboy/d697b883db40.mp3",
   "The forest? Okay.": "stableboy/238dc55acf28.mp3",
-  "To the forest, then.": "stableboy/271d42200525.mp3"
+  "To the forest, then.": "stableboy/271d42200525.mp3",
+  "Those are the finest horses I have ever seen.": "stableboy/2da6a18acc41.mp3",
+  "Hello, little foal. Steady now.": "stableboy/ca17ead7d880.mp3",
+  "The island? Okay.": "stableboy/6c8942f3e6f8.mp3",
+  "To the island, then.": "stableboy/c961cef5f894.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -2742,6 +2785,10 @@
   "The forest always feels like home.": "moth/09182aef223a.mp3",
   "The glowing mushrooms are my favourite. Wait till it gets dark.": "moth/765b590c7ee2.mp3",
   "The forest. Fine.": "moth/9edc76eb3258.mp3",
-  "If I must. The forest.": "moth/0436bdb6ecf7.mp3"
+  "If I must. The forest.": "moth/0436bdb6ecf7.mp3",
+  "The crystals hum. Can you hear them?": "moth/ed9e024ec7e8.mp3",
+  "Unicorn Island. I read about this in a book.": "moth/666dc9566561.mp3",
+  "The island. Fine.": "moth/06cb419c4e04.mp3",
+  "If I must. The island.": "moth/a6d6988bac61.mp3"
  }
 }
