@@ -120,6 +120,16 @@ const SPARKLE_MAKERS = {
     });
     return g;
   },
+  locket(r) {   // a gold chain with a rose-gold heart at the front (version 63: the reward for helping every friend)
+    const g = r.attach('Spine', r.at('neck').add(V3(0, -0.035, 0.015)));
+    const bead = new THREE.SphereGeometry(0.008, 6, 4);
+    for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; mesh(bead, MAT.gold, Math.sin(a) * 0.072, -Math.max(0, Math.cos(a)) * 0.03, Math.cos(a) * 0.062, g, { cast: false }); }
+    const h = new THREE.Shape(); h.moveTo(0, -1); h.bezierCurveTo(-0.2, -0.75, -1, -0.3, -1, 0.25); h.bezierCurveTo(-1, 0.75, -0.4, 1, 0, 0.55); h.bezierCurveTo(0.4, 1, 1, 0.75, 1, 0.25); h.bezierCurveTo(1, -0.3, 0.2, -0.75, 0, -1);
+    const geo = new THREE.ExtrudeGeometry(h, { depth: 0.35, bevelEnabled: true, bevelSize: 0.15, bevelThickness: 0.15, bevelSegments: 2, curveSegments: 8 }); geo.center();
+    const m = mesh(geo, MAT.plain(0xff6b9a, { emissive: 0xff6b9a, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.3 }), 0, -0.058, 0.072, g, { cast: false });
+    m.scale.setScalar(0.032);
+    return g;
+  },
   clips(r) {
     const H = headOf(r), hr = H.r * 0.92;
     const g = r.attach('Head', H.at.clone().add(V3(0, -hr * 0.45, 0)));

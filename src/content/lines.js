@@ -591,6 +591,54 @@ const WEATHER_LINES = {
 
 // the treasure hunt (version 57, src/features/treasure.js): the storyteller, when a gem is found, when they all are,
 // and a hint for each gem (by its id in src/content/treasures.js)
+// the little errands (version 63, src/features/quests.js): each friend's lost thing. `ask` when they first ask for help,
+// `again` when tapped while it is still lost, `thanks` when it is found (all spoken by the friend), and `hint` when the
+// errand badge is tapped (the storyteller). `all` is the storyteller once everyone has been helped.
+const QUEST_LINES = {
+  teddy: {
+    ask: ["Oh no! I've lost Mr. Buttons, my teddy! I was playing by the treehouse. Will you help me find him?"],
+    again: ["Have you seen Mr. Buttons? He's honey-coloured, with a big pink bow."],
+    thanks: ["Mr. Buttons! You found him! Thank you, thank you! He says thank you too."],
+    hint: "Clementine was playing in the orchard, by the treehouse. Look round its roots.",
+  },
+  spellbook: {
+    ask: ["My spellbook has wandered off again. I was reading to the pumpkins in the kitchen garden. Could you look for it?"],
+    again: ["Still no spellbook? It's purple, with a golden moon on the front."],
+    thanks: ["My spellbook! Clever you. I'll put a little spell of thanks on you. There. You'll feel lucky all day."],
+    hint: "Nocturna was reading in the kitchen garden. Look among the vegetable beds.",
+  },
+  duck: {
+    ask: ["Mochi's duck went for a swim, and now Mochi can't find him. Was it the fountain? Mochi thinks it was the fountain."],
+    again: ["Duck? Little yellow duck? With a hat like Mochi's?"],
+    thanks: ["Duck! Duck is back! Mochi is so happy. Mochi might have a little nap now."],
+    hint: "Mochi's duck likes splashing. Look in the fountain in the courtyard.",
+  },
+  horseshoe: {
+    ask: ["My lucky golden horseshoe fell off when I was jumping in the paddock! Will you help me find it? It's ever so shiny."],
+    again: ["Any sign of my golden horseshoe? It has a pink bow on it."],
+    thanks: ["My lucky horseshoe! Now we'll both have a rainbow of luck! Thank you!"],
+    hint: "Stardust was jumping in the pony paddock. Look on the sand inside the fence.",
+  },
+  paintpot: {
+    ask: ["I put my rainbow paint pot down at the village market, and now it's gone! How will I paint the rainbows? Please help!"],
+    again: ["Have you seen my paint pot? It's got every colour dripping down the sides."],
+    thanks: ["My paints! Now I can paint a rainbow just for you! Thank you, you're a star!"],
+    hint: "Iris was at the village market. Look by the stall with the red stripes.",
+  },
+  musicbox: {
+    ask: ["My little music box has gone missing! I took it to the lake to listen by the water. Would you be a dear and look for it?"],
+    again: ["Any luck with my music box? It's red and gold, with a tiny dancer on top."],
+    thanks: ["My music box! Listen, she's still dancing. Thank you, my dear. That was very kind."],
+    hint: "Queen Julia was listening by the lake, near the boathouse. Look along the shore.",
+  },
+  iceskate: {
+    ask: ["I've lost one of my ice skates! I was hoping the lake would freeze. Can you help me find it?"],
+    again: ["Still looking for my skate? It's pale blue, with a snowflake on the side."],
+    thanks: ["My skate! Now I just need the lake to freeze! Thank you, that was very kind of you."],
+    hint: "Princess Tindra was waiting for the lake to freeze. Look along its far shore, by the reeds.",
+  },
+  all: ["You've helped every friend find what they lost! What a kind helper. Look in the wardrobe: there's a heart locket, just for you."],
+};
 const TREASURE_LINES = {
   found: ['You found a treasure gem!', 'Ooh, a sparkly gem! Well done!', 'Another gem for the treasure chest!'],
   all: ['You found every treasure gem! Look at the fireworks! And look in the wardrobe for a new necklace!'],
@@ -614,4 +662,4 @@ const TREASURE_LINES = {
 // storyteller, unless `speakers` names someone else for a list (version 48)
 const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES };
 
-export { TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
