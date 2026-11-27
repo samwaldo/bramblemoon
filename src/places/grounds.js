@@ -5,11 +5,11 @@ import * as THREE from 'three';
 import { TAU, V3, mulberry32 } from '../engine/util.js';
 import { Batch, G, boxGeo, cylGeo, mesh, portalGeo } from '../engine/geometry.js';
 import { MAT } from '../engine/materials.js';
-import { fruitGeo, treeKinds } from '../engine/nature.js';
+import { NATURE_MAT, fruitGeo, treeKinds } from '../engine/nature.js';
 import { CASTLE } from './castle.js';
 
-let NATURE_MAT, SB, addFlag, hazeMat, ribbon, roofGeo, world;
-function useKit(k) { ({ NATURE_MAT, SB, addFlag, hazeMat, ribbon, roofGeo, world } = k); }
+let SB, addFlag, hazeMat, ribbon, roofGeo, world;
+function useKit(k) { ({ SB, addFlag, hazeMat, ribbon, roofGeo, world } = k); }
 
 // A curving curtain wall now rings the whole castle (the moat, the meadow and the tea lawn inside it), following the
 // lie of the land rather than a rectangle, with round and square towers of different heights and an outer gatehouse

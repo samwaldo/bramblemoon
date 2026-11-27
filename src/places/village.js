@@ -14,11 +14,11 @@ import { TEX, canvasTex, textTex } from '../engine/textures.js';
 import { Models } from '../engine/assets.js';
 import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
-import { treeKinds } from '../engine/nature.js';
+import { NATURE_MAT, scatterFlowers, scatterGrass, treeKinds } from '../engine/nature.js';
 
 // What this file takes from the rest of the game until those parts are modules of their own (see ballroom.js).
-let FX, Glow, HIT_MAT, NATURE_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot;
-function useKit(k) { ({ FX, Glow, HIT_MAT, NATURE_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, scatterFlowers, scatterGrass, spot } = k); }
+let FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot;
+function useKit(k) { ({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot } = k); }
 
 // the way there from the castle: out of the meadow, down the road, and along the east path from the signpost to the
 // village's north lane (version 45: the village is down the road, part of the castle's own ground)
