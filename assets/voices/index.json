@@ -77,7 +77,9 @@
   "Here is the kitchen garden, full of good things growing.": "narrator/9d79e08437f4.mp3",
   "The kitchen garden! Look at the giant pumpkins.": "narrator/e19be30a295a.mp3",
   "Here is the pony paddock, where the ponies run and jump.": "narrator/cccf1ae0f821.mp3",
-  "The paddock! Watch out for the jumps.": "narrator/c9b2733274ef.mp3"
+  "The paddock! Watch out for the jumps.": "narrator/c9b2733274ef.mp3",
+  "Here is the lake, with the swans and the little boathouse.": "narrator/9581b70875d3.mp3",
+  "The lake! Look, there is a rowing boat by the jetty.": "narrator/db87431ceacb.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -363,7 +365,12 @@
   "To the kitchen garden I go!": "isla/fd81fc8d5d93.mp3",
   "To the pony paddock I go!": "isla/bf7e802e7242.mp3",
   "The kitchen garden? Lovely!": "isla/2652f90df934.mp3",
-  "The pony paddock? Lovely!": "isla/be146f1a788f.mp3"
+  "The pony paddock? Lovely!": "isla/be146f1a788f.mp3",
+  "The water is so still. I could make it ice!": "isla/499429d90232.mp3",
+  "Hello, swans! You look like little snow clouds.": "isla/520a1b3b60f0.mp3",
+  "Off to the lake!": "isla/c0a999e6fdcc.mp3",
+  "To the lake I go!": "isla/028a271ea2c8.mp3",
+  "The lake? Lovely!": "isla/53f5c0325103.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -642,7 +649,11 @@
   "To the pony paddock! Away!": "nocturna/7e05808af360.mp3",
   "To the kitchen garden! Away!": "nocturna/7d4f0cd34223.mp3",
   "The kitchen garden? How delightfully dramatic.": "nocturna/1867d8e9205b.mp3",
-  "The pony paddock? How delightfully dramatic.": "nocturna/dc7aa6c654a5.mp3"
+  "The pony paddock? How delightfully dramatic.": "nocturna/dc7aa6c654a5.mp3",
+  "A lake. At night it holds the whole moon.": "nocturna/deafd2986cf6.mp3",
+  "Mwa-ha-ha! The boathouse looks wonderfully creaky.": "nocturna/52dcd6406255.mp3",
+  "To the lake! Away!": "nocturna/c0d0f0fe9580.mp3",
+  "The lake? How delightfully dramatic.": "nocturna/6c9fc6eb8a6f.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -861,7 +872,10 @@
   "Running? No thank you. I will watch.": "mochi/0f92b32b6139.mp3",
   "Hay. Soft hay. Nap time.": "mochi/f285234c2e22.mp3",
   "The kitchen garden. Okay.": "mochi/9208b59c9f99.mp3",
-  "The pony paddock. Okay.": "mochi/750856e25cf3.mp3"
+  "The pony paddock. Okay.": "mochi/750856e25cf3.mp3",
+  "A lake. Capybaras love a lake.": "mochi/699634939fda.mp3",
+  "Water. Lovely, lovely water.": "mochi/432b402167d4.mp3",
+  "The lake. Okay.": "mochi/d6cfbc51ebf2.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1058,7 +1072,11 @@
   "Giddy-up! To the kitchen garden!": "stardust/4cfdbbca4d9b.mp3",
   "Giddy-up! To the pony paddock!": "stardust/17fc0fc5577f.mp3",
   "Race you to the kitchen garden!": "stardust/b96531d1f4f5.mp3",
-  "Race you to the pony paddock!": "stardust/8fd799513e63.mp3"
+  "Race you to the pony paddock!": "stardust/8fd799513e63.mp3",
+  "Clip clop! Can unicorns swim?": "stardust/0bdb8ac148eb.mp3",
+  "Ooh, sparkly water! Neigh!": "stardust/7241a1a36c13.mp3",
+  "Giddy-up! To the lake!": "stardust/4e8acb8f99ea.mp3",
+  "Race you to the lake!": "stardust/90c6f0b859db.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1224,7 +1242,10 @@
   "Fly over the jumps, everyone! Like me!": "iris/82a96bdb920e.mp3",
   "Hee hee! Rainbow jumps!": "iris/8c77a9f566d9.mp3",
   "Whee! To the kitchen garden!": "iris/e8d43fa1e7de.mp3",
-  "Whee! To the pony paddock!": "iris/b25081745c35.mp3"
+  "Whee! To the pony paddock!": "iris/b25081745c35.mp3",
+  "Look, dragonflies! Hello, little cousins!": "iris/5a5558c08926.mp3",
+  "Hee hee! The lily pads are like stepping stones!": "iris/0308eba20cbb.mp3",
+  "Whee! To the lake!": "iris/7283d49b16ca.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1504,7 +1525,11 @@
   "The kitchen garden? Make way!": "julia/53fd366f7b22.mp3",
   "The pony paddock? Make way!": "julia/3d944a1d0a4f.mp3",
   "The kitchen garden. Time for an entrance.": "julia/cf1ad1036f5e.mp3",
-  "The pony paddock. Time for an entrance.": "julia/322c0a728f8a.mp3"
+  "The pony paddock. Time for an entrance.": "julia/322c0a728f8a.mp3",
+  "How lovely. A royal boat trip, perhaps?": "julia/c283550eba9a.mp3",
+  "The swans are almost as graceful as me.": "julia/108044ab0637.mp3",
+  "The lake? Make way!": "julia/88931585a3bc.mp3",
+  "The lake. Time for an entrance.": "julia/23bd3076796d.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1742,7 +1767,11 @@
   "To the kitchen garden! Follow me!": "clementine/cb275459b1bf.mp3",
   "To the pony paddock! Follow me!": "clementine/937f5261a9ce.mp3",
   "Race you to the pony paddock!": "clementine/8fd799513e63.mp3",
-  "Race you to the kitchen garden!": "clementine/b96531d1f4f5.mp3"
+  "Race you to the kitchen garden!": "clementine/b96531d1f4f5.mp3",
+  "Can we go in the boat? Please?": "clementine/e4a4c186eb1b.mp3",
+  "Swans! Hello, swans!": "clementine/9fb420c820ec.mp3",
+  "Race you to the lake!": "clementine/90c6f0b859db.mp3",
+  "To the lake! Follow me!": "clementine/d0d807dafc09.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2012,7 +2041,11 @@
   "Off to the pony paddock, then.": "mum/89269d32bd4f.mp3",
   "The kitchen garden? Right you are.": "mum/6202d26ad212.mp3",
   "Off to the kitchen garden, then.": "mum/473d7efe1d87.mp3",
-  "The pony paddock? Right you are.": "mum/698dca967840.mp3"
+  "The pony paddock? Right you are.": "mum/698dca967840.mp3",
+  "A picnic by the lake. Just the thing.": "mum/5b4e403db3b8.mp3",
+  "Mind you do not fall in, now!": "mum/9e1501a80aa4.mp3",
+  "Off to the lake, then.": "mum/3bbc4cfd72ba.mp3",
+  "The lake? Right you are.": "mum/0f36acec060b.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2183,7 +2216,11 @@
   "To the kitchen garden! Race you!": "girl/88766f63063f.mp3",
   "To the pony paddock! Race you!": "girl/d0fcb459c818.mp3",
   "Ooh, the kitchen garden! Coming!": "girl/cb666de7ddb9.mp3",
-  "Ooh, the pony paddock! Coming!": "girl/608ba0460c09.mp3"
+  "Ooh, the pony paddock! Coming!": "girl/608ba0460c09.mp3",
+  "Race you to the end of the jetty!": "girl/706a701bf20a.mp3",
+  "I bet I can skip a stone five times!": "girl/4e17aa908e03.mp3",
+  "To the lake! Race you!": "girl/fec6bc569208.mp3",
+  "Ooh, the lake! Coming!": "girl/c6820e7a8509.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2353,7 +2390,11 @@
   "To the kitchen garden, then.": "stableboy/7056d7f8afc3.mp3",
   "The pony paddock? Okay.": "stableboy/e530bae0ba3e.mp3",
   "The kitchen garden? Okay.": "stableboy/d9b9d913e02f.mp3",
-  "To the pony paddock, then.": "stableboy/3db3d2b29743.mp3"
+  "To the pony paddock, then.": "stableboy/3db3d2b29743.mp3",
+  "The horses like to drink here.": "stableboy/45a2af07a001.mp3",
+  "Um. I cannot swim. I will stay on the grass.": "stableboy/a2f1c004073a.mp3",
+  "The lake? Okay.": "stableboy/e5b53e6ba9e1.mp3",
+  "To the lake, then.": "stableboy/f186193aaf24.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -2541,6 +2582,10 @@
   "The kitchen garden. Fine.": "moth/01e17e966f0e.mp3",
   "The pony paddock. Fine.": "moth/9c4e0f0cd441.mp3",
   "If I must. The kitchen garden.": "moth/0be1e07d6a39.mp3",
-  "If I must. The pony paddock.": "moth/0a4e2ff16658.mp3"
+  "If I must. The pony paddock.": "moth/0a4e2ff16658.mp3",
+  "The lake. A good place for thinking.": "moth/1526e4efac6f.mp3",
+  "Hm. I think something lives in that boathouse.": "moth/4d2c9112103c.mp3",
+  "The lake. Fine.": "moth/9b75da9cb9df.mp3",
+  "If I must. The lake.": "moth/05d723fe44ee.mp3"
  }
 }

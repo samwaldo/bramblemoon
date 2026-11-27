@@ -541,8 +541,26 @@ const WISH_LINES = {
   tiara: ['Three style stars! You have earned the star tiara. Find it with the sparkles!'],
 };
 
+// the lake (version 50): the storyteller on the first visit, and what each friend says on arriving
+const LAKE_LINES = {
+  narrator: ['Here is the lake, with the swans and the little boathouse.', 'The lake! Look, there is a rowing boat by the jetty.'],
+  arrive: {
+    isla: ['The water is so still. I could make it ice!', 'Hello, swans! You look like little snow clouds.'],
+    nocturna: ['A lake. At night it holds the whole moon.', 'Mwa-ha-ha! The boathouse looks wonderfully creaky.'],
+    mochi: ['Water. Lovely, lovely water.', 'A lake. Capybaras love a lake.'],
+    stardust: ['Clip clop! Can unicorns swim?', 'Ooh, sparkly water! Neigh!'],
+    iris: ['Look, dragonflies! Hello, little cousins!', 'Hee hee! The lily pads are like stepping stones!'],
+    julia: ['How lovely. A royal boat trip, perhaps?', 'The swans are almost as graceful as me.'],
+    clementine: ['Can we go in the boat? Please?', 'Swans! Hello, swans!'],
+    mum: ['A picnic by the lake. Just the thing.', 'Mind you do not fall in, now!'],
+    girl: ['I bet I can skip a stone five times!', 'Race you to the end of the jetty!'],
+    stableboy: ['The horses like to drink here.', 'Um. I cannot swim. I will stay on the grass.'],
+    moth: ['The lake. A good place for thinking.', 'Hm. I think something lives in that boathouse.'],
+  },
+};
+
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
-const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES };
+const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES };
 
-export { WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
