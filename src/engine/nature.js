@@ -59,8 +59,8 @@ function treeKinds(level = 'near') {
     [[trunkGeo(0.75, 0.1, 0.17, 0, 1, near ? 6 : 5), 'trunk', 0], [pineGeo(near || mid ? 4 : 3, near ? 10 : mid ? 8 : 7), 'leafDark', 1.05]],
     [[trunkGeo(1.1, 0.11, 0.2, -0.15, seg, sides), 'trunk', 0], [canopyGeo(0.85, n, 31, d), 'blossom', 1.65]],
   ];
-  // a few pale blossoms dotted over the blossom tree's canopy (near trees only)
-  if (near) {
+  // a few pale blossoms dotted over the blossom tree's canopy (near and mid trees)
+  if (near || mid) {
     const R = rng(91), dots = [];
     for (let i = 0; i < 12; i++) { const a = R() * TAU, e = R() * 1.1 - 0.2, g = new THREE.IcosahedronGeometry(0.07, 0); g.translate(Math.cos(a) * Math.cos(e) * 0.95, 1.65 + Math.sin(e) * 0.85, Math.sin(a) * Math.cos(e) * 0.95); dots.push(g); }
     kinds[2].push([mergeGeos(dots), 'petal', 0]);
@@ -72,7 +72,7 @@ const FRUIT = {};
 function fruitGeo(seed = 5, n = 14) {
   if (FRUIT[seed + ':' + n]) return FRUIT[seed + ':' + n];
   const R = rng(seed), dots = [];
-  for (let i = 0; i < n; i++) { const a = R() * TAU, e = R() * 1.0 - 0.35, g = new THREE.IcosahedronGeometry(0.1, 0); g.translate(Math.cos(a) * Math.cos(e) * 1.0, 1.85 + Math.sin(e) * 0.9, Math.sin(a) * Math.cos(e) * 1.0); dots.push(g); }
+  for (let i = 0; i < n; i++) { const a = R() * TAU, e = R() * 1.0 - 0.35, g = new THREE.OctahedronGeometry(0.11, 0); g.translate(Math.cos(a) * Math.cos(e) * 1.0, 1.85 + Math.sin(e) * 0.9, Math.sin(a) * Math.cos(e) * 1.0); dots.push(g); }
   return (FRUIT[seed + ':' + n] = mergeGeos(dots));
 }
 // a bush: a small cluster of clumps
