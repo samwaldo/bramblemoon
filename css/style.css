@@ -428,3 +428,26 @@ body.atelier-on #tray, body.atelier-on #camctl, body.atelier-on #portrait { visi
 .at-hint { grid-column: 1 / -1; margin: 6px 4px; color: var(--muted); font-size: 14px; }
 .at-actions .at-surprise { margin-right: auto; }
 .at-grid[data-tab="looks"] .at-card img { aspect-ratio: 2 / 3; }
+/* the world map (version 64): a painted map of the kingdom that unrolls over the game */
+#worldmap { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(20,36,52,.55); opacity: 0; pointer-events: none; transition: opacity .3s; }
+#worldmap.on { opacity: 1; pointer-events: auto; }
+#worldmap .wm-sheet { position: relative; width: min(94vw, calc((100vh - 40px) * 1.5)); transform: scaleY(.04) translateY(-30%); transform-origin: 50% 0; transition: transform .45s cubic-bezier(.2,1.2,.4,1); }
+#worldmap.on .wm-sheet { transform: none; }
+#worldmap .wm-pic { position: relative; aspect-ratio: 3 / 2; border-radius: 14px; background: #f3e6c4; border: 4px solid #e9cf8f; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+#worldmap .wm-pic > img { width: 100%; height: 100%; display: block; object-fit: cover; user-select: none; border-radius: 10px; }
+#worldmap .wm-title { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); padding: 6px 22px; border-radius: 999px; background: linear-gradient(#2f6e66, #1f4f4a); color: #fff3d6; border: 2px solid #e9cf8f; font: 700 clamp(14px, 2.2vw, 22px)/1.1 Georgia, 'Times New Roman', serif; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,.3); }
+#worldmap .wm-x { position: absolute; right: -10px; top: -14px; width: 38px; height: 38px; border-radius: 50%; border: 2px solid #e9cf8f; background: #1f4f4a; color: #fff3d6; font-size: 18px; cursor: pointer; }
+#worldmap .wm-spot { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
+#worldmap .wm-name { padding: 3px 10px; border-radius: 8px; background: rgba(255,248,230,.92); color: #3a2a14; border: 2px solid #c98f3a; font: 700 clamp(10px, 1.45vw, 15px)/1.1 Georgia, 'Times New Roman', serif; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.25); transition: transform .15s; }
+#worldmap .wm-spot:hover .wm-name, #worldmap .wm-spot:focus-visible .wm-name { transform: scale(1.08); background: #fff; }
+#worldmap .wm-spot.soon .wm-name { background: rgba(235,228,214,.85); color: #6b5a44; border-style: dashed; border-color: #a99677; }
+#worldmap .wm-soon { font: italic 600 clamp(9px, 1.1vw, 12px)/1 Georgia, serif; color: #fff; background: rgba(122,104,208,.85); padding: 2px 7px; border-radius: 999px; }
+#worldmap .wm-spot.wobble { animation: wmWobble .5s ease; }
+@keyframes wmWobble { 25% { transform: translate(-50%, -50%) rotate(-6deg); } 60% { transform: translate(-50%, -50%) rotate(5deg); } }
+#worldmap .wm-faces { display: flex; flex-wrap: wrap; justify-content: center; max-width: 150px; }
+#worldmap .wm-face { width: clamp(24px, 3.3vw, 36px); height: clamp(24px, 3.3vw, 36px); margin: -3px; padding: 0; border-radius: 50%; border: 2px solid var(--c1, #fff); background: #fff; overflow: hidden; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,.35); transition: transform .15s; }
+#worldmap .wm-face:hover { transform: scale(1.2); z-index: 1; }
+#worldmap .wm-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#worldmap .wm-here { position: absolute; width: clamp(60px, 9vw, 110px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid #f2c14e; box-shadow: 0 0 18px rgba(242,193,78,.9), inset 0 0 14px rgba(242,193,78,.6); pointer-events: none; animation: wmHere 1.6s ease-in-out infinite; }
+@keyframes wmHere { 50% { transform: translate(-50%, -50%) scale(1.15); opacity: .65; } }
+@media (max-height: 520px) { #worldmap .wm-soon { display: none; } }   /* (a phone on its side: the dashed name says it is not built yet) */

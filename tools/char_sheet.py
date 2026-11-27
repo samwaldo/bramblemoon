@@ -517,25 +517,26 @@ def paint(prompt, images, quality, size='1024x1536'):
     return base64.b64decode(final)
 
 
-args = [a for a in sys.argv[1:] if not a.startswith('--')]
-opt = lambda name, default: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
-quality, view = opt('--quality', 'high'), opt('--view', 'front')
-args = [a for a in args if a not in (quality, view, opt('--also', ''))]
-who, out = args[0], args[1]
-c = CAST[who] if who in CAST else PROPS[who]
-if view == 'front' and c.get('pose') == 'quad': view = 'quad'
-if view == 'front' and c.get('pose') == 'prop': view = 'prop'
-images = []
-for fn, box in c['refs']:
-    im = Image.open(os.path.join(ROOT, fn) if '/' in fn else os.path.join(STYLE_DIR, fn))
-    if box:
-        im = im.crop(box); im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
-    images.append(im)
-extra = [Image.open(p) for p in opt('--also', '').split(',') if p]
-try:
-    data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who'].replace('CWEAR', CWEAR, 1).replace('JWEAR', JWEAR, 1).replace('JLOOK', JLOOK, 1).replace('JGOWN', JGOWN, 1).replace('GOWN', GOWN, 1)}\n\n{POSE[view]}\n\n{PROP_COMMON if who in PROPS else COMMON}", images + extra, quality,
-                 '1536x1024' if view == 'quad' else '1024x1024' if view == 'prop' else '1024x1536')
-except urllib.error.HTTPError as e:
-    sys.exit(f'HTTP {e.code} {e.read()[:400]}')
-open(out, 'wb').write(data)
-print('wrote', out, len(data), 'bytes')
+if __name__ == '__main__':   # (tools/paint_map.py imports paint() from here)
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    opt = lambda name, default: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+    quality, view = opt('--quality', 'high'), opt('--view', 'front')
+    args = [a for a in args if a not in (quality, view, opt('--also', ''))]
+    who, out = args[0], args[1]
+    c = CAST[who] if who in CAST else PROPS[who]
+    if view == 'front' and c.get('pose') == 'quad': view = 'quad'
+    if view == 'front' and c.get('pose') == 'prop': view = 'prop'
+    images = []
+    for fn, box in c['refs']:
+        im = Image.open(os.path.join(ROOT, fn) if '/' in fn else os.path.join(STYLE_DIR, fn))
+        if box:
+            im = im.crop(box); im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+        images.append(im)
+    extra = [Image.open(p) for p in opt('--also', '').split(',') if p]
+    try:
+        data = paint(f"{RESTYLE if c.get('restyle') else ''}{c['who'].replace('CWEAR', CWEAR, 1).replace('JWEAR', JWEAR, 1).replace('JLOOK', JLOOK, 1).replace('JGOWN', JGOWN, 1).replace('GOWN', GOWN, 1)}\n\n{POSE[view]}\n\n{PROP_COMMON if who in PROPS else COMMON}", images + extra, quality,
+                     '1536x1024' if view == 'quad' else '1024x1024' if view == 'prop' else '1024x1536')
+    except urllib.error.HTTPError as e:
+        sys.exit(f'HTTP {e.code} {e.read()[:400]}')
+    open(out, 'wb').write(data)
+    print('wrote', out, len(data), 'bytes')

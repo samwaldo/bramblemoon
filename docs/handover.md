@@ -102,7 +102,7 @@ Stages 1 and 2 touch the castle's floor grid (`GW`, `GH`, `fillRect` in main.js)
 ### F. The world of Bramblemoon
 
 - Sam's picture: an illustrated map of the whole world with named places, and the game growing into it place by place. So far: the castle and the village. Signposted already: Bramblemoon Forest. Ideas in the notes: caves and mountains, Unicorn Island, visiting kingdoms, an ice kingdom for Tindra.
-- First step: paint the map (OpenAI image model, storybook style, Sam's palette) as a picture Sam approves, with the two real places and the planned ones. Then make it a screen in the game: tap a place to send the camera there, with unbuilt places shown as "coming soon".
+- First step: paint the map (OpenAI image model, storybook style, Sam's palette) as a picture Sam approves, with the two real places and the planned ones. Then make it a screen in the game: tap a place to send the camera there, with unbuilt places shown as "coming soon". **Done in version 64** (`src/ui/worldmap.js`); Sam may want the picture repainted (`tools/paint_map.py`).
 - Each new place is one file under `src/places/` (skill `bramblemoon-add-a-place`); free model packs build them fast (skill `free-model-kit`; Quaternius has nature, farm and town packs).
 
 ### G. Small fixes to the game, left over
