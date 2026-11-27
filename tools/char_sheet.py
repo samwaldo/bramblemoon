@@ -161,6 +161,43 @@ PROPS = {
                "cosy loaf shape, eyes closed in happy curves, its tail wrapped round its paws, a little pink nose and a blue collar "
                "with a gold bell. Cute, chunky, simple, toy-like shapes. ",
     },
+    # the lost things of the little errands (version 63)
+    'spellbook': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a chunky little witch's spellbook lying closed and flat: "
+               "a deep purple cover with a gold crescent moon and stars on the front, gold corner caps, a gold clasp, cream page edges "
+               "and a lilac ribbon bookmark hanging out. Cute, chunky, simple, toy-like shapes. ",
+    },
+    'musicbox': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a small royal music box: a rose-red box with gold trim and "
+               "little gold feet, its lid open, a tiny twirling ballerina in a pink tutu standing on top, and a gold wind-up key on the "
+               "side. Cute, chunky, simple, toy-like shapes. ",
+    },
+    'duck': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a classic yellow rubber bath duck sitting upright, with a "
+               "round orange beak, big shiny dark eyes, rosy cheeks and a tiny orange clementine-coloured hat on its head. Cute, "
+               "chunky, simple, toy-like shapes. ",
+    },
+    'horseshoe': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a lucky golden horseshoe standing upright on its two ends, "
+               "shiny warm gold with little nail holes, a pink ribbon bow tied at the top and three small rainbow-coloured gems set "
+               "along it. Chunky, simple, toy-like shapes. ",
+    },
+    'paintpot': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a fairy's little paint pot: a round cream pot with rainbow "
+               "drips of paint running down its sides, a paintbrush with a golden handle standing in it, and a small sparkle of "
+               "rainbow paint on top. Cute, chunky, simple, toy-like shapes. ",
+    },
+    'iceskate': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a single ice princess's skating boot standing upright: a "
+               "pale ice-blue boot with white fluffy trim round the top, silver laces, a little snowflake on the side and a shiny "
+               "silver blade underneath. Cute, chunky, simple, toy-like shapes. ",
+    },
     'treehouse': {
         'refs': [STYLE_REF], 'pose': 'prop',
         'who': "The last picture is only a guide to the drawing style. Draw a storybook treehouse: a big friendly oak tree with a "

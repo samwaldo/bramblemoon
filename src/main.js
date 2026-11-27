@@ -41,6 +41,8 @@ import { Atelier } from './ui/atelier.js';
 import { Weather } from './engine/weather.js';
 import { Treasure } from './features/treasure.js';
 import { Critters } from './features/critters.js';
+import { Quests } from './features/quests.js';
+import { QUESTS } from './content/quests.js';
 import { CRITTERS } from './content/critters.js';
 import { SPARKLE_MAKERS, WING_TEX, sparkleClash, storyDresser } from './engine/dressup.js';
 import { GOWNS, SPARKLES, gownFiles } from './content/wardrobe.js';
@@ -3564,6 +3566,7 @@ function greet(a, b, chat = false) {
 function agentHello(a) {
   const asleep = a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap');
   if (asleep) { sayLine(a, pickLine(a.id, LINES[a.id].sleepy), 3); if (a.id === 'mochi') AudioSys.snore(); return; }
+  if (Quests.hello(a)) return;   // a friend who has lost something asks for help (version 63)
   a.greetT = 1.2; greetFX(a);
   const L = LINES[a.id];
   // a rare, quiet line for the right moment (Moth tells you her real name at home in her hideout, or at night)
@@ -4540,7 +4543,8 @@ const Game = {
     if (this.started) return; this.started = true;
     AudioSys.init(); Speech.init();
     const st = document.getElementById('start'); st.classList.add('gone'); setTimeout(() => { st.hidden = true; }, 1000);
-    if (Treasure.el) Treasure.el.hidden = false;   // the treasure counter (version 57)
+    if (Treasure.el) Treasure.el.hidden = false;
+    if (Quests.chip) Quests.chip.hidden = false;   // the treasure counter (version 57)
     Day.t = 0.0; // crossing into morning fires the morning schedule, narration and drawbridge
     setTimeout(() => { UI.setOutside(false); AudioSys.chime(0); }, 1400);   // the castle top lifts off to show the rooms inside
   },
@@ -4649,7 +4653,8 @@ function start() {
     buildWorld();
     Weather.init({ Cam, Day, AGENTS, FX, outdoor: () => !PLACES[View.place].light, setRainbow, narrate: (t) => Speech.narrate(t, 1) }); onTick((t, dt) => Weather.update(dt, t));   // (rain, snow, fireflies and shooting stars, version 56)
     Treasure.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (twelve gems hidden round the world, version 57)
-    Critters.init({ PLACES, Day, addProp, onTick, FX });   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
+    Critters.init({ PLACES, Day, addProp, onTick, FX });
+    Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, playing: () => Game.started, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); } });   // (the little errands, version 63)   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
     TexPack.applyNormals([scene]);
     DEFS.forEach((d) => AGENTS.push(new Agent(d)));
     placeAtSchedule(3);
@@ -4661,7 +4666,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {
@@ -4671,7 +4676,7 @@ function start() {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', ...(STORYBOOK ? STORY_FIRST : ['clementine', 'julia']), 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust', ...PLACE_LIST.flatMap((pl) => pl.models || []), ...new Set(CRITTERS.map((c) => c.model)), ...SPARKLES.filter((sp) => sp.model).map((sp) => sp.model)]), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
+  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', ...(STORYBOOK ? STORY_FIRST : ['clementine', 'julia']), 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust', ...PLACE_LIST.flatMap((pl) => pl.models || []), ...new Set([...CRITTERS, ...QUESTS, ...SPARKLES.filter((sp) => sp.model)].map((c) => c.model))]), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
   start();
 })();
 

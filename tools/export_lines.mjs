@@ -6,7 +6,8 @@
 // Usage: node tools/export_lines.mjs > lines.json
 import { ROOMS, roomWord } from '../src/content/rooms.js';
 import { DEFS } from '../src/content/cast.js';
-import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, TREASURE_LINES } from '../src/content/lines.js';
+import { QUESTS } from '../src/content/quests.js';
+import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, TREASURE_LINES, QUEST_LINES } from '../src/content/lines.js';
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
 for (const [id, L] of Object.entries(LINES)) for (const [k, v] of Object.entries(L)) (k === 'verb' ? Object.values(v).flat() : v).forEach((t) => add(id, t));
@@ -26,6 +27,9 @@ for (const L of Object.values(PLACE_LINES)) {
 Object.values(WEATHER_LINES).flat().forEach((t) => add('narrator', t));
 // the treasure hunt
 [...TREASURE_LINES.found, ...TREASURE_LINES.all, ...Object.values(TREASURE_LINES.hint)].forEach((t) => add('narrator', t));
+// the little errands: each friend asks, reminds and thanks; the storyteller gives the hints
+for (const q of QUESTS) { const L = QUEST_LINES[q.id]; [...L.ask, ...L.again, ...L.thanks].forEach((t) => add(q.giver, t)); add('narrator', L.hint); }
+QUEST_LINES.all.forEach((t) => add('narrator', t));
 // kindness Moments: every line is [who, text]
 for (const m of Object.values(MOMENT_LINES)) for (const [who, t] of Object.values(m)) add(who, t);
 // the tea party: the storyteller, each host's welcome and toast
