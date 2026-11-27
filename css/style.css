@@ -333,6 +333,8 @@ html #veil.magic { transition: opacity .55s ease; background: conic-gradient(fro
 #errand .er-ico { font-size: 17px; }
 #errand .er-t::before { content: 'Find '; font-weight: 400; }
 #errand.pop { animation: at-pop .5s ease-out; }
+.friend.wants-help { position: relative; }
+.friend.wants-help::after { content: '!'; position: absolute; top: 2px; right: 10px; z-index: 1; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #f2c14e; border: 2px solid #fff; color: #7a3a10; font: 900 12px/1 Georgia, serif; animation: at-pop 1.4s ease-in-out infinite; }
 #jar .fill { transition: y .6s, height .6s; }
 #jar .stars { color: var(--gilt-hi); font-size: 12px; letter-spacing: 1px; min-height: 14px; }
 #jar.bump { animation: jarBump .5s ease; }

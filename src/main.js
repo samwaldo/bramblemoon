@@ -3564,9 +3564,9 @@ function greet(a, b, chat = false) {
   if (ok === false) endChat(3);
 }
 function agentHello(a) {
-  if (Quests.hello(a)) return;   // a friend who has lost something asks for help (version 63)
   const asleep = a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap');
   if (asleep) { sayLine(a, pickLine(a.id, LINES[a.id].sleepy), 3); if (a.id === 'mochi') AudioSys.snore(); return; }
+  if (Quests.hello(a)) return;   // a friend who has lost something asks for help (version 63)
   a.greetT = 1.2; greetFX(a);
   const L = LINES[a.id];
   // a rare, quiet line for the right moment (Moth tells you her real name at home in her hideout, or at night)

@@ -133,7 +133,8 @@ const Quests = {
   // the badge under the gem counter: what is being looked for, and whose it is
   show() {
     const c = this.chip; if (!c) return;
-    const q = this.quest(this.state().active), a = q && this.agent(q.giver);
+    const st = this.state(), q = this.quest(st.active), a = q && this.agent(q.giver), off = this.quest(st.offer);
+    for (const x of QUESTS) { const b = document.getElementById('friend-' + x.giver); if (b) b.classList.toggle('wants-help', !!off && off.giver === x.giver); }   // (the "!" on their face in the tray too)
     c.classList.toggle('on', !!q);
     if (q) { c.querySelector('.er-ico').textContent = q.emoji; c.querySelector('.er-t').textContent = `${a ? a.def.short : 'A friend'}'s ${q.name}`; }
   },
