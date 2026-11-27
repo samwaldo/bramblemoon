@@ -36,6 +36,7 @@ import { buildHills, buildMeadowToys, inClearing, buildOrchard, buildOuterWall, 
 import { useKit as useGardenKit } from './places/garden.js';
 import { useKit as usePaddockKit } from './places/paddock.js';
 import { useKit as useLakeKit } from './places/lake.js';
+import { useKit as useForestKit } from './places/forest.js';
 import { useKit as useDreamKit } from './places/dream.js';
 import { Atelier } from './ui/atelier.js';
 import { Weather } from './engine/weather.js';
@@ -4078,6 +4079,11 @@ const TODO = [
   'Lower the drawbridge and send Stardust to the meadow',
   'Wake the bats on the Witch\'s Tower roof',
   'Get the oven to bake a cookie',
+  'Walk through the leafy arch on the west path into Bramblemoon Forest',
+  'Tap the fairy ring in the forest and watch the fairies dance',
+  'Visit the forest at midnight to see the glowing mushrooms',
+  'Open the map and tap a friend to go and find them',
+  'Help a friend who has a ! over their head find what they lost'
 ];
 const Todo = {
   KEY: 'starbramble.todo', done: {},
@@ -4692,6 +4698,7 @@ function installKits() {
   usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   useDreamKit({ AGENTS, FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot });
   useLakeKit({ FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot });
+  useForestKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, ribbon, sayLine, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
   useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });

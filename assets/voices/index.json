@@ -121,7 +121,12 @@
   "Deep in the caves, the old mine cart is waiting. The tunnels aren't ready yet. One day!": "narrator/276011b8f98f.mp3",
   "The caves and mines, full of glittering crystals. Bring a lantern! The way in isn't open yet.": "narrator/b0324c89be71.mp3",
   "Unicorn Island, under its rainbow! Stardust says her cousins live there. We need a boat to get there. Soon!": "narrator/92ebf12c84a0.mp3",
-  "Look, the rainbow over Unicorn Island! Nobody can visit just yet. One day, we'll sail across.": "narrator/d6e0636097a5.mp3"
+  "Look, the rainbow over Unicorn Island! Nobody can visit just yet. One day, we'll sail across.": "narrator/d6e0636097a5.mp3",
+  "Into Bramblemoon Forest, where the sunbeams dance through the leaves.": "narrator/eccc2f5c52a4.mp3",
+  "Shh! The fairies are dancing in their ring!": "narrator/4c82265a1297.mp3",
+  "Welcome to the glade in the middle of Bramblemoon Forest.": "narrator/e8f95f2aee46.mp3",
+  "Round and round the fairy ring! Can you see them twinkle?": "narrator/aaf23057ebc9.mp3",
+  "A fairy ring! Make a wish while they dance.": "narrator/3a94305d7e61.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -420,7 +425,12 @@
   "The dream room? Lovely!": "isla/ef1ac3960c93.mp3",
   "Still looking for my skate? It's pale blue, with a snowflake on the side.": "isla/6511f196f68a.mp3",
   "I've lost one of my ice skates! I was hoping the lake would freeze. Can you help me find it?": "isla/44d36c7e4ef3.mp3",
-  "My skate! Now I just need the lake to freeze! Thank you, that was very kind of you.": "isla/97fdebdc8d2f.mp3"
+  "My skate! Now I just need the lake to freeze! Thank you, that was very kind of you.": "isla/97fdebdc8d2f.mp3",
+  "What a peaceful forest. I can hear the brook singing.": "isla/49ca603e554f.mp3",
+  "Oh, a fairy ring! I wonder if the fairies like snow?": "isla/35651995d883.mp3",
+  "To the forest I go!": "isla/fdf41eb29b27.mp3",
+  "Off to the forest!": "isla/1c7f29cb7672.mp3",
+  "The forest? Lovely!": "isla/2f434ca467a6.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -710,7 +720,11 @@
   "The dream room? How delightfully dramatic.": "nocturna/97fe4ea23aa3.mp3",
   "Still no spellbook? It's purple, with a golden moon on the front.": "nocturna/a2723980dc5f.mp3",
   "My spellbook has wandered off again. I was reading to the pumpkins in the kitchen garden. Could you look for it?": "nocturna/37606c92bed2.mp3",
-  "My spellbook! Clever you. I'll put a little spell of thanks on you. There. You'll feel lucky all day.": "nocturna/1a198fc27b30.mp3"
+  "My spellbook! Clever you. I'll put a little spell of thanks on you. There. You'll feel lucky all day.": "nocturna/1a198fc27b30.mp3",
+  "The forest! Perfect for gathering moonlit mushrooms.": "nocturna/fa94e7c4c6de.mp3",
+  "Ooh, glowing mushrooms. These would be lovely in a potion.": "nocturna/e982476d3ac3.mp3",
+  "To the forest! Away!": "nocturna/aca7047bc54a.mp3",
+  "The forest? How delightfully dramatic.": "nocturna/c65fb71c8bcd.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -938,7 +952,10 @@
   "The dream room. Okay.": "mochi/46240d0cc436.mp3",
   "Duck? Little yellow duck? With a hat like Mochi's?": "mochi/789ac7c5adf8.mp3",
   "Mochi's duck went for a swim, and now Mochi can't find him. Was it the fountain? Mochi thinks it was the fountain.": "mochi/68ee0bd8878a.mp3",
-  "Duck! Duck is back! Mochi is so happy. Mochi might have a little nap now.": "mochi/0c1dd3c266fe.mp3"
+  "Duck! Duck is back! Mochi is so happy. Mochi might have a little nap now.": "mochi/0c1dd3c266fe.mp3",
+  "Mochi likes the forest. So many leaves to sniff.": "mochi/0b28e280aa63.mp3",
+  "A picnic! Mochi smells a picnic.": "mochi/5a06106c6929.mp3",
+  "The forest. Okay.": "mochi/a014139cb63b.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1146,7 +1163,11 @@
   "Race you to the dream room!": "stardust/fcce44453c0a.mp3",
   "Any sign of my golden horseshoe? It has a pink bow on it.": "stardust/5f5c27302c3e.mp3",
   "My lucky golden horseshoe fell off when I was jumping in the paddock! Will you help me find it? It's ever so shiny.": "stardust/bc4b5f9246ae.mp3",
-  "My lucky horseshoe! Now we'll both have a rainbow of luck! Thank you!": "stardust/16940d612ea8.mp3"
+  "My lucky horseshoe! Now we'll both have a rainbow of luck! Thank you!": "stardust/16940d612ea8.mp3",
+  "Sunbeams! I love it when they sparkle through the trees!": "stardust/93195f2d40ca.mp3",
+  "Look, a fawn! Hello, little friend!": "stardust/314e4c9bc254.mp3",
+  "Giddy-up! To the forest!": "stardust/41a5787bf50e.mp3",
+  "Race you to the forest!": "stardust/5057258be59b.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1321,7 +1342,10 @@
   "Whee! To the dream room!": "iris/06a7aa076f39.mp3",
   "Have you seen my paint pot? It's got every colour dripping down the sides.": "iris/54390e73cf7c.mp3",
   "My paints! Now I can paint a rainbow just for you! Thank you, you're a star!": "iris/8e1561788825.mp3",
-  "I put my rainbow paint pot down at the village market, and now it's gone! How will I paint the rainbows? Please help!": "iris/d1b78d1472ef.mp3"
+  "I put my rainbow paint pot down at the village market, and now it's gone! How will I paint the rainbows? Please help!": "iris/d1b78d1472ef.mp3",
+  "The forest is full of colours, if you look closely.": "iris/321841c9a699.mp3",
+  "A fairy ring! These are my cousins! Hello, cousins!": "iris/0b3e13807464.mp3",
+  "Whee! To the forest!": "iris/992b8441fd36.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1612,7 +1636,11 @@
   "The dream room. Time for an entrance.": "julia/1d156a5af7f0.mp3",
   "My little music box has gone missing! I took it to the lake to listen by the water. Would you be a dear and look for it?": "julia/762e0ec01f0e.mp3",
   "Any luck with my music box? It's red and gold, with a tiny dancer on top.": "julia/4d94b7385e0c.mp3",
-  "My music box! Listen, she's still dancing. Thank you, my dear. That was very kind.": "julia/7d549073a867.mp3"
+  "My music box! Listen, she's still dancing. Thank you, my dear. That was very kind.": "julia/7d549073a867.mp3",
+  "What a lovely glade. Shall we have a picnic, my dears?": "julia/460cc26263ec.mp3",
+  "Listen to the birds. The forest has its own music.": "julia/1fe77dbbe721.mp3",
+  "The forest? Make way!": "julia/06b596f95490.mp3",
+  "The forest. Time for an entrance.": "julia/a30d2f35f207.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1861,7 +1889,11 @@
   "Race you to the dream room!": "clementine/fcce44453c0a.mp3",
   "Have you seen Mr. Buttons? He's honey-coloured, with a big pink bow.": "clementine/d492f55ecbac.mp3",
   "Oh no! I've lost Mr. Buttons, my teddy! I was playing by the treehouse. Will you help me find him?": "clementine/7fd55370c91d.mp3",
-  "Mr. Buttons! You found him! Thank you, thank you! He says thank you too.": "clementine/a673e3c241b9.mp3"
+  "Mr. Buttons! You found him! Thank you, thank you! He says thank you too.": "clementine/a673e3c241b9.mp3",
+  "A toadstool house! I want to knock on the door!": "clementine/7410c3763ed9.mp3",
+  "The hollow tree has a little door! Who lives in there?": "clementine/8e8ca4f25ff0.mp3",
+  "To the forest! Follow me!": "clementine/1bde77464ee3.mp3",
+  "Race you to the forest!": "clementine/5057258be59b.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2141,7 +2173,11 @@
   "What a lot of dresses!": "mum/cc4615cbb107.mp3",
   "My goodness, a room in the sky!": "mum/ddf39c000a2b.mp3",
   "Off to the dream room, then.": "mum/9c9213636af8.mp3",
-  "The dream room? Right you are.": "mum/a0a528d0c106.mp3"
+  "The dream room? Right you are.": "mum/a0a528d0c106.mp3",
+  "Fresh air and sunshine. Just what I needed.": "mum/77b4b847b99a.mp3",
+  "I used to pick blackberries here when I was little.": "mum/effa14144e9b.mp3",
+  "Off to the forest, then.": "mum/e2879be3e7be.mp3",
+  "The forest? Right you are.": "mum/9eb7fe14d5d4.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2320,7 +2356,11 @@
   "This is the best room ever!": "girl/e08b8605617d.mp3",
   "Whoa! Can I try on the jewels?": "girl/30a0d3662d96.mp3",
   "To the dream room! Race you!": "girl/2e77f4149c8b.mp3",
-  "Ooh, the dream room! Coming!": "girl/63c24053c6d7.mp3"
+  "Ooh, the dream room! Coming!": "girl/63c24053c6d7.mp3",
+  "The forest! Can we look for the fawn?": "girl/451d36c893b8.mp3",
+  "I love the brook. Let's look for frogs!": "girl/e94cd3c539f4.mp3",
+  "Ooh, the forest! Coming!": "girl/b79a0bdd5dc2.mp3",
+  "To the forest! Race you!": "girl/86daa08444d5.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2498,7 +2538,11 @@
   "It smells like strawberries in here.": "stableboy/a80111124d8f.mp3",
   "Um. Is the floor safe? It is very high up.": "stableboy/62e0ee1bf721.mp3",
   "The dream room? Okay.": "stableboy/100d3ce87749.mp3",
-  "To the dream room, then.": "stableboy/1e7a7f0a0cb8.mp3"
+  "To the dream room, then.": "stableboy/1e7a7f0a0cb8.mp3",
+  "The ponies would love this clover.": "stableboy/af740bd1da6b.mp3",
+  "Mind the roots! The old oak has big feet.": "stableboy/d697b883db40.mp3",
+  "The forest? Okay.": "stableboy/238dc55acf28.mp3",
+  "To the forest, then.": "stableboy/271d42200525.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -2694,6 +2738,10 @@
   "A secret room. My favourite kind.": "moth/fe36e8315712.mp3",
   "Hm. The moon in here is very pretty.": "moth/a6d81f34990d.mp3",
   "If I must. The dream room.": "moth/12ac274e85c1.mp3",
-  "The dream room. Fine.": "moth/618a3c7f77cc.mp3"
+  "The dream room. Fine.": "moth/618a3c7f77cc.mp3",
+  "The forest always feels like home.": "moth/09182aef223a.mp3",
+  "The glowing mushrooms are my favourite. Wait till it gets dark.": "moth/765b590c7ee2.mp3",
+  "The forest. Fine.": "moth/9edc76eb3258.mp3",
+  "If I must. The forest.": "moth/0436bdb6ecf7.mp3"
  }
 }

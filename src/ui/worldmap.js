@@ -33,7 +33,7 @@ const WorldMap = {
     addEventListener('keydown', (e) => {
       if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
       if (e.key === 'Escape' && this.open) { e.stopPropagation(); this.close(); }
-      else if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && K.started()) this.toggle();
+      else if ((e.key === 'k' || e.key === 'K') && !e.metaKey && !e.ctrlKey && K.started()) this.toggle();
     });
   },
   toggle() { if (this.open) this.close(); else this.show(); },

@@ -19,6 +19,7 @@ const ROOMS = {
   paddock: { name: 'Pony Paddock', icon: 'fence', label: [31, 3.0, 1.6] },         // on the east lawn, beside the stable (version 48)
   lake: { name: 'Lake', icon: 'boat', label: [60, 3.0, 2] },   // beyond the outer wall to the north-east (version 50)
   dream: { name: 'Dream Room', icon: 'dress', label: [17.8, 7.6, -12.3] },   // through the Secret Tower's wardrobe (version 52): its label floats over the Secret Tower's door in the castle
+  forest: { name: 'Forest', icon: 'tree', label: [-23.6, 4.6, 48.4] },   // through the leafy arch on the west path (version 65)
   nest: { name: 'Secret Tower', icon: 'bat', label: [17.8, 7.6, -12.3] },   // up in the north-east tower; in the tower, over its middle   // over the stairwell; in the dungeon, over its middle
 };
 const ROOM_IDS = Object.keys(ROOMS);

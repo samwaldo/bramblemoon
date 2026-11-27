@@ -15,7 +15,7 @@ const WORLD_MAP = {
     { id: 'crag', name: "The Witch's Tower", at: [12, 40], look: [-28, -26], view: 24 },
     { id: 'village', name: 'The Village', at: [60, 75], place: 'village', holds: ['village', 'inn', 'hideout'] },
     { id: 'lake', name: 'The Lake', at: [81, 33], place: 'lake', holds: ['lake'] },
-    { id: 'forest', name: 'Bramblemoon Forest', at: [42, 10], soon: true },
+    { id: 'forest', name: 'Bramblemoon Forest', at: [42, 10], place: 'forest', holds: ['forest'] },
     { id: 'ice', name: 'The Ice Kingdom', at: [16, 11], soon: true },
     { id: 'caves', name: 'The Caves and Mines', at: [85, 11], soon: true },
     { id: 'unicorn', name: 'Unicorn Island', at: [88, 90], soon: true },

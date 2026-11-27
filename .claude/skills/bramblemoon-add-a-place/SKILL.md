@@ -12,6 +12,8 @@ Copy from the place most like the new one:
 
 - `src/places/ballroom.js`: indoors, built from shapes in code, fixed lighting.
 - `src/places/village.js`: outdoors, lit by the castle's time of day, built from a sourced model kit.
+- `src/places/forest.js`: outdoors on its own plot (no `light`, so the castle's sky and time of day), built from shapes, the
+  nature kit and Meshy props; its way in is an arch it builds on the castle's ground. Night effects read `Day.night`.
 - `src/places/inn.js` and `src/places/hideout.js`: inside the village (`parent`). The hideout's door is a building from
   the village's kit: the village publishes that building's frame (`VILLAGE.sawmill.at` and `.local`), and the hideout
   dresses its outside from its own file, in a group inside the building's group so it sinks with it.

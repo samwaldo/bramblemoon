@@ -1,6 +1,6 @@
 // The little animals round the grounds (version 60): plain data, read by src/features/critters.js.
 // Each: an id, its model (made in Meshy, assets/models/props/), its height, the place it lives in (its group draws it),
-// where it lives (`home`, world x and z), how far it roams (`range`), how it moves (`move`), when it is out (`when`:
+// where it lives (`home`, world x and z; for a place on its own plot, measured from the plot), how far it roams (`range`), how it moves (`move`), when it is out (`when`:
 // 'day', 'night' or 'any'), and what it does when tapped (`sound`, a sound in AudioSys, and `fx`, a burst kind).
 //   move: 'hop'    small hops to a spot nearby, a pause, another hop (the bunnies)
 //         'waddle' a slow walk with a sway, a pause to sniff (the hedgehog)
@@ -17,6 +17,10 @@ const CRITTERS = [
   { id: 'hen', model: 'props/hen', height: 0.85, place: 'village', home: [47.6, 73.8], range: 2.4, move: 'waddle', when: 'day', sound: 'pop', fx: 'heart' },
   { id: 'hen2', model: 'props/hen', height: 0.75, place: 'village', home: [56.8, 66.6], range: 2.2, move: 'waddle', when: 'day', sound: 'pop', fx: 'heart' },
   { id: 'cat', model: 'props/cat', height: 0.8, place: 'village', home: [49.4, 63.6], range: 1.8, move: 'waddle', when: 'any', sound: 'meow', fx: 'heart' },
+  // Bramblemoon Forest (version 65; a place on its own plot, so `home` is measured from the plot): a fawn peeking out of
+  // the trees by the brook, and a squirrel scampering round the hollow oak
+  { id: 'deer', model: 'props/deer', height: 1.25, place: 'forest', home: [-8.6, -9.6], out: [-5.6, -2.6], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
+  { id: 'squirrel', model: 'props/squirrel', height: 0.42, place: 'forest', home: [-3.4, -4.2], range: 2.2, move: 'hop', when: 'day', sound: 'squeak', fx: 'heart' },
   { id: 'fox', model: 'props/fox', height: 1.1, place: 'castle', home: [44.6, 21.2], out: [47.6, 23.4], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
 ];
 
