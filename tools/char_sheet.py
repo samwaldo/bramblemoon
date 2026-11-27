@@ -76,6 +76,29 @@ PROPS = {
                "a gold star on the very top, a gold pole in the middle, and four little white unicorns with pastel rainbow manes on "
                "gold poles round it, each with a tiny pink saddle. Chunky, simple, toy-like shapes. ",
     },
+    'crag': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a fairy-tale landmark: a tall, steep crag of blue-grey "
+               "rock, wider at the bottom, with tufts of grass, a few small round trees and little flowers on its ledges, and on its "
+               "flat top a slender round stone witch's tower with a tall pointed purple roof, a crescent-moon weathervane, small "
+               "arched windows glowing warm yellow and a tiny balcony. From the tower's door a narrow stone bridge with two round "
+               "arches runs out level to the right, its far end cut off square as if it joins a castle wall. Chunky, simple, "
+               "toy-like shapes, the whole crag about three times as tall as it is wide. ",
+    },
+    'fairyhouse': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a fairy's house made from a big toadstool: a wide, round, "
+               "bright red mushroom cap with white spots for the roof, a fat cream stalk for the walls with a round green door, two "
+               "little round windows glowing warm, a tiny chimney with a curl of smoke-free top, a rainbow-striped flag, and a ring of "
+               "small flowers and pebbles round its foot. Chunky, simple, toy-like shapes. ",
+    },
+    'swanboat': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a little white swan boat for a lake: the boat is shaped "
+               "like a big swan, its curved neck and head with an orange beak rising at the front, folded white wings as the sides, "
+               "a pink cushioned seat for two inside, and a gold crown on the swan's head. Floating level, seen whole. Chunky, "
+               "simple, toy-like shapes. ",
+    },
     'treehouse': {
         'refs': [STYLE_REF], 'pose': 'prop',
         'who': "The last picture is only a guide to the drawing style. Draw a storybook treehouse: a big friendly oak tree with a "

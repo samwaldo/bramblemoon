@@ -18,6 +18,10 @@ function useKit(k) { ({ FX, SB, addFlag, addProp, blockCircle, hazeMat, onTick, 
 // where the road leaves. In front of it a stream winds across the land under a stone bridge, and rolling hills rise
 // beyond the woods. Today's rooms are the upper ward inside it, unchanged. Nothing here is walked on but the road.
 const OUTER = { pts: null, gate: V3(0.8, 0, 31), stream: null };
+// the witch's crag (version 58) stands outside the north-west corner; the far woods keep clear of it (inClearing)
+const CRAG = [-31.5, -30.3], CRAG_H = 16, CRAG_PIER = [-28.7, -27.7];   // (the pier holds up the bridge's far end, just outside the corner tower)
+const CLEARINGS = [[CRAG[0], CRAG[1], 8]];
+const inClearing = (x, z) => CLEARINGS.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
 const STREAM_CTRL = [[-170, 30], [-110, 41], [-60, 33], [-30, 38.5], [-12, 35], [1.3, 34.5], [16, 33.8], [34, 30.5], [52, 34], [78, 31], [120, 38], [170, 33]];
 const STREAM_PTS = new THREE.CatmullRomCurve3(STREAM_CTRL.map(([x, z]) => V3(x, 0, z))).getSpacedPoints(300);
 const nearStream = (x, z) => STREAM_PTS.reduce((d, p) => Math.min(d, Math.hypot(p.x - x, p.z - z)), 1e9);
@@ -156,6 +160,34 @@ function buildMeadowToys() {
     addProp(th, 'treehouse', () => { shake = 1.6; AudioSys.rustle && AudioSys.rustle(); FX.burst('sparkle', home.clone().add(V3(0, 4.6, 0)), 16, { color: 0x9fe0c8 }); FX.burst('heart', home.clone().add(V3(0, 3.8, 0)), 3); });
     onTick((t, dt) => { if (shake <= 0) return; shake = Math.max(0, shake - dt); th.rotation.z = Math.sin(t * 22) * 0.025 * shake; th.rotation.x = Math.cos(t * 17) * 0.015 * shake; });
   }
+  // the witch's crag (version 58, castle stage 3, as in the concept picture): outside the north-west corner, a steep
+  // crag with a slender purple-roofed tower on top, its little bridge reaching back to the corner tower of the wall. At
+  // night three bats circle the tower; tapped, it showers purple magic
+  const crag = sourcedProp('props/crag', CRAG_H);
+  if (crag) {
+    const [cx, cz] = CRAG; crag.position.set(cx, 0, cz); crag.rotation.y = -0.76; world.add(crag);
+    const top = V3(cx - 0.9, CRAG_H * 0.86, cz - 0.6);
+    // a round stone pier under the bridge's far end, rising from the ground beside the corner tower
+    const [px, pz] = CRAG_PIER, ph = CRAG_H * 0.53;
+    SB.add(cylGeo(0.85, 1.05, ph, 14), MAT.stone, px, ph / 2, pz); SB.add(cylGeo(1.15, 0.95, 0.35, 14), MAT.stoneCap, px, ph - 0.1, pz);
+    addProp(crag, 'crag', () => { FX.burst('star', top, 26, { color: 0xb59bff }); FX.burst('sparkle', top.clone().add(V3(0, -2, 0)), 24, { color: 0xc8b4ff }); AudioSys.magic && AudioSys.magic(); });
+    const bats = [0, 1, 2].map((i) => {
+      const b = new THREE.Group(); world.add(b); b.userData.keep = true;
+      const wing = new THREE.Shape(); wing.moveTo(0, 0); wing.lineTo(0.34, 0.12); wing.lineTo(0.28, -0.02); wing.lineTo(0.2, 0.04); wing.lineTo(0.12, -0.04); wing.closePath();
+      const wg = new THREE.ShapeGeometry(wing), wm = MAT.plain(0x2a1838, { side: THREE.DoubleSide });
+      const wl = mesh(wg, wm, 0.02, 0, 0, b, { cast: false }), wr = mesh(wg, wm, -0.02, 0, 0, b, { cast: false }); wr.scale.x = -1;
+      mesh(G.sphLo, wm, 0, 0, 0, b, { cast: false }).scale.set(0.05, 0.05, 0.08);
+      b.userData.noAO = true; return { b, wl, wr, ph: i * 2.1 };
+    });
+    onTick((t, dt) => {
+      const night = (window.__castle && window.__castle.Day.night) || 0;
+      for (const bt of bats) {
+        bt.b.visible = night > 0.4; if (!bt.b.visible) continue;
+        const a = t * 0.9 + bt.ph; bt.b.position.set(top.x + Math.cos(a) * 2.4, top.y + 1.5 + Math.sin(t * 2 + bt.ph) * 0.4, top.z + Math.sin(a) * 2.4);
+        bt.b.rotation.y = -a; const f = Math.sin(t * 16 + bt.ph) * 0.7; bt.wl.rotation.y = f; bt.wr.rotation.y = -f;
+      }
+    });
+  }
   // the rainbow hot-air balloon, east of the gate road: it sways on its ropes, and tapped it floats up, drifts round and comes back down
   const bal = sourcedProp('props/balloon', 4.4);
   if (bal) {
@@ -172,4 +204,4 @@ function buildMeadowToys() {
   }
 }
 
-export { OUTER, buildHills, buildMeadowToys, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit };
+export { OUTER, buildHills, buildMeadowToys, inClearing, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit };
