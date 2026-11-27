@@ -8,7 +8,7 @@ import { MAT, glowMat } from './materials.js';
 import { mesh, boxGeo } from './geometry.js';
 import { canvasTex } from './textures.js';
 import { meshyOutfits } from './meshy.js';
-import { Models } from './assets.js';
+import { Models, sourcedProp } from './assets.js';
 import { DRESSERS, SPARKLES, gownFiles, hairsFor } from '../content/wardrobe.js';
 
 // the fairy wings' picture (Iris's wings use it too)
@@ -206,6 +206,13 @@ function storyDresser(id, { material, onGown = null } = {}) {
   return R;
 }
 // two things for the same place are not worn together (the purse and the balloon both go in the left hand)
+// things to hold, made in Meshy (version 61): every SPARKLES entry with a `model` and `hold` gets a maker that hangs a
+// copy of the model on that hand
+for (const sp of SPARKLES) if (sp.model && sp.hold && !SPARKLE_MAKERS[sp.key]) SPARKLE_MAKERS[sp.key] = (r) => {
+  const h = sp.hold, g = r.attach(h.bone, r.at(h.bone)), p = sourcedProp(sp.model, h.height);
+  if (p) { p.position.set(...h.at); p.rotation.set(...h.rot); p.traverse((o) => { if (o.isMesh) o.castShadow = false; }); g.add(p); }
+  return g;
+};
 const sparkleClash = (key) => { const w = SPARKLES.find((s) => s.key === key); return w ? SPARKLES.filter((s) => s.where === w.where && s.key !== key).map((s) => s.key) : []; };
 
 export { SPARKLE_MAKERS, WING_TEX, hairDye, setDye, sparkleClash, storyDresser };

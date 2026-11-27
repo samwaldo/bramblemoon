@@ -536,6 +536,8 @@ const WISH_LINES = {
     queen: 'I wish for a real queen! The starlight ball gown, with the pearl necklace.',
     bees: 'Buzz buzz! I wish for the queen-bee gown.',
     snow: 'I wish for a snowy night! The starry gown, with blue or lilac hair.',
+    picnic: 'I wish for a garden party! Carry a lace parasol, or a bouquet of flowers.',
+    cuddle: 'I wish for a cuddle! Bring your teddy bear.',
   },
   met: ['Oh, simply perfect! My wish came true. A style star for you!', 'Magnificent! That is exactly my wish. Here is a style star!', 'Ooh, I love it! A shiny style star for you!'],
   tiara: ['Three style stars! You have earned the star tiara. Find it with the sparkles!'],

@@ -52,6 +52,11 @@ const SPARKLES = [
   { key: 'balloon', name: 'Heart balloon', emoji: '🎈', where: 'left hand' },
   { key: 'tiara', name: 'Star tiara', emoji: '👑', where: 'crown', stars: 3 },   // a reward: unlocked by three style stars (version 49)
   { key: 'gemNecklace', name: 'Rainbow gem necklace', emoji: '💎', where: 'neck', unlock: 'gems' },   // a reward: every treasure gem found (version 57)
+  // things to hold, made in Meshy (version 61): `model` is the file, `hold` how it sits in the hand (the bone, its height,
+  // where it sits from the hand and how it is turned, in the hand's frame at rest)
+  { key: 'parasol', name: 'Lace parasol', emoji: '☂️', where: 'right hand', model: 'props/parasol', hold: { bone: 'RightHand', height: 0.9, at: [0.05, -0.12, -0.04], rot: [-0.6, 0, -0.5] } },   // (tipped back over the shoulder, clear of her face)
+  { key: 'teddy', name: 'Teddy bear', emoji: '🧸', where: 'left hand', model: 'props/teddy', hold: { bone: 'LeftHand', height: 0.36, at: [0, -0.24, 0.1], rot: [0, 0.4, 0] } },
+  { key: 'bouquet', name: 'Flower bouquet', emoji: '💐', where: 'left hand', model: 'props/bouquet', hold: { bone: 'LeftHand', height: 0.38, at: [0, -0.16, 0.08], rot: [0.35, 0, 0.1] } },
 ];
 
 // The Magic Mirror's wishes (version 49): one at a time, a dress-up challenge shown in the wardrobe, which lights up as
@@ -74,6 +79,8 @@ const WISHES = [
   { key: 'queen', emoji: '⭐', any: [{ gown: [8], wear: ['pearls'] }] },
   { key: 'bees', emoji: '🐝', any: [{ gown: [6] }] },
   { key: 'snow', emoji: '❄️', any: [{ gown: [2], hair: ['blue', 'lilac'] }] },
+  { key: 'picnic', emoji: '🧺', any: [{ wear: ['parasol'] }, { wear: ['bouquet'] }] },
+  { key: 'cuddle', emoji: '🧸', any: [{ wear: ['teddy'] }] },
 ];
 // does an outfit ({ gown, hair, wear: Set }) meet a wish?
 const wishMet = (w, d) => !!w && w.any.some((c) => (!c.gown || c.gown.includes(d.gown)) && (!c.hair || c.hair.includes(d.hair)) && (!c.wear || c.wear.every((k) => d.wear.has(k))) && (!c.count || d.wear.size >= c.count));
