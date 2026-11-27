@@ -32,7 +32,7 @@ import { useKit as useBallroomKit } from './places/ballroom.js';
 import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
 import { useKit as useHideoutKit } from './places/hideout.js';
-import { buildHills, buildMeadowToys, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
+import { buildHills, buildMeadowToys, inClearing, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
 import { useKit as useGardenKit } from './places/garden.js';
 import { useKit as usePaddockKit } from './places/paddock.js';
 import { useKit as useLakeKit } from './places/lake.js';
@@ -1538,6 +1538,7 @@ function buildBeyond() {
     if (Math.hypot(x - 52, z - 70) < 36) continue;   // the village (version 45)
     if (insideOuter(x, z, 4.5) || nearStream(x, z) < 4) continue;   // the outer wall and the stream (version 46)
     if (placeOf(x, z) !== 'castle' || nearWay(x, z) < 3) continue;   // the places joined to the castle and the ways to them (version 50)
+    if (inClearing(x, z)) continue;   // the witch's crag (version 58)
     const k = r(); trees[k < 0.4 ? 0 : k < 0.85 ? 1 : 2].push([x, z, 0.8 + r() * 0.8 + d * 0.004, r() * TAU]);
   }
   const parts = treeKinds('far').map((pieces) => pieces.map(([geo, key, y]) => [geo, NATURE_MAT[key], y]));   // the storybook trees, lighter (nature.js)
@@ -1739,7 +1740,7 @@ function buildOutdoors() {
     const c = new THREE.Group(); const r = mulberry32(300 + i);
     for (let j = 0; j < 6; j++) mesh(G.sph, cloudMat, (r() - 0.5) * 3.4, (r() - 0.5) * 0.6, (r() - 0.5) * 1.6, c, { cast: false, receive: false }).scale.setScalar(0.8 + r() * 0.9);
     const high = i >= 6;
-    c.position.set(-40 + i * 9.5, high ? 13 + r() * 3 : 10 + r() * 4, high ? -26 - r() * 4 : (i % 2 ? -30 : 40) + r() * 6);
+    c.position.set(-40 + i * 9.5, high ? 13 + r() * 3 : 10 + r() * 4, high ? -42 - r() * 4 : (i % 2 ? -44 : 40) + r() * 6);   // (the northern ones further out since version 58: the witch's crag stands at z -30)
     c.scale.setScalar(high ? 1.6 : 1.3);
     world.add(c); c.userData.keep = true;
     CLOUDS.push({ c, v: 0.35 + r() * 0.3 });
