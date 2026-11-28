@@ -7,6 +7,7 @@
 import { ROOMS, roomWord } from '../src/content/rooms.js';
 import { DEFS } from '../src/content/cast.js';
 import { QUESTS } from '../src/content/quests.js';
+import { STORIES } from '../src/content/stories.js';
 import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES } from '../src/content/lines.js';
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
@@ -33,6 +34,8 @@ QUEST_LINES.all.forEach((t) => add('narrator', t));
 // the world map's places still to come
 Object.values(MAP_LINES.soon).flat().forEach((t) => add('narrator', t));
 MAP_LINES.explorer.forEach((t) => add('narrator', t));
+// the bedtime stories: every page, read by the storyteller
+for (const st of STORIES) st.pages.forEach((t) => add('narrator', t));
 // kindness Moments: every line is [who, text]
 for (const m of Object.values(MOMENT_LINES)) for (const [who, t] of Object.values(m)) add(who, t);
 // the tea party: the storyteller, each host's welcome and toast

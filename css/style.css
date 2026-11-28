@@ -477,3 +477,30 @@ body.atelier-on #tray, body.atelier-on #camctl, body.atelier-on #portrait { visi
 #explored b { color: #f2c14e; } #explored i { font-weight: 400; opacity: .8; margin-left: 6px; }
 #explored.on { animation: exploredPop 3.2s ease forwards; }
 @keyframes exploredPop { 0% { opacity: 0; transform: translate(-50%, -20px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -10px); } }
+/* bedtime stories (version 71): a book that opens over the game, a shelf of covers, then a picture with the page under it */
+#storybook { position: fixed; inset: 0; z-index: 31; display: grid; place-items: center; background: rgba(20,30,48,.62); opacity: 0; pointer-events: none; transition: opacity .3s; }
+#storybook.on { opacity: 1; pointer-events: auto; }
+#storybook .sb-book { position: relative; width: min(92vw, 820px); max-height: 92vh; overflow-y: auto; padding: 18px 20px 16px; border-radius: 18px; background: linear-gradient(#fff8ea, #f6e8c8); border: 4px solid #e9cf8f; box-shadow: 0 20px 60px rgba(0,0,0,.5); color: #3a2a14; transform: scale(.92); transition: transform .35s cubic-bezier(.2,1.3,.4,1); }
+#storybook.on .sb-book { transform: none; }
+#storybook .sb-x { position: absolute; right: 10px; top: 10px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #e9cf8f; background: #1f4f4a; color: #fff3d6; font-size: 16px; cursor: pointer; }
+#storybook h2 { margin: 2px 0 12px; text-align: center; font: 700 clamp(18px, 3vw, 26px)/1.1 Georgia, serif; color: #2f6e66; }
+#storybook .sb-covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+#storybook .sb-cover { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; border: 2px solid #e2c88a; background: #fffdf6; cursor: pointer; color: inherit; font: 700 14px/1.15 Georgia, serif; text-align: center; transition: transform .15s; }
+#storybook .sb-cover:hover { transform: translateY(-3px) rotate(-1deg); }
+#storybook .sb-cover img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; }
+#storybook .sb-star { display: none; position: absolute; right: -6px; top: -6px; width: 24px; height: 24px; border-radius: 50%; place-items: center; background: #f2c14e; border: 2px solid #fff; color: #9e1230; font-style: normal; font-size: 13px; }
+#storybook .sb-cover.read .sb-star { display: grid; }
+#storybook .sb-pic { position: relative; cursor: pointer; }
+#storybook .sb-pic img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; display: block; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+#storybook .sb-title { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 4px 16px; border-radius: 999px; background: rgba(31,79,74,.88); color: #fff3d6; font: 700 clamp(13px, 2vw, 18px)/1.2 Georgia, serif; white-space: nowrap; }
+#storybook.paused .sb-pic::after { content: '❚❚'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 44px; color: rgba(255,255,255,.85); background: rgba(0,0,0,.2); border-radius: 12px; }
+#storybook .sb-page { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+#storybook .sb-text { flex: 1; margin: 0; min-height: 4.4em; font: 500 clamp(15px, 2.2vw, 20px)/1.45 Georgia, serif; text-align: center; }
+#storybook .sb-text.in { animation: sbIn .5s ease; }
+@keyframes sbIn { from { opacity: 0; transform: translateY(6px); } }
+#storybook .sb-prev, #storybook .sb-next { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #e2c88a; background: #fffdf6; color: #2f6e66; font-size: 16px; cursor: pointer; }
+#storybook .sb-prev:disabled { opacity: .35; cursor: default; }
+#storybook .sb-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+#storybook .sb-dots i { width: 8px; height: 8px; border-radius: 50%; background: #e2c88a; }
+#storybook .sb-dots i.on { background: #2f6e66; }
+body.story-on .bubble { visibility: hidden !important; }   /* (the page is on the book: no speech bubble over it) */
