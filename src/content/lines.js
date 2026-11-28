@@ -594,6 +594,10 @@ const WEATHER_LINES = {
 
 // the treasure hunt (version 57, src/features/treasure.js): the storyteller, when a gem is found, when they all are,
 // and a hint for each gem (by its id in src/content/treasures.js)
+// the seasons (version 90, src/features/seasons.js), the storyteller
+const SEASON_LINES = {
+  winter: ['It is the winter festival in Bramblemoon! Look at the festival tree in the courtyard, all lit up.', 'Welcome to the winter festival! Have you seen the twinkling tree in the courtyard?'],
+};
 // Mermaid Lagoon (version 88, src/places/lagoon.js)
 const LAGOON_LINES = {
   narrator: ['Splash! Down through the bubbles into Mermaid Lagoon.', 'Welcome to Mermaid Lagoon, where everybody can breathe under the sea.'],
@@ -820,4 +824,4 @@ const TREASURE_LINES = {
 // storyteller, unless `speakers` names someone else for a list (version 48)
 const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
 
-export { LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

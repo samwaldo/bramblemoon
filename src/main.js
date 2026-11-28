@@ -49,6 +49,7 @@ import { Treasure } from './features/treasure.js';
 import { Critters } from './features/critters.js';
 import { Quests } from './features/quests.js';
 import { Present } from './features/present.js';
+import { Seasons } from './features/seasons.js';
 import { WorldMap } from './ui/worldmap.js';
 import { Storybook } from './ui/storybook.js';
 import { Photos } from './ui/photos.js';
@@ -4570,7 +4571,7 @@ const Game = {
     const st = document.getElementById('start'); st.classList.add('gone'); setTimeout(() => { st.hidden = true; }, 1000);
     if (Treasure.el) Treasure.el.hidden = false;
     if (Quests.chip) Quests.chip.hidden = false;
-    Present.announce();   // the treasure counter (version 57)
+    Present.announce(); Seasons.announce();   // the treasure counter (version 57)
     Day.t = 0.0; // crossing into morning fires the morning schedule, narration and drawbridge
     setTimeout(() => { UI.setOutside(false); AudioSys.chime(0); }, 1400);   // the castle top lifts off to show the rooms inside
   },
@@ -4681,6 +4682,7 @@ function start() {
     Treasure.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (twelve gems hidden round the world, version 57)
     Critters.init({ PLACES, Day, addProp, onTick, FX, AGENTS, viewOf, View });   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
     Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, playing: () => Game.started, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); } });   // (the little errands, version 63)
+    Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the winter festival, version 90)
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
     WorldMap.init({ AGENTS, FRIENDS, placeOf, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)
@@ -4701,7 +4703,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, WorldMap, Storybook, Photos, Present };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, WorldMap, Storybook, Photos, Present, Seasons };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {
