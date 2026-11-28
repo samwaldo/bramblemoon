@@ -20,13 +20,14 @@ function useKit(k) { ({ FX, SB, addFlag, addProp, blockCircle, hazeMat, onTick, 
 const OUTER = { pts: null, gate: V3(0.8, 0, 31), stream: null };
 // the witch's crag (version 58) stands outside the north-west corner; the far woods keep clear of it (inClearing)
 const CRAG = [-31.5, -30.3], CRAG_H = 16, CRAG_PIER = [-28.7, -27.7];   // (the pier holds up the bridge's far end, just outside the corner tower)
-const FAIRY = [15.2, -27.6];   // Iris's fairy house (version 59)
+const FAIRY = [24, -36.5];   // Iris's fairy house (version 59; moved north-east in version 95, for the Royal Wing)
 const CLEARINGS = [[CRAG[0], CRAG[1], 8]];
 const inClearing = (x, z) => CLEARINGS.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
 const STREAM_CTRL = [[-170, 30], [-110, 41], [-60, 33], [-30, 38.5], [-12, 35], [1.3, 34.5], [16, 33.8], [34, 30.5], [52, 34], [78, 31], [120, 38], [170, 33]];
 const STREAM_PTS = new THREE.CatmullRomCurve3(STREAM_CTRL.map(([x, z]) => V3(x, 0, z))).getSpacedPoints(300);
 const nearStream = (x, z) => STREAM_PTS.reduce((d, p) => Math.min(d, Math.hypot(p.x - x, p.z - z)), 1e9);
-const OUTER_CTRL = [[0.8, 31], [12, 30.5], [24, 27.5], [33, 18], [37.5, 4], [35, -10], [30, -23], [18, -31], [2, -33.5], [-14, -31.5], [-27, -26], [-35.5, -13], [-38, 2], [-34.5, 16], [-25, 26.5], [-12, 30.8]];
+// (version 95: the north side pushed out round the Royal Wing; the corner tower by the crag stays where it was, for its bridge)
+const OUTER_CTRL = [[0.8, 31], [12, 30.5], [24, 27.5], [33, 18], [37.5, 4], [35, -10], [33, -28], [24, -44], [8, -52], [-8, -52.5], [-20, -46], [-27, -26], [-35.5, -13], [-38, 2], [-34.5, 16], [-25, 26.5], [-12, 30.8]];
 function insideOuter(x, z, margin = 0) {   // inside the outer wall (with a margin outwards)
   const P = OUTER.pts; let inside = false;
   for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside; }
@@ -112,12 +113,12 @@ function buildHills() {
 }
 
 // the orchard (version 48, castle stage 2): rows of apple, pear and plum trees on the north lawn behind the castle,
-// between the moat and the outer wall, with fruit in the grass and a ladder against one tree
+// beyond the Royal Wing since version 95, with fruit in the grass and a ladder against one tree
 function buildOrchard() {
   const b = SB, r = mulberry32(919), TK = treeKinds('mid');
   const fruit = [MAT.plain(0xe0443a, { roughness: 0.5 }), MAT.plain(0xf2c14e, { roughness: 0.5 }), MAT.plain(0x7a68d0, { roughness: 0.5 })];
-  for (const [row, z] of [[0, -22.4], [1, -26.4]]) for (let i = 0; i < 9; i++) {
-    const x = -20 + i * 5 + (row ? 2.5 : 0) + (r() - 0.5) * 0.8, zz = z + (r() - 0.5) * 0.8;
+  for (const [row, z] of [[0, -43], [1, -47]]) for (let i = 0; i < 9; i++) {
+    const x = -18 + i * 5 + (row ? 2.5 : 0) + (r() - 0.5) * 0.8, zz = z + (r() - 0.5) * 0.8;
     if (!insideOuter(x, zz - 2.5) || Math.abs(x) > 23) continue;
     if (Math.hypot(x - FAIRY[0], zz - FAIRY[1]) < 3.6) continue;   // (the fairy house's corner)
     if (Math.hypot(x + 24.2, zz + 21.8) < 5.6) continue;   // (the treehouse's corner)
@@ -127,10 +128,11 @@ function buildOrchard() {
     for (let k = 0; k < 3; k++) { const a = r() * TAU; b.add(G.sphLo, fruit[(i + row) % 3], x + Math.cos(a) * (0.6 + r()), 0.08, zz + Math.sin(a) * (0.6 + r()), 0, 0, 0, 0.1, 0.1, 0.1); }
   }
   // a ladder against a tree, and a wheelbarrow of apples
-  b.add(boxGeo(0.06, 2.4, 0.06), MAT.wood, 4.6, 1.15, -22.0, 0.3, 0, 0); b.add(boxGeo(0.06, 2.4, 0.06), MAT.wood, 5.2, 1.15, -22.0, 0.3, 0, 0);
-  for (let k = 0; k < 6; k++) b.add(boxGeo(0.6, 0.05, 0.05), MAT.wood, 4.9, 0.25 + k * 0.36, -22.0 - 0.1 - k * 0.11);
-  b.add(boxGeo(1.0, 0.35, 0.7), MAT.woodDark, -8.0, 0.5, -24.4); b.add(cylGeo(0.25, 0.25, 0.08, 10), MAT.woodDark, -8.6, 0.25, -24.4, 0, 0, Math.PI / 2);
-  for (let k = 0; k < 7; k++) b.add(G.sphLo, fruit[0], -8.2 + (k % 4) * 0.2, 0.72, -24.55 + (k > 3 ? 0.25 : 0), 0, 0, 0, 0.11, 0.11, 0.11);
+  const OZ = -20.6;   // (version 95: the orchard moved this far north)
+  b.add(boxGeo(0.06, 2.4, 0.06), MAT.wood, 6.6, 1.15, -22.0 + OZ, 0.3, 0, 0); b.add(boxGeo(0.06, 2.4, 0.06), MAT.wood, 7.2, 1.15, -22.0 + OZ, 0.3, 0, 0);
+  for (let k = 0; k < 6; k++) b.add(boxGeo(0.6, 0.05, 0.05), MAT.wood, 6.9, 0.25 + k * 0.36, -22.0 + OZ - 0.1 - k * 0.11);
+  b.add(boxGeo(1.0, 0.35, 0.7), MAT.woodDark, -8.0, 0.5, -24.4 + OZ); b.add(cylGeo(0.25, 0.25, 0.08, 10), MAT.woodDark, -8.6, 0.25, -24.4 + OZ, 0, 0, Math.PI / 2);
+  for (let k = 0; k < 7; k++) b.add(G.sphLo, fruit[0], -8.2 + (k % 4) * 0.2, 0.72, -24.55 + OZ + (k > 3 ? 0.25 : 0), 0, 0, 0, 0.11, 0.11, 0.11);
 }
 
 // ---------- the meadow's toys (version 54): props built by Meshy from storybook pictures painted for them ----------

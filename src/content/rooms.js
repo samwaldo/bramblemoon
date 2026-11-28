@@ -11,7 +11,14 @@ const ROOMS = {
   stable: { name: 'Unicorn Stable', icon: 'horseshoe', label: [12, 3.0, 6.0] },
   meadow: { name: 'Meadow', icon: 'flower', label: [0, 2.4, 20.5] },
   dungeon: { name: 'Dungeon', icon: 'ghost', label: [-6, 1.7, -6.0] },
-  ballroom: { name: 'Ballroom', icon: 'music', label: [-16.3, 3.5, -1.0] },   // over the golden doors at the west end of the Long Gallery
+  ballroom: { name: 'Ballroom', icon: 'music', label: [0, 5.2, -31.5] },   // in the Royal Wing across the moat since version 95
+  hall: { name: 'Great Hall', icon: 'castle', label: [-1.5, 3.6, -22.0] },   // the Royal Wing's hall (version 95), between the bridge and the ballroom
+  clemroom: { name: "Clementine's Bedroom", icon: 'bed', label: [-13.5, 3.4, -22.5] },   // the bedrooms of the Royal Wing (version 95)
+  irisroom: { name: "Iris's Bedroom", icon: 'bed', label: [-13.5, 3.4, -28.0] },
+  noctroom: { name: "Nocturna's Bedroom", icon: 'bed', label: [-13.5, 3.4, -33.0] },
+  juliaroom: { name: "Julia's Bedroom", icon: 'bed', label: [13.5, 3.4, -22.5] },
+  mochiroom: { name: "Mochi's Bedroom", icon: 'bed', label: [13.5, 3.4, -28.0] },
+  starroom: { name: "Stardust's Bedroom", icon: 'bed', label: [13.5, 3.4, -33.0] },
   village: { name: 'Village', icon: 'house', label: [52, 7.5, 60] },   // over the village square, down the road (version 45)
   inn: { name: 'Inn', icon: 'mug', label: [7.5, 2.6, 37.6] },   // inside the village: its label floats over the inn's door there (PLACES.inn.doorLabel)
   hideout: { name: "Moth's Hideout", icon: 'moon', label: [7.5, 2.6, 37.6] },   // inside the village (version 40): its label floats over the old sawmill's door there
@@ -29,6 +36,7 @@ const ROOMS = {
 };
 const ROOM_IDS = Object.keys(ROOMS);
 // how friends say a room's name ("Off to the kitchen!"); tools/export_lines.cjs uses this too
-const roomWord = (id) => ROOMS[id].name.replace("Tindra's ", '').replace("Moth's ", '').replace('Unicorn ', '').toLowerCase();
+// (every bedroom is just "bedroom", whoever's it is: version 95)
+const roomWord = (id) => ROOMS[id].name.replace(/^[A-Z][a-z]+'s Bedroom$/, 'Bedroom').replace("Moth's ", '').replace('Unicorn ', '').toLowerCase();
 
 export { ROOMS, ROOM_IDS, roomWord };

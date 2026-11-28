@@ -10,7 +10,9 @@ The castle is the hub. Every other place is a `definePlace({...})` record plus a
 
 Copy from the place most like the new one:
 
-- `src/places/ballroom.js`: indoors, built from shapes in code, fixed lighting.
+- `src/places/dungeon.js` or `src/places/lagoon.js`: indoors, built from shapes in code, fixed lighting. (The ballroom was
+  the old example; since version 95 it is a room of the castle's Royal Wing, `src/places/wing.js`, not a place. A new room
+  inside the castle itself goes in `WING`: a region rectangle, a door and a `regionRoom` entry.)
 - `src/places/village.js`: outdoors, lit by the castle's time of day, built from a sourced model kit.
 - `src/places/caves.js`: indoors on its own plot with its own `light`, whose way in starts in a joined place (`parent:
   'lake'`): it adds its entrance model to the lake's group (`userData.keep`, as the lake is flattened). `island.js` is the
