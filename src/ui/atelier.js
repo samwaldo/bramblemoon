@@ -216,11 +216,14 @@ const Atelier = {
     const s = this.scene = new THREE.Scene();
     s.add(new THREE.HemisphereLight(0xfff4e2, 0x6f8f8a, 1.6));
     const sun = new THREE.DirectionalLight(0xfff0dc, 2.2); sun.position.set(2, 4, 3); s.add(sun);
-    const rim = new THREE.DirectionalLight(0xbfe8ff, 0.8); rim.position.set(-3, 2, -2); s.add(rim);
+    const back = new THREE.DirectionalLight(0xffc8e8, 1.1); back.position.set(-3, 2, -2); s.add(back);   // (a rose rim light, to lift her off the dark velvet)
     this.cam = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
     this.stage = new THREE.Group(); s.add(this.stage);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(0.75, 40), new THREE.MeshBasicMaterial({ color: 0x7a5a30, transparent: true, opacity: 0.16 }));
+    // a round gold-rimmed rug of rose velvet under her feet, glowing softly in the dark room (version 97)
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(0.75, 48), new THREE.MeshBasicMaterial({ color: 0x8a2a5e, transparent: true, opacity: 0.55 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = 0.002; s.add(floor);
+    const rim = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.8, 48), new THREE.MeshBasicMaterial({ color: 0xe9c46e, transparent: true, opacity: 0.8 }));
+    rim.rotation.x = -Math.PI / 2; rim.position.y = 0.003; s.add(rim);
   },
   // a preview copy of one character in one gown: its own clone of the model, hair dye and sparkles, kept for reuse
   rigFor(who, k) {

@@ -3671,10 +3671,10 @@ function greet(a, b, chat = false) {
   if (ok === false) endChat(3);
 }
 function agentHello(a) {
+  if (Quests.hello(a)) return;   // an errand: one friend wants to talk to another (version 97: even if asleep, they get up for it)
   const asleep = a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap');
   if (asleep) { sayLine(a, pickLine(a.id, LINES[a.id].sleepy), 3); if (a.id === 'mochi') AudioSys.snore(); return; }
   if (HideSeek.hello(a)) return;   // found the friend who was hiding (version 91)
-  if (Quests.hello(a)) return;   // a friend who has lost something asks for help (version 63)
   a.greetT = 1.2; greetFX(a);
   const L = LINES[a.id];
   // a rare, quiet line for the right moment (Moth tells you her real name at home in her hideout, or at night)
@@ -3689,8 +3689,8 @@ function agentHello(a) {
 // it back to its owner): the nearest clear spot to it, facing it
 function walkToPoint(a, p) {
   let x = p.x, z = p.z;
-  if (placeOf(x, z) === 'castle' && !pointClear(x, z)) { const n = nearestWalkable(toRow(z), toCol(x)); if (n) { x = cellX(n[1]); z = cellZ(n[0]); } }
-  const room = roomAt(x, z) || placeOf(x, z); if (!room) return false;
+  if (placeOf(x, z) === 'castle' && (!pointClear(x, z) || !roomAt(x, z))) { const n = nearestWalkable(toRow(z), toCol(x)); if (n) { x = cellX(n[1]); z = cellZ(n[0]); } }   // (on the castle's ground: the nearest floor a friend can stand on)
+  const room = roomAt(x, z) || (placeOf(x, z) !== 'castle' ? placeOf(x, z) : null); if (!room) return false;   // (nowhere to stand: the open road)
   const at = V3(x, 0, z), spot = { room, pos: at, face: faceTo(x, z, p.x, p.z), verbs: ['look'], sp: 'hqf', level: 0, hop: 0, approach: at.clone(), temp: true };
   a.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; a.stay = true; if (Portrait.cur === a) Portrait.tools(a);
   return a.goTo(room, { verb: 'look', spot });
@@ -4779,7 +4779,8 @@ function start() {
     Treasure.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (twelve gems hidden round the world, version 57)
     Critters.init({ PLACES, Day, addProp, onTick, FX, AGENTS, viewOf, View });   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
     Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, scene, walkTo: walkToPoint, play: (a) => { if (UI.selected !== a || UI.group.length !== 1) UI.select(a); Cam.focusOn(a); Cam.follow = a; },
-      wear: (a, key) => { const R = a.rig; if (R.setAccessory) { R.setAccessory(key, true); a.outfitHold = true; FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.4, 0)), 20); AudioSys.sparkle(); Portrait.trayFace(a); } }, playing: () => Game.started, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); } });   // (the little errands, version 63)
+      wear: (a, key) => { const R = a.rig; if (R.setAccessory) { R.setAccessory(key, true); a.outfitHold = true; FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.4, 0)), 20); AudioSys.sparkle(); Portrait.trayFace(a); } }, playing: () => Game.started,
+      face: (a) => Portrait.face(a), wardrobe: () => { if (document.getElementById('wardBtn').onclick) Moments.start('wardrobe', null); }, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); } });   // (the little errands, version 63)
     HideSeek.init({ FRIENDS, send: (a, room) => commandTo(a, room, { quiet: true }), narrate: (t) => Speech.narrate(t, 3), FX, face: (a) => Portrait.face(a), greet: (a) => { a.greetT = 1.2; greetFX(a); }, started: () => Game.started });   // (hide and seek, version 91)
     document.getElementById('hideBtn').innerHTML = '<span class="emo" aria-hidden="true">🙈</span>'; document.getElementById('hideBtn').onclick = () => HideSeek.start();
     Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the winter festival, version 90)

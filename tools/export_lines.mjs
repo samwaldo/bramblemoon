@@ -29,8 +29,9 @@ Object.values(WEATHER_LINES).flat().forEach((t) => add('narrator', t));
 // the treasure hunt
 [...TREASURE_LINES.found, ...TREASURE_LINES.all, ...TREASURE_LINES.all2, ...Object.values(TREASURE_LINES.hint)].forEach((t) => add('narrator', t));
 // the little errands: each friend asks, reminds and thanks; the storyteller gives the hints
-for (const q of QUESTS) { const L = QUEST_LINES[q.id]; [...L.ask, ...L.again, ...L.thanks].forEach((t) => add(q.giver, t)); add('narrator', L.hint); if (L.bring) add('narrator', L.bring); if (L.gift) add(q.giver === 'clementine' ? 'narrator' : q.giver, L.gift); }
-[...QUEST_LINES.go, QUEST_LINES.carry].forEach((t) => add('narrator', t)); [...QUEST_LINES.found, ...QUEST_LINES.giveBack, ...QUEST_LINES.thankYou].forEach((t) => add('clementine', t));   // (version 96)
+for (const q of QUESTS) { const L = QUEST_LINES[q.id]; [...L.ask, ...L.again, ...L.thanks].forEach((t) => add(q.giver, t)); add('narrator', L.hint); if (L.bring) add('narrator', L.bring); if (L.gift) add(q.giver, L.gift); (QUEST_LINES.call[q.giver] || QUEST_LINES.call.any).forEach((t) => add(q.giver, t)); }
+[...QUEST_LINES.go, ...QUEST_LINES.wants, QUEST_LINES.carry].forEach((t) => add('narrator', t));   // (version 97: errands done by one friend for another)
+for (const d of DEFS) { const H = { ...QUEST_LINES.helper.any, ...(QUEST_LINES.helper[d.id] || {}) }; Object.values(H).flat().forEach((t) => add(d.id, t)); }
 [...QUEST_LINES.all, ...QUEST_LINES.all2].forEach((t) => add('narrator', t));
 // the world map's places still to come
 Object.values(MAP_LINES.soon).flat().forEach((t) => add('narrator', t));

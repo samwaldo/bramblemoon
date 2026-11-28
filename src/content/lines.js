@@ -737,8 +737,8 @@ const QUEST_LINES = {
     ask: ["Oh no! I've lost Mr. Buttons, my teddy! I was playing in the hay with the ponies. Will you help me find him?"],
     again: ["Have you seen Mr. Buttons? He's honey-coloured, with a big pink bow."],
     thanks: ["Mr. Buttons! There you are! I missed you so much. He says thank you for looking."],
-    bring: "Clementine found Mr. Buttons! Give him a big cuddle.",
-    gift: "And look! Mr. Buttons had a present in his pocket, just for Clementine: pink heart clips!",
+    bring: "Now take Mr. Buttons back to Clementine!",
+    gift: "Mr. Buttons wants you to have these. Pink heart clips, from his pocket!",
     hint: "Clementine was playing in the hay in the Unicorn Stable. Look by the hay bales.",
   },
   spellbook: {
@@ -822,13 +822,27 @@ const QUEST_LINES = {
     gift: "I made you a hat. A little witch's hat. Do not tell anyone I am nice.",
   },
   all2: ['You helped the village folk too! Everyone in Bramblemoon thinks you are wonderful.'],
-  // version 96: Clementine does the errands herself. She is sent to the lost thing, picks it up, carries it back to its
-  // owner and is given a present for the wardrobe (each errand's `bring` and `gift` above)
-  go: ['Clementine can help! Tap the lost thing when you find it, and Clementine will go and get it.', 'Off you go, Clementine! Find it, then take it back.'],
-  found: ['I found it!', 'Here it is!', 'Got it!'],   // (Clementine)
-  giveBack: ['Here you go! I found it!', 'Look what I found!'],   // (Clementine)
-  thankYou: ['Thank you!', 'I love it! Thank you!', 'Ooh! Thank you so much!'],   // (Clementine)
-  carry: 'Clementine has it! Now tap its owner, and Clementine will take it to them.',
+  // version 97: a friend who has lost something asks for someone in particular, who comes over, does the errand and
+  // brings it back (each errand's `bring` and `gift` above). `call` is the owner asking for them ({name}: who they want);
+  // `helper` is each friend's own way of answering, by id, with `any` for anyone without their own
+  wants: ['Somebody wants to talk to somebody! Look at the little faces.', 'Ooh, somebody is looking for a friend. Who could it be?'],
+  call: { any: ['Has anyone seen {name}? I need to talk to them!'], mochi: ['Mochi needs {name}. Please.'] },
+  go: ['Tap the lost thing when you find it, and off they go to get it.', 'Now, where could it be? Tap it when you spot it.'],
+  carry: 'Now tap its owner, and it goes back to them.',
+  helper: {
+    any: { coming: ['Coming!'], accept: ['I will find it!'], found: ['Found it!'], giveBack: ['Here you are!'], thankYou: ['Thank you!'] },
+    clementine: { coming: ['Coming!', 'I am coming!'], accept: ["Don't worry! I'll find it!"], found: ['I found it!', 'Here it is!'], giveBack: ['Here you go! I found it!', 'Look what I found!'], thankYou: ['Thank you!', 'I love it! Thank you!'] },
+    julia: { coming: ['Coming, darling!'], accept: ['Leave it to me, darling. A queen always finds things.'], found: ['Aha! There you are.'], giveBack: ['Here you are, darling. Safe and sound.'], thankYou: ['Oh, how gorgeous! Thank you!'] },
+    isla: { coming: ['On my way!'], accept: ['I will find it, I promise!'], found: ['Found it! Hooray!'], giveBack: ['Here it is! All safe.'], thankYou: ['Oh, thank you! It is beautiful!'] },
+    nocturna: { coming: ['I shall swoop over.'], accept: ['Consider it found, darling.'], found: ['Found it. Obviously.'], giveBack: ['Here. Delivered, with a flourish.'], thankYou: ['For me? How delightfully kind.'] },
+    mochi: { coming: ['Mochi is coming. Slowly.'], accept: ['Mochi will find it.'], found: ['Mochi found it.'], giveBack: ['For you. From Mochi.'], thankYou: ['Mochi says thank you.'] },
+    stardust: { coming: ['Clip clop, coming!'], accept: ['I will gallop and find it!'], found: ['Found it! Clip clop!'], giveBack: ['Here you go! Delivered by unicorn!'], thankYou: ['Thank you! I love it!'] },
+    iris: { coming: ['Flutter flutter, coming!'], accept: ['I will find it in a twinkle!'], found: ['Sparkly! I found it!'], giveBack: ['Here you are! Ta-da!'], thankYou: ['Ooh! Thank you, thank you!'] },
+    mum: { coming: ['Coming, love!'], accept: ["Don't you worry, love. I'll find it."], found: ['There it is, bless it.'], giveBack: ['Here you are, sweetheart.'], thankYou: ['Oh, that is lovely. Thank you, love.'] },
+    girl: { coming: ['Coming! Race you!'], accept: ['I will find it! I am good at finding!'], found: ['I found it! I found it!'], giveBack: ['Here! I found it all by myself!'], thankYou: ['Wow! Thank you!'] },
+    stableboy: { coming: ['Coming.'], accept: ['I will find it. Leave it with me.'], found: ['Got it.'], giveBack: ['Here you go. Good as new.'], thankYou: ['Thank you. That is kind.'] },
+    moth: { coming: ['Fine. I am coming.'], accept: ['I will find it. I am good at finding lost things.'], found: ['Found it. Of course.'], giveBack: ['Here. It was not hard.'], thankYou: ['Oh. Thank you. I like it. A lot.'] },
+  },
   all: ["You've helped every friend find what they lost! What a kind helper. Look in the wardrobe: there's a heart locket, just for you."],
 };
 const TREASURE_LINES = {

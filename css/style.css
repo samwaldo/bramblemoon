@@ -388,7 +388,8 @@ html #veil.magic { transition: opacity .55s ease; background: conic-gradient(fro
 #errand { position: fixed; left: 10px; top: calc(180px + env(safe-area-inset-top, 0px)); z-index: 5; display: flex; align-items: center; gap: 5px; padding: 4px 10px 4px 6px; border-radius: 999px; border: 2px solid rgba(255,255,255,.7); background: rgba(158,62,110,.78); color: #fff; font: 700 13px/1 inherit; cursor: pointer; filter: drop-shadow(0 3px 8px rgba(0,0,0,.3)); }
 #errand:not(.on) { display: none; }
 #errand .er-ico { font-size: 17px; }
-#errand .er-t::before { content: 'Find '; font-weight: 400; }
+#errand .er-ico { display: inline-flex; align-items: center; gap: 2px; }
+#errand .er-ico img { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #fff; object-fit: cover; }   /* (version 97: who wants to talk to whom) */
 #errand.pop { animation: at-pop .5s ease-out; }
 .friend.wants-help { position: relative; }
 .friend.wants-help::after { content: '!'; position: absolute; top: 2px; right: 10px; z-index: 1; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #f2c14e; border: 2px solid #fff; color: #7a3a10; font: 900 12px/1 Georgia, serif; animation: at-pop 1.4s ease-in-out infinite; }
@@ -428,13 +429,29 @@ html #veil.magic { transition: opacity .55s ease; background: conic-gradient(fro
 #atelier[hidden] { display: none; }
 body.atelier-on #tray, body.atelier-on #camctl, body.atelier-on #portrait, body.atelier-on .pk { visibility: hidden; }
 .at-stage { position: relative; flex: 0 0 38%; min-width: 0; border-radius: 16px; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 38%, #fdf3dc 0%, #f3dfb8 55%, #d9b98a 100%); }
+  /* (version 97) a royal dressing room: deep plum velvet hung in folds, a warm spotlight on her, a few twinkles of magic */
+  background:
+    radial-gradient(ellipse 48% 42% at 50% 56%, rgba(255, 212, 150, .30) 0%, rgba(255, 212, 150, .10) 45%, rgba(255, 212, 150, 0) 72%),
+    radial-gradient(circle at 16% 22%, rgba(255, 236, 190, .9) 0 1.2px, transparent 2.4px),
+    radial-gradient(circle at 84% 30%, rgba(255, 236, 190, .8) 0 1px, transparent 2.2px),
+    radial-gradient(circle at 26% 64%, rgba(255, 214, 240, .7) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 70%, rgba(214, 236, 255, .8) 0 1.2px, transparent 2.4px),
+    radial-gradient(circle at 62% 14%, rgba(255, 236, 190, .7) 0 1px, transparent 2px),
+    radial-gradient(ellipse 120% 70% at 50% 100%, rgba(0, 0, 0, .55), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .30) 0, rgba(255, 190, 230, .06) 13px, rgba(0, 0, 0, .30) 26px),
+    linear-gradient(#4a1238, #2c0a24 55%, #16040f);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, .6); }
+/* a gold-framed mirror arch round her, and a scalloped velvet valance along the top */
+.at-stage::before { content: ''; position: absolute; inset: 34px 12px 12px; border: 2px solid rgba(233, 196, 110, .65); border-radius: 50% 50% 12px 12px / 22% 22% 12px 12px; box-shadow: 0 0 18px rgba(233, 196, 110, .18), inset 0 0 22px rgba(233, 196, 110, .12); pointer-events: none; }
+.at-stage::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 30px; pointer-events: none;
+  background: radial-gradient(circle at 50% 0, #7a1c52 62%, #e9c46e 63% 68%, transparent 70%) 0 0 / 40px 30px repeat-x; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45)); }
 .at-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .at-stage canvas:active { cursor: grabbing; }
-.at-name { position: absolute; left: 0; right: 0; top: 10px; margin: 0; text-align: center; font-family: var(--display); font-size: 20px; color: #3a2a12; text-shadow: 0 1px 0 #fff8e6; }
-.at-wait { position: absolute; left: 0; right: 0; top: 46%; margin: 0; text-align: center; font-weight: 700; color: #5a4320; }
+.at-name { position: absolute; left: 0; right: 0; top: 34px; margin: 0; text-align: center; font-family: var(--display); font-size: 20px; color: #ffe7b0; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); z-index: 1; }
+.at-wait { position: absolute; left: 0; right: 0; top: 46%; margin: 0; text-align: center; font-weight: 700; color: #f2dcae; }
 .at-turn { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 10px; }
-.at-turn button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--gilt-deep); background: rgba(255, 248, 230, .85); color: #5a4320; font-size: 22px; cursor: pointer; }
+.at-turn { z-index: 1; }
+.at-turn button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #e9c46e; background: rgba(60, 14, 44, .8); color: #ffe7b0; font-size: 22px; cursor: pointer; }
 .at-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .at-head { display: flex; align-items: center; gap: 12px; }
 .at-head h2 { margin: 0; font-family: var(--display); font-size: 22px; color: var(--gilt-hi); font-weight: 400; }
