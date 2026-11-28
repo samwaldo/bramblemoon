@@ -540,3 +540,11 @@ body.story-on .bubble { visibility: hidden !important; }   /* (the page is on th
 #hideseek.on { display: flex; animation: at-pop .5s ease-out; }
 #hideseek img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #fff; }
 .iconbtn .emo { font-size: 19px; line-height: 1; }
+/* styling on a friend's card (version 92): Home, Tidy up, Wardrobe, Everyone home */
+#portrait .ptools { pointer-events: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+#portrait:not(.on) .ptools { pointer-events: none; }
+#portrait .prow { display: flex; gap: 5px; }
+#portrait .ptools button { flex: 1; padding: 7px 4px; border-radius: 12px; border: 2px solid #c98f3a; background: #fffaf0; color: #5a2e0c; font: 700 12.5px/1.1 inherit; cursor: pointer; }
+#portrait .ptools button:hover { background: #fff; }
+#portrait .ptools .pall { background: linear-gradient(#2f6e66, #1f4f4a); color: #fff3d6; border-color: #e9cf8f; }
+#portrait .pstay { margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: #9e5a12; }

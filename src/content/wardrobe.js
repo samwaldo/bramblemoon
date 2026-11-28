@@ -5,9 +5,10 @@
 
 // Who dresses up: their display name, size and walk, their own hair colour, and how the hair dye is lifted for them
 // (black hair needs a lower brightness reference: see hairDye in src/engine/dressup.js).
+// (`gown`: her own gown, which "Tidy up" puts back on: version 92)
 const DRESSERS = {
-  clementine: { name: 'Princess Clementine', height: 1.5, armHang: 0.42, stride: 0.75, hair: ['brown', '#5a3b22', 'Chestnut brown'], lift: null },
-  julia: { name: 'Queen Julia', height: 2.05, armHang: 0.16, stride: 0.6, hair: ['black', '#1d1a24', 'Glossy black'], lift: [0.012, 0.65, 1.5] },
+  clementine: { name: 'Princess Clementine', gown: 0, height: 1.5, armHang: 0.42, stride: 0.75, hair: ['brown', '#5a3b22', 'Chestnut brown'], lift: null },
+  julia: { name: 'Queen Julia', gown: 4, height: 2.05, armHang: 0.16, stride: 0.6, hair: ['black', '#1d1a24', 'Glossy black'], lift: [0.012, 0.65, 1.5] },
 };
 
 // Every gown, the same key for everyone: its name, its emoji (a card with no picture yet shows it), what kind of gown
