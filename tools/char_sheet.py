@@ -450,6 +450,15 @@ CAST = {
     },
     # ---- Queen Julia's second gown (17 November 2026): Sam asked for a distinctive mermaid gown of her own beside the
     # rainbow one. Three designs, repainted from her approved rainbow reference so only the gown, shoes and crown change ----
+    # the Unicorn gown (version 74): Julia's first, then Clementine's from hers
+    'julia-unicorn': {
+        'refs': [('assets/incoming/julia/reference-front.png', None)],
+        'who': "JGOWN" + 'a unicorn ball gown: a soft lilac top with a little gold star brooch at the neck and short puffed sleeves in pastel pink, a full skirt of layered tulle ruffles ending just above her ankles that shade in flat bands from lilac at the waist through pink and peach to pale mint at the hem, like a pastel rainbow, with a sprinkle of little gold stars. Pale gold slippers. Instead of a tiara, a white headband with a small golden spiral unicorn horn and two small white ears.',
+    },
+    'clementine-unicorn': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/incoming/julia-unicorn/reference-front.png', None)],
+        'who': "CWEAR" + 'a unicorn ball gown: a soft lilac top with a little gold star brooch at the neck and short puffed sleeves in pastel pink, a full skirt of layered tulle ruffles ending just above her ankles that shade in flat bands from lilac at the waist through pink and peach to pale mint at the hem, like a pastel rainbow, with a sprinkle of little gold stars. Pale gold slippers. Instead of a tiara, a white headband with a small golden spiral unicorn horn and two small white ears.',
+    },
     # the Snow-queen gown (version 73), for the Ice Kingdom: Julia's first, then Clementine's from hers
     'julia-snow': {
         'refs': [('assets/incoming/julia/reference-front.png', None)],

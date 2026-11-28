@@ -27,6 +27,7 @@ const GOWNS = [
   { key: 10, name: 'Riding clothes', emoji: '🐴', kind: 'outdoor', tags: { clementine: '-ride', julia: '-ride' } },
   { key: 11, name: 'Cosy nightgown', emoji: '🛌', kind: 'bed', tags: { clementine: '-night', julia: '-night' } },
   { key: 12, name: 'Snow-queen gown', emoji: '❄️', kind: 'ball', tags: { clementine: '-snow', julia: '-snow' } },   // (version 73, for the Ice Kingdom)
+  { key: 13, name: 'Unicorn gown', emoji: '🦄', kind: 'ball', tags: { clementine: '-unicorn', julia: '-unicorn' } },   // (version 74, for Unicorn Island)
 ];
 const gownFiles = (id) => Object.fromEntries(GOWNS.filter((g) => id in g.tags).map((g) => [g.key, `storybook/${id}${g.tags[id]}`]));
 
@@ -90,7 +91,7 @@ const WISHES = [
   { key: 'cuddle', emoji: '🧸', any: [{ wear: ['teddy'] }] },
   { key: 'lantern', emoji: '🏮', any: [{ wear: ['lantern'] }] },   // (version 70: wishes for the new places)
   { key: 'snowday', emoji: '❄️', any: [{ wear: ['snowwand'] }, { gown: [12] }] },
-  { key: 'unicorn', emoji: '🦄', any: [{ wear: ['unicornplush'] }] },
+  { key: 'unicorn', emoji: '🦄', any: [{ wear: ['unicornplush'] }, { gown: [13] }] },
 ];
 // does an outfit ({ gown, hair, wear: Set }) meet a wish?
 const wishMet = (w, d) => !!w && w.any.some((c) => (!c.gown || c.gown.includes(d.gown)) && (!c.hair || c.hair.includes(d.hair)) && (!c.wear || c.wear.every((k) => d.wear.has(k))) && (!c.count || d.wear.size >= c.count));
