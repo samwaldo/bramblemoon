@@ -27,7 +27,7 @@ for (const L of Object.values(PLACE_LINES)) {
 // the weather
 Object.values(WEATHER_LINES).flat().forEach((t) => add('narrator', t));
 // the treasure hunt
-[...TREASURE_LINES.found, ...TREASURE_LINES.all, ...Object.values(TREASURE_LINES.hint)].forEach((t) => add('narrator', t));
+[...TREASURE_LINES.found, ...TREASURE_LINES.all, ...TREASURE_LINES.all2, ...Object.values(TREASURE_LINES.hint)].forEach((t) => add('narrator', t));
 // the little errands: each friend asks, reminds and thanks; the storyteller gives the hints
 for (const q of QUESTS) { const L = QUEST_LINES[q.id]; [...L.ask, ...L.again, ...L.thanks].forEach((t) => add(q.giver, t)); add('narrator', L.hint); }
 [...QUEST_LINES.all, ...QUEST_LINES.all2].forEach((t) => add('narrator', t));

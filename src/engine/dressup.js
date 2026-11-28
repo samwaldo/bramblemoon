@@ -109,6 +109,19 @@ const SPARKLE_MAKERS = {
     mesh(G_BALL, MAT.plain(0xe2557a, { roughness: 0.3 }), 0, hr * 0.05, hr * 1.05, g, { cast: false }).scale.setScalar(hr * 0.11);
     return g;
   },
+  crystalCrown(r) {   // a silver band with seven glowing crystals in every colour, the middle one tallest (version 82: all eighteen gems)
+    const H = headOf(r), hr = H.r * 0.9;
+    const g = r.attach('Head', H.at.clone().add(V3(0, hr * 0.02, -hr * 0.14)));   // (just behind a gown's own tiara, its crystals rising above it)
+    const band = mesh(new THREE.TorusGeometry(hr * 1.0, hr * 0.08, 6, 28, Math.PI * 1.2), MAT.plain(0xdfe6ee, { roughness: 0.25, metalness: 0.6 }), 0, 0, 0, g, { cast: false });
+    band.rotation.set(Math.PI / 2, 0, -Math.PI * 0.1);
+    const crystal = new THREE.OctahedronGeometry(1, 0); crystal.scale(0.5, 1.4, 0.5);
+    [0xff8fb8, 0xffd27a, 0x9fe0a0, 0xc8a8ff, 0x8fd0ff, 0xffb86b, 0xff9fc4].forEach((c, i) => {
+      const a = Math.PI / 2 + (i - 3) * 0.33, s = i === 3 ? 0.62 : 0.38 + (3 - Math.abs(i - 3)) * 0.06;
+      const m = mesh(crystal, MAT.plain(c, { emissive: c, emissiveIntensity: 0.55, roughness: 0.2, transparent: true, opacity: 0.92 }), Math.cos(a) * hr, hr * (0.12 + s * 0.6), Math.sin(a) * hr, g, { cast: false });
+      m.scale.setScalar(hr * s);
+    });
+    return g;
+  },
   gemNecklace(r) {   // a gold chain with a gem of every colour at the front, the middle one biggest (version 57: the treasure hunt's reward)
     const g = r.attach('Spine', r.at('neck').add(V3(0, -0.035, 0.015)));
     const bead = new THREE.SphereGeometry(0.008, 6, 4), gem = new THREE.OctahedronGeometry(1, 0);

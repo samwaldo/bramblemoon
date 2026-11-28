@@ -17,7 +17,8 @@ const GEM = new THREE.OctahedronGeometry(0.2, 0); GEM.scale(1, 1.35, 1);
 const Treasure = {
   gems: [], el: null,
   found() { return new Set(Progress.get('gems', [])); },
-  get complete() { return this.found().size >= TREASURES.length; },
+  get complete() { return this.found().size >= TREASURES.length; },   // (all eighteen: the crystal crown)
+  get roundOne() { const f = this.found(); return TREASURES.filter((t) => !t.round).every((t) => f.has(t.id)); },   // (the first twelve: the necklace)
   init(kit) {
     K = kit;
     const found = this.found();
@@ -46,7 +47,9 @@ const Treasure = {
     const p = r.g.position.clone().add(new THREE.Vector3(0, 0.5, 0));
     K.FX.burst('star', p, 24, { color: r.t.color }); K.FX.burst('sparkle', p, 20); AudioSys.chime && AudioSys.chime(3); AudioSys.sparkle && AudioSys.sparkle();
     this.showCount(true);
-    if (n >= TREASURES.length) { K.narrate(pick(TREASURE_LINES.all)); this.fireworks = 12; }
+    const first = !r.t.round && this.roundOne;
+    if (n >= TREASURES.length) { K.narrate(pick(TREASURE_LINES.all2)); this.fireworks = 14; }
+    else if (first) { K.narrate(pick(TREASURE_LINES.all)); this.fireworks = 12; }
     else K.narrate(pick(TREASURE_LINES.found));
   },
   // fireworks over the castle: bursts of colour high in the sky, with pops

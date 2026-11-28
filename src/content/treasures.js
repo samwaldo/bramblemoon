@@ -1,4 +1,5 @@
-// The treasure hunt (version 57): twelve gems hidden round the world, one in each corner of it. Plain data.
+// The treasure hunt (version 57): twelve gems hidden round the world, one in each corner of it, and since version 82
+// six more in the new places (`round: 2`). Plain data.
 // Each: an id, the place it is in, where (`at`: the world position for the castle and the places joined to it; for a
 // place on its own plot, measured from the plot, so add the place's x), its colour, and the storyteller's hint, which is
 // in TREASURE_LINES.hint in lines.js by the same id. To hide another, add it here and its hint there, then record.
@@ -15,6 +16,13 @@ const TREASURES = [
   { id: 'bed', place: 'dream', at: [6.8, 0.98, 3.4], color: 0xfff2b0 },
   { id: 'mushrooms', place: 'dungeon', at: [-1.6, 0.18, -4.0], color: 0x9fe0c8 },
   { id: 'piano', place: 'ballroom', at: [-7.1, 1.98, -4.5], color: 0xffd24a },
+  // the second round (version 82): six more in the new places; all eighteen bring the crystal crown
+  { id: 'oak', place: 'forest', at: [-4.2, 0.18, -3.4], color: 0x9fe0a0, round: 2 },
+  { id: 'waterfall', place: 'island', at: [1.8, 0.18, -5.4], color: 0xff9fc4, round: 2 },
+  { id: 'snowman', place: 'ice', at: [6.9, 0.18, 2.6], color: 0x8fd0ff, round: 2 },
+  { id: 'throne', place: 'icehall', at: [1.1, 0.18, -4.8], color: 0xd8c8ff, round: 2 },
+  { id: 'cart', place: 'caves', at: [6.4, 0.18, -0.4], color: 0xffd27a, round: 2 },
+  { id: 'rainbow', place: 'lake', at: [72.8, 0.18, 8.4], color: 0xff8f6a, round: 2 },
 ];
 
 export { TREASURES };

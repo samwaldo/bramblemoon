@@ -772,8 +772,15 @@ const QUEST_LINES = {
 const TREASURE_LINES = {
   found: ['You found a treasure gem!', 'Ooh, a sparkly gem! Well done!', 'Another gem for the treasure chest!'],
   all: ['You found every treasure gem! Look at the fireworks! And look in the wardrobe for a new necklace!'],
+  all2: ['Every single gem in all of Bramblemoon! You are the greatest treasure hunter ever. Look in the wardrobe: a crystal crown!'],
   hint: {
     scarecrow: "Look down by the scarecrow's feet in the kitchen garden.",
+    oak: 'In Bramblemoon Forest, look near the roots of the big hollow oak.',
+    waterfall: 'On Unicorn Island, look beside the pool under the rainbow waterfall.',
+    snowman: 'In the Ice Kingdom, look behind the snowman in the top hat.',
+    throne: "In the ice palace, look beside Princess Tindra's throne.",
+    cart: 'In the Caves and Mines, look by the glowing crystals on the far side of the railway.',
+    rainbow: 'At the lake, look by the foot of the rainbow on the far shore.',
     hay: "Something sparkles in the hay, in the pony paddock's shelter.",
     reeds: 'Something blue is hiding in the reeds on the far side of the lake.',
     ladder: 'Look at the foot of the treehouse ladder in the orchard.',
