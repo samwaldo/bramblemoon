@@ -32,6 +32,7 @@ for (const q of QUESTS) { const L = QUEST_LINES[q.id]; [...L.ask, ...L.again, ..
 QUEST_LINES.all.forEach((t) => add('narrator', t));
 // the world map's places still to come
 Object.values(MAP_LINES.soon).flat().forEach((t) => add('narrator', t));
+MAP_LINES.explorer.forEach((t) => add('narrator', t));
 // kindness Moments: every line is [who, text]
 for (const m of Object.values(MOMENT_LINES)) for (const [who, t] of Object.values(m)) add(who, t);
 // the tea party: the storyteller, each host's welcome and toast

@@ -19,6 +19,7 @@ import { DRESSERS, GOWNS, SPARKLES, WISHES, gownFiles, hairsFor, wishMet } from 
 import { WISH_LINES } from '../content/lines.js';
 import { TREASURES } from '../content/treasures.js';
 import { QUESTS } from '../content/quests.js';
+import { WORLD_MAP } from '../content/worldmap.js';
 import { Progress } from '../engine/progress.js';
 
 let K = null;
@@ -50,9 +51,11 @@ const Wishes = {   // (kept in the one save since version 57, src/engine/progres
 };
 // a sparkly thing can be a reward: `stars` (that many style stars) or `unlock: 'gems'` (every treasure gem found, version 57)
 const locked = (sp) => (sp.stars && Wishes.stars() < sp.stars) || (sp.unlock === 'gems' && Progress.get('gems', []).length < TREASURES.length)
-  || (sp.unlock === 'quests' && (Progress.get('quests', {}).done || []).length < QUESTS.length);   // (or `unlock: 'quests'`: every friend helped, version 63)
+  || (sp.unlock === 'quests' && (Progress.get('quests', {}).done || []).length < QUESTS.length)
+  || (sp.unlock === 'explore' && Progress.get('explored', []).length < WORLD_MAP.spots.filter((x) => !x.soon).length);   // (every place on the map, version 69)   // (or `unlock: 'quests'`: every friend helped, version 63)
 const lockText = (sp) => sp.stars ? [`${sp.name}: ${sp.stars} ⭐`, `Earn ${sp.stars} style stars from the Magic Mirror's wishes or by helping friends`]
   : sp.unlock === 'quests' ? [`${sp.name}: help every friend`, 'Help every friend find what they have lost']
+  : sp.unlock === 'explore' ? [`${sp.name}: explore everywhere`, 'Visit every place on the map of Bramblemoon']
   : [`${sp.name}: find all the gems`, 'Find all the treasure gems hidden round the world'];
 
 const Atelier = {
@@ -145,7 +148,7 @@ const Atelier = {
       for (const [key, , css, name] of hairsFor(this.who)) card(d.hair === key, `<span class="at-swatch" style="background:${css}"></span><span>${name}</span>`, name, () => { if (d.hair !== key) this.burst('✨'); d.hair = key; });
     } else if (this.tab === 'things') {
       for (const s of SPARKLES) {
-        if (locked(s)) { const [txt, tip] = lockText(s); card(false, `<span class="at-emoji">🔒</span><span>${txt}</span>`, tip, () => this.burst(s.stars ? '⭐' : s.unlock === 'quests' ? '💖' : '💎'), 'at-locked'); continue; }
+        if (locked(s)) { const [txt, tip] = lockText(s); card(false, `<span class="at-emoji">🔒</span><span>${txt}</span>`, tip, () => this.burst(s.stars ? '⭐' : s.unlock === 'quests' ? '💖' : s.unlock === 'explore' ? '🧭' : '💎'), 'at-locked'); continue; }
         card(d.wear.has(s.key), `<span class="at-emoji">${s.emoji}</span><span>${s.name}</span>`, s.name, () => {
           if (d.wear.has(s.key)) d.wear.delete(s.key); else { for (const k of sparkleClash(s.key)) d.wear.delete(k); d.wear.add(s.key); this.burst(s.emoji); }
         });
