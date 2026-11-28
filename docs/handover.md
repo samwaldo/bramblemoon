@@ -29,6 +29,20 @@ Written 17 November 2026 for whoever picks this up next (another agent, or a lat
 | Julia's gowns | **Eight looks since version 41** (19 November, on the session branch `claude/sleepy-wright-rxw5cp` until Sam says it can go live): rainbow, sea queen, queen bee, sunset rose, starlight ball gown, pop-star dress (ponytail), riding clothes (plait) and a nightgown she wears at midnight, all her own, the same size and face, with portraits and tray faces. Her hair can be dyed at the wardrobe like Clementine's. Sam asked for "more dresses and looks" and set a few hundred credits: 210 were spent (six models at 30, six rigs at 5). |
 | Full-detail Meshy originals | Not in the repository or Drive (36 to 89 MB each; the Drive connector takes about 3 MB). The task ids are in `assets/CREDITS.md`; fetch again with `meshy download --task-id <id> --resource image-to-3d --asset model.glb` (free once signed in; Clementine's still downloaded on 17 November). Moth's is in `assets/incoming/moth/`. |
 
+## Since the 27th: the long run (27 and 28 November 2026, versions 62 to 75)
+
+Sam asked for as much as could be done in a day ("make things better, make features deeper, add more content, use more Meshy tokens ... put in delightful surprises"), with standing authority to put every tested change live. What went in, in order (details in the change log in `docs/design-notes.md`):
+
+- **The world grew to every place on the map.** The world map (v64, `src/ui/worldmap.js`, the K key) and then all four of its "coming soon" places: Bramblemoon Forest (v65), Unicorn Island (v66, up a rainbow at the lake), the Ice Kingdom (v67) and the Caves and Mines (v68, by the boathouse). Each is its own plot and file under `src/places/`; the forest is the one to copy for an outdoor place far away, the caves for an indoor one. Explorer's stamps on the map and a golden compass for visiting everywhere (v69).
+- **Things to do and find.** Little errands: friends lose things, a "!" shows who, you find the thing and it flies home (v63, `src/features/quests.js`), a second round for the village folk (v75). The Dream Room's photo wall shows saved looks (v62). Village hens and a cat (v62); a fawn, squirrel, unicorns, penguins, an arctic fox and a mole as critters in the new places.
+- **Bedtime stories** (v71): five painted picture books read aloud, `src/content/stories.js` and `src/ui/storybook.js`; `tools/paint_story.py` paints a new one's picture.
+- **The wardrobe.** A glowing lantern, a snowflake wand and a cuddly unicorn to hold (v70), new Magic Mirror wishes, and two new gowns for both Clementine and Julia: the Snow-queen gown (v73) and the Unicorn gown (v74), keys 12 and 13.
+- **The friends' days** (v72) now take them to the new places, and Mochi is back in the Throne Room of an evening to turn into a dragon.
+- **Phones**: the place buttons go icon-only three to a row on short screens and the tray moves left (v68).
+- Meshy: about 360 credits left at the end of the 28th (200 is the floor Sam set). ElevenLabs: about 45,000 characters left this month.
+
+Ideas not done yet: Tindra's throne room inside the ice palace; riding a unicorn or the mine cart with a friend in it; real gliding for skating; a third gown pair; more stories; a sticker book of everything found.
+
 ## What Sam wants next (17 November 2026), in Sam's order of weight
 
 1. **Clementine's face is wrong.** Sam: "her cheek proportions and angles seem incorrect". She is the one model Sam did not like. See "Fixes" below. The free fix was done on 17 November (rounder cheeks and chin); waiting for Sam's verdict.
