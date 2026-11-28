@@ -56,6 +56,7 @@ const SPARKLES = [
   { key: 'gemNecklace', name: 'Rainbow gem necklace', emoji: '💎', where: 'neck', unlock: 'gems' },   // a reward: every treasure gem found (version 57)
   { key: 'locket', name: 'Heart locket', emoji: '💖', where: 'neck', unlock: 'quests' },   // a reward: every friend helped with their errand (version 63)
   { key: 'compass', name: 'Golden compass', emoji: '🧭', where: 'neck', unlock: 'explore' },   // a reward: every place on the world map explored (version 69)
+  { key: 'crystalCrown', name: 'Crystal crown', emoji: '👑', where: 'crown', unlock: 'gems2' },   // a reward: all eighteen treasure gems (version 82)
   // things to hold, made in Meshy (version 61): `model` is the file, `hold` how it sits in the hand (the bone, its height,
   // where it sits from the hand and how it is turned, in the hand's frame at rest)
   { key: 'parasol', name: 'Lace parasol', emoji: '☂️', where: 'right hand', model: 'props/parasol', hold: { bone: 'RightHand', height: 0.9, at: [0.05, -0.12, -0.04], rot: [-0.6, 0, -0.5] } },   // (tipped back over the shoulder, clear of her face)
