@@ -591,6 +591,24 @@ const WEATHER_LINES = {
 
 // the treasure hunt (version 57, src/features/treasure.js): the storyteller, when a gem is found, when they all are,
 // and a hint for each gem (by its id in src/content/treasures.js)
+// the Ice Kingdom (version 67, src/places/ice.js)
+const ICE_LINES = {
+  narrator: ['Up through the frosty arch, into the Ice Kingdom!', 'Welcome to the Ice Kingdom, where it snows all year round.'],
+  snowman: ['The snowman says: brrr, lovely weather!', 'Hats off to you! The snowman likes a bit of fun.', 'Who built this snowman? It has a very fine nose.'],
+  arrive: {
+    isla: ['Home! My beautiful Ice Kingdom. Welcome, everyone!', 'Snow, snow, lovely snow! Who wants to go skating?'],
+    nocturna: ['Brrr. A witch needs a warmer cloak for this.', 'The northern lights are the best magic of all.'],
+    mochi: ['Mochi has cold toes. Mochi needs a scarf.', 'Penguins! Mochi wants to waddle too.'],
+    stardust: ['Snowflakes on my mane! I feel like a snow unicorn!', 'Let us gallop through the snow!'],
+    iris: ['Frost fairies have been painting everything silver!', 'My wings are frosty! It tickles!'],
+    julia: ['What a magnificent palace. Tindra, it is splendid!', 'Wrap up warm, my dears. Shall we skate?'],
+    clementine: ['A frozen pond! Teach me to skate, Tindra, please!', 'Snowmen! Let us build one with a crown!'],
+    mum: ['Goodness, I should have brought my woolly hat.', 'What a lovely spot for a cup of hot cocoa.'],
+    girl: ['Snow! Real snow! Snowball fight!', 'Look at the little penguins in their scarves!'],
+    stableboy: ['I hope the ponies have their winter coats on.', 'That ice is slippery. Careful, everyone!'],
+    moth: ['Everything is so quiet in the snow.', 'Wait for the northern lights. They are worth the cold.'],
+  },
+};
 // Unicorn Island (version 66, src/places/island.js)
 const ISLAND_LINES = {
   narrator: ['Up the rainbow and down again, to Unicorn Island!', 'Welcome to Unicorn Island, where the unicorns play.'],
@@ -709,6 +727,6 @@ const TREASURE_LINES = {
 
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
-const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES };
+const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES };
 
-export { ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

@@ -1,0 +1,205 @@
+// The Ice Kingdom (version 67, a "coming soon" place on the world map, Princess Tindra's): a snowy courtyard high in the
+// mountains before a little palace of ice, on its own plot under the castle's sky and time of day. A frozen pond for
+// skating, snowy pines, three snowmen (tap one and its hat hops), an ice-swan sculpture, a palace that chimes when tapped,
+// snow always falling, and at night the northern lights ripple across the sky. Baby penguins in scarves waddle round the
+// pond and an arctic fox peeks out of the pines (src/content/critters.js). The way in is a frosty arch at the far end of
+// the west path, past the forest's; snow lies round it even in summer.
+import * as THREE from 'three';
+import { definePlace, PLACES } from '../engine/places.js';
+import { ICE_LINES } from '../content/lines.js';
+import { TAU, V3, faceTo, mulberry32 } from '../engine/util.js';
+import { scene } from '../engine/renderer.js';
+import { Batch, G, boxGeo, cylGeo, mesh } from '../engine/geometry.js';
+import { MAT, std } from '../engine/materials.js';
+import { textTex } from '../engine/textures.js';
+import { AudioSys } from '../engine/audio.js';
+import { NATURE_MAT, treeKinds } from '../engine/nature.js';
+import { sourcedProp } from '../engine/assets.js';
+
+let Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot;
+function useKit(k) { ({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot } = k); }
+
+const GATE = { x: -36.4, z: 48.6 };   // the frosty arch on the west path (the castle's ground)
+const ICE = definePlace({
+  id: 'ice', name: 'The Ice Kingdom', floor: 0, key: 'j',
+  models: ['props/icepalace', 'props/iceswan'],
+  button: { icon: 'crown', label: 'Ice Kingdom', go: 'Go up into the Ice Kingdom', back: 'Go back to the castle' },
+  music: { bpm: 70, per: 8, root: 64, prog: [[0, 3, 7], [8, 12, 15], [5, 8, 12], [7, 10, 14]], lead: 'flute', arp: 'harp', dens: 0.4 },
+  narration: ICE_LINES.narrator,
+  entrance: (x, z) => Math.hypot(x - GATE.x, z - GATE.z) < 1.5,
+  overlay(mat) {
+    const c = new THREE.CircleGeometry(1.6, 20); c.rotateX(-Math.PI / 2);
+    mesh(c, mat, GATE.x, 0.07, GATE.z, PLACES.castle.group, { cast: false, receive: false }).renderOrder = 3;
+    const f = new THREE.CircleGeometry(10, 40); f.rotateX(-Math.PI / 2);
+    mesh(f, mat, this.x, 0.06, 0, this.group, { cast: false, receive: false }).renderOrder = 3;
+  },
+  onArrive(a) { const pool = ICE_LINES.arrive[a.id]; if (!pool) return false; sayLine(a, pickLine(a.id, pool), 1); return true; },
+  build() { buildIce(); },
+});
+ICE.camera = { home: [ICE.x - 1.2, 0, -0.2], zoom: 0.62, min: 14, max: 40, bounds: [ICE.x - 13, ICE.x + 13, -12, 13] };
+ICE.labelAt = [ICE.x, 8.0, -11];
+ICE.doorLabel = [GATE.x, 4.4, GATE.z];
+const KP = (lx, y, lz) => V3(ICE.x + lx, y, lz);
+// the way in: out of the castle gate, down the road to the fork and all the way along the west path to the arch
+ICE.portal = {
+  outside: V3(0, 0, 22), castleSide: [V3(0.2, 0, 27), V3(1.3, 0, 35), V3(-0.6, 0, 44), V3(-9, 0, 47.5), V3(-19, 0, 49), V3(-30, 0, 46), V3(GATE.x, 0, GATE.z)],
+  arrive: KP(8.6, 0, 9.4), placeSide: [KP(6.0, 0, 6.6)], foot: KP(6.0, 0, 6.6),
+};
+
+const C = { snow: 0xf4f8ff, snow2: 0xe4eef8, ice: 0xbfe6f6, iceDeep: 0x8fcfe8, frost: 0xdcefee, pine: 0x2f6e66, carrot: 0xf2843a, coal: 0x2a2a34, wood: 0x7a5232, red: 0xd8473a, blue: 0x4f8fd8, gold: 0xf2c14e };
+const paint = (() => { const m = new Map(); return (hex, o = {}) => { const k = hex + JSON.stringify(o); if (!m.has(k)) m.set(k, MAT.plain(hex, { roughness: 0.85, ...o })); return m.get(k); }; })();
+const pick = (a) => a[(Math.random() * a.length) | 0];
+const CHIME = [1318.5, 1174.7, 987.8, 880, 784, 659.3];   // a little falling scale, like icicles ringing
+
+function buildIce() {
+  const g = new THREE.Group(); scene.add(g); g.visible = false; ICE.group = g;
+  const X = ICE.x, b = new Batch(), r = mulberry32(6767), posts = ICE.posts;
+  b.push(X, 0, 0);
+
+  // ---- the snow: a wide white ground with soft drifts, mountains far behind ----
+  const ground = new THREE.CircleGeometry(48, 48); ground.rotateX(-Math.PI / 2);
+  const gm = mesh(ground, paint(C.snow, { roughness: 1 }), X, 0, 0, g, { cast: false }); gm.receiveShadow = true;
+  for (let i = 0; i < 40; i++) { const a = r() * TAU, d = 12 + r() * 20, s = 1 + r() * 2.5; b.add(G.sphLo, paint(i % 3 ? C.snow : C.snow2, { roughness: 1 }), Math.cos(a) * d, -0.2, Math.sin(a) * d, 0, r() * 6, 0, s * 1.6, s * 0.45, s * 1.2); }
+  for (let i = 0; i < 9; i++) {   // the mountains: big snowy cones round the back
+    const a = Math.PI * (1.08 + i * 0.105), d = 30 + r() * 6, h = 12 + r() * 10, w = 7 + r() * 4;
+    b.add(new THREE.ConeGeometry(w, h, 7), paint(0xb8c8d8, { roughness: 1 }), Math.cos(a) * d, h / 2 - 0.5, Math.sin(a) * d, 0, r() * 6, 0);
+    b.add(new THREE.ConeGeometry(w * 0.45, h * 0.45, 7), paint(C.snow, { roughness: 1 }), Math.cos(a) * d, h - h * 0.225 - 0.45, Math.sin(a) * d, 0, r() * 6, 0);
+  }
+
+  // ---- the ice palace at the north end (made in Meshy), with an ice-swan sculpture before it ----
+  const pal = [-5.4, -6.2];
+  const palace = sourcedProp('props/icepalace', 8.4);
+  const palG = new THREE.Group(); palG.position.set(X + pal[0], 0, pal[1]); palG.rotation.y = Math.PI / 4; palG.userData.keep = true; g.add(palG);
+  if (palace) palG.add(palace);
+  else { mesh(boxGeo(6, 3, 3), paint(C.ice, { roughness: 0.2 }), 0, 1.5, 0, palG); mesh(new THREE.ConeGeometry(1, 4, 6), paint(C.ice), 0, 5, 0, palG); }
+  posts.push([X + pal[0], pal[1], 4.2]);
+  const swanAt = [4.6, -4.4];
+  const swan = sourcedProp('props/iceswan', 2.2);
+  const swG = new THREE.Group(); swG.position.set(X + swanAt[0], 0, swanAt[1]); swG.rotation.y = -0.7; swG.userData.keep = true; g.add(swG);
+  if (swan) { swG.add(swan); swan.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.9; } }); }
+  posts.push([X + swanAt[0], swanAt[1], 1.0]);
+
+  // ---- the frozen pond for skating, with a snowy rim ----
+  const pond = [1.2, 1.8], PR = 3.6;
+  const pondGeo = new THREE.CircleGeometry(PR, 40); pondGeo.rotateX(-Math.PI / 2);
+  const pondM = MAT.plain(C.ice, { roughness: 0.08, metalness: 0.15, emissive: 0x8fd8ff, emissiveIntensity: 0.12 });
+  mesh(pondGeo, pondM, X + pond[0], 0.03, pond[1], g, { cast: false }).receiveShadow = true;
+  { const rim = new THREE.TorusGeometry(PR + 0.1, 0.22, 5, 40); rim.rotateX(-Math.PI / 2); b.add(rim, paint(C.snow, { roughness: 1 }), pond[0], 0.05, pond[1]); }
+  for (let i = 0; i < 5; i++) { const a = r() * TAU, d = r() * PR * 0.7, line = new THREE.PlaneGeometry(0.03, 0.9 + r()); line.rotateX(-Math.PI / 2); b.add(line, paint(0xffffff, { roughness: 0.3 }), pond[0] + Math.cos(a) * d, 0.035, pond[1] + Math.sin(a) * d, 0, r() * 6, 0); }   // skate marks
+
+  // ---- snowy pines all round: dark ones and frosted ones, open on the camera's side ----
+  const PINE = treeKinds('near')[1], PINEF = treeKinds('far')[1], woods = [0, 1].map(() => { const w = new Batch(); w.push(X, 0, 0); return w; });
+  const frosted = paint(C.frost, { roughness: 0.9 }), snowCap = paint(C.snow, { roughness: 1 });
+  for (let i = 0, n = 0; i < 2500 && n < 120; i++) {
+    const a = r() * TAU, d = 10.5 + Math.pow(r(), 0.9) * 22, x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if ((x + z) > 0 && d < 17 && r() < 0.85) continue;
+    if (Math.abs(x - z) < 3.5 && x > 4) continue;                       // the way in from the south-east
+    if (Math.hypot(x - pal[0], z - pal[1]) < 6) continue;
+    const s = 1.2 + r() * 1.0, ry = r() * TAU, w = woods[d < 17 ? 0 : 1], kit = d < 17 ? PINE : PINEF, fr = r() < 0.5;
+    for (const [geo, key, y] of kit) w.add(geo, key === 'leafDark' ? (fr ? frosted : NATURE_MAT.leafDark) : NATURE_MAT[key], x, y * s, z, 0, ry, 0, s, s, s);
+    if (d < 17) { w.add(G.sphLo, snowCap, x, 0.12, z, 0, 0, 0, s * 0.55, s * 0.12, s * 0.55); if (d < 13) posts.push([X + x, z, 0.6]); }
+    n++;
+  }
+
+  // ---- three snowmen, each a little different ----
+  const snowmen = [];
+  [[6.0, 3.6, 1.25, C.red], [-6.6, 1.4, 1.05, C.blue], [-1.0, -3.4, 0.9, 0xee7fa8]].forEach(([x, z, s, scarf], i) => {
+    const sm = new THREE.Group(); sm.position.set(X + x, 0, z); sm.rotation.y = faceTo(x, z, 6, 9); sm.userData.keep = true; g.add(sm);
+    const ball = paint(C.snow, { roughness: 1 });
+    mesh(G.sph, ball, 0, 0.5 * s, 0, sm).scale.setScalar(0.6 * s);
+    mesh(G.sph, ball, 0, 1.2 * s, 0, sm).scale.setScalar(0.43 * s);
+    mesh(G.sph, ball, 0, 1.75 * s, 0, sm).scale.setScalar(0.32 * s);
+    mesh(new THREE.ConeGeometry(0.06 * s, 0.34 * s, 8), paint(C.carrot), 0, 1.74 * s, 0.42 * s, sm).rotation.x = Math.PI / 2;
+    for (const ex of [-0.1, 0.1]) mesh(G.sphLo, paint(C.coal), ex * s, 1.86 * s, 0.27 * s, sm).scale.setScalar(0.035 * s);
+    for (let k = 0; k < 3; k++) mesh(G.sphLo, paint(C.coal), 0, (1.32 - k * 0.15) * s, 0.42 * s - k * 0.01, sm).scale.setScalar(0.04 * s);
+    mesh(new THREE.TorusGeometry(0.3 * s, 0.07 * s, 6, 16), paint(scarf), 0, 1.5 * s, 0, sm).rotation.x = Math.PI / 2;
+    for (const sx of [-1, 1]) { const arm = mesh(cylGeo(0.025, 0.02, 0.7 * s, 5), paint(C.wood), sx * 0.55 * s, 1.35 * s, 0, sm); arm.rotation.z = -sx * 1.0; }
+    const hat = new THREE.Group(); hat.position.y = 2.0 * s; sm.add(hat);
+    if (i === 0) { mesh(cylGeo(0.26 * s, 0.26 * s, 0.04, 14), paint(C.coal), 0, 0, 0, hat); mesh(cylGeo(0.17 * s, 0.17 * s, 0.32 * s, 14), paint(C.coal), 0, 0.17 * s, 0, hat); }
+    else if (i === 1) { mesh(new THREE.ConeGeometry(0.22 * s, 0.4 * s, 10), paint(C.blue), 0, 0.12 * s, 0, hat); mesh(G.sphLo, paint(C.snow), 0, 0.34 * s, 0, hat).scale.setScalar(0.08 * s); }
+    else { mesh(new THREE.ConeGeometry(0.2 * s, 0.3 * s, 5), paint(C.gold, { metalness: 0.4, roughness: 0.3 }), 0, 0.08 * s, 0, hat); }
+    posts.push([X + x, z, 0.75 * s]);
+    const rec = { sm, hat, base: hat.position.y, hop: 0 }; snowmen.push(rec);
+    addProp(sm, 'snowman' + i, () => { rec.hop = 1; AudioSys.boing && AudioSys.boing(); FX.burst('sparkle', sm.position.clone().add(V3(0, 2.2 * s, 0)), 10, { color: 0xffffff }); if (Math.random() < 0.5) sayLine('narrator', pick(ICE_LINES.snowman), 2); });
+  });
+
+  // ---- benches of snow by the pond, and a little sled ----
+  b.add(boxGeo(1.8, 0.4, 0.6), paint(C.snow, { roughness: 1 }), -3.6, 0.2, 5.2, 0, 0.6, 0);
+  b.push(-0.2, 0, 7.2, 0.4);
+  b.add(boxGeo(1.1, 0.08, 0.5), paint(C.red), 0, 0.28, 0);
+  for (const sz of [-0.22, 0.22]) { b.add(boxGeo(1.2, 0.04, 0.05), paint(C.gold, { metalness: 0.4 }), 0, 0.08, sz); for (const sx of [-0.35, 0.35]) b.add(boxGeo(0.04, 0.22, 0.04), paint(C.gold, { metalness: 0.4 }), sx, 0.18, sz); }
+  b.pop();
+  b.build(g);
+  for (const w of woods) w.build(g);
+
+  // ---- the palace chimes when tapped ----
+  addProp(palG, 'icePalace', () => {
+    CHIME.forEach((f, i) => AudioSys.tone && AudioSys.tone({ f, at: i * 0.09, dur: 0.9, gain: 0.06, type: 'sine', rev: 0.6 }));
+    FX.burst('sparkle', KP(pal[0], 4, pal[1] + 2), 24, { color: 0xbfefff }); FX.burst('star', KP(pal[0], 6.5, pal[1]), 10, { color: 0xffffff });
+  });
+  addProp(swG, 'iceSwan', () => { AudioSys.chime && AudioSys.chime(1); FX.burst('sparkle', swG.position.clone().add(V3(0, 2.2, 0)), 14, { color: 0xbfefff }); });
+
+  // ---- falling snow (always), and the northern lights at night ----
+  const SN = 260, spos = new Float32Array(SN * 3), sseed = [];
+  for (let i = 0; i < SN; i++) sseed.push([(r() - 0.5) * 34, r() * 14, (r() - 0.5) * 30, r() * TAU, 0.5 + r() * 0.6]);
+  const sgeo = new THREE.BufferGeometry(); sgeo.setAttribute('position', new THREE.BufferAttribute(spos, 3));
+  const smat = new THREE.PointsMaterial({ color: 0xffffff, size: 4, sizeAttenuation: false, transparent: true, opacity: 0.9, depthWrite: false });
+  const snow = new THREE.Points(sgeo, smat); snow.frustumCulled = false; snow.userData.noAO = true; snow.position.x = X; g.add(snow);
+  const aurora = [];
+  [[-16, 0.0, 0x6fffc8, 0x8f6fff], [-19, 0.6, 0x7fe0ff, 0xff8fd8], [-14, -0.5, 0x9fff9f, 0x6fb8ff]].forEach(([z, rot, c1, c2], i) => {
+    const geo = new THREE.PlaneGeometry(16, 4.5, 40, 1), col = [], pos = geo.attributes.position;
+    for (let k = 0; k < pos.count; k++) { const top = pos.getY(k) > 0, c = new THREE.Color(top ? c2 : c1); col.push(c.r, c.g, c.b); }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, fog: false });
+    // (high over the courtyard: with the camera looking down, the top of the view is sky)
+    const at = [[-10.4, 9.2, 7.4], [6.4, 9.2, -9.4], [-2.6, 10, -1.6]][i]; const a = new THREE.Mesh(geo, m); a.position.set(X + at[0], at[1], at[2]); a.rotation.y = Math.PI / 4 + rot * 0.15; a.userData.noAO = true; a.renderOrder = 2; g.add(a);
+    aurora.push({ a, m, base: Float32Array.from(pos.array), ph: i * 1.7 });
+  });
+
+  // ---- the way in on the castle's side: a frosty arch with icicles, on a patch of snow ----
+  buildGate();
+  const back = mesh(boxGeo(4, 0.5, 5), HIT_MAT, X + 9.6, 0.25, 10.4, g, { cast: false, receive: false });
+  addProp(back, 'iceHome', () => View.go('castle'));
+
+  // ---- where friends can go ----
+  ICE.hub = KP(-2.0, 0, 1.6);
+  ICE.wander = [KP(-4.4, 0, -1.2), KP(2.6, 0, -2.2), KP(-1.6, 0, 6.6), KP(6.0, 0, 6.6), KP(-6.6, 0, 4.6), KP(5.6, 0, 0.6), KP(-0.6, 0, -6.6)];
+  const sp = (x, z, fx, fz, verbs, o = {}) => spot('ice', X + x, z, { face: faceTo(x, z, fx, fz), verbs, sp: 'hqf', ...o });
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + 0.3; sp(pond[0] + Math.cos(a) * 2.0, pond[1] + Math.sin(a) * 2.0, pond[0] + Math.cos(a + 1.6) * 3, pond[1] + Math.sin(a + 1.6) * 3, ['dance', 'prance', 'play']); }   // skating on the pond
+  sp(4.6, 5.2, 6.0, 3.6, ['play', 'look', 'idle']);                   // building the snowman
+  sp(-2.2, -3.0, pal[0], pal[1], ['look', 'sing', 'magic']);          // before the palace door
+  sp(4.4, -2.4, swanAt[0], swanAt[1], ['look', 'magic', 'idle']);     // admiring the ice swan
+  sp(-3.4, 5.9, 1.2, 1.8, ['sit', 'look', 'stargaze']);              // on the snow bench, watching the skaters
+  sp(0.9, 6.4, -0.2, 7.2, ['play', 'idle', 'prance']);                // by the sled
+
+  onTick((t, dt) => {
+    if (!g.visible) return;
+    const night = Day.night || 0;
+    for (let i = 0; i < SN; i++) { const s = sseed[i]; s[1] -= dt * s[4]; if (s[1] < 0) s[1] += 14; spos[i * 3] = s[0] + Math.sin(t * 0.6 + s[3]) * 0.6; spos[i * 3 + 1] = s[1]; spos[i * 3 + 2] = s[2]; }
+    sgeo.attributes.position.needsUpdate = true;
+    for (const au of aurora) {
+      au.m.opacity = night * 0.95 * (0.75 + Math.sin(t * 0.5 + au.ph) * 0.25);
+      au.a.visible = night > 0.05;
+      if (au.a.visible) { const p = au.a.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const x = au.base[k * 3]; p.setZ(k, Math.sin(x * 0.25 + t * 0.7 + au.ph) * 1.6); p.setY(k, au.base[k * 3 + 1] + Math.sin(x * 0.4 + t * 0.9 + au.ph) * 0.5); } p.needsUpdate = true; }
+    }
+    pondM.emissiveIntensity = 0.12 + night * 0.25;
+    for (const s of snowmen) { if (s.hop > 0) { s.hop = Math.max(0, s.hop - dt * 1.8); s.hat.position.y = s.base + Math.sin((1 - s.hop) * Math.PI) * 0.6; s.hat.rotation.y += dt * 9 * s.hop; } }
+  });
+}
+
+// the frosty arch at the far end of the west path: icy posts, a snowy top with icicles, a sign, and snow on the ground
+function buildGate() {
+  const g = new THREE.Group(); g.position.set(GATE.x, 0, GATE.z); g.rotation.y = 1.2; PLACES.castle.group.add(g);
+  const ice = paint(C.ice, { roughness: 0.25, emissive: 0x8fd8ff, emissiveIntensity: 0.15 }), snow = paint(C.snow, { roughness: 1 });
+  const patch = new THREE.CircleGeometry(3.4, 24); patch.rotateX(-Math.PI / 2); mesh(patch, snow, 0, 0.03, 0, g, { cast: false });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3, s = 0.35 + (i % 3) * 0.12; mesh(G.sphLo, snow, Math.cos(a) * 2.6, 0.05, Math.sin(a) * 2.6, g, { cast: false }).scale.set(s * 1.4, s * 0.5, s); }
+  for (const s of [-1, 1]) { mesh(cylGeo(0.17, 0.22, 3.2, 6), ice, s * 1.45, 1.6, 0, g); mesh(G.sphLo, snow, s * 1.45, 3.25, 0, g).scale.set(0.3, 0.16, 0.3); }
+  const top = mesh(new THREE.TorusGeometry(1.45, 0.16, 6, 16, Math.PI), ice, 0, 3.2, 0, g);
+  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, x = Math.cos(a) * 1.45, y = 3.2 + Math.sin(a) * 1.45; mesh(G.sphLo, snow, x, y + 0.12, 0, g, { cast: false }).scale.set(0.22, 0.12, 0.22); if (i % 2) { const ic = mesh(new THREE.ConeGeometry(0.05, 0.35, 5), ice, x * 0.92, y - 0.3, 0, g, { cast: false }); ic.rotation.x = Math.PI; } }
+  const sign = mesh(new THREE.BoxGeometry(2.0, 0.42, 0.06), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('The Ice Kingdom', { w: 512, h: 112, size: 50 }), roughness: 0.8 }), MAT.wood], 0, 3.0, 0.14, g);
+  sign.castShadow = false; top.castShadow = true;
+  const hit = mesh(boxGeo(3.4, 4.6, 1.2), HIT_MAT, 0, 2.3, 0, g, { cast: false, receive: false });
+  addProp(hit, 'iceGate', () => View.go('ice'));
+}
+
+export { ICE, useKit };

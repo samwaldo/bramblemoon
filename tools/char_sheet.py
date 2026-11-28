@@ -161,6 +161,32 @@ PROPS = {
                "cosy loaf shape, eyes closed in happy curves, its tail wrapped round its paws, a little pink nose and a blue collar "
                "with a gold bell. Cute, chunky, simple, toy-like shapes. ",
     },
+    # the Ice Kingdom (version 67)
+    'icepalace': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a small fairy-tale ice palace: walls and three slender "
+               "towers of pale blue translucent ice with pointed icicle roofs, a tall arched doorway with a frosted door, round "
+               "windows glowing softly, snow piled along the top of the walls and snowflake patterns carved in the ice, on a low "
+               "snowy base. Chunky, simple, toy-like shapes. ",
+    },
+    'penguin': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a round little baby penguin standing upright on its "
+               "orange feet: fluffy grey and white down, a black cap and back, a small orange beak, big dark shiny eyes, rosy "
+               "cheeks and a tiny red-and-white knitted scarf. Cute, chunky, simple, toy-like shapes. ",
+    },
+    'iceswan': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw an ice sculpture of a graceful swan with its wings "
+               "raised, carved from clear pale-blue ice, standing on a round block of ice with snow at its foot. Chunky, simple, "
+               "toy-like shapes. ",
+    },
+    'arcticfox': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a fluffy white arctic fox standing on all fours: a "
+               "round snowy-white coat, a huge bushy tail, small rounded ears, big dark shiny eyes, a little black nose and a "
+               "pale blue ribbon round its neck. Cute, chunky, simple, toy-like shapes. ",
+    },
     # Unicorn Island (version 66)
     'unicorn': {
         'refs': [STYLE_REF], 'pose': 'quad',

@@ -27,6 +27,11 @@ const CRITTERS = [
   { id: 'unicorn2', model: 'props/unicorn', height: 1.55, place: 'island', home: [-2.4, 5.4], range: 2.6, move: 'graze', when: 'any', sound: 'neigh', fx: 'heart' },
   { id: 'foal', model: 'props/foal', height: 1.0, place: 'island', home: [3.6, -0.8], range: 3.4, move: 'graze', when: 'any', sound: 'boing', fx: 'heart' },
   { id: 'foal2', model: 'props/foal', height: 0.9, place: 'island', home: [-1.2, 6.6], range: 2.4, move: 'graze', when: 'day', sound: 'boing', fx: 'heart' },
+  // the Ice Kingdom (version 67): three baby penguins in scarves round the frozen pond, an arctic fox in the pines
+  { id: 'penguin', model: 'props/penguin', height: 0.85, place: 'ice', home: [4.6, 1.4], range: 2.2, move: 'waddle', when: 'any', sound: 'squeak', fx: 'heart' },
+  { id: 'penguin2', model: 'props/penguin', height: 0.75, place: 'ice', home: [-4.6, 4.6], range: 1.8, move: 'waddle', when: 'any', sound: 'squeak', fx: 'heart' },
+  { id: 'penguin3', model: 'props/penguin', height: 0.65, place: 'ice', home: [2.0, -2.0], range: 1.6, move: 'waddle', when: 'any', sound: 'squeak', fx: 'heart' },
+  { id: 'arcticfox', model: 'props/arcticfox', height: 1.05, place: 'ice', home: [-10.2, -1.2], out: [-6.8, -0.4], move: 'peek', when: 'any', sound: 'pop', fx: 'heart' },
   { id: 'fox', model: 'props/fox', height: 1.1, place: 'castle', home: [44.6, 21.2], out: [47.6, 23.4], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
 ];
 

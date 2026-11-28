@@ -38,6 +38,7 @@ import { useKit as usePaddockKit } from './places/paddock.js';
 import { useKit as useLakeKit } from './places/lake.js';
 import { useKit as useForestKit } from './places/forest.js';
 import { useKit as useIslandKit } from './places/island.js';
+import { useKit as useIceKit } from './places/ice.js';
 import { useKit as useDreamKit } from './places/dream.js';
 import { Atelier } from './ui/atelier.js';
 import { Weather } from './engine/weather.js';
@@ -4086,7 +4087,9 @@ const TODO = [
   'Open the map and tap a friend to go and find them',
   'Help a friend who has a ! over their head find what they lost',
   'Walk up the rainbow by the lake to Unicorn Island',
-  'Play the six singing crystals on Unicorn Island up the scale'
+  'Play the six singing crystals on Unicorn Island up the scale',
+  'Go skating on the frozen pond in the Ice Kingdom',
+  'Watch for the northern lights over the Ice Kingdom at midnight'
 ];
 const Todo = {
   KEY: 'starbramble.todo', done: {},
@@ -4703,6 +4706,7 @@ function installKits() {
   useLakeKit({ FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot });
   useForestKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, ribbon, sayLine, spot });
   useIslandKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
+  useIceKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
   useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
