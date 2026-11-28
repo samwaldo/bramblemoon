@@ -64,6 +64,42 @@ const STORIES = [
       'So they all ate cake by the fire until the moon went to bed. And in the morning, nobody could understand why Queen Julia\'s cake was gone. The end.',
     ],
   },
+  {
+    id: 'fawn', title: 'The Shy Little Fawn', cast: ['clementine', 'mum'],
+    scene: 'Princess Clementine, a little princess with long dark hair in a yellow gown, holding out a red apple to a shy spotted fawn peeking out from behind a big tree in a sunny forest glade, the innkeeper Mum in an apron smiling beside her with a basket, a squirrel and flowers, a toadstool cottage behind',
+    pages: [
+      'In Bramblemoon Forest lives a little fawn with white spots on her back. She is the shyest fawn in the whole wide world.',
+      'Every day she peeps out from behind the trees, and every day, as soon as anyone sees her, she hops away again.',
+      'Clementine wanted very much to be her friend. So she asked Mum from the inn, who knows a great deal about shy things.',
+      '"Shy friends like quiet," said Mum. "Sit very still, hold out an apple, and wait. Being patient is a kind of magic too."',
+      'So Clementine sat on the fallen log, as still as a stone, with an apple in her hand. She waited, and waited, and waited.',
+      'And at last, step by tiny step, the fawn came out of the trees and nibbled the apple, and let Clementine stroke her nose. The end.',
+    ],
+  },
+  {
+    id: 'northernlights', title: 'Moth and the Northern Lights', cast: ['moth', 'isla'],
+    scene: 'Moth, a quiet young witch with dark teal hair in a dark blue cloak, and Princess Tindra, an ice princess in a pale blue gown, sitting on a snowy bench at night in front of a little ice palace, watching green and violet northern lights ripple across a starry sky, penguins in scarves asleep in a row',
+    pages: [
+      'Moth the young witch had read about the northern lights in a very old book. But she had never, ever seen them.',
+      '"They only come out," said the book, "when somebody in the Ice Kingdom is truly happy."',
+      'So Moth went to visit Princess Tindra. They drank hot cocoa, and built a snowman with a crown, and skated round and round the frozen pond.',
+      'Moth laughed. She had not laughed like that for a long time. And Tindra laughed too, because laughing is catching.',
+      'Just then, the sky above the palace began to glow. Green, then blue, then violet, rippling like ribbons in the wind.',
+      '"Look," whispered Tindra. "Somebody must be truly happy." Moth smiled, because she knew exactly who it was. The end.',
+    ],
+  },
+  {
+    id: 'rainbowslide', title: 'The Rainbow Slide', cast: ['iris', 'girl'],
+    scene: 'Iris, a tiny rainbow fairy with wings, and the village girl, a little girl with a ginger plait and a teal dress, whooshing down a huge rainbow like a slide towards a round green island with unicorns in a turquoise sea, the girl laughing, sparkles flying, puffy clouds',
+    pages: [
+      'One morning the village girl looked up and saw a rainbow stretching all the way from the lake to Unicorn Island.',
+      '"I wish I could walk on a rainbow," she sighed. Iris the fairy fluttered down beside her. "Walk on it?" said Iris. "Why not slide on it?"',
+      'Iris sprinkled a little rainbow dust on the girl\'s shoes. Up they climbed, step by step, to the very top of the rainbow.',
+      'Then whoosh! Down they slid, through the red and the orange and the yellow, past the green and the blue and the violet!',
+      'They landed in a soft pile of flowers on Unicorn Island, and all the baby unicorns came running to see who had arrived.',
+      'They played all day. And when it was time to go home, they slid all the way back again, laughing the whole way. The end.',
+    ],
+  },
 ];
 
 export { STORIES };
