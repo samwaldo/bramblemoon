@@ -540,7 +540,7 @@ const WISH_LINES = {
     cuddle: 'I wish for a cuddle! Bring your teddy bear.',
     lantern: 'I wish for an adventure in the caves! Carry a glowing lantern.',
     snowday: 'I wish for a snow day! Wear the snow-queen gown, or hold a snowflake wand.',
-    unicorn: 'I wish for a unicorn friend! Bring a cuddly unicorn.',
+    unicorn: 'I wish for a unicorn friend! Wear the unicorn gown, or bring a cuddly unicorn.',
   },
   met: ['Oh, simply perfect! My wish came true. A style star for you!', 'Magnificent! That is exactly my wish. Here is a style star!', 'Ooh, I love it! A shiny style star for you!'],
   tiara: ['Three style stars! You have earned the star tiara. Find it with the sparkles!'],

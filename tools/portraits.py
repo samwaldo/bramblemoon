@@ -146,6 +146,10 @@ for k, g in enumerate([
 REPAINTS['clementine-12'] = ('clementine-0', 'clementine-snow', "Repaint this exact portrait, changing only her clothes and tiara: she now wears a snow-queen gown, ice blue shading to snow white with little silver snowflakes, a silver snowflake brooch, long frost-white sleeves with soft white fur cuffs, a short white fur capelet round her shoulders, and a small silver tiara of icicles with a pale blue gem. " + KEEP)
 REPAINTS['julia-12'] = ('julia', 'julia-snow', "Repaint this exact portrait, changing only her gown and crown: she now wears an ice-blue snow-queen ball gown with little silver snowflakes and soft white fur trim, and a small silver tiara of icicles. " + KEEP)
 
+# the Unicorn gown (version 74)
+REPAINTS['clementine-13'] = ('clementine-0', 'clementine-unicorn', "Repaint this exact portrait, changing only her clothes and tiara: she now wears a unicorn ball gown, a soft lilac top with little pink puffed sleeves and a gold star brooch, a skirt of pastel tulle ruffles shading from lilac through pink and peach to mint with little gold stars, and instead of a tiara a white headband with a small golden unicorn horn and two little white ears. " + KEEP)
+REPAINTS['julia-13'] = ('julia', 'julia-unicorn', "Repaint this exact portrait, changing only her gown and crown: she now wears a pastel unicorn ball gown in lilac, pink and mint tulle with little gold stars, and a white headband with a small golden unicorn horn instead of a crown. " + KEEP)
+
 def openai_edit(prompt, refs):
     # the same streamed request, sent to the edits endpoint with the reference pictures (in order) as the images
     import io, uuid
