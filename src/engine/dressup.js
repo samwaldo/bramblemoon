@@ -37,7 +37,102 @@ function headOf(r) {
   const rad = band.length ? band[Math.floor(band.length * 0.95)] : 0.12;   // (the outer edge of the hair: curls stand out)
   return (r._head = { at: V3(hb.x, y, hb.z), r: rad, y });
 }
+// ---------- the errands' presents (version 96): each friend helped gives Clementine one of these ----------
+// a gold chain round the neck, for a pendant to hang on
+function chainOn(r) {
+  const g = r.attach('Spine', r.at('neck').add(V3(0, -0.035, 0.015)));
+  const bead = new THREE.SphereGeometry(0.008, 6, 4);
+  for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; mesh(bead, MAT.gold, Math.sin(a) * 0.072, -Math.max(0, Math.cos(a)) * 0.03, Math.cos(a) * 0.062, g, { cast: false }); }
+  return g;
+}
+const pendantAt = (g, o, s = 1) => { o.position.set(0, -0.066, 0.088); o.scale.multiplyScalar(s * 1.7); g.add(o); return o; };   // (bigger than the locket, so it shows over a gown's collar)
+// something either side of her hair (or one side only), facing out
+function hairSides(r, make, sides = [-1, 1]) {
+  const H = headOf(r), hr = H.r * 0.92;
+  const g = r.attach('Head', H.at.clone().add(V3(0, -hr * 0.45, 0)));
+  for (const sx of sides) { const o = make(hr, sx); o.position.add(V3(sx * hr * 1.1, 0, hr * 0.25)); o.rotation.y += sx * 1.2; g.add(o); }
+  return g;
+}
+const shine = (c, e = 0.45) => MAT.plain(c, { emissive: c, emissiveIntensity: e, roughness: 0.3 });
+const extrude = (sh, depth = 0.35) => { const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 2, curveSegments: 8 }); geo.center(); return geo; };
+const HEART_GEO = (() => { const h = new THREE.Shape(); h.moveTo(0, -1); h.bezierCurveTo(-0.2, -0.75, -1, -0.3, -1, 0.25); h.bezierCurveTo(-1, 0.75, -0.4, 1, 0, 0.55); h.bezierCurveTo(0.4, 1, 1, 0.75, 1, 0.25); h.bezierCurveTo(1, -0.3, 0.2, -0.75, 0, -1); return extrude(h); })();
+const MOON_GEO = (() => { const sh = new THREE.Shape(), a = 0.863, b = 1.254; sh.absarc(0, 0, 1, a, TAU - a, false); sh.absarc(0.4, 0, 0.8, TAU - b, b, true); return extrude(sh, 0.3); })();   // (a crescent: the outer circle's arc, back along a smaller circle's)
+const GIFT_MAKERS = {
+  heartClips(r) { return hairSides(r, (hr) => { const m = new THREE.Mesh(HEART_GEO, shine(0xff6b9a)); m.scale.setScalar(hr * 0.3); return m; }); },   // from Mr. Buttons (Clementine's teddy)
+  moonPendant(r) { const g = chainOn(r); const m = new THREE.Mesh(MOON_GEO, shine(0xc8a8ff, 0.6)); m.scale.setScalar(0.03); pendantAt(g, m); return g; },   // from Nocturna
+  duckClip(r) {   // from Mochi: a little yellow duck on one side of her hair
+    return hairSides(r, (hr) => {
+      const d = new THREE.Group(), y = MAT.plain(0xffd84a, { roughness: 0.5 });
+      mesh(G_BALL, y, 0, 0, 0, d, { cast: false }).scale.set(hr * 0.22, hr * 0.16, hr * 0.26);
+      mesh(G_BALL, y, 0, hr * 0.2, hr * 0.14, d, { cast: false }).scale.setScalar(hr * 0.13);
+      const beak = mesh(new THREE.ConeGeometry(1, 2, 6), MAT.plain(0xff8a2a), 0, hr * 0.18, hr * 0.3, d, { cast: false }); beak.scale.setScalar(hr * 0.05); beak.rotation.x = Math.PI / 2;
+      for (const sx of [-1, 1]) mesh(G_BALL, MAT.plain(0x2a2150), sx * hr * 0.06, hr * 0.24, hr * 0.24, d, { cast: false }).scale.setScalar(hr * 0.025);
+      d.rotation.y = -1.2; return d;
+    }, [1]);
+  },
+  unicornBand(r) {   // from Stardust: a pink headband over the top of her head, with a golden horn and two little ears
+    const H = headOf(r), hr = H.r * 0.95;
+    const g = r.attach('Head', H.at.clone().add(V3(0, -hr * 0.55, -hr * 0.12)));
+    mesh(new THREE.TorusGeometry(hr * 1.08, hr * 0.06, 6, 28, Math.PI), MAT.plain(0xff9fc4, { roughness: 0.5 }), 0, 0, 0, g, { cast: false });   // (the arc runs ear to ear over the top)
+    const horn = mesh(new THREE.ConeGeometry(1, 3, 10), shine(0xf2c14e, 0.5), 0, hr * 1.38, hr * 0.12, g, { cast: false }); horn.scale.setScalar(hr * 0.13); horn.rotation.x = 0.25;
+    for (let i = 0; i < 3; i++) { const t = mesh(new THREE.TorusGeometry(1, 0.22, 5, 10), MAT.plain(0xfff1c0), 0, hr * (1.22 + i * 0.11), hr * (0.08 + i * 0.03), g, { cast: false }); t.scale.setScalar(hr * (0.12 - i * 0.028)); t.rotation.x = Math.PI / 2 + 0.25; }
+    for (const sx of [-1, 1]) { const ear = mesh(new THREE.ConeGeometry(1, 2, 4), MAT.plain(0xfff6fa), sx * hr * 0.62, hr * 0.92, 0, g, { cast: false }); ear.scale.setScalar(hr * 0.13); ear.rotation.z = -sx * 0.55; }
+    return g;
+  },
+  rainbowClips(r) {   // from Iris: two flowers each side, in rainbow colours
+    const cols = [0xff6b8a, 0xffd35c, 0x8fd0ff, 0x9fe0a0];
+    return hairSides(r, (hr, sx) => {
+      const d = new THREE.Group();
+      for (let i = 0; i < 2; i++) { const f = mesh(G_PETAL, MAT.plain(cols[(sx > 0 ? 0 : 2) + i], { roughness: 0.5, side: THREE.DoubleSide }), 0, -i * hr * 0.32, i * hr * 0.05, d, { cast: false }); f.scale.setScalar(hr * (0.32 - i * 0.07)); f.rotation.x = Math.PI / 2; mesh(G_BALL, MAT.plain(0xfff1a0), 0, -i * hr * 0.32, i * hr * 0.05 + hr * 0.04, d, { cast: false }).scale.setScalar(hr * 0.06); }
+      return d;
+    });
+  },
+  notePendant(r) {   // from Queen Julia: a golden music note
+    const g = chainOn(r), n = new THREE.Group(), gold = shine(0xe2557a, 0.35);   // (rose red, so it shows on a gold gown)
+    mesh(G_BALL, gold, 0, -0.012, 0, n, { cast: false }).scale.set(0.014, 0.011, 0.008);
+    mesh(boxGeo(0.004, 0.034, 0.004), gold, 0.012, 0.006, 0, n, { cast: false });
+    mesh(boxGeo(0.014, 0.006, 0.004), gold, 0.018, 0.021, 0, n, { cast: false }).rotation.z = -0.5;
+    pendantAt(g, n, 1.2); return g;
+  },
+  snowTiara(r) {   // from Princess Tindra: a silver band with a big glowing snowflake at the front
+    const H = headOf(r), hr = H.r * 0.9;
+    const g = r.attach('Head', H.at.clone().add(V3(0, -hr * 0.05, -hr * 0.05)));
+    const band = mesh(new THREE.TorusGeometry(hr, hr * 0.06, 6, 28, Math.PI * 1.15), MAT.plain(0xdfe8f2, { roughness: 0.25, metalness: 0.6 }), 0, 0, 0, g, { cast: false }); band.rotation.set(Math.PI / 2, 0, -Math.PI * 0.075);
+    const flake = new THREE.Group(); flake.position.set(0, hr * 0.62, hr * 0.96); flake.scale.setScalar(1.7); g.add(flake); const ice = shine(0xbfe6ff, 0.7);
+    for (let i = 0; i < 3; i++) { const arm = mesh(boxGeo(hr * 0.05, hr * 0.6, hr * 0.03), ice, 0, 0, 0, flake, { cast: false }); arm.rotation.z = i * Math.PI / 3; }
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; mesh(G_BALL, ice, Math.sin(a) * hr * 0.3, Math.cos(a) * hr * 0.3, 0, flake, { cast: false }).scale.setScalar(hr * 0.05); }
+    for (const sx of [-1, 1]) mesh(new THREE.OctahedronGeometry(1, 0), ice, Math.cos(Math.PI / 2 + sx * 0.5) * hr, hr * 0.15, Math.sin(Math.PI / 2 + sx * 0.5) * hr, g, { cast: false }).scale.set(hr * 0.06, hr * 0.12, hr * 0.06);
+    return g;
+  },
+  rosePin(r) {   // from Mum: a red rose with a leaf, on one side of her hair
+    return hairSides(r, (hr) => {
+      const d = new THREE.Group(), red = MAT.plain(0xd8304a, { roughness: 0.6 });
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; mesh(G_BALL, red, Math.cos(a) * hr * 0.09, Math.sin(a) * hr * 0.09, 0, d, { cast: false }).scale.set(hr * 0.12, hr * 0.12, hr * 0.08); }
+      mesh(G_BALL, MAT.plain(0xa81e36, { roughness: 0.6 }), 0, 0, hr * 0.04, d, { cast: false }).scale.setScalar(hr * 0.09);
+      mesh(G_BALL, MAT.leaf, hr * 0.16, -hr * 0.16, -hr * 0.03, d, { cast: false }).scale.set(hr * 0.14, hr * 0.06, hr * 0.04);
+      return d;
+    }, [-1]);
+  },
+  starPendant(r) { const g = chainOn(r); const m = new THREE.Mesh(STAR_GEO, shine(0xff8fb8, 0.55)); m.scale.setScalar(0.032); pendantAt(g, m); return g; },   // from the village girl
+  cloverPendant(r) {   // from the stable boy: a lucky four-leaf clover
+    const g = chainOn(r), c = new THREE.Group(), green = shine(0x58b377, 0.3);
+    for (let i = 0; i < 4; i++) { const m = mesh(HEART_GEO, green, 0, 0, 0, c, { cast: false }); m.scale.setScalar(0.012); const a = i * Math.PI / 2; m.position.set(Math.sin(a) * 0.011, Math.cos(a) * 0.011, 0); m.rotation.z = -a + Math.PI; }
+    pendantAt(g, c); return g;
+  },
+  witchHat(r) {   // from Moth: a little purple witch's hat, tipped to one side, with a gold buckle and a star
+    const H = headOf(r), hr = H.r * 0.9;
+    const g = r.attach('Head', H.at.clone().add(V3(hr * 0.12, hr * 0.12, -hr * 0.08)));
+    const purple = MAT.plain(0x5a3a9a, { roughness: 0.7 });
+    mesh(new THREE.CylinderGeometry(hr * 0.95, hr * 0.95, hr * 0.06, 20), purple, 0, 0, 0, g, { cast: false });
+    const cone = mesh(new THREE.ConeGeometry(hr * 0.6, hr * 1.4, 16), purple, 0, hr * 0.7, 0, g, { cast: false }); cone.rotation.z = -0.25;
+    mesh(new THREE.CylinderGeometry(hr * 0.62, hr * 0.64, hr * 0.14, 16), shine(0xf2c14e, 0.25), 0, hr * 0.1, 0, g, { cast: false });
+    const st = mesh(STAR_GEO, shine(0xffd24a, 0.6), hr * 0.1, hr * 0.6, hr * 0.5, g, { cast: false }); st.scale.setScalar(hr * 0.15);
+    g.rotation.z = -0.18; return g;
+  },
+};
+
 const SPARKLE_MAKERS = {
+  ...GIFT_MAKERS,
   wand(r) {
     const g = r.attach('RightHand', r.at('RightHand').add(V3(0, -0.03, 0.03)));
     const stick = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 6), MAT.gold, 0, -0.02, 0.13, g, { cast: false }); stick.rotation.x = Math.PI / 2 + 0.5;

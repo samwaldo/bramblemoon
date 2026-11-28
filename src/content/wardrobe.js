@@ -58,6 +58,18 @@ const SPARKLES = [
   { key: 'locket', name: 'Heart locket', emoji: '💖', where: 'neck', unlock: 'quests' },   // a reward: every friend helped with their errand (version 63)
   { key: 'compass', name: 'Golden compass', emoji: '🧭', where: 'neck', unlock: 'explore' },   // a reward: every place on the world map explored (version 69)
   { key: 'crystalCrown', name: 'Crystal crown', emoji: '👑', where: 'crown', unlock: 'gems2' },   // a reward: all eighteen treasure gems (version 82)
+  // the errands' presents (version 96): the friend Clementine helps gives her one (`unlock: 'errand:<id>'`, src/content/quests.js)
+  { key: 'heartClips', name: 'Heart clips', emoji: '💗', where: 'hair sides', unlock: 'errand:teddy' },
+  { key: 'moonPendant', name: 'Moon necklace', emoji: '🌙', where: 'neck', unlock: 'errand:spellbook' },
+  { key: 'duckClip', name: 'Duck hair clip', emoji: '🦆', where: 'hair sides', unlock: 'errand:duck' },
+  { key: 'unicornBand', name: 'Unicorn headband', emoji: '🦄', where: 'crown', unlock: 'errand:horseshoe' },
+  { key: 'rainbowClips', name: 'Rainbow flower clips', emoji: '🌈', where: 'hair sides', unlock: 'errand:paintpot' },
+  { key: 'notePendant', name: 'Music note necklace', emoji: '🎵', where: 'neck', unlock: 'errand:musicbox' },
+  { key: 'snowTiara', name: 'Snowflake tiara', emoji: '❄️', where: 'crown', unlock: 'errand:iceskate' },
+  { key: 'rosePin', name: 'Rose hair pin', emoji: '🌹', where: 'hair', unlock: 'errand:flowers' },
+  { key: 'starPendant', name: 'Star necklace', emoji: '⭐', where: 'neck', unlock: 'errand:plush' },
+  { key: 'cloverPendant', name: 'Lucky clover necklace', emoji: '🍀', where: 'neck', unlock: 'errand:lantern' },
+  { key: 'witchHat', name: 'Little witch hat', emoji: '🧙', where: 'crown', unlock: 'errand:wand' },
   // things to hold, made in Meshy (version 61): `model` is the file, `hold` how it sits in the hand (the bone, its height,
   // where it sits from the hand and how it is turned, in the hand's frame at rest)
   { key: 'parasol', name: 'Lace parasol', emoji: '☂️', where: 'right hand', model: 'props/parasol', hold: { bone: 'RightHand', height: 0.9, at: [0.05, -0.12, -0.04], rot: [-0.6, 0, -0.5] } },   // (tipped back over the shoulder, clear of her face)
