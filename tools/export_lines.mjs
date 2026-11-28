@@ -8,7 +8,7 @@ import { ROOMS, roomWord } from '../src/content/rooms.js';
 import { DEFS } from '../src/content/cast.js';
 import { QUESTS } from '../src/content/quests.js';
 import { STORIES } from '../src/content/stories.js';
-import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES } from '../src/content/lines.js';
+import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES, SEASON_LINES } from '../src/content/lines.js';
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
 for (const [id, L] of Object.entries(LINES)) for (const [k, v] of Object.entries(L)) (k === 'verb' ? Object.values(v).flat() : v).forEach((t) => add(id, t));
@@ -36,6 +36,7 @@ Object.values(MAP_LINES.soon).flat().forEach((t) => add('narrator', t));
 MAP_LINES.explorer.forEach((t) => add('narrator', t));
 // the daily present
 [...PRESENT_LINES.today, ...PRESENT_LINES.opened].forEach((t) => add('narrator', t));
+SEASON_LINES.winter.forEach((t) => add('narrator', t));
 // the bedtime stories: every page, read by the storyteller
 for (const st of STORIES) st.pages.forEach((t) => add('narrator', t));
 // kindness Moments: every line is [who, text]
