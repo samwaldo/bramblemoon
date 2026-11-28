@@ -230,10 +230,13 @@ function storyDresser(id, { material, onGown = null } = {}) {
 }
 // two things for the same place are not worn together (the purse and the balloon both go in the left hand)
 // things to hold, made in Meshy (version 61): every SPARKLES entry with a `model` and `hold` gets a maker that hangs a
-// copy of the model on that hand
+// copy of the model on that hand (and `hold.glow` puts a glowing light inside it, version 70)
 for (const sp of SPARKLES) if (sp.model && sp.hold && !SPARKLE_MAKERS[sp.key]) SPARKLE_MAKERS[sp.key] = (r) => {
   const h = sp.hold, g = r.attach(h.bone, r.at(h.bone)), p = sourcedProp(sp.model, h.height);
   if (p) { p.position.set(...h.at); p.rotation.set(...h.rot); p.traverse((o) => { if (o.isMesh) o.castShadow = false; }); g.add(p); }
+  if (p && h.glow) {   // (version 70) a light inside it, as the lantern's candle: [x, y, z] from where it is held, colour, size
+    const [x, y, z, c, s] = h.glow, m = mesh(new THREE.SphereGeometry(1, 10, 8), MAT.plain(c, { emissive: c, emissiveIntensity: 2.2, roughness: 0.4 }), h.at[0] + x, h.at[1] + y, h.at[2] + z, g, { cast: false }); m.scale.setScalar(s); m.userData.noAO = true;
+  }
   return g;
 };
 const sparkleClash = (key) => { const w = SPARKLES.find((s) => s.key === key); return w ? SPARKLES.filter((s) => s.where === w.where && s.key !== key).map((s) => s.key) : []; };

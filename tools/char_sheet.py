@@ -161,6 +161,25 @@ PROPS = {
                "cosy loaf shape, eyes closed in happy curves, its tail wrapped round its paws, a little pink nose and a blue collar "
                "with a gold bell. Cute, chunky, simple, toy-like shapes. ",
     },
+    # things to hold (version 70)
+    'lantern': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a small storybook lantern to carry: a round brass "
+               "frame with a ring handle on top, four little glass panes with a warm golden candle glow inside, a tiny pink "
+               "ribbon bow tied to the handle. Chunky, simple, toy-like shapes. ",
+    },
+    'snowwand': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw an ice princess's magic wand standing upright: a "
+               "slender pale silver-blue handle with a twist, topped by a big sparkling six-pointed snowflake of clear pale-blue "
+               "ice, with a little white ribbon at the join. Chunky, simple, toy-like shapes. ",
+    },
+    'unicornplush': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a soft cuddly toy unicorn sitting down: plump white "
+               "velvety body, stubby legs, a fluffy rainbow mane and tail, a little golden horn, stitched happy closed eyes and "
+               "pink cheeks. Cute, chunky, simple, toy-like shapes. ",
+    },
     # the Caves and Mines (version 68)
     'cavemouth': {
         'refs': [STYLE_REF], 'pose': 'prop',
