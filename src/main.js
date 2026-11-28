@@ -21,7 +21,7 @@ import { AudioSys } from './engine/audio.js';
 import { meshyOutfits, meshyRig } from './engine/meshy.js';
 import { ROOMS, ROOM_IDS, roomWord } from './content/rooms.js';
 import { DEFS } from './content/cast.js';
-import { LINES, MOMENT_LINES, NARRATION, WISH_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES } from './content/lines.js';
+import { LINES, MOMENT_LINES, NARRATION, WISH_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, STYLE_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
 import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut, viewOf, viewOfPlace } from './engine/places.js';
@@ -57,7 +57,7 @@ import { Photos } from './ui/photos.js';
 import { QUESTS } from './content/quests.js';
 import { CRITTERS } from './content/critters.js';
 import { SPARKLE_MAKERS, WING_TEX, sparkleClash, storyDresser } from './engine/dressup.js';
-import { GOWNS, SPARKLES, gownFiles } from './content/wardrobe.js';
+import { DRESSERS, GOWNS, SPARKLES, gownFiles } from './content/wardrobe.js';
 import { FLOWER_COLS, NATURE_MAT, WIND, bushGeo, butterfly, flowerGeos, scatterFlowers, scatterGrass, swaying, treeKinds, tuftGeo } from './engine/nature.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
@@ -2431,11 +2431,28 @@ const FOLK_MODELS = {
 // (one outfit each, so a home outfit: without it the time-of-day gown change, meant for Clementine, would dress them in
 // outfits they do not have from midday on and they would vanish)
 function buildFolk(id) { const [file, o] = FOLK_MODELS[id], R = meshyOutfits({ 0: file }, { ...o, material: storyMat }); R.homeOutfit = 0; return R; }
+// Styling (version 92): every friend's card has Home (back to where their day has them now, and following their day
+// again), Tidy up (their own gown, hair and no sparkly things) and, for those who dress up, the Wardrobe; and Everyone
+// home sends the whole cast home tidy.
+function sendHome(a, { quiet = false } = {}) {
+  const [room] = a.def.schedule[Day.slot];
+  commandTo(a, room, { quiet }); a.stay = false; a.manualHold = 0;
+}
+function tidyLook(a, { quiet = false } = {}) {
+  const R = a.rig, home = DRESSERS[a.id];
+  if (R.wearGown && home) R.wearGown(home.gown);
+  if (R.setHair && R.hairHome && R.hair !== R.hairHome) R.setHair(R.hairHome);
+  if (R.wear && R.setAccessory) for (const k of [...R.wear]) R.setAccessory(k, false);
+  a.outfitHold = false;
+  Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a);
+  if (!quiet) { FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.0, 0)), 24); AudioSys.sparkle(); a.doGreet(); }
+}
+function everyoneHome() { AGENTS.forEach((a, i) => setTimeout(() => { tidyLook(a, { quiet: i > 0 }); sendHome(a, { quiet: true }); }, i * 250)); AudioSys.go(); Speech.narrate(pick(STYLE_LINES.home), 2); }
 // What "Wear it!" in the wardrobe does: the gown, hair and sparkly things go on at once, wherever she is, with a
 // burst of sparkles; it all stays on until the next morning (onSlotChange)
 function wearLook(id, d) {
   const a = ag(id), R = a.rig;
-  R.wearGown(d.gown); a.outfitHold = true; R.setHair(d.hair);
+  R.wearGown(d.gown); a.outfitHold = true; a.stay = true; R.setHair(d.hair);
   for (const key of Object.keys(SPARKLE_MAKERS)) R.setAccessory(key, d.wear.has(key));
   Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a);
   const p = a.root.position.clone(); FX.burst('sparkle', p.clone().add(V3(0, 1.0, 0)), 34); FX.burst(d.hair === 'rainbow' ? 'star' : 'heart', p.clone().add(V3(0, 1.6, 0)), 6);
@@ -3594,6 +3611,8 @@ function commandTo(a, room, { quiet = false } = {}) {
   if (!a || !room) return;
   const wasHere = a.room === room && a.mode === 'act';
   a.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1;
+  a.stay = true;   // (version 92: a friend you move stays there, whatever the time, until you send them home)
+  if (Portrait.cur === a) Portrait.tools(a);
   const sched = a.def.schedule.find(([r]) => r === room);
   const res = a.goTo(room, { verb: sched ? sched[1] : null });
   AudioSys.go();
@@ -3619,8 +3638,9 @@ function previewPath(a) {
 }
 function applySchedule(slot, { stagger = true, force = false } = {}) {
   // everyone about to move lets go of their spot first, so a friend can take a seat someone else is leaving
-  for (const a of AGENTS) if ((force || a.manualHold <= 1) && a.spot && a.spot.occupant === a) a.spot.occupant = null;
+  for (const a of AGENTS) if (!a.stay && (force || a.manualHold <= 1) && a.spot && a.spot.occupant === a) a.spot.occupant = null;
   AGENTS.forEach((a, i) => {
+    if (a.stay) return;   // (moved or styled by you: they stay put until "Home")
     if (!force && a.manualHold > 0) { a.manualHold--; if (a.manualHold > 0) return; }
     a.manualHold = 0;
     const [room, verb] = a.def.schedule[slot];
@@ -4180,7 +4200,21 @@ const Portrait = {
     const img = el.querySelector('img'); img.src = art || this.render(a.id, true); img.classList.toggle('painted', !!art);
     el.style.setProperty('--p1', a.def.color); el.style.setProperty('--p2', a.def.c2);
     el.querySelector('.pn').textContent = a.def.name; el.querySelector('.pt').textContent = a.def.title || '';
+    this.tools(a);
     el.classList.add('on');
+  },
+  // the styling buttons under the card (version 92): Home, Tidy up, the Wardrobe for those who dress up, and Everyone
+  tools(a) {
+    const box = this.el.querySelector('.ptools'); if (!box) return;
+    const b = (cls, label, title, fn) => `<button type="button" class="${cls}" title="${title}">${label}</button>`;
+    box.innerHTML = (a.stay ? '<p class="pstay">📌 Staying here until you send them home</p>' : '') + '<div class="prow">'
+      + b('ph', '🏠 Home', 'Back home, and following their day again') + b('pt2', '✨ Tidy up', 'Their own clothes, hair and sparkles')
+      + (DRESSERS[a.id] ? b('pw', '👗 Wardrobe', 'Dress up') : '') + '</div>'
+      + b('pall', '🏠 Everyone home', 'Everyone back home, tidy');
+    box.querySelector('.ph').onclick = () => { sendHome(a); this.tools(a); };
+    box.querySelector('.pt2').onclick = () => tidyLook(a);
+    const w = box.querySelector('.pw'); if (w) w.onclick = () => Moments.start('wardrobe', a.id);
+    box.querySelector('.pall').onclick = () => { everyoneHome(); setTimeout(() => this.tools(a), 200); };
   },
   hide() { this.cur = null; if (this.el) this.el.classList.remove('on'); },
 };
@@ -4574,22 +4608,16 @@ const Game = {
     const st = document.getElementById('start'); st.classList.add('gone'); setTimeout(() => { st.hidden = true; }, 1000);
     if (Treasure.el) Treasure.el.hidden = false;
     if (Quests.chip) Quests.chip.hidden = false;
-    Present.announce(); Seasons.announce();   // the treasure counter (version 57)
+    Present.announce(); Seasons.announce();
+    setTimeout(() => { for (const a of AGENTS) if (DRESSERS[a.id] && a.rig.wearGown) tidyLook(a, { quiet: true }); }, 1500);   // (everyone in their own look: version 92)   // the treasure counter (version 57)
     Day.t = 0.0; // crossing into morning fires the morning schedule, narration and drawbridge
     setTimeout(() => { UI.setOutside(false); AudioSys.chime(0); }, 1400);   // the castle top lifts off to show the rooms inside
   },
 };
 function onSlotChange(slot, { scrub = false } = {}) {
   UI.banner(slot); AudioSys.slotCue(slot); Weather.onSlot(slot);
-  for (const a of AGENTS) if (slot === 0) {   // a dress (and hair, and accessories) picked at the wardrobe stays until the next morning
-    a.outfitHold = false;
-    if (a.rig.setHair && a.rig.hair !== a.rig.hairHome) a.rig.setHair(a.rig.hairHome);
-    if (a.rig.wear) for (const k of [...a.rig.wear]) a.rig.setAccessory(k, false);
-  }
-  // Julia puts on her nightgown at midnight, unless she chose a gown at the wardrobe that day (version 41)
-  for (const a of AGENTS) if (slot === 3 && a.rig.nightOutfit != null && !a.outfitHold && a.rig.outfit !== a.rig.nightOutfit) { a.rig.setOutfit(a.rig.nightOutfit); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); }
-  for (const a of AGENTS) if (slot === 0 && a.rig.homeOutfit != null && a.rig.outfit !== a.rig.homeOutfit) { a.rig.setOutfit(a.rig.homeOutfit); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); }
-  for (const a of AGENTS) if (a.rig.setOutfit && a.rig.homeOutfit == null && a.rig.outfit !== slot && !a.outfitHold) { a.rig.setOutfit(slot); Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a); FX.burst('sparkle', a.root.position.clone().add(V3(0, 0.9, 0)), 24); AudioSys.sparkle(); }
+  // (version 92: nobody's clothes, hair or sparkly things change by themselves with the time of day any more; "Tidy up"
+  // on a friend's card puts their own look back)
   Speech.narrate(pick(NARRATION[slot]), 2);
   applySchedule(slot, { stagger: !scrub, force: scrub });
   const outside = () => AGENTS.some((a) => ['gate', 'bridge', 'meadow'].includes(regionAt(a.pos.x, a.pos.z)) || (a.dest && a.dest.room === 'meadow'));
