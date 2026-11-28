@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { CRITTERS } from '../content/critters.js';
 import { sourcedProp } from '../engine/assets.js';
 import { AudioSys } from '../engine/audio.js';
+import { Progress } from '../engine/progress.js';
 
 let K = null;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -25,7 +26,7 @@ const Critters = {
       g.position.set(x + ox, c.y || (c.move === 'lily' ? 0.06 : 0), z); g.rotation.y = Math.random() * 6.3; pl.group.add(g);
       g.traverse((o) => { if (o.isMesh) o.castShadow = false; });   // (no shadows: they are small, and the shadow map is the dearest part of a frame)
       const r = { c, g, ox, base: g.position.clone(), from: g.position.clone(), to: g.position.clone(), t: 1, wait: rnd(0.5, 3), jump: 0, pad: 0, state: 0 };
-      K.addProp(g, 'critter:' + c.id, () => { r.jump = 1; AudioSys[c.sound] && AudioSys[c.sound](); K.FX.burst(c.fx, g.position.clone().add(new THREE.Vector3(0, c.height + 0.2, 0)), c.fx === 'heart' ? 3 : 10); });
+      K.addProp(g, 'critter:' + c.id, () => { r.jump = 1; Progress.update('met', (m) => (m || []).includes(c.model) ? m : [...(m || []), c.model], []); AudioSys[c.sound] && AudioSys[c.sound](); K.FX.burst(c.fx, g.position.clone().add(new THREE.Vector3(0, c.height + 0.2, 0)), c.fx === 'heart' ? 3 : 10); });
       this.list.push(r);
     }
     K.onTick((t, dt) => this.update(t, dt));
