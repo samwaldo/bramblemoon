@@ -7,6 +7,7 @@
 //         'perch'  stays put, turning its head now and then (the owl on the scarecrow's hat, `y` its height)
 //         'lily'   sits on a lily pad and leaps to another (`pads`, the frog)
 //         'graze'  ambles to a spot nearby with a gentle nod, then a long pause to graze (the unicorns)
+//         'follow' a pet: trots after the friend named by `follow`, everywhere (Biscuit, Clementine's puppy)
 //         'peek'   waits behind cover (`home`), trots out to look (`out`), then back (the fox)
 const CRITTERS = [
   { id: 'bunny', model: 'props/bunny', height: 0.85, place: 'garden', home: [-30.2, 7.0], range: 3.6, move: 'hop', when: 'day', sound: 'boing', fx: 'heart' },
@@ -34,6 +35,8 @@ const CRITTERS = [
   { id: 'arcticfox', model: 'props/arcticfox', height: 1.05, place: 'ice', home: [-10.2, -1.2], out: [-6.8, -0.4], move: 'peek', when: 'any', sound: 'pop', fx: 'heart' },
   // the Caves and Mines (version 68): a mole miner in a helmet, pottering about by the mine cart
   { id: 'mole', model: 'props/mole', height: 0.6, place: 'caves', home: [5.0, -3.4], range: 2.0, move: 'waddle', when: 'any', sound: 'squeak', fx: 'star' },
+  // Clementine's puppy, Biscuit (version 83): goes everywhere she goes
+  { id: 'biscuit', model: 'props/puppy', height: 0.55, follow: 'clementine', move: 'follow', when: 'any', sound: 'yip', fx: 'heart' },
   { id: 'fox', model: 'props/fox', height: 1.1, place: 'castle', home: [44.6, 21.2], out: [47.6, 23.4], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
 ];
 
@@ -43,7 +46,7 @@ const CRITTER_KINDS = {
   'props/bunny': ['Bunny', '🐰'], 'props/hedgehog': ['Hedgehog', '🦔'], 'props/owl': ['Owl', '🦉'], 'props/frog': ['Frog prince', '🐸'],
   'props/fox': ['Fox', '🦊'], 'props/hen': ['Hen', '🐔'], 'props/cat': ['Village cat', '🐱'], 'props/deer': ['Fawn', '🦌'],
   'props/squirrel': ['Squirrel', '🐿️'], 'props/unicorn': ['Unicorn', '🦄'], 'props/foal': ['Unicorn foal', '🐴'], 'props/penguin': ['Penguin', '🐧'],
-  'props/arcticfox': ['Arctic fox', '🤍'], 'props/mole': ['Mole miner', '⛏️'],
+  'props/arcticfox': ['Arctic fox', '🤍'], 'props/mole': ['Mole miner', '⛏️'], 'props/puppy': ['Biscuit the puppy', '🐶'],
 };
 
 export { CRITTERS, CRITTER_KINDS };
