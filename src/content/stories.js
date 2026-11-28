@@ -112,6 +112,18 @@ const STORIES = [
       'Biscuit ran into her arms and licked her nose. "You found me," laughed Clementine. And he never chased a butterfly too far again. Well, hardly ever. The end.',
     ],
   },
+  {
+    id: 'pearl', title: 'The Pearl Who Wanted to See the Sky', cast: ['stardust', 'clementine'],
+    scene: 'Stardust, a little rainbow-maned unicorn, and Princess Clementine, a little princess with long dark hair in a yellow gown, under the sea in a sunny lagoon with coral, fish and bubbles, gently lifting a glowing pearl out of a giant open pink clam shell, a sunken pirate ship and a sea turtle behind, sunbeams slanting down through the water',
+    pages: [
+      'Deep in Mermaid Lagoon there lives a giant clam, and inside the clam there is a pearl, round and shining and very, very curious.',
+      'All day long the pearl watched the sunbeams wriggling down through the water. "I wonder what is up there," she sighed. "I wish I could see the sky."',
+      'One morning Stardust and Clementine came swimming by. The clam opened wide, and the pearl told them her wish.',
+      'So Clementine held the pearl very gently, and Stardust swam up, up, up, past the coral and the fishes and the old pirate ship, all the way to the top.',
+      'They popped out of the water into the sunshine. The pearl saw the blue sky, and the fluffy clouds, and a rainbow arching over Unicorn Island. She glowed brighter than ever.',
+      'Then they took her home to her clam, and every night after that, when she closed her eyes, she dreamed of the sky. The end.',
+    ],
+  },
 ];
 
 export { STORIES };
