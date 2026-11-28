@@ -40,6 +40,7 @@ import { useKit as useForestKit } from './places/forest.js';
 import { useKit as useIslandKit } from './places/island.js';
 import { useKit as useIceKit } from './places/ice.js';
 import { useKit as useCavesKit } from './places/caves.js';
+import { useKit as useIceHallKit } from './places/icehall.js';
 import { useKit as useDreamKit } from './places/dream.js';
 import { Atelier } from './ui/atelier.js';
 import { Weather } from './engine/weather.js';
@@ -4716,6 +4717,7 @@ function installKits() {
   useIslandKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useIceKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useCavesKit({ FX, Glow, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
+  useIceHallKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
   useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });

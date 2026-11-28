@@ -194,7 +194,13 @@
   "\"I wish I could walk on a rainbow,\" she sighed. Iris the fairy fluttered down beside her. \"Walk on it?\" said Iris. \"Why not slide on it?\"": "narrator/dbce7d4fe15e.mp3",
   "Then whoosh! Down they slid, through the red and the orange and the yellow, past the green and the blue and the violet!": "narrator/74b06912130a.mp3",
   "They landed in a soft pile of flowers on Unicorn Island, and all the baby unicorns came running to see who had arrived.": "narrator/bc8d9d22fe59.mp3",
-  "They played all day. And when it was time to go home, they slid all the way back again, laughing the whole way. The end.": "narrator/9dc7e13eed31.mp3"
+  "They played all day. And when it was time to go home, they slid all the way back again, laughing the whole way. The end.": "narrator/9dc7e13eed31.mp3",
+  "Through the doors of the ice palace, into Princess Tindra's throne room!": "narrator/3eaaaeebdc42.mp3",
+  "The frozen fountain thaws, just for a moment!": "narrator/d277d3ea94bc.mp3",
+  "Welcome to the throne room of the Ice Kingdom. Mind the slippery floor!": "narrator/11ff8dbb0366.mp3",
+  "Splish, sparkle, splash! And now it freezes again.": "narrator/9f6d812f54c5.mp3",
+  "Shake, shake, shake! Watch the snow swirl round the little palace.": "narrator/9a09cc4e9418.mp3",
+  "Look closely. There is a tiny Ice Kingdom inside the snow globe!": "narrator/f23543410dad.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -513,7 +519,12 @@
   "It is cool and quiet down here. I like it.": "isla/2e2fa76d4e7f.mp3",
   "Off to the caves!": "isla/becdc9943760.mp3",
   "To the caves I go!": "isla/694e956606e2.mp3",
-  "The caves? Lovely!": "isla/a8070be08509.mp3"
+  "The caves? Lovely!": "isla/a8070be08509.mp3",
+  "Welcome to my palace, everyone! Make yourselves at home.": "isla/657567b7a0f8.mp3",
+  "My throne room! Is it not the most sparkly room you ever saw?": "isla/7c8283d3b0eb.mp3",
+  "Off to the ice palace!": "isla/10e1603e3778.mp3",
+  "To the ice palace I go!": "isla/346eb69e4ef7.mp3",
+  "The ice palace? Lovely!": "isla/49b19e0b2abb.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -819,7 +830,11 @@
   "A cave of crystals! My potions will be magnificent.": "nocturna/e5882f103009.mp3",
   "Glowing fish! How wonderfully spooky.": "nocturna/10b308b09abc.mp3",
   "To the caves! Away!": "nocturna/f415e38b98f1.mp3",
-  "The caves? How delightfully dramatic.": "nocturna/aeecaa751489.mp3"
+  "The caves? How delightfully dramatic.": "nocturna/aeecaa751489.mp3",
+  "Ooh, an icicle chandelier. Very elegant, Tindra.": "nocturna/1d02ce37c5dd.mp3",
+  "It is lovely, but could we have a fire? Just a little one?": "nocturna/76b32748037b.mp3",
+  "To the ice palace! Away!": "nocturna/f9c2b6cbf779.mp3",
+  "The ice palace? How delightfully dramatic.": "nocturna/d0e2a9ba4694.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -1059,7 +1074,10 @@
   "The ice kingdom. Okay.": "mochi/8515a601927c.mp3",
   "Mochi went underground. Mochi is an explorer now.": "mochi/cd363ecd2c2c.mp3",
   "Is that mole wearing a hat? Mochi wants a hat like that. Oh wait.": "mochi/5c976f0b1aa6.mp3",
-  "The caves. Okay.": "mochi/7dae08b28a8a.mp3"
+  "The caves. Okay.": "mochi/7dae08b28a8a.mp3",
+  "Mochi's feet are slipping. Wheee.": "mochi/d276480cfd7e.mp3",
+  "Mochi likes the fur rug. Mochi may stay here.": "mochi/a9ebab9a1532.mp3",
+  "The ice palace. Okay.": "mochi/728dbe6d0100.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1283,7 +1301,11 @@
   "The gems are every colour of the rainbow!": "stardust/9ae278cf562a.mp3",
   "My horn is glowing in the dark! Look!": "stardust/e1e7c3a78a63.mp3",
   "Giddy-up! To the caves!": "stardust/e0609b3a3af9.mp3",
-  "Race you to the caves!": "stardust/6bedc7c143a8.mp3"
+  "Race you to the caves!": "stardust/6bedc7c143a8.mp3",
+  "Everything sparkles like my horn!": "stardust/df18919961d4.mp3",
+  "Can I slide across the floor? Please?": "stardust/f23bdcbaa202.mp3",
+  "Giddy-up! To the ice palace!": "stardust/ac8c0eda0d43.mp3",
+  "Race you to the ice palace!": "stardust/848900748b0b.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1470,7 +1492,10 @@
   "Whee! To the ice kingdom!": "iris/7232b127d6a0.mp3",
   "Even underground there are rainbows!": "iris/0a7439af1a6d.mp3",
   "I could paint with these crystal colours forever.": "iris/1fbec1e5e936.mp3",
-  "Whee! To the caves!": "iris/1f35a86fb7bc.mp3"
+  "Whee! To the caves!": "iris/1f35a86fb7bc.mp3",
+  "The light through the frosty windows makes rainbows!": "iris/5b4f979846c6.mp3",
+  "Tindra, your palace is beautiful!": "iris/c1277d268840.mp3",
+  "Whee! To the ice palace!": "iris/a3449a00f605.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1777,7 +1802,11 @@
   "Mind your step, my dears. The rails are slippery.": "julia/e1c656a19506.mp3",
   "A mine full of jewels! The royal treasury would approve.": "julia/4426bee8e349.mp3",
   "The caves? Make way!": "julia/ea4a8fe4f06b.mp3",
-  "The caves. Time for an entrance.": "julia/5b5bdf14450c.mp3"
+  "The caves. Time for an entrance.": "julia/5b5bdf14450c.mp3",
+  "A splendid throne room, my dear. Fit for a queen.": "julia/e9a3994fbb9f.mp3",
+  "Such elegant pillars. We must have a ball here.": "julia/04c96b50298e.mp3",
+  "The ice palace? Make way!": "julia/16b18ac92e13.mp3",
+  "The ice palace. Time for an entrance.": "julia/db6b137b1394.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -2042,7 +2071,11 @@
   "It is a bit spooky down here. I love it!": "clementine/04ee2bc2996e.mp3",
   "A mine cart! Can I ride it? Please, please, please!": "clementine/3f843295feef.mp3",
   "To the caves! Follow me!": "clementine/e3f239594c39.mp3",
-  "Race you to the caves!": "clementine/6bedc7c143a8.mp3"
+  "Race you to the caves!": "clementine/6bedc7c143a8.mp3",
+  "Tindra, can I sit on your throne? Just for a minute?": "clementine/73aa603915e4.mp3",
+  "A snow globe! Can I shake it? Can I?": "clementine/0324ce8b3d95.mp3",
+  "To the ice palace! Follow me!": "clementine/8085febe8dc0.mp3",
+  "Race you to the ice palace!": "clementine/848900748b0b.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2344,7 +2377,9 @@
   "The caves? Right you are.": "mum/b987abd86487.mp3",
   "Oh dear. I picked a bunch of flowers in the forest for the inn tables, and I put them down somewhere. Could you look for me, love?": "mum/5696f730d83e.mp3",
   "My flowers! They will look lovely on the tables. Thank you, sweetheart.": "mum/eaad7f9078dd.mp3",
-  "Any sign of my flowers? Roses and daisies, tied with a pink ribbon.": "mum/9b8430734f66.mp3"
+  "Any sign of my flowers? Roses and daisies, tied with a pink ribbon.": "mum/9b8430734f66.mp3",
+  "Off to the ice palace, then.": "mum/d53966e284cb.mp3",
+  "The ice palace? Right you are.": "mum/e5b7121623cc.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2542,7 +2577,9 @@
   "To the caves! Race you!": "girl/b6ac3be3e3ac.mp3",
   "Have you found my cuddly unicorn? She has a rainbow mane.": "girl/ac6d45c704af.mp3",
   "I took my cuddly unicorn to meet the real unicorns, and now I cannot find her! Will you help?": "girl/439f6555b78d.mp3",
-  "You found her! She says she had a lovely time with her cousins. Thank you!": "girl/bd4a1b4ea352.mp3"
+  "You found her! She says she had a lovely time with her cousins. Thank you!": "girl/bd4a1b4ea352.mp3",
+  "To the ice palace! Race you!": "girl/8eb38c8ca836.mp3",
+  "Ooh, the ice palace! Coming!": "girl/707cc29c5312.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2739,7 +2776,9 @@
   "To the caves, then.": "stableboy/f13e7d5ceecd.mp3",
   "Still no lantern? It is a little brass one.": "stableboy/a946f3eb352c.mp3",
   "My lantern! The ponies will be glad. Thank you kindly.": "stableboy/d3a345818e90.mp3",
-  "I left my lantern down in the mine. I need it to check on the ponies tonight. Could you fetch it?": "stableboy/e7047788567d.mp3"
+  "I left my lantern down in the mine. I need it to check on the ponies tonight. Could you fetch it?": "stableboy/e7047788567d.mp3",
+  "The ice palace? Okay.": "stableboy/1048e1bfaccd.mp3",
+  "To the ice palace, then.": "stableboy/dcb3da43ce7a.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -2954,6 +2993,8 @@
   "If I must. The caves.": "moth/8431867cc1f1.mp3",
   "The snowflake wand is still lost. It sparkles, if the light catches it.": "moth/086b2bae6a4b.mp3",
   "Tindra lent me her snowflake wand, and I dropped it in the snow. She will be so sad. Please help me find it.": "moth/aa248bfce1f1.mp3",
-  "Oh, thank you. Tindra will never know. Well. I will tell her. That is the right thing to do.": "moth/f2b6b70bba9b.mp3"
+  "Oh, thank you. Tindra will never know. Well. I will tell her. That is the right thing to do.": "moth/f2b6b70bba9b.mp3",
+  "The ice palace. Fine.": "moth/bb58e315be23.mp3",
+  "If I must. The ice palace.": "moth/8f7065b6914c.mp3"
  }
 }

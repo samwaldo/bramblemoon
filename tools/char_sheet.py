@@ -161,6 +161,19 @@ PROPS = {
                "cosy loaf shape, eyes closed in happy curves, its tail wrapped round its paws, a little pink nose and a blue collar "
                "with a gold bell. Cute, chunky, simple, toy-like shapes. ",
     },
+    # the ice palace's throne room (version 78)
+    'icethrone': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw an ice princess's throne: a tall throne carved from "
+               "clear pale-blue ice, its high back shaped like a big six-pointed snowflake, curling icicle arms, a soft white fur "
+               "cushion on the seat, standing on two round steps of ice dusted with snow. Chunky, simple, toy-like shapes. ",
+    },
+    'snowglobe': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a big magic snow globe on a little silver stand: a clear "
+               "glass ball with a tiny ice palace and two tiny snowy pine trees inside, white snowflakes swirling round them, and a "
+               "silver base decorated with snowflakes. Chunky, simple, toy-like shapes. ",
+    },
     # things to hold (version 70)
     'lantern': {
         'refs': [STYLE_REF], 'pose': 'prop',
