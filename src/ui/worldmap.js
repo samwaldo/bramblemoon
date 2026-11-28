@@ -5,9 +5,10 @@
 // Island) say "coming soon" and the storyteller tells you a little about them. The picture downloads the first time the
 // map opens. This module never imports main.js; what it needs comes through init(kit):
 //   { AGENTS, FRIENDS() (the castle seven), placeOf(x, z), View, Cam, visit(agent), face(agent) -> picture url,
-//     narrate(text), sound(name), started() }
+//     narrate(text), sound(name), started(), onTick(fn) }
 import { WORLD_MAP } from '../content/worldmap.js';
 import { MAP_LINES } from '../content/lines.js';
+import { Progress } from '../engine/progress.js';
 
 let K = null;
 const pick = (a) => a[(Math.random() * a.length) | 0];
@@ -18,13 +19,13 @@ const WorldMap = {
     K = kit;
     const el = this.el = document.createElement('div'); el.id = 'worldmap'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'The map of Bramblemoon');
     el.innerHTML = `<div class="wm-sheet"><div class="wm-pic"><img alt="" draggable="false"><div class="wm-here"></div></div>
-      <div class="wm-title">The Kingdom of Bramblemoon</div><button type="button" class="wm-x" aria-label="Close the map">✕</button></div>`;
+      <div class="wm-title">The Kingdom of Bramblemoon <span class="wm-count"></span></div><button type="button" class="wm-x" aria-label="Close the map">✕</button></div>`;
     document.body.appendChild(el);
     const pic = el.querySelector('.wm-pic');
     for (const s of WORLD_MAP.spots) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'wm-spot' + (s.soon ? ' soon' : ''); b.dataset.id = s.id;
       b.style.left = s.at[0] + '%'; b.style.top = s.at[1] + '%';
-      b.innerHTML = `<span class="wm-name">${s.name}</span>${s.soon ? '<span class="wm-soon">coming soon</span>' : ''}<span class="wm-faces"></span>`;
+      b.innerHTML = `<span class="wm-stamp" aria-hidden="true">★</span><span class="wm-name">${s.name}</span>${s.soon ? '<span class="wm-soon">coming soon</span>' : ''}<span class="wm-faces"></span>`;
       b.onclick = (e) => { e.stopPropagation(); this.tap(s, b); };
       pic.appendChild(b);
     }
@@ -35,6 +36,24 @@ const WorldMap = {
       if (e.key === 'Escape' && this.open) { e.stopPropagation(); this.close(); }
       else if ((e.key === 'k' || e.key === 'K') && !e.metaKey && !e.ctrlKey && K.started()) this.toggle();
     });
+    const toast = this.toast = document.createElement('div'); toast.id = 'explored'; toast.setAttribute('role', 'status'); document.body.appendChild(toast);
+    let t = 0; K.onTick((tt, dt) => { if ((t -= dt) > 0 || !K.started()) return; t = 1; this.watch(); });
+  },
+  // the explorer's stamps (version 69): each place the camera has been to gets a gold star on the map, kept in the one
+  // save ('explored'); a new one pops a little note, and all of them together unlock the compass in the wardrobe
+  explored() { return new Set(Progress.get('explored', [])); },
+  spotHere() {
+    const g = K.Cam.goal;
+    if (K.View.place === 'castle') { const near = WORLD_MAP.spots.find((s) => s.look && Math.hypot(g.x - s.look[0], g.z - s.look[1]) < 7); if (near) return near; }
+    return this.spotOf(K.placeOf(g.x, g.z));
+  },
+  watch() {
+    const s = this.spotHere(), seen = this.explored(); if (!s || s.soon || seen.has(s.id)) return;
+    seen.add(s.id); Progress.set('explored', [...seen]);
+    const all = WORLD_MAP.spots.filter((x) => !x.soon).length;
+    this.toast.innerHTML = `<b>★</b> ${s.name} explored <i>${seen.size} / ${all}</i>`; this.toast.classList.remove('on'); void this.toast.offsetWidth; this.toast.classList.add('on');
+    K.sound('chime');
+    if (seen.size >= all) setTimeout(() => K.narrate(pick(MAP_LINES.explorer)), 2500);
   },
   toggle() { if (this.open) this.close(); else this.show(); },
   show() {
@@ -57,7 +76,10 @@ const WorldMap = {
         box.appendChild(f);
       }
     }
-    const here = this.spotOf(K.placeOf(K.Cam.goal.x, K.Cam.goal.z)), ring = this.el.querySelector('.wm-here');
+    const seen = this.explored(), all = WORLD_MAP.spots.filter((x) => !x.soon).length;
+    for (const b of this.el.querySelectorAll('.wm-spot')) b.classList.toggle('seen', seen.has(b.dataset.id));
+    this.el.querySelector('.wm-count').textContent = `· ${seen.size} of ${all} explored`;
+    const here = this.spotHere() || this.spotOf('castle'), ring = this.el.querySelector('.wm-here');
     ring.style.left = here.at[0] + '%'; ring.style.top = here.at[1] + '%';
   },
   tap(s, b) {

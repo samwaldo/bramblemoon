@@ -130,6 +130,19 @@ const SPARKLE_MAKERS = {
     m.scale.setScalar(0.032);
     return g;
   },
+  compass(r) {   // a gold chain with a little golden compass, a red-and-white star for its needle (version 69: the explorer's reward)
+    const g = r.attach('Spine', r.at('neck').add(V3(0, -0.035, 0.015)));
+    const bead = new THREE.SphereGeometry(0.008, 6, 4);
+    for (let i = 0; i < 22; i++) { const a = i / 22 * TAU; mesh(bead, MAT.gold, Math.sin(a) * 0.072, -Math.max(0, Math.cos(a)) * 0.03, Math.cos(a) * 0.062, g, { cast: false }); }
+    const c = new THREE.Group(); c.position.set(0, -0.042, 0.082); c.rotation.x = -0.25; c.scale.setScalar(1.15); g.add(c);
+    mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 16), MAT.gold, 0, 0, 0, c, { cast: false }).rotation.x = Math.PI / 2;
+    mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.013, 16), MAT.plain(0xfff6e0, { roughness: 0.4 }), 0, 0, 0.001, c, { cast: false }).rotation.x = Math.PI / 2;
+    const needle = new THREE.ConeGeometry(0.006, 0.02, 4);
+    mesh(needle, MAT.plain(0xd8473a, { roughness: 0.4 }), 0, 0.01, 0.009, c, { cast: false });
+    mesh(needle, MAT.plain(0x4f8fd8, { roughness: 0.4 }), 0, -0.01, 0.009, c, { cast: false }).rotation.z = Math.PI;
+    mesh(new THREE.SphereGeometry(0.005, 6, 4), MAT.gold, 0, 0.033, 0, c, { cast: false });
+    return g;
+  },
   clips(r) {
     const H = headOf(r), hr = H.r * 0.92;
     const g = r.attach('Head', H.at.clone().add(V3(0, -hr * 0.45, 0)));

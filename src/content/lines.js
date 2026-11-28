@@ -665,6 +665,7 @@ const FOREST_LINES = {
 };
 // the world map (version 64, src/ui/worldmap.js): the storyteller on the places not built yet, by spot id
 const MAP_LINES = {
+  explorer: ['You have explored every corner of Bramblemoon! What an adventurer. Look in the wardrobe: there is a golden compass, just for you.'],
   soon: {
     forest: ["Bramblemoon Forest! The path into the woods isn't ready yet. One day soon, we'll go exploring under the trees.",
       "Deep in Bramblemoon Forest, they say the trees whisper stories. The path isn't finished yet. Soon!"],
