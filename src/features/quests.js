@@ -26,7 +26,10 @@ const Quests = {
   put(s) { Progress.set('quests', s); this.show(); },
   quest(id) { return QUESTS.find((q) => q.id === id) || null; },
   agent(id) { return K.AGENTS.find((a) => a.id === id) || null; },
-  get complete() { return this.state().done.length >= QUESTS.length; },
+  roundOf(q) { return q.round || 1; },
+  roundDone(n) { const d = this.state().done; return QUESTS.filter((q) => this.roundOf(q) === n).every((q) => d.includes(q.id)); },
+  get complete() { return this.roundDone(1); },   // (the first seven: the locket)
+  get allDone() { return QUESTS.every((q) => this.state().done.includes(q.id)); },
   init(kit) {
     K = kit;
     for (const q of QUESTS) {
@@ -77,19 +80,21 @@ const Quests = {
     }
     AudioSys.chime && AudioSys.chime(3);
     this.pop();
-    if (this.complete) setTimeout(() => { K.narrate(pick(QUEST_LINES.all)); this.hearts = 6; }, 4500);
+    const r = this.roundOf(rec.q);
+    if (this.roundDone(r)) setTimeout(() => { K.narrate(pick(r === 1 ? QUEST_LINES.all : QUEST_LINES.all2)); this.hearts = 6; }, 4500);
   },
   // the next friend to ask: one still to be helped, not the last to ask
   offer() {
     const s = this.state(); if (s.active || s.offer) return;
-    const left = QUESTS.filter((q) => !s.done.includes(q.id) && this.items[q.id] && this.agent(q.giver));
+    const round = this.complete ? 2 : 1;   // (the folk's errands once the castle seven are all helped)
+    const left = QUESTS.filter((q) => this.roundOf(q) === round && !s.done.includes(q.id) && this.items[q.id] && this.agent(q.giver));
     if (!left.length) return;
     s.offer = pick(left).id; this.put(s);
   },
   update(t, dt) {
     if (!K.playing()) return;
     const s = this.state();
-    if (!s.active && !s.offer && !this.fly && !this.complete && (this.offerT -= dt) < 0) { this.offerT = rnd(50, 90); this.offer(); }
+    if (!s.active && !s.offer && !this.fly && !this.allDone && (this.offerT -= dt) < 0) { this.offerT = rnd(50, 90); this.offer(); }
     // the lost thing glints and bobs where it lies
     const act = s.active && this.items[s.active];
     if (act && !this.fly) {

@@ -726,6 +726,31 @@ const QUEST_LINES = {
     thanks: ["My skate! Now I just need the lake to freeze! Thank you, that was very kind of you."],
     hint: "Princess Tindra was waiting for the lake to freeze. Look along its far shore, by the reeds.",
   },
+  flowers: {
+    ask: ['Oh dear. I picked a bunch of flowers in the forest for the inn tables, and I put them down somewhere. Could you look for me, love?'],
+    again: ['Any sign of my flowers? Roses and daisies, tied with a pink ribbon.'],
+    thanks: ['My flowers! They will look lovely on the tables. Thank you, sweetheart.'],
+    hint: 'Mum was picking flowers in Bramblemoon Forest. Look near the fallen log.',
+  },
+  plush: {
+    ask: ['I took my cuddly unicorn to meet the real unicorns, and now I cannot find her! Will you help?'],
+    again: ['Have you found my cuddly unicorn? She has a rainbow mane.'],
+    thanks: ['You found her! She says she had a lovely time with her cousins. Thank you!'],
+    hint: 'The village girl was playing on Unicorn Island. Look under the candyfloss trees.',
+  },
+  lantern: {
+    ask: ['I left my lantern down in the mine. I need it to check on the ponies tonight. Could you fetch it?'],
+    again: ['Still no lantern? It is a little brass one.'],
+    thanks: ['My lantern! The ponies will be glad. Thank you kindly.'],
+    hint: "The stable boy was in the Caves and Mines. Look near the miners' hut, by the rails.",
+  },
+  wand: {
+    ask: ['Tindra lent me her snowflake wand, and I dropped it in the snow. She will be so sad. Please help me find it.'],
+    again: ['The snowflake wand is still lost. It sparkles, if the light catches it.'],
+    thanks: ['Oh, thank you. Tindra will never know. Well. I will tell her. That is the right thing to do.'],
+    hint: 'Moth was in the Ice Kingdom, sledging. Look on the red sled.',
+  },
+  all2: ['You helped the village folk too! Everyone in Bramblemoon thinks you are wonderful.'],
   all: ["You've helped every friend find what they lost! What a kind helper. Look in the wardrobe: there's a heart locket, just for you."],
 };
 const TREASURE_LINES = {
