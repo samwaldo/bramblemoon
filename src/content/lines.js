@@ -594,6 +594,12 @@ const WEATHER_LINES = {
 
 // the treasure hunt (version 57, src/features/treasure.js): the storyteller, when a gem is found, when they all are,
 // and a hint for each gem (by its id in src/content/treasures.js)
+// hide and seek (version 91, src/features/hideseek.js), the storyteller ({name} and {room} are filled in)
+const HIDE_LINES = {
+  start: ['Ready or not! {name} has run off to hide. Can you find them?'],
+  hint: ['Try looking in the {room}!'],
+  found: ['You found {name}! Well done, super seeker!'],
+};
 // the seasons (version 90, src/features/seasons.js), the storyteller
 const SEASON_LINES = {
   winter: ['It is the winter festival in Bramblemoon! Look at the festival tree in the courtyard, all lit up.', 'Welcome to the winter festival! Have you seen the twinkling tree in the courtyard?'],
@@ -824,4 +830,4 @@ const TREASURE_LINES = {
 // storyteller, unless `speakers` names someone else for a list (version 48)
 const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
 
-export { SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

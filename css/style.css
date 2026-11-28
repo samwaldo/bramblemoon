@@ -535,3 +535,8 @@ body.story-on .bubble { visibility: hidden !important; }   /* (the page is on th
 #photocount { position: fixed; left: 50%; top: 42%; z-index: 41; transform: translate(-50%, -50%); font: 900 clamp(48px, 12vw, 110px)/1 Georgia, serif; color: #fff3d6; text-shadow: 0 0 0 #000, 0 4px 0 #9e5a12, 0 10px 24px rgba(0,0,0,.45); -webkit-text-stroke: 3px #2f6e66; pointer-events: none; opacity: 0; white-space: nowrap; }
 #photocount.on { animation: photoCount .7s ease-out; }
 @keyframes photoCount { 0% { opacity: 0; transform: translate(-50%, -50%) scale(2); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.85); } }
+/* hide and seek (version 91): the badge of who is hiding, under the errand badge */
+#hideseek { position: fixed; left: 10px; top: calc(214px + env(safe-area-inset-top, 0px)); z-index: 5; display: none; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; border: 2px solid rgba(255,255,255,.7); background: rgba(47,110,102,.85); color: #fff; font: 700 13px/1 inherit; cursor: pointer; filter: drop-shadow(0 3px 8px rgba(0,0,0,.3)); }
+#hideseek.on { display: flex; animation: at-pop .5s ease-out; }
+#hideseek img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #fff; }
+.iconbtn .emo { font-size: 19px; line-height: 1; }

@@ -50,6 +50,7 @@ import { Critters } from './features/critters.js';
 import { Quests } from './features/quests.js';
 import { Present } from './features/present.js';
 import { Seasons } from './features/seasons.js';
+import { HideSeek } from './features/hideseek.js';
 import { WorldMap } from './ui/worldmap.js';
 import { Storybook } from './ui/storybook.js';
 import { Photos } from './ui/photos.js';
@@ -3577,6 +3578,7 @@ function greet(a, b, chat = false) {
 function agentHello(a) {
   const asleep = a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap');
   if (asleep) { sayLine(a, pickLine(a.id, LINES[a.id].sleepy), 3); if (a.id === 'mochi') AudioSys.snore(); return; }
+  if (HideSeek.hello(a)) return;   // found the friend who was hiding (version 91)
   if (Quests.hello(a)) return;   // a friend who has lost something asks for help (version 63)
   a.greetT = 1.2; greetFX(a);
   const L = LINES[a.id];
@@ -4102,7 +4104,8 @@ const TODO = [
   'Open the book and listen to a bedtime story',
   'Open the sticker book and see how many stickers you have',
   'Take a photo with the camera button, then find it in the book',
-  'Find the bubbling pool on Unicorn Island and dive down to Mermaid Lagoon'
+  'Find the bubbling pool on Unicorn Island and dive down to Mermaid Lagoon',
+  'Press the monkey button and play hide and seek'
 ];
 const Todo = {
   KEY: 'starbramble.todo', done: {},
@@ -4682,6 +4685,8 @@ function start() {
     Treasure.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (twelve gems hidden round the world, version 57)
     Critters.init({ PLACES, Day, addProp, onTick, FX, AGENTS, viewOf, View });   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
     Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, playing: () => Game.started, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); } });   // (the little errands, version 63)
+    HideSeek.init({ FRIENDS, send: (a, room) => commandTo(a, room, { quiet: true }), narrate: (t) => Speech.narrate(t, 3), FX, face: (a) => Portrait.face(a), greet: (a) => { a.greetT = 1.2; greetFX(a); }, started: () => Game.started });   // (hide and seek, version 91)
+    document.getElementById('hideBtn').innerHTML = '<span class="emo" aria-hidden="true">🙈</span>'; document.getElementById('hideBtn').onclick = () => HideSeek.start();
     Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the winter festival, version 90)
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
     WorldMap.init({ AGENTS, FRIENDS, placeOf, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
@@ -4703,7 +4708,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, WorldMap, Storybook, Photos, Present, Seasons };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, WorldMap, Storybook, Photos, Present, Seasons, HideSeek };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {
