@@ -17,7 +17,7 @@ def stories():
 def paint_one(st, quality):
     refs = []
     for who in st['cast']:
-        p = os.path.join(ROOT, 'assets', 'portraits', PORTRAIT.get(who, who + '.webp'))
+        p = os.path.join(ROOT, who) if '/' in who else os.path.join(ROOT, 'assets', 'portraits', PORTRAIT.get(who, who + '.webp'))   # (or a picture file: Biscuit has no portrait)
         if os.path.exists(p): refs.append(Image.open(p).convert('RGB'))
     refs += [Image.open(os.path.join(STYLE_DIR, f)).convert('RGB') for f in ('moth-rooftop.jpg', 'village-girl-walking.jpg')]
     prompt = ("The first pictures show the characters in this story (keep each of them exactly: face, hair, colours, outfit); "

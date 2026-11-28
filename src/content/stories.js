@@ -100,6 +100,18 @@ const STORIES = [
       'They played all day. And when it was time to go home, they slid all the way back again, laughing the whole way. The end.',
     ],
   },
+  {
+    id: 'biscuit', title: "Biscuit's Big Day", cast: ['clementine', 'assets/incoming/puppy/reference.png'],
+    scene: 'Princess Clementine, a little princess with long dark hair in a yellow gown, kneeling to hug Biscuit, a fluffy golden puppy with floppy caramel ears and a pink collar, beside a picnic blanket with a basket in a sunny forest glade, butterflies, mushrooms, a hollow oak tree with a little door behind',
+    pages: [
+      'Biscuit is a fluffy golden puppy, and wherever Princess Clementine goes, Biscuit goes too. Up the tower stairs, through the magic wardrobe, all the way to the Ice Kingdom.',
+      'One sunny morning they went for a picnic in Bramblemoon Forest. But a butterfly flew past Biscuit\'s nose, and he simply had to chase it.',
+      'He chased it round the hollow oak, over the little bridge and right round the fairy ring. And when he stopped, Clementine was nowhere to be seen.',
+      'Biscuit sat down. His ears drooped. Then he lifted his nose and sniffed. Sniff, sniff. Strawberries! Sandwiches! The picnic!',
+      'He followed his nose all the way back through the trees, and there was Clementine on the picnic blanket, calling his name.',
+      'Biscuit ran into her arms and licked her nose. "You found me," laughed Clementine. And he never chased a butterfly too far again. Well, hardly ever. The end.',
+    ],
+  },
 ];
 
 export { STORIES };
