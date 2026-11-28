@@ -608,3 +608,17 @@ body.story-on .bubble { visibility: hidden !important; }   /* (the page is on th
 #portrait .ptools button:hover { background: #fff; }
 #portrait .ptools .pall { background: linear-gradient(#2f6e66, #1f4f4a); color: #fff3d6; border-color: #e9cf8f; }
 #portrait .pstay { margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: #9e5a12; }
+/* the present a friend gives Clementine for finding their lost thing (version 96) */
+#gift { position: fixed; inset: 0; z-index: 28; display: grid; place-items: center; padding: 16px; pointer-events: none; opacity: 0; transition: opacity .3s; }
+#gift.on { opacity: 1; pointer-events: auto; background: rgba(20, 36, 52, .35); }
+#gift .gf-card { width: min(340px, 100%); padding: 18px 18px 16px; border-radius: 22px; text-align: center; background: #fbf3df; color: #2b3a3a; border: 4px solid #e9cf8f; box-shadow: 0 18px 50px rgba(0,0,0,.45); transform: scale(.6) rotate(-4deg); transition: transform .45s cubic-bezier(.2,1.5,.4,1); }
+#gift.on .gf-card { transform: none; }
+#gift .gf-from { font: italic 700 18px/1.2 Georgia, serif; color: #2f6e66; }
+#gift .gf-ico { font-size: 72px; line-height: 1.1; margin: 8px 0 2px; animation: gf-bob 1.6s ease-in-out infinite; }
+#gift .gf-name { font-weight: 800; font-size: 20px; }
+#gift .gf-note { font-size: 13px; color: #6a7a74; margin-top: 2px; }
+#gift .gf-row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+#gift button { padding: 11px 18px; border-radius: 999px; border: 2px solid #e9cf8f; font: 800 15px/1 inherit; color: #fff; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+#gift .gf-thanks { background: linear-gradient(135deg, #ff8fb8, #e2557a); }
+#gift .gf-wear { background: linear-gradient(135deg, #3f8f84, #2f6e66); }
+@keyframes gf-bob { 50% { transform: translateY(-6px) rotate(4deg); } }

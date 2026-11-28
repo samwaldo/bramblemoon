@@ -734,72 +734,101 @@ const MAP_LINES = {
 // errand badge is tapped (the storyteller). `all` is the storyteller once everyone has been helped.
 const QUEST_LINES = {
   teddy: {
-    ask: ["Oh no! I've lost Mr. Buttons, my teddy! I was playing by the treehouse. Will you help me find him?"],
+    ask: ["Oh no! I've lost Mr. Buttons, my teddy! I was playing in the hay with the ponies. Will you help me find him?"],
     again: ["Have you seen Mr. Buttons? He's honey-coloured, with a big pink bow."],
-    thanks: ["Mr. Buttons! You found him! Thank you, thank you! He says thank you too."],
-    hint: "Clementine was playing in the orchard, by the treehouse. Look round its roots.",
+    thanks: ["Mr. Buttons! There you are! I missed you so much. He says thank you for looking."],
+    bring: "Clementine found Mr. Buttons! Give him a big cuddle.",
+    gift: "And look! Mr. Buttons had a present in his pocket, just for Clementine: pink heart clips!",
+    hint: "Clementine was playing in the hay in the Unicorn Stable. Look by the hay bales.",
   },
   spellbook: {
     ask: ["My spellbook has wandered off again. I was reading to the pumpkins in the kitchen garden. Could you look for it?"],
     again: ["Still no spellbook? It's purple, with a golden moon on the front."],
     thanks: ["My spellbook! Clever you. I'll put a little spell of thanks on you. There. You'll feel lucky all day."],
     hint: "Nocturna was reading in the kitchen garden. Look among the vegetable beds.",
+    bring: 'Now take the spellbook back to Nocturna!',
+    gift: 'And this is for you, little one. A moon necklace. It glows when you need it to.',
   },
   duck: {
     ask: ["Mochi's duck went for a swim, and now Mochi can't find him. Was it the fountain? Mochi thinks it was the fountain."],
     again: ["Duck? Little yellow duck? With a hat like Mochi's?"],
     thanks: ["Duck! Duck is back! Mochi is so happy. Mochi might have a little nap now."],
     hint: "Mochi's duck likes splashing. Look in the fountain in the courtyard.",
+    bring: 'Now take the duck back to Mochi!',
+    gift: "Mochi has a present. A duck. For your hair. Like Mochi's duck.",
   },
   horseshoe: {
     ask: ["My lucky golden horseshoe fell off when I was jumping in the paddock! Will you help me find it? It's ever so shiny."],
     again: ["Any sign of my golden horseshoe? It has a pink bow on it."],
     thanks: ["My lucky horseshoe! Now we'll both have a rainbow of luck! Thank you!"],
     hint: "Stardust was jumping in the pony paddock. Look on the sand inside the fence.",
+    bring: 'Now take the golden horseshoe back to Stardust!',
+    gift: "Here's a present for you! A unicorn headband, so we can be twins!",
   },
   paintpot: {
     ask: ["I put my rainbow paint pot down at the village market, and now it's gone! How will I paint the rainbows? Please help!"],
     again: ["Have you seen my paint pot? It's got every colour dripping down the sides."],
     thanks: ["My paints! Now I can paint a rainbow just for you! Thank you, you're a star!"],
     hint: "Iris was at the village market. Look by the stall with the red stripes.",
+    bring: 'Now take the paint pot back to Iris!',
+    gift: 'And I made you something! Rainbow flower clips, painted with my very own paints!',
   },
   musicbox: {
     ask: ["My little music box has gone missing! I took it to the lake to listen by the water. Would you be a dear and look for it?"],
     again: ["Any luck with my music box? It's red and gold, with a tiny dancer on top."],
     thanks: ["My music box! Listen, she's still dancing. Thank you, my dear. That was very kind."],
     hint: "Queen Julia was listening by the lake, near the boathouse. Look along the shore.",
+    bring: 'Now take the music box back to Queen Julia!',
+    gift: 'A gift for you, darling. A golden music note necklace, so you always have a song.',
   },
   iceskate: {
     ask: ["I've lost one of my ice skates! I was hoping the lake would freeze. Can you help me find it?"],
     again: ["Still looking for my skate? It's pale blue, with a snowflake on the side."],
     thanks: ["My skate! Now I just need the lake to freeze! Thank you, that was very kind of you."],
     hint: "Princess Tindra was waiting for the lake to freeze. Look along its far shore, by the reeds.",
+    bring: 'Now take the ice skate back to Princess Tindra!',
+    gift: 'This is for you. A snowflake tiara, from the Ice Kingdom. It never melts.',
   },
   flowers: {
     ask: ['Oh dear. I picked a bunch of flowers in the forest for the inn tables, and I put them down somewhere. Could you look for me, love?'],
     again: ['Any sign of my flowers? Roses and daisies, tied with a pink ribbon.'],
     thanks: ['My flowers! They will look lovely on the tables. Thank you, sweetheart.'],
     hint: 'Mum was picking flowers in Bramblemoon Forest. Look near the fallen log.',
+    bring: 'Now take the flowers back to Mum!',
+    gift: 'Here, love, I saved one for you. A rose, for your hair.',
   },
   plush: {
     ask: ['I took my cuddly unicorn to meet the real unicorns, and now I cannot find her! Will you help?'],
     again: ['Have you found my cuddly unicorn? She has a rainbow mane.'],
     thanks: ['You found her! She says she had a lovely time with her cousins. Thank you!'],
     hint: 'The village girl was playing on Unicorn Island. Look under the candyfloss trees.',
+    bring: 'Now take the cuddly unicorn back to the village girl!',
+    gift: 'I want you to have my best star necklace. Because you are my best friend.',
   },
   lantern: {
     ask: ['I left my lantern down in the mine. I need it to check on the ponies tonight. Could you fetch it?'],
     again: ['Still no lantern? It is a little brass one.'],
     thanks: ['My lantern! The ponies will be glad. Thank you kindly.'],
     hint: "The stable boy was in the Caves and Mines. Look near the miners' hut, by the rails.",
+    bring: 'Now take the lantern back to the stable boy!',
+    gift: 'Here. A lucky clover necklace. My grandad gave it to me. Now it is yours.',
   },
   wand: {
     ask: ['Tindra lent me her snowflake wand, and I dropped it in the snow. She will be so sad. Please help me find it.'],
     again: ['The snowflake wand is still lost. It sparkles, if the light catches it.'],
     thanks: ['Oh, thank you. Tindra will never know. Well. I will tell her. That is the right thing to do.'],
     hint: 'Moth was in the Ice Kingdom, sledging. Look on the red sled.',
+    bring: 'Now take the snowflake wand back to Moth!',
+    gift: "I made you a hat. A little witch's hat. Do not tell anyone I am nice.",
   },
   all2: ['You helped the village folk too! Everyone in Bramblemoon thinks you are wonderful.'],
+  // version 96: Clementine does the errands herself. She is sent to the lost thing, picks it up, carries it back to its
+  // owner and is given a present for the wardrobe (each errand's `bring` and `gift` above)
+  go: ['Clementine can help! Tap the lost thing when you find it, and Clementine will go and get it.', 'Off you go, Clementine! Find it, then take it back.'],
+  found: ['I found it!', 'Here it is!', 'Got it!'],   // (Clementine)
+  giveBack: ['Here you go! I found it!', 'Look what I found!'],   // (Clementine)
+  thankYou: ['Thank you!', 'I love it! Thank you!', 'Ooh! Thank you so much!'],   // (Clementine)
+  carry: 'Clementine has it! Now tap its owner, and Clementine will take it to them.',
   all: ["You've helped every friend find what they lost! What a kind helper. Look in the wardrobe: there's a heart locket, just for you."],
 };
 const TREASURE_LINES = {

@@ -2795,6 +2795,11 @@ const Speech = {
   // item: { who (agent or 'narrator'), text, pri }
   say(who, text, pri = 1, onEnd) {
     const item = { who, text, pri, onEnd };
+    // (version 96) the same line never waits twice, and a friend tapped again and again has only their newest line
+    // waiting: the rest are dropped, instead of piling up and being said fifty times in a row
+    const same = (q) => q.who === who && q.text === text;
+    if ((this.cur && same(this.cur)) || this.queue.some(same)) { onEnd && onEnd(); return false; }
+    if (who !== 'narrator') { const mine = this.queue.findIndex((q) => q.who === who && !q.onEnd); if (mine >= 0) this.queue.splice(mine, 1); }
     if (pri >= 3) {
       const dropped = this.queue.filter((q) => q.pri < 3); this.queue = this.queue.filter((q) => q.pri >= 3);
       dropped.forEach((q) => q.onEnd && q.onEnd());
@@ -3679,6 +3684,16 @@ function agentHello(a) {
   const line = pickLine(a.id, pool.length ? pool : L.hello);
   recent.push(line); if (recent.length > Math.min(4, L.hello.length - 1)) recent.shift();
   sayLine(a, line, 3);
+}
+// send a friend to stand by a point, anywhere in Bramblemoon (version 96: Clementine fetching a lost thing, and taking
+// it back to its owner): the nearest clear spot to it, facing it
+function walkToPoint(a, p) {
+  let x = p.x, z = p.z;
+  if (placeOf(x, z) === 'castle' && !pointClear(x, z)) { const n = nearestWalkable(toRow(z), toCol(x)); if (n) { x = cellX(n[1]); z = cellZ(n[0]); } }
+  const room = roomAt(x, z) || placeOf(x, z); if (!room) return false;
+  const at = V3(x, 0, z), spot = { room, pos: at, face: faceTo(x, z, p.x, p.z), verbs: ['look'], sp: 'hqf', level: 0, hop: 0, approach: at.clone(), temp: true };
+  a.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; a.stay = true; if (Portrait.cur === a) Portrait.tools(a);
+  return a.goTo(room, { verb: 'look', spot });
 }
 function commandTo(a, room, { quiet = false } = {}) {
   if (!a || !room) return;
@@ -4577,6 +4592,8 @@ function initInput() {
     if (!Game.started) return;
     if (e.button === 2) { Ptr.begin(e, 'right'); return; }
     if (e.button !== 0) return;
+    const lost = Quests.hitAt(e.clientX, e.clientY);   // (a lost thing being looked for comes first: version 96)
+    if (lost) { Ptr.begin(e, 'prop', null, lost); return; }
     const a = pickAgent(e.clientX, e.clientY);
     if (a) Ptr.begin(e, 'agent', a);
     else { const p = pickProp(e.clientX, e.clientY); Ptr.begin(e, p ? 'prop' : 'empty', null, p); }
@@ -4614,7 +4631,7 @@ function initInput() {
     if (Ptr.kind === 'right') { UI.deselect(); return; }
     if (Ptr.kind === 'agent') { const a = Ptr.agent; if (UI.few) UI.select(a, true); else { UI.select(a); agentHello(a); } return; }
     // a thing to play with plays even while someone is picked (and they go to it); open ground lets go of them
-    if (Ptr.kind === 'prop' && Ptr.prop) { Ptr.prop.onClick(); if (UI.selected) { const room = roomUnder(x, y); if (room) UI.send(room); } return; }
+    if (Ptr.kind === 'prop' && Ptr.prop) { Ptr.prop.onClick(); if (UI.selected && !Ptr.prop.noSend) { const room = roomUnder(x, y); if (room) UI.send(room); } return; }
     if (UI.selected) { const room = roomUnder(x, y); if (room) UI.send(room); else UI.deselect(); return; }
     if (Ptr.kind === 'empty' && hitsTowerRoof(x, y)) FX.batBurst();
   });
@@ -4761,7 +4778,8 @@ function start() {
     Weather.init({ Cam, Day, AGENTS, FX, outdoor: () => !PLACES[View.place].light, setRainbow, narrate: (t) => Speech.narrate(t, 1) }); onTick((t, dt) => Weather.update(dt, t));   // (rain, snow, fireflies and shooting stars, version 56)
     Treasure.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (twelve gems hidden round the world, version 57)
     Critters.init({ PLACES, Day, addProp, onTick, FX, AGENTS, viewOf, View });   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
-    Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, playing: () => Game.started, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); } });   // (the little errands, version 63)
+    Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, scene, walkTo: walkToPoint, play: (a) => { if (UI.selected !== a || UI.group.length !== 1) UI.select(a); Cam.focusOn(a); Cam.follow = a; },
+      wear: (a, key) => { const R = a.rig; if (R.setAccessory) { R.setAccessory(key, true); a.outfitHold = true; FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.4, 0)), 20); AudioSys.sparkle(); Portrait.trayFace(a); } }, playing: () => Game.started, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); } });   // (the little errands, version 63)
     HideSeek.init({ FRIENDS, send: (a, room) => commandTo(a, room, { quiet: true }), narrate: (t) => Speech.narrate(t, 3), FX, face: (a) => Portrait.face(a), greet: (a) => { a.greetT = 1.2; greetFX(a); }, started: () => Game.started });   // (hide and seek, version 91)
     document.getElementById('hideBtn').innerHTML = '<span class="emo" aria-hidden="true">🙈</span>'; document.getElementById('hideBtn').onclick = () => HideSeek.start();
     Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the winter festival, version 90)
