@@ -23,6 +23,7 @@ const PADDOCK = definePlace({
   id: 'paddock', name: 'Pony Paddock', floor: 0, key: 'p',
   joined: true, flatten: true, x: RING.x, z: RING.z,
   area: (x, z) => x > 24.2 && x < 39 && z > -16.5 && z < 19,
+  button: { icon: 'horseshoe', label: 'Paddock', go: 'Go to the pony paddock', back: 'Go back to the castle', group: 'castle' },   // (for the Places sheet: version 93; inside the outer wall, so with the castle)
   narration: PADDOCK_LINES.narrator,
   overlay(mat) {
     const pa = new THREE.PlaneGeometry(12, 33); pa.rotateX(-Math.PI / 2);

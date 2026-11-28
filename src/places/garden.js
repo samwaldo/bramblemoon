@@ -24,6 +24,7 @@ const GARDEN = definePlace({
   id: 'garden', name: 'Kitchen Garden', floor: 0, key: 'g',
   joined: true, flatten: true, x: PX, z: 3,
   area: (x, z) => x < -24.2 && x > -39 && z > -16.5 && z < 19,
+  button: { icon: 'carrot', label: 'Garden', go: 'Go to the kitchen garden', back: 'Go back to the castle', group: 'castle' },   // (for the Places sheet: version 93; inside the outer wall, so with the castle)
   narration: GARDEN_LINES.narrator,
   overlay(mat) {
     const pa = new THREE.PlaneGeometry(12.5, 33); pa.rotateX(-Math.PI / 2);

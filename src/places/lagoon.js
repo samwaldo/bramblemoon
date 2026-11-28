@@ -26,6 +26,7 @@ const LAGOON = definePlace({
   light: { sun: 0xbff4ff, sunI: 1.15, sky: 0x8fe0f0, ground: 0x2f6f8a, hemiI: 1.0, amb: 0.26, exposure: 1.1, fog: 0x3f9fb8, env: 0.1,
     top: '#6fd8e8', bot: '#1f6a8f', lift: [0.0, 0.03, 0.06], gain: [0.95, 1.02, 1.05], sat: 1.12, con: 1.05, vig: 0.45, bl: 0.7, bt: 0.8 },
   music: { bpm: 70, per: 8, root: 62, prog: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], lead: 'flute', arp: 'harp', dens: 0.4 },
+  button: { icon: 'shell', label: 'Lagoon', go: 'Dive down to Mermaid Lagoon', back: 'Go back up to Unicorn Island' },   // (for the Places sheet: version 93)
   narration: LAGOON_LINES.narrator,
   entrance: (x, z) => Math.hypot(x - (ISLAND.x + DIVE[0]), z - DIVE[1]) < 1.0,
   overlay(mat) {

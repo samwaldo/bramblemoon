@@ -26,7 +26,7 @@ const ISLAND = definePlace({
   id: 'island', name: 'Unicorn Island', parent: 'lake', floor: 0, key: 'u',
   models: ['props/waterfall', 'props/crystals'],
   veil: 'magic',
-  button: { icon: 'horseshoe', label: 'Unicorn Isle', go: 'Walk up the rainbow to Unicorn Island', back: 'Go back to the lake' },
+  button: { icon: 'horseshoe', label: 'Unicorn Island', go: 'Walk up the rainbow to Unicorn Island', back: 'Go back to the lake' },
   music: { bpm: 92, per: 8, root: 67, prog: [[0, 4, 7], [5, 9, 12], [9, 12, 16], [7, 11, 14]], lead: 'flute', arp: 'harp', dens: 0.55 },
   narration: ISLAND_LINES.narrator,
   entrance: (x, z) => Math.hypot(x - BOW.x, z - BOW.z) < 1.4,
