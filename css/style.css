@@ -504,3 +504,14 @@ body.atelier-on #tray, body.atelier-on #camctl, body.atelier-on #portrait { visi
 #storybook .sb-dots i { width: 8px; height: 8px; border-radius: 50%; background: #e2c88a; }
 #storybook .sb-dots i.on { background: #2f6e66; }
 body.story-on .bubble { visibility: hidden !important; }   /* (the page is on the book: no speech bubble over it) */
+/* the sticker book (version 77) */
+#storybook .sb-tabs { display: flex; justify-content: center; gap: 8px; margin: 0 40px 12px; flex-wrap: wrap; }
+#storybook .sb-tabs button { padding: 7px 14px; border-radius: 999px; border: 2px solid #e2c88a; background: #fffdf6; color: #2f6e66; font: 700 15px/1.1 Georgia, serif; cursor: pointer; }
+#storybook .sb-tabs button.on { background: #2f6e66; color: #fff3d6; border-color: #2f6e66; }
+#storybook .sb-total { text-align: center; margin: 0 0 6px; font: 700 16px/1.3 Georgia, serif; color: #9e5a12; }
+#storybook .sb-stickers section { margin: 10px 0 4px; }
+#storybook .sb-stickers h3 { margin: 0 0 6px; font: 700 15px/1.2 Georgia, serif; color: #2f6e66; }
+#storybook .sb-stickers h3 i { font-weight: 400; color: #9e7a3a; margin-left: 6px; }
+#storybook .sb-stks { display: flex; flex-wrap: wrap; gap: 6px; }
+#storybook .sb-stk { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 2px dashed #d8c49a; color: #c8b48a; font: 700 18px/1 Georgia, serif; background: #faf3e2; transform: rotate(var(--r)); }
+#storybook .sb-stk.got { border: 3px solid #fff; background: radial-gradient(circle at 35% 30%, #fff, var(--g, #ffe7a8) 70%); box-shadow: 0 2px 6px rgba(0,0,0,.25); font-size: 22px; color: inherit; }

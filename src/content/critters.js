@@ -37,4 +37,13 @@ const CRITTERS = [
   { id: 'fox', model: 'props/fox', height: 1.1, place: 'castle', home: [44.6, 21.2], out: [47.6, 23.4], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
 ];
 
-export { CRITTERS };
+// the kinds of animal, for the sticker book (version 77): by model, a name and an emoji. Tapping one adds it to the
+// animal friends the player has met (the one save, 'met').
+const CRITTER_KINDS = {
+  'props/bunny': ['Bunny', '🐰'], 'props/hedgehog': ['Hedgehog', '🦔'], 'props/owl': ['Owl', '🦉'], 'props/frog': ['Frog prince', '🐸'],
+  'props/fox': ['Fox', '🦊'], 'props/hen': ['Hen', '🐔'], 'props/cat': ['Village cat', '🐱'], 'props/deer': ['Fawn', '🦌'],
+  'props/squirrel': ['Squirrel', '🐿️'], 'props/unicorn': ['Unicorn', '🦄'], 'props/foal': ['Unicorn foal', '🐴'], 'props/penguin': ['Penguin', '🐧'],
+  'props/arcticfox': ['Arctic fox', '🤍'], 'props/mole': ['Mole miner', '⛏️'],
+};
+
+export { CRITTERS, CRITTER_KINDS };

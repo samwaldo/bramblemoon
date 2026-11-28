@@ -46,7 +46,7 @@ const Wishes = {   // (kept in the one save since version 57, src/engine/progres
     const w = pool[(Math.random() * pool.length) | 0]; s.key = w.key; s.said = false; this.put(s); return w;
   },
   stars() { return this.get().stars || 0; },
-  win() { const s = this.get(); s.stars = (s.stars || 0) + 1; s.done = [...(s.done || []), s.key]; this.next(s); return s.stars; },
+  win() { const s = this.get(); s.stars = (s.stars || 0) + 1; s.done = [...(s.done || []), s.key]; Progress.update('wishesMet', (m) => [...new Set([...(m || []), s.key])], []); this.next(s); return s.stars; },   // ('wishesMet' never resets: the sticker book, version 77)
   said() { const s = this.get(); const was = !!s.said; s.said = true; this.put(s); return was; },
 };
 // a sparkly thing can be a reward: `stars` (that many style stars) or `unlock: 'gems'` (every treasure gem found, version 57)

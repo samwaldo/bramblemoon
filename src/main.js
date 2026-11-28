@@ -4094,7 +4094,8 @@ const TODO = [
   'Watch for the northern lights over the Ice Kingdom at midnight',
   'Find the mine entrance north of the lake and ride the mine cart',
   'Make a glowing fish jump in the cave pool',
-  'Open the book and listen to a bedtime story'
+  'Open the book and listen to a bedtime story',
+  'Open the sticker book and see how many stickers you have'
 ];
 const Todo = {
   KEY: 'starbramble.todo', done: {},

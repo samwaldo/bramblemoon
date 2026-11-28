@@ -2,20 +2,30 @@
 // Pick one and it opens on its painted picture with the first page beneath; the storyteller reads each page aloud and
 // turns to the next by itself (or turn the pages with the arrows, or tap the picture to pause). After "The end" the shelf
 // comes back. Stories read are remembered in the one save ('stories'), and get a little star on the shelf.
+// Its second tab (version 77) is the sticker book: every place explored, animal met, errand done, gem found, wish
+// granted and story read, as stickers.
 // This module never imports main.js; what it needs comes through init(kit):
 //   { read(text, onEnd) (the storyteller reads a line, calling onEnd when done), hush() (stop reading), sound(name),
 //     started() }
 import { STORIES } from '../content/stories.js';
+import { WORLD_MAP } from '../content/worldmap.js';
+import { TREASURES } from '../content/treasures.js';
+import { QUESTS } from '../content/quests.js';
+import { CRITTER_KINDS } from '../content/critters.js';
+import { WISHES } from '../content/wardrobe.js';
 import { Progress } from '../engine/progress.js';
 
 let K = null;
+const PLACE_EMOJI = { castle: '🏰', orchard: '🍎', garden: '🥕', paddock: '🐴', crag: '🧙', village: '🏘️', lake: '🦢', forest: '🌲', ice: '❄️', caves: '💎', unicorn: '🌈' };
 const Storybook = {
   el: null, open: false, story: null, page: 0, reading: false, token: 0,
   init(kit) {
     K = kit;
     const el = this.el = document.createElement('div'); el.id = 'storybook'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bedtime stories');
     el.innerHTML = `<div class="sb-book"><button type="button" class="sb-x" aria-label="Close the book">✕</button>
-      <div class="sb-shelf"><h2>Bedtime stories</h2><div class="sb-covers"></div></div>
+      <div class="sb-tabs" role="tablist"><button type="button" data-tab="stories" class="on">📖 Bedtime stories</button><button type="button" data-tab="stickers">⭐ My sticker book</button></div>
+      <div class="sb-shelf"><div class="sb-covers"></div></div>
+      <div class="sb-stickers" hidden></div>
       <div class="sb-read" hidden><div class="sb-pic"><img alt=""><div class="sb-title"></div></div>
         <div class="sb-page"><button type="button" class="sb-prev" aria-label="Previous page">◀</button><p class="sb-text"></p><button type="button" class="sb-next" aria-label="Next page">▶</button></div>
         <div class="sb-dots"></div></div></div>`;
@@ -28,6 +38,7 @@ const Storybook = {
       covers.appendChild(b);
     }
     el.querySelector('.sb-x').onclick = () => this.close();
+    for (const t of el.querySelectorAll('.sb-tabs button')) t.onclick = () => { K.sound('select'); t.dataset.tab === 'stickers' ? this.stickers() : this.shelf(); };
     el.querySelector('.sb-prev').onclick = () => this.turn(-1);
     el.querySelector('.sb-next').onclick = () => this.turn(1);
     el.querySelector('.sb-pic').onclick = () => { if (this.reading) { this.reading = false; this.token++; K.hush(); this.el.classList.add('paused'); } else { this.el.classList.remove('paused'); this.reading = true; this.say(); } };
@@ -46,7 +57,30 @@ const Storybook = {
     this.story = null; this.token++; K.hush();
     const read = new Set(Progress.get('stories', []));
     for (const b of this.el.querySelectorAll('.sb-cover')) b.classList.toggle('read', read.has(b.dataset.id));
-    this.el.querySelector('.sb-shelf').hidden = false; this.el.querySelector('.sb-read').hidden = true;
+    this.el.querySelector('.sb-shelf').hidden = false; this.el.querySelector('.sb-read').hidden = true; this.el.querySelector('.sb-stickers').hidden = true;
+    this.el.querySelector('.sb-tabs').hidden = false; this.tab('stories');
+  },
+  tab(name) { for (const t of this.el.querySelectorAll('.sb-tabs button')) t.classList.toggle('on', t.dataset.tab === name); },
+  // the sticker book (version 77): everything found, done and met, as stickers; grey question marks for the rest
+  stickers() {
+    this.story = null; this.token++; K.hush(); this.tab('stickers');
+    this.el.querySelector('.sb-shelf').hidden = true; this.el.querySelector('.sb-read').hidden = true;
+    const P = (k, f = []) => Progress.get(k, f), has = (list) => new Set(list);
+    const explored = has(P('explored')), gems = has(P('gems')), done = has((P('quests', {}) || {}).done || []), met = has(P('met')), read = has(P('stories')), wished = has(P('wishesMet'));
+    const sections = [
+      ['Places explored', WORLD_MAP.spots.filter((x) => !x.soon).map((x) => [x.name, PLACE_EMOJI[x.id] || '📍', explored.has(x.id)])],
+      ['Animal friends met', Object.entries(CRITTER_KINDS).map(([m, [n, e]]) => [n, e, met.has(m)])],
+      ['Errands done', QUESTS.map((q) => [q.name, q.emoji, done.has(q.id)])],
+      ['Treasure gems', TREASURES.map((t) => [t.id, '💎', gems.has(t.id), t.color])],
+      ['Magic Mirror wishes', WISHES.map((w) => [w.key, w.emoji, wished.has(w.key)])],
+      ['Stories read', STORIES.map((st) => [st.title, '📖', read.has(st.id)])],
+    ];
+    const all = sections.flatMap(([, l]) => l), got = all.filter((x) => x[2]).length;
+    const box = this.el.querySelector('.sb-stickers');
+    box.innerHTML = `<p class="sb-total">${got} of ${all.length} stickers${got === all.length ? ' — every single one! ★' : ''}</p>` + sections.map(([title, list]) =>
+      `<section><h3>${title} <i>${list.filter((x) => x[2]).length} / ${list.length}</i></h3><div class="sb-stks">${list.map(([n, e, ok, col], i) =>
+        `<span class="sb-stk${ok ? ' got' : ''}" title="${ok ? n : 'Not found yet'}" style="--r:${((i * 37) % 11) - 5}deg${col ? `;--g:#${col.toString(16).padStart(6, '0')}` : ''}"><b>${ok ? e : '?'}</b></span>`).join('')}</div></section>`).join('');
+    box.hidden = false;
   },
   start(st) {
     this.story = st; this.page = 0; this.reading = true; this.el.classList.remove('paused');
