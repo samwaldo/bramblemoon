@@ -591,6 +591,24 @@ const WEATHER_LINES = {
 
 // the treasure hunt (version 57, src/features/treasure.js): the storyteller, when a gem is found, when they all are,
 // and a hint for each gem (by its id in src/content/treasures.js)
+// the Caves and Mines (version 68, src/places/caves.js)
+const CAVE_LINES = {
+  narrator: ['Down into the Caves and Mines, where the crystals glow!', 'Welcome to the great cavern under the hills.'],
+  cart: ['All aboard the mine cart! Clickety clack!', 'Round and round the railway goes the cart full of gems!', 'Hold on to your hats! Here goes the mine cart!'],
+  arrive: {
+    isla: ['The crystals sparkle just like ice!', 'It is cool and quiet down here. I like it.'],
+    nocturna: ['A cave of crystals! My potions will be magnificent.', 'Glowing fish! How wonderfully spooky.'],
+    mochi: ['Mochi went underground. Mochi is an explorer now.', 'Is that mole wearing a hat? Mochi wants a hat like that. Oh wait.'],
+    stardust: ['The gems are every colour of the rainbow!', 'My horn is glowing in the dark! Look!'],
+    iris: ['Even underground there are rainbows!', 'I could paint with these crystal colours forever.'],
+    julia: ['A mine full of jewels! The royal treasury would approve.', 'Mind your step, my dears. The rails are slippery.'],
+    clementine: ['A mine cart! Can I ride it? Please, please, please!', 'It is a bit spooky down here. I love it!'],
+    mum: ['Mind your heads, everyone!', 'My grandad used to work in a mine like this.'],
+    girl: ['Gems! Can I take one home? Just a little one?', 'Look, the fish glow! Like little lanterns!'],
+    stableboy: ['The ponies used to pull the carts, long ago.', 'Listen to that echo! Hello! Hello!'],
+    moth: ['I come here to think. The crystals hum to you.', 'Watch the walls. The gems sparkle when nobody is looking.'],
+  },
+};
 // the Ice Kingdom (version 67, src/places/ice.js)
 const ICE_LINES = {
   narrator: ['Up through the frosty arch, into the Ice Kingdom!', 'Welcome to the Ice Kingdom, where it snows all year round.'],
@@ -727,6 +745,6 @@ const TREASURE_LINES = {
 
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
-const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES };
+const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES };
 
-export { ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

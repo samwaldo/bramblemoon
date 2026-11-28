@@ -22,6 +22,7 @@ const ROOMS = {
   forest: { name: 'Forest', icon: 'tree', label: [-23.6, 4.6, 48.4] },   // through the leafy arch on the west path (version 65)
   island: { name: 'Unicorn Island', icon: 'horseshoe', label: [71.4, 5.6, 6.6] },   // up the rainbow on the lake's far shore (version 66)
   ice: { name: 'Ice Kingdom', icon: 'crown', label: [-36.4, 5.0, 48.6] },   // through the frosty arch at the far end of the west path (version 67)
+  caves: { name: 'Caves', icon: 'pot', label: [54.6, 5.0, -11.4] },   // the mine entrance north of the lake (version 68)
   nest: { name: 'Secret Tower', icon: 'bat', label: [17.8, 7.6, -12.3] },   // up in the north-east tower; in the tower, over its middle   // over the stairwell; in the dungeon, over its middle
 };
 const ROOM_IDS = Object.keys(ROOMS);

@@ -451,3 +451,20 @@ body.atelier-on #tray, body.atelier-on #camctl, body.atelier-on #portrait { visi
 #worldmap .wm-here { position: absolute; width: clamp(60px, 9vw, 110px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid #f2c14e; box-shadow: 0 0 18px rgba(242,193,78,.9), inset 0 0 14px rgba(242,193,78,.6); pointer-events: none; animation: wmHere 1.6s ease-in-out infinite; }
 @keyframes wmHere { 50% { transform: translate(-50%, -50%) scale(1.15); opacity: .65; } }
 @media (max-height: 520px) { #worldmap .wm-soon { display: none; } }   /* (a phone on its side: the dashed name says it is not built yet) */
+/* (version 68) with a dozen places the button column grew taller than a phone on its side: on short screens the place
+   buttons drop their words and sit three to a row, and the column scrolls if it still does not fit */
+#camctl { max-height: calc(100vh - 24px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+#camctl::-webkit-scrollbar { display: none; }
+@media (max-height: 640px) {
+  #camctl { grid-template-columns: repeat(3, 40px); gap: 6px; }
+  #camctl .iconbtn { width: 40px; height: 40px; }
+  .placebtn, #teaBtn, #outBtn { grid-column: span 1; padding: 0; }
+  .placebtn span, #teaBtn span, #outBtn span { display: none; }
+}
+@media (max-width: 560px) { #camctl { max-height: calc(100vh - 200px); } }   /* (above the tray, under the top bar) */
+@media (max-height: 640px) and (min-width: 561px) {   /* a phone on its side: the tray to the left, clear of the buttons */
+  #tray { left: 12px; transform: none; gap: 3px; padding: 6px 8px; }
+  .friend { width: 66px; }
+  .friend .medal { width: 52px; height: 52px; }
+  .friend .nm { font-size: 11.5px; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
