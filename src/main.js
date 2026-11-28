@@ -2785,6 +2785,9 @@ const Speech = {
 const AGENTS = [];
 // the castle friends: the tray, the tea party, Everyone and the number keys (version 38: the second tier is in the More panel)
 const FRIENDS = () => AGENTS.filter((a) => !a.def.tier);
+// everyone in the bar at the bottom, in its order (version 94: the village folk are in it too, no longer in a panel of
+// their own; Clementine first, as the one you play most)
+const BAR = () => [...AGENTS.filter((a) => a.id === 'clementine'), ...AGENTS.filter((a) => a.id !== 'clementine')];
 const fillLine = (s, other, room) => s.replace('{name}', other ? other.def.short : '').replace('{tod}', SLOT_WORD[Day.slot]).replace('{room}', room ? roomWord(room) : 'castle');
 function sayLine(a, text, pri = 1, opts = {}) {
   const who = opts.at ? { id: a.id, def: a.def, anchor: opts.at } : a;
@@ -4221,7 +4224,7 @@ const Portrait = {
 };
 
 const UI = {
-  hoverRoom: null, selected: null, group: [], dragging: null, hoverAgent: null, labels: {}, bubbles: new Map(), friendEls: {}, statusT: 0, portraits: {},
+  hoverRoom: null, selected: null, group: [], few: false, dragging: null, hoverAgent: null, labels: {}, bubbles: new Map(), friendEls: {}, statusT: 0, portraits: {},
   build() {
     document.getElementById('crest').innerHTML = `<span style="color:#f0c35a">${ICON.castle}</span><span class="nm">Bramblemoon Castle</span>`;
     const segs = document.querySelectorAll('.seg');
@@ -4229,26 +4232,32 @@ const UI = {
     for (const [id, ic] of [['soundBtn', 'soundOn'], ['helpBtn', 'help'], ['todoBtn', 'scroll'], ['rotL', 'rotL'], ['rotR', 'rotR'], ['zoomIn', 'plus'], ['zoomOut', 'minus'], ['homeBtn', 'castle']]) document.getElementById(id).innerHTML = ICON[ic];
     // friends tray
     const tray = document.getElementById('tray');
-    const friendBtn = (a, key, parent) => {
+    // (version 94) one bar with everyone in it: Everyone (the whole cast, villagers too) and Pick a few (tap faces to
+    // gather a group, or take one out of Everyone) at the front, then every friend's face. Picking one friend is like
+    // playing as them: the camera follows them until you drag the view, and they stay picked after you send them.
+    const all = document.createElement('button'); all.className = 'friend all'; all.type = 'button'; all.id = 'friend-all';
+    all.setAttribute('aria-label', 'Pick everyone');
+    all.innerHTML = `<span class="medal"><span class="key">0</span>${ICON.group}</span><span class="nm">Everyone</span>`;
+    all.addEventListener('pointerdown', (e) => { if (!Game.started || e.button !== 0) return; e.preventDefault(); Ptr.begin(e, 'all'); });
+    all.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.selectAll(); } });
+    const few = document.createElement('button'); few.className = 'friend few'; few.type = 'button'; few.id = 'friend-few';
+    few.setAttribute('aria-pressed', 'false'); few.setAttribute('aria-label', 'Pick a few friends together');
+    few.innerHTML = `<span class="medal"><span class="fewplus">+</span></span><span class="nm">A few</span>`;
+    few.addEventListener('click', () => { if (Game.started) this.setFew(!this.few); });
+    const lead = document.createElement('div'); lead.className = 'lead'; lead.append(all, few); tray.appendChild(lead);
+    const faces = document.createElement('div'); faces.className = 'faces'; tray.appendChild(faces);
+    BAR().forEach((a, i) => {
       const b = document.createElement('button'); b.className = 'friend'; b.type = 'button'; b.id = 'friend-' + a.id;
       b.style.setProperty('--c1', a.def.color); b.style.setProperty('--c2', a.def.c2);
       b.setAttribute('aria-label', a.def.name);
-      b.innerHTML = `<span class="medal">${key ? `<span class="key">${key}</span>` : ''}</span><span class="nm">${a.def.short}</span>`;
-      parent.appendChild(b); this.friendEls[a.id] = b;
+      b.innerHTML = `<span class="medal">${i < 9 ? `<span class="key">${i + 1}</span>` : ''}<span class="tick">✓</span></span><span class="nm">${a.def.tier ? a.def.name.replace(/^The (Village )?/, '') : a.def.short}</span>`;
+      faces.appendChild(b); this.friendEls[a.id] = b;
       b.addEventListener('pointerdown', (e) => { if (!Game.started || e.button !== 0) return; e.preventDefault(); Ptr.begin(e, 'tray', a); });
-      b.addEventListener('dblclick', () => { this.select(a); Cam.follow = a; });
-      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.select(a); Cam.focusOn(a); agentHello(a); } });
-      return b;
-    };
-    // the Friends button (version 93) opens the big picker with everyone in it (the village folk too, Everyone and
-    // Everyone home); the tray itself keeps just the castle seven. While a village friend is picked it wears their face.
-    const pk = document.createElement('button'); pk.className = 'friend pick'; pk.type = 'button'; pk.id = 'friend-pick';
-    pk.setAttribute('aria-label', 'All the friends'); pk.setAttribute('aria-expanded', 'false');
-    pk.innerHTML = `<span class="medal">${ICON.group}</span><span class="nm">Friends</span>`;
-    tray.appendChild(pk);
-    pk.addEventListener('click', () => { if (Game.started) Pickers.toggle('friends'); });
-    this.pickEl = pk;
-    FRIENDS().forEach((a, i) => friendBtn(a, i + 1, tray));
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.play(a); } });
+    });
+    // the bar's height, for the friend's card and the buttons that sit above it
+    const setH = () => document.documentElement.style.setProperty('--tray-h', tray.offsetHeight + 'px');
+    if (window.ResizeObserver) new ResizeObserver(setH).observe(tray); setH();
     // room labels
     for (const r of ROOM_IDS) {
       const el = document.createElement('div'); el.className = 'room-label'; el.dataset.room = r;
@@ -4336,14 +4345,28 @@ const UI = {
   setMuted(m) { AudioSys.setMuted(m); Speech.setMuted(m); const b = document.getElementById('soundBtn'); b.innerHTML = ICON[m ? 'soundOff' : 'soundOn']; b.setAttribute('aria-label', m ? 'Turn sound on' : 'Turn sound off'); },
   // the picked friends: one, or a group made with Shift-click (or Cmd/Ctrl) or the Everyone button; a room order goes to all of them
   select(a, add = false) {
-    if (add && a) { const i = this.group.indexOf(a); if (i >= 0) this.group.splice(i, 1); else this.group.push(a); }
+    if (a && (add || this.few)) { const i = this.group.indexOf(a); if (i >= 0) this.group.splice(i, 1); else this.group.push(a); }
     else this.group = a ? [a] : [];
+    // one friend picked: the camera follows them (until you drag the view); a group: it stays where it is
+    Cam.follow = this.group.length === 1 && !this.few ? this.group[0] : null;
     this.refreshPick(a && this.group.includes(a));
   },
+  // playing as one friend: pick them, the camera goes to them (to their place, if they are somewhere else) and follows
+  play(a) {
+    if (UI.selected === a && this.group.length === 1) { agentHello(a); return; }
+    this.select(a); agentHello(a); Cam.focusOn(a); Cam.follow = a;
+  },
+  // Pick a few: while it is on, tapping a face (or a friend) adds them to the group or takes them out
+  setFew(on) {
+    this.few = on; const b = document.getElementById('friend-few');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); document.getElementById('tray').classList.toggle('few', on);
+    if (on) Cam.follow = null; else if (this.group.length === 1) Cam.follow = this.group[0];
+    AudioSys.select();
+  },
   selectAll() {
-    const all = FRIENDS();
-    if (this.group.length === all.length && all.every((a) => this.group.includes(a))) { this.deselect(); return; }
-    this.group = [...all]; this.refreshPick(true); AudioSys.twirl();
+    const all = AGENTS;
+    if (this.group.length === all.length) { this.deselect(); return; }
+    this.group = [...all]; Cam.follow = null; this.refreshPick(true); AudioSys.twirl();
     for (const a of all) FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.2, 0)), 8);
   },
   refreshPick(sound) {
@@ -4351,34 +4374,18 @@ const UI = {
     for (const o of AGENTS) o.selected = g.includes(o);
     this.selected = g.length ? g[g.length - 1] : null;
     for (const id in this.friendEls) this.friendEls[id].classList.toggle('sel', g.some((a) => a.id === id));
-    this.setPickBtn();
+    document.getElementById('friend-all').classList.toggle('sel', g.length === AGENTS.length);
+    document.getElementById('tray').classList.toggle('group', g.length > 1);
     overlay.classList.toggle('show-rooms', g.length > 0);
     if (sound && g.length) AudioSys.select();
     if (g.length === 1) Portrait.show(g[0]); else Portrait.hide();
   },
-  deselect() { this.select(null); },
-  // what a friend is up to, for the Friends sheet (version 93: it was a line under each face in the tray)
-  status(a) {
-    if (HideSeek.who === a) return { icon: '', text: '🙈 Hiding somewhere!' };   // (no peeking during hide and seek)
-    const rn = (r) => (ROOMS[r] ? ROOMS[r].name : '');
-    if (a.mode === 'walk' && a.dest) return { icon: ICON.feet, text: 'Off to ' + rn(a.dest.room) };
-    if (a.mode === 'wait') return { icon: ICON.feet, text: 'Waiting' };
-    const r = a.room && ROOMS[a.room];
-    return { icon: r ? ICON[r.icon] : '', text: (VERB_LABEL[a.verb] || 'Hanging out') + (r ? ' · ' + r.name : '') };
-  },
-  // the Friends button wears the face and name of a village friend while one is picked, and glows for a group
-  setPickBtn() {
-    const pk = this.pickEl; if (!pk) return;
-    const a = this.selected && this.selected.def.tier && this.group.length === 1 ? this.selected : null, medal = pk.querySelector('.medal');
-    pk.classList.toggle('sel', !!a || this.group.length > 1); pk.style.setProperty('--c1', a ? a.def.color : ''); pk.style.setProperty('--c2', a ? a.def.c2 : '');
-    const face = a && Portrait.face(a);
-    medal.innerHTML = face ? `<img src="${face}" alt="">` : ICON.group;
-    pk.querySelector('.nm').textContent = a ? a.def.short : this.group.length > 1 ? 'Everyone' : 'Friends';
-  },
-  // send the picked friends to a room: only the first one answers, so a group doesn't talk over itself
+  deselect() { this.group = []; Cam.follow = null; this.refreshPick(false); },
+  // send the picked friends to a room: only the first one answers, so a group doesn't talk over itself. They stay
+  // picked (version 94), so you can keep moving them; tap open ground to let go.
   send(room) {
     this.group.forEach((a, i) => commandTo(a, room, { quiet: i > 0 }));
-    this.deselect();
+    if (this.group.length === 1) Cam.follow = this.group[0];
   },
   banner(slot) {
     const b = document.getElementById('banner');
@@ -4533,11 +4540,12 @@ function initInput() {
     if (Ptr.kind === 'all') { UI.selectAll(); return; }
     if (Ptr.kind === 'tray' && add) { UI.select(Ptr.agent, true); return; }
     if (Ptr.kind === 'agent' && add) { UI.select(Ptr.agent, true); return; }
-    if (Ptr.kind === 'tray') { const a = Ptr.agent; if (UI.selected === a && UI.group.length === 1) agentHello(a); else { UI.select(a); agentHello(a); } Cam.focusOn(a); return; }
+    if (Ptr.kind === 'tray') { if (UI.few) UI.select(Ptr.agent, true); else UI.play(Ptr.agent); return; }
     if (Ptr.kind === 'right') { UI.deselect(); return; }
-    if (Ptr.kind === 'agent') { const a = Ptr.agent; UI.select(a); agentHello(a); return; }
-    if (UI.selected) { const room = roomUnder(x, y); if (room) UI.send(room); return; }
-    if (Ptr.kind === 'prop' && Ptr.prop) { Ptr.prop.onClick(); return; }
+    if (Ptr.kind === 'agent') { const a = Ptr.agent; if (UI.few) UI.select(a, true); else { UI.select(a); agentHello(a); } return; }
+    // a thing to play with plays even while someone is picked (and they go to it); open ground lets go of them
+    if (Ptr.kind === 'prop' && Ptr.prop) { Ptr.prop.onClick(); if (UI.selected) { const room = roomUnder(x, y); if (room) UI.send(room); } return; }
+    if (UI.selected) { const room = roomUnder(x, y); if (room) UI.send(room); else UI.deselect(); return; }
     if (Ptr.kind === 'empty' && hitsTowerRoof(x, y)) FX.batBurst();
   });
   cv.addEventListener('dblclick', (e) => { const a = pickAgent(e.clientX, e.clientY); Cam.follow = a || null; if (a) UI.select(a); });
@@ -4556,9 +4564,9 @@ function initInput() {
     else if (k === 'q') Cam.rotate(-1); else if (k === 'e') Cam.rotate(1);
     else if (k === '+' || k === '=') Cam.zoomAt(0.8); else if (k === '-' || k === '_') Cam.zoomAt(1.25);
     else if (k === 'm') UI.setMuted(!AudioSys.muted);
-    else if (k === 'escape') { UI.deselect(); Cam.follow = null; document.getElementById('help').hidden = true; Todo.show(false); }
+    else if (k === 'escape') { if (UI.few) UI.setFew(false); UI.deselect(); document.getElementById('help').hidden = true; Todo.show(false); }
     else if (k === '0') UI.selectAll();
-    else if (k >= '1' && k <= '9') { const a = FRIENDS()[+k - 1]; if (a) { UI.select(a); Cam.focusOn(a); agentHello(a); } }
+    else if (k >= '1' && k <= '9') { const a = BAR()[+k - 1]; if (a) UI.play(a); }
     else if (['arrowleft', 'a'].includes(k)) Cam.pan(90, 0); else if (['arrowright', 'd'].includes(k)) Cam.pan(-90, 0);
     else if (['arrowup', 'w'].includes(k)) Cam.pan(0, 90); else if (['arrowdown', 's'].includes(k)) Cam.pan(0, -90);
     else if (k === 'h' || k === '?') { const h = document.getElementById('help'); h.hidden = !h.hidden; }
@@ -4649,7 +4657,7 @@ const Pace = { drawn: 0, touched: performance.now(), idle: false, fps: 60 };
 for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, () => { Pace.touched = performance.now(); }, { passive: true, capture: true });
 function frame(now) {
   requestAnimationFrame(frame);
-  const idle = now - Pace.touched > QUALITY.idleAfter * 1000 && !Cam.follow && !View.busy;
+  const idle = now - Pace.touched > QUALITY.idleAfter * 1000 && !(Cam.follow && Cam.follow.mode === 'walk') && !View.busy;
   if (idle !== Pace.idle) { Pace.idle = idle; Perf.acc = Perf.n = 0; }
   const busy = now - Pace.touched < QUALITY.busyFor * 1000 || Ptr.down || View.busy || Atelier.open;
   const fps = idle ? QUALITY.idleFps : busy ? QUALITY.fps : QUALITY.calmFps;
@@ -4690,9 +4698,8 @@ function start() {
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
     WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)
-    Pickers.init({ AGENTS, FRIENDS, face: (a) => Portrait.face(a), status: (a) => UI.status(a), stay: (a) => a.stay, sound: (n) => AudioSys[n] && AudioSys[n](),
-      started: () => Game.started, onTick, here: () => View.place, go: (id) => View.go(id), whereIs: (a) => (HideSeek.who === a ? null : placeOf(a.pos.x, a.pos.z)),
-      pick: (a) => { UI.select(a); Cam.focusOn(a); agentHello(a); }, pickAll: () => UI.selectAll(), everyoneHome,
+    Pickers.init({ AGENTS, face: (a) => Portrait.face(a), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
+      here: () => View.place, go: (id) => View.go(id), whereIs: (a) => (HideSeek.who === a ? null : placeOf(a.pos.x, a.pos.z)),
       places: () => {   // (the Places sheet: the castle, then every place with a button, grouped by its spot on the world map
         // unless its button names a group, and in the map's order, each place after the one it is inside)
         const G = { castle: 'At the castle', village: 'In the village', away: 'Further away' }, order = Object.values(G);
@@ -4701,7 +4708,7 @@ function start() {
         const list = PLACE_LIST.filter((q) => q.button).map((q) => ({ id: q.id, label: q.button.label, icon: ICON[q.button.icon] || ICON.map, group: grp(q), k: [spots.indexOf(sp(q.id)), depth(q)] }));
         list.sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group) || x.k[0] - y.k[0] || x.k[1] - y.k[1]);
         return [{ id: 'castle', label: 'The castle', icon: ICON.castle, group: G.castle }, ...list];
-      } });   // (the Friends and Places sheets, version 93)
+      } });   // (the Places sheet, version 93)
     Photos.init({ snap: () => { Post.render(1 / 60); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       where: () => (WorldMap.spotHere() || {}).name || 'Bramblemoon', pose: () => { for (const a of AGENTS) if (viewOf(a.pos.x, a.pos.z) === View.place && a.verb !== 'sleep') a.doGreet(); } });   // (the snapshot camera, version 80; say cheese, 81)
     document.getElementById('photoBtn').innerHTML = ICON.camera; document.getElementById('photoBtn').onclick = () => Photos.cheese();
