@@ -1,5 +1,5 @@
-// Pictures of the second tier (version 38): Mum, the village girl, the stable boy and Moth, the friends picked from the
-// Friends sheet (the Friends button at the start of the tray, version 93). Takes the open sheet, then a close-up of each one picked (portrait card, speech
+// Pictures of the second tier (version 38): Mum, the village girl, the stable boy and Moth, the friends in the bar at
+// the bottom with everyone else since version 94. Takes everyone picked, then a close-up of each one picked (portrait card, speech
 // bubble and pose), and prints where each of them is at morning, midday and evening. Their models load in the
 // background, so this waits for them, and it says if any of them is not drawn. Setup as shoot.mjs (npm install in tools/, serve the repo), then
 //   node tools/shoot_folk.mjs http://localhost:8768/index.html <folder> [?look=classic]
@@ -16,12 +16,12 @@ await p.evaluate(() => {
 const tier = await p.evaluate(() => window.__castle.AGENTS.filter((a) => a.def.tier).map((a) => a.id));
 await new Promise((r) => setTimeout(r, 20000));   // their models arrive in the background, in real time
 await p.waitForFunction(() => window.__castle.AGENTS.filter((a) => a.def.tier).every((a) => a.rig.height > 0 && a.rig.root.visible !== false), null, { timeout: 120000 }).catch(() => {});
-await p.evaluate(() => { const c = window.__castle; c.sim(1, 1 / 10, true); document.getElementById('friend-pick').click(); c.sim(0.6, 1 / 10); });
-await p.screenshot({ path: `${out}/panel.png` });
+await p.evaluate(() => { const c = window.__castle; c.sim(1, 1 / 10, true); c.UI.selectAll(); c.sim(0.6, 1 / 10); });
+await p.screenshot({ path: `${out}/everyone.png` });
 for (const id of tier) {
   await p.evaluate((id) => {
     const c = window.__castle; c.DEBUG.speed = 1; const a = c.AGENTS.find((x) => x.id === id);
-    c.Pickers.close(); c.UI.select(a); c.sim(0.2, 1 / 10);
+    c.UI.select(a); c.sim(0.2, 1 / 10);
     const pos = a.root.getWorldPosition(new c.THREE.Vector3()); const pl = Object.values(c.PLACES).find((q) => q.id !== 'castle' && Math.abs(pos.x - q.x) < 50); c.View.set(pl ? pl.id : 'castle');
     c.Cam.goal.copy(pos); c.Cam.target.copy(pos); c.Cam.viewGoal = c.Cam.view = 8; c.sim(1.2, 1 / 10, true); c.DEBUG.speed = 0; c.sim(0.3, 1 / 10);
   }, id);
