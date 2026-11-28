@@ -93,6 +93,7 @@ const AudioSys = {
   go() { [0, 4, 7].forEach((n, i) => this.tone({ f: mtof(76 + n), at: i * 0.06, dur: 0.25, gain: 0.06, type: 'triangle', rev: 0.3 })); },
   sparkle() { [84, 88, 91, 96, 100].forEach((m, i) => this.tone({ f: mtof(m), at: i * 0.045, dur: 0.35, gain: 0.045, rev: 0.6 })); },
   chime(v = 0) { const base = [79, 83, 86][v % 3]; [0, 4, 7, 12].forEach((n, i) => this.bell(mtof(base + n), i * 0.09, 0.05, 1.2)); },
+  shutter() { this.noise({ dur: 0.05, gain: 0.25, f: 3200 }); this.tone({ f: 2200, f2: 1100, dur: 0.04, gain: 0.05, type: 'square', at: 0.06 }); this.noise({ dur: 0.04, gain: 0.18, f: 2600, at: 0.09 }); },   // the snapshot camera (version 80)
   whoosh() { this.noise({ dur: 0.55, gain: 0.22, f: 400, f2: 2400, q: 0.8, attack: 0.08 }); this.tone({ f: 120, f2: 60, dur: 0.4, gain: 0.08 }); },
   splash() { this.noise({ dur: 0.6, gain: 0.3, f: 2500, f2: 500, q: 0.7, attack: 0.01, rev: 0.25 }); for (let i = 0; i < 6; i++) this.tone({ f: rand(500, 1100), f2: rand(1200, 1800), at: 0.05 + i * 0.07, dur: 0.08, gain: 0.05 }); },
   bubble() { this.tone({ f: rand(300, 500), f2: rand(900, 1300), dur: 0.09, gain: 0.05, rev: 0.2 }); },
