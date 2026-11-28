@@ -65,7 +65,8 @@ const Critters = {
   wear(r) { r.hats.forEach((h, i) => { h.visible = r.hat === i + 1; }); },
   updatePet(r, t, dt) {
     const a = K.AGENTS.find((x) => x.id === r.c.follow), g = r.g; if (!a) { g.visible = false; return; }
-    const ry = a.root.rotation.y, tx = a.pos.x - Math.sin(ry) * 0.85 + Math.cos(ry) * 0.55, tz = a.pos.z - Math.cos(ry) * 0.85 - Math.sin(ry) * 0.55;
+    const ry = a.root.rotation.y, back = a.def.species === 'q' ? 1.5 : 0.85, side = r.c.id.length % 2 ? 0.55 : -0.55;   // (further back behind a four-legged friend)
+    const tx = a.pos.x - Math.sin(ry) * back + Math.cos(ry) * side, tz = a.pos.z - Math.cos(ry) * back - Math.sin(ry) * side;
     const dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz);
     if (d > 7) { g.position.set(tx, 0, tz); r.moving = 0; }   // (through a door or a curtain: straight there)
     else if (d > 0.35) { const sp = Math.min(d * 2.6, 5) * dt; g.position.x += dx / d * Math.min(sp, d); g.position.z += dz / d * Math.min(sp, d); this.face(r, dx, dz); r.moving = Math.min(1, r.moving + dt * 4); }

@@ -37,6 +37,10 @@ const CRITTERS = [
   { id: 'mole', model: 'props/mole', height: 0.6, place: 'caves', home: [5.0, -3.4], range: 2.0, move: 'waddle', when: 'any', sound: 'squeak', fx: 'star' },
   // Clementine's puppy, Biscuit (version 83): goes everywhere she goes
   { id: 'biscuit', model: 'props/puppy', height: 0.55, follow: 'clementine', move: 'follow', when: 'any', sound: 'yip', fx: 'heart', hats: [0, 0.535, 0.2] },   // (`hats`: where his hats sit; each tap puts on the next, version 84)
+  // more pets (version 86), from models already in the game: Pip the penguin waddles after Tindra, and Sprinkle the
+  // unicorn foal trots after Stardust
+  { id: 'pip', model: 'props/penguin', height: 0.5, follow: 'isla', move: 'follow', when: 'any', sound: 'squeak', fx: 'heart' },
+  { id: 'sprinkle', model: 'props/foal', height: 0.85, follow: 'stardust', move: 'follow', when: 'any', sound: 'boing', fx: 'heart' },
   { id: 'fox', model: 'props/fox', height: 1.1, place: 'castle', home: [44.6, 21.2], out: [47.6, 23.4], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
 ];
 
