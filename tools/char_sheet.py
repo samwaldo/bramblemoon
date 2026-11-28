@@ -450,6 +450,15 @@ CAST = {
     },
     # ---- Queen Julia's second gown (17 November 2026): Sam asked for a distinctive mermaid gown of her own beside the
     # rainbow one. Three designs, repainted from her approved rainbow reference so only the gown, shoes and crown change ----
+    # the Snow-queen gown (version 73), for the Ice Kingdom: Julia's first, then Clementine's from hers
+    'julia-snow': {
+        'refs': [('assets/incoming/julia/reference-front.png', None)],
+        'who': "JGOWN" + 'a snow-queen gown: a fitted bodice of pale ice blue with a silver snowflake brooch at the neckline, long fitted sleeves of frost-white edged with soft white fur at the cuffs, and a full skirt ending just above her ankles that shades in flat bands from ice blue at the waist to snow white at the hem, with a flat pattern of small silver snowflakes; a short white fur capelet round her shoulders. Silver slippers. A small silver tiara of icicles with one pale blue gem.',
+    },
+    'clementine-snow': {
+        'refs': [('assets/incoming/clementine/reference-front.png', None), ('assets/incoming/julia-snow/reference-front.png', None)],
+        'who': "CWEAR" + 'a snow-queen gown: a fitted bodice of pale ice blue with a silver snowflake brooch at the neckline, long fitted sleeves of frost-white edged with soft white fur at the cuffs, and a full skirt ending just above her ankles that shades in flat bands from ice blue at the waist to snow white at the hem, with a flat pattern of small silver snowflakes; a short white fur capelet round her shoulders. Silver slippers. A small silver tiara of icicles with one pale blue gem.',
+    },
     'julia-sea': {
         'refs': [('assets/incoming/julia/reference-front.png', None)],
         'who': "JGOWN" + "a sea-queen mermaid gown: fitted from the bodice to the knees, then flaring at the hem into a wide fishtail of "

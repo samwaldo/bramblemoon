@@ -26,6 +26,7 @@ const GOWNS = [
   { key: 9, name: 'Pop-star dress', emoji: '🎤', kind: 'party', tags: { clementine: '-pop', julia: '-pop' } },
   { key: 10, name: 'Riding clothes', emoji: '🐴', kind: 'outdoor', tags: { clementine: '-ride', julia: '-ride' } },
   { key: 11, name: 'Cosy nightgown', emoji: '🛌', kind: 'bed', tags: { clementine: '-night', julia: '-night' } },
+  { key: 12, name: 'Snow-queen gown', emoji: '❄️', kind: 'ball', tags: { clementine: '-snow', julia: '-snow' } },   // (version 73, for the Ice Kingdom)
 ];
 const gownFiles = (id) => Object.fromEntries(GOWNS.filter((g) => id in g.tags).map((g) => [g.key, `storybook/${id}${g.tags[id]}`]));
 
@@ -88,7 +89,7 @@ const WISHES = [
   { key: 'picnic', emoji: '🧺', any: [{ wear: ['parasol'] }, { wear: ['bouquet'] }] },
   { key: 'cuddle', emoji: '🧸', any: [{ wear: ['teddy'] }] },
   { key: 'lantern', emoji: '🏮', any: [{ wear: ['lantern'] }] },   // (version 70: wishes for the new places)
-  { key: 'snowday', emoji: '❄️', any: [{ wear: ['snowwand'] }] },
+  { key: 'snowday', emoji: '❄️', any: [{ wear: ['snowwand'] }, { gown: [12] }] },
   { key: 'unicorn', emoji: '🦄', any: [{ wear: ['unicornplush'] }] },
 ];
 // does an outfit ({ gown, hair, wear: Set }) meet a wish?
