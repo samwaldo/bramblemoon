@@ -41,6 +41,10 @@ const CRITTERS = [
   // unicorn foal trots after Stardust
   { id: 'pip', model: 'props/penguin', height: 0.5, follow: 'isla', move: 'follow', when: 'any', sound: 'squeak', fx: 'heart' },
   { id: 'sprinkle', model: 'props/foal', height: 0.85, follow: 'stardust', move: 'follow', when: 'any', sound: 'boing', fx: 'heart' },
+  // Mermaid Lagoon (version 88): a sea turtle gliding about above the sand, and two seahorses bobbing in the coral
+  { id: 'turtle', model: 'props/turtle', height: 0.7, place: 'lagoon', home: [0.4, -1.8], range: 4.2, y: 1.4, move: 'waddle', when: 'any', sound: 'flutter', fx: 'heart' },
+  { id: 'seahorse', model: 'props/seahorse', height: 0.6, place: 'lagoon', home: [-6.0, -2.2], y: 1.0, move: 'perch', when: 'any', sound: 'chime', fx: 'sparkle' },
+  { id: 'seahorse2', model: 'props/seahorse', height: 0.5, place: 'lagoon', home: [3.4, -6.4], y: 1.2, move: 'perch', when: 'any', sound: 'chime', fx: 'sparkle' },
   { id: 'fox', model: 'props/fox', height: 1.1, place: 'castle', home: [44.6, 21.2], out: [47.6, 23.4], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
 ];
 
@@ -50,7 +54,7 @@ const CRITTER_KINDS = {
   'props/bunny': ['Bunny', '🐰'], 'props/hedgehog': ['Hedgehog', '🦔'], 'props/owl': ['Owl', '🦉'], 'props/frog': ['Frog prince', '🐸'],
   'props/fox': ['Fox', '🦊'], 'props/hen': ['Hen', '🐔'], 'props/cat': ['Village cat', '🐱'], 'props/deer': ['Fawn', '🦌'],
   'props/squirrel': ['Squirrel', '🐿️'], 'props/unicorn': ['Unicorn', '🦄'], 'props/foal': ['Unicorn foal', '🐴'], 'props/penguin': ['Penguin', '🐧'],
-  'props/arcticfox': ['Arctic fox', '🤍'], 'props/mole': ['Mole miner', '⛏️'], 'props/puppy': ['Biscuit the puppy', '🐶'],
+  'props/arcticfox': ['Arctic fox', '🤍'], 'props/mole': ['Mole miner', '⛏️'], 'props/puppy': ['Biscuit the puppy', '🐶'], 'props/turtle': ['Sea turtle', '🐢'], 'props/seahorse': ['Seahorse', '🐠'],
 };
 
 export { CRITTERS, CRITTER_KINDS };

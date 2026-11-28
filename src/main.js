@@ -41,6 +41,7 @@ import { useKit as useIslandKit } from './places/island.js';
 import { useKit as useIceKit } from './places/ice.js';
 import { useKit as useCavesKit } from './places/caves.js';
 import { useKit as useIceHallKit } from './places/icehall.js';
+import { useKit as useLagoonKit } from './places/lagoon.js';
 import { useKit as useDreamKit } from './places/dream.js';
 import { Atelier } from './ui/atelier.js';
 import { Weather } from './engine/weather.js';
@@ -4099,7 +4100,8 @@ const TODO = [
   'Make a glowing fish jump in the cave pool',
   'Open the book and listen to a bedtime story',
   'Open the sticker book and see how many stickers you have',
-  'Take a photo with the camera button, then find it in the book'
+  'Take a photo with the camera button, then find it in the book',
+  'Find the bubbling pool on Unicorn Island and dive down to Mermaid Lagoon'
 ];
 const Todo = {
   KEY: 'starbramble.todo', done: {},
@@ -4726,6 +4728,7 @@ function installKits() {
   useIceKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useCavesKit({ FX, Glow, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useIceHallKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
+  useLagoonKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
   useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
