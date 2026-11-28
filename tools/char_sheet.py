@@ -161,6 +161,14 @@ PROPS = {
                "cosy loaf shape, eyes closed in happy curves, its tail wrapped round its paws, a little pink nose and a blue collar "
                "with a gold bell. Cute, chunky, simple, toy-like shapes. ",
     },
+    # Clementine's puppy, Biscuit (version 83)
+    'puppy': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a fluffy little puppy, a golden-cream colour with "
+               "floppy caramel ears, a round fluffy body, short legs, a waggy curled tail, big dark shiny eyes, a little black "
+               "nose, a pink tongue just showing in a happy smile, and a pink collar with a small gold heart tag. Very cute, "
+               "chunky, simple, toy-like shapes. ",
+    },
     # the ice palace's throne room (version 78)
     'icethrone': {
         'refs': [STYLE_REF], 'pose': 'prop',

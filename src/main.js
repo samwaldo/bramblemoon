@@ -4675,7 +4675,7 @@ function start() {
     buildWorld();
     Weather.init({ Cam, Day, AGENTS, FX, outdoor: () => !PLACES[View.place].light, setRainbow, narrate: (t) => Speech.narrate(t, 1) }); onTick((t, dt) => Weather.update(dt, t));   // (rain, snow, fireflies and shooting stars, version 56)
     Treasure.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (twelve gems hidden round the world, version 57)
-    Critters.init({ PLACES, Day, addProp, onTick, FX });   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
+    Critters.init({ PLACES, Day, addProp, onTick, FX, AGENTS, viewOf, View });   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
     Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, playing: () => Game.started, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); } });   // (the little errands, version 63)
     WorldMap.init({ AGENTS, FRIENDS, placeOf, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)

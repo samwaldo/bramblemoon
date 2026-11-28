@@ -113,6 +113,7 @@ const AudioSys = {
   flutter() { for (let i = 0; i < 16; i++) this.noise({ at: i * 0.05, dur: 0.05, gain: 0.08, f: 1200, q: 2 }); },
   snore() { this.tone({ f: 90, f2: 140, dur: 0.9, gain: 0.08, type: 'triangle', lp: 500, vib: 30 }); },
   meow() { this.tone({ f: 620, f2: 880, dur: 0.18, gain: 0.07, type: 'triangle', lp: 2600, rev: 0.15 }); this.tone({ f: 880, f2: 560, at: 0.17, dur: 0.32, gain: 0.07, type: 'triangle', lp: 2400, vib: 6, rev: 0.2 }); this.tone({ f: 70, dur: 1.2, at: 0.6, gain: 0.04, type: 'triangle', lp: 300, vib: 24 }); },   // and a purr (Moth's cat, version 40)
+  yip() { this.tone({ f: 900, f2: 1500, dur: 0.09, gain: 0.08, type: 'triangle' }); this.tone({ f: 1000, f2: 1700, dur: 0.08, gain: 0.07, type: 'triangle', at: 0.14 }); },   // Biscuit the puppy (version 83)
   pop() { this.tone({ f: 600, f2: 1200, dur: 0.07, gain: 0.07 }); },
   boing() { this.tone({ f: 180, f2: 520, dur: 0.35, gain: 0.12, type: 'triangle', vib: 18 }); this.tone({ f: 520, f2: 260, at: 0.3, dur: 0.3, gain: 0.08, type: 'triangle' }); this.sparkle(); },
   pour() { this.noise({ dur: 1.3, gain: 0.12, f: 900, f2: 1500, q: 2.5, attack: 0.15, rev: 0.2 }); for (let i = 0; i < 5; i++) this.tone({ f: rand(700, 1000), f2: rand(1100, 1500), at: 0.2 + i * 0.2, dur: 0.06, gain: 0.03 }); },

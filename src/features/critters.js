@@ -3,10 +3,12 @@
 // crowned frog leaping between the lake's lily pads, and a fox in a green scarf peeking out of the woods by the lake path.
 // Each is a Meshy model moved by code (no skeleton): hops are arcs, a waddle is a sway. Tap one and it jumps, with a
 // sound and a little burst. They are scenery: friends walk past them, not round them.
-// main.js calls Critters.init(kit) once the world is built: { PLACES, Day, addProp, onTick, FX }.
+// main.js calls Critters.init(kit) once the world is built: { PLACES, Day, addProp, onTick, FX, AGENTS, viewOf, View }.
+// A critter with `move: 'follow'` (version 83, Clementine's puppy) is a pet: it trots after the friend named by `follow`.
 import * as THREE from 'three';
 import { CRITTERS } from '../content/critters.js';
 import { sourcedProp } from '../engine/assets.js';
+import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
 import { Progress } from '../engine/progress.js';
 
@@ -19,6 +21,7 @@ const Critters = {
   init(kit) {
     K = kit;
     for (const c of CRITTERS) {
+      if (c.move === 'follow') { this.addPet(c); continue; }   // (a pet goes everywhere with its friend: version 83)
       const pl = K.PLACES[c.place]; if (!pl || !pl.group) continue;
       const g = sourcedProp(c.model, c.height); if (!g) continue;
       const ox = c.place !== 'castle' && !pl.joined ? pl.x : 0;   // (a place on its own plot: its spots are measured from the plot, as in treasures.js)
@@ -31,10 +34,32 @@ const Critters = {
     }
     K.onTick((t, dt) => this.update(t, dt));
   },
+  // a pet (version 83): it lives in the scene itself rather than in a place, and trots after its friend wherever they go
+  addPet(c) {
+    const g = sourcedProp(c.model, c.height); if (!g) return;
+    g.traverse((o) => { if (o.isMesh) o.castShadow = false; }); scene.add(g);
+    const r = { c, g, pet: true, jump: 0, moving: 0 };
+    K.addProp(g, 'critter:' + c.id, () => { r.jump = 1; AudioSys[c.sound] && AudioSys[c.sound](); Progress.update('met', (m) => (m || []).includes(c.model) ? m : [...(m || []), c.model], []); K.FX.burst(c.fx, g.position.clone().add(new THREE.Vector3(0, c.height + 0.2, 0)), 4); });
+    this.list.push(r);
+  },
+  updatePet(r, t, dt) {
+    const a = K.AGENTS.find((x) => x.id === r.c.follow), g = r.g; if (!a) { g.visible = false; return; }
+    const ry = a.root.rotation.y, tx = a.pos.x - Math.sin(ry) * 0.85 + Math.cos(ry) * 0.55, tz = a.pos.z - Math.cos(ry) * 0.85 - Math.sin(ry) * 0.55;
+    const dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz);
+    if (d > 7) { g.position.set(tx, 0, tz); r.moving = 0; }   // (through a door or a curtain: straight there)
+    else if (d > 0.35) { const sp = Math.min(d * 2.6, 5) * dt; g.position.x += dx / d * Math.min(sp, d); g.position.z += dz / d * Math.min(sp, d); this.face(r, dx, dz); r.moving = Math.min(1, r.moving + dt * 4); }
+    else { r.moving = Math.max(0, r.moving - dt * 3); const fx = a.pos.x - g.position.x, fz = a.pos.z - g.position.z; const want = Math.atan2(fx, fz); g.rotation.y += Math.atan2(Math.sin(want - g.rotation.y), Math.cos(want - g.rotation.y)) * Math.min(1, dt * 4); }
+    g.visible = K.viewOf(g.position.x, g.position.z) === K.View.place;
+    let y = Math.abs(Math.sin(t * 13)) * 0.09 * r.moving;
+    if (r.jump > 0) { r.jump = Math.max(0, r.jump - dt * 2.2); y += Math.sin((1 - r.jump) * Math.PI) * 0.45; }
+    r.floor = (r.floor ?? 0) + ((a.pos.y > 1 ? a.pos.y : 0) - (r.floor ?? 0)) * Math.min(1, dt * 6);   // (up the stairs with her; a bench or a chair is not a floor)
+    g.position.y = r.floor + y; g.rotation.z = Math.sin(t * 13) * 0.05 * r.moving;
+  },
   face(r, dx, dz) { if (Math.abs(dx) + Math.abs(dz) > 1e-3) r.g.rotation.y = Math.atan2(dx, dz); },
   update(t, dt) {
     const D = K.Day;
     for (const r of this.list) {
+      if (r.pet) { this.updatePet(r, t, dt); continue; }
       const { c, g } = r;
       g.visible = out(c, D); if (!g.visible) continue;
       let y = c.y || 0, squash = 1;
