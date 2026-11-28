@@ -594,6 +594,22 @@ const WEATHER_LINES = {
 
 // the treasure hunt (version 57, src/features/treasure.js): the storyteller, when a gem is found, when they all are,
 // and a hint for each gem (by its id in src/content/treasures.js)
+// the ice palace's throne room (version 78, src/places/icehall.js)
+const ICEHALL_LINES = {
+  narrator: ['Through the doors of the ice palace, into Princess Tindra\'s throne room!', 'Welcome to the throne room of the Ice Kingdom. Mind the slippery floor!'],
+  fountain: ['The frozen fountain thaws, just for a moment!', 'Splish, sparkle, splash! And now it freezes again.'],
+  globe: ['Shake, shake, shake! Watch the snow swirl round the little palace.', 'Look closely. There is a tiny Ice Kingdom inside the snow globe!'],
+  arrive: {
+    isla: ['Welcome to my palace, everyone! Make yourselves at home.', 'My throne room! Is it not the most sparkly room you ever saw?'],
+    nocturna: ['Ooh, an icicle chandelier. Very elegant, Tindra.', 'It is lovely, but could we have a fire? Just a little one?'],
+    mochi: ['Mochi\'s feet are slipping. Wheee.', 'Mochi likes the fur rug. Mochi may stay here.'],
+    stardust: ['Everything sparkles like my horn!', 'Can I slide across the floor? Please?'],
+    iris: ['The light through the frosty windows makes rainbows!', 'Tindra, your palace is beautiful!'],
+    julia: ['A splendid throne room, my dear. Fit for a queen.', 'Such elegant pillars. We must have a ball here.'],
+    clementine: ['A snow globe! Can I shake it? Can I?', 'Tindra, can I sit on your throne? Just for a minute?'],
+    any: ['What a sparkly palace!', 'It is so cold and so beautiful in here.'],
+  },
+};
 // the Caves and Mines (version 68, src/places/caves.js)
 const CAVE_LINES = {
   narrator: ['Down into the Caves and Mines, where the crystals glow!', 'Welcome to the great cavern under the hills.'],
@@ -774,6 +790,6 @@ const TREASURE_LINES = {
 
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
-const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES };
+const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES };
 
-export { CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
