@@ -41,7 +41,9 @@ Sam asked for as much as could be done in a day ("make things better, make featu
 - **Phones**: the place buttons go icon-only three to a row on short screens and the tray moves left (v68).
 - Meshy: about 360 credits left at the end of the 28th (200 is the floor Sam set). ElevenLabs: about 45,000 characters left this month.
 
-Ideas not done yet: Tindra's throne room inside the ice palace; riding a unicorn or the mine cart with a friend in it; real gliding for skating; a third gown pair; more stories; a sticker book of everything found.
+Later the same day (versions 76 to 84): three more stories, the sticker book, Tindra's throne room inside the ice palace, the snapshot camera with a "say cheese" countdown, six more gems and a crystal crown, and Biscuit, Clementine's puppy, with hats. **The castle's frame is near its budget** (about 950,000 triangles with every pass, the friends about 20,000 each): keep new things off the castle's home view or take something away.
+
+Ideas not done yet: riding a unicorn or the mine cart with a friend in it; real gliding for skating; a third gown pair; more stories; a sticker book of everything found.
 
 ## What Sam wants next (17 November 2026), in Sam's order of weight
 

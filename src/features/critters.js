@@ -39,9 +39,30 @@ const Critters = {
     const g = sourcedProp(c.model, c.height); if (!g) return;
     g.traverse((o) => { if (o.isMesh) o.castShadow = false; }); scene.add(g);
     const r = { c, g, pet: true, jump: 0, moving: 0 };
-    K.addProp(g, 'critter:' + c.id, () => { r.jump = 1; AudioSys[c.sound] && AudioSys[c.sound](); Progress.update('met', (m) => (m || []).includes(c.model) ? m : [...(m || []), c.model], []); K.FX.burst(c.fx, g.position.clone().add(new THREE.Vector3(0, c.height + 0.2, 0)), 4); });
+    if (c.hats) { r.hats = this.petHats(g, c.hats); r.hat = Progress.get('petHat', 0) % (r.hats.length + 1); this.wear(r); }
+    K.addProp(g, 'critter:' + c.id, () => { if (r.hats) { r.hat = (r.hat + 1) % (r.hats.length + 1); Progress.set('petHat', r.hat); this.wear(r); }
+      r.jump = 1; AudioSys[c.sound] && AudioSys[c.sound](); Progress.update('met', (m) => (m || []).includes(c.model) ? m : [...(m || []), c.model], []); K.FX.burst(c.fx, g.position.clone().add(new THREE.Vector3(0, c.height + 0.2, 0)), 4); });
     this.list.push(r);
   },
+  // the pet's hats (version 84): each tap puts on the next (a pink bow, a little crown, a flower crown, a party hat, none)
+  petHats(g, at) {
+    const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, ...o }), add = (geo, mat, x, y, z, h) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = false; h.add(m); return m; };
+    const mk = () => { const h = new THREE.Group(); h.position.set(...at); h.visible = false; g.add(h); return h; };
+    const bow = mk(), pink = M(0xff8fb8);
+    for (const s of [-1, 1]) { const c = add(new THREE.ConeGeometry(0.045, 0.09, 8), pink, s * 0.05, 0.01, 0, bow); c.rotation.z = s * Math.PI / 2; }
+    add(new THREE.SphereGeometry(0.025, 8, 6), pink, 0, 0.01, 0, bow); bow.position.x += 0.06;
+    const crown = mk(), gold = M(0xf2c14e, { metalness: 0.5, roughness: 0.3 });
+    add(new THREE.CylinderGeometry(0.06, 0.065, 0.04, 12, 1, true), gold, 0, 0.02, 0, crown).material.side = THREE.DoubleSide;
+    for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(new THREE.ConeGeometry(0.014, 0.05, 5), gold, Math.cos(a) * 0.058, 0.06, Math.sin(a) * 0.058, crown); }
+    add(new THREE.SphereGeometry(0.014, 6, 4), M(0xe2557a), 0, 0.03, 0.065, crown);
+    const flowers = mk();
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; add(new THREE.SphereGeometry(0.022, 6, 4), M([0xff9fc4, 0xfff6ea, 0xf6d24a, 0xc8a8ff][i % 4]), Math.cos(a) * 0.075, 0.0, Math.sin(a) * 0.075, flowers); }
+    const party = mk();
+    const cone = add(new THREE.ConeGeometry(0.05, 0.14, 12), M(0x8fd0ff), 0, 0.07, 0, party); cone.rotation.z = -0.25;
+    add(new THREE.SphereGeometry(0.02, 8, 6), M(0xffffff), 0.018, 0.145, 0, party);
+    return [bow, crown, flowers, party];
+  },
+  wear(r) { r.hats.forEach((h, i) => { h.visible = r.hat === i + 1; }); },
   updatePet(r, t, dt) {
     const a = K.AGENTS.find((x) => x.id === r.c.follow), g = r.g; if (!a) { g.visible = false; return; }
     const ry = a.root.rotation.y, tx = a.pos.x - Math.sin(ry) * 0.85 + Math.cos(ry) * 0.55, tz = a.pos.z - Math.cos(ry) * 0.85 - Math.sin(ry) * 0.55;
