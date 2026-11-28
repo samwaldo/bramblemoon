@@ -218,7 +218,13 @@
   "I spy, with my little eye, a present hidden somewhere! Have a look round.": "narrator/9e241c71a1ed.mp3",
   "Somebody has left a present somewhere in Bramblemoon today! Can you find it?": "narrator/5142e192de8d.mp3",
   "Ooh, confetti! And a style star! What a lovely surprise.": "narrator/509070f0725f.mp3",
-  "Hooray, you found today's present! Come back tomorrow for another.": "narrator/18c622e0d5c8.mp3"
+  "Hooray, you found today's present! Come back tomorrow for another.": "narrator/18c622e0d5c8.mp3",
+  "Splash! Down through the bubbles into Mermaid Lagoon.": "narrator/46035169c5fe.mp3",
+  "Welcome to Mermaid Lagoon, where everybody can breathe under the sea.": "narrator/e866b98b9427.mp3",
+  "The old pirate ship still has its treasure! Look at it sparkle.": "narrator/36d56624eafa.mp3",
+  "Gold and gems, floating up like bubbles!": "narrator/28d468247f90.mp3",
+  "The giant clam shuts with a clap, and opens again to show its pearl.": "narrator/3fd14ddc6215.mp3",
+  "Clap! The clam is shy. But here comes the pearl again.": "narrator/6ac5bd666aa1.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -542,7 +548,12 @@
   "My throne room! Is it not the most sparkly room you ever saw?": "isla/7c8283d3b0eb.mp3",
   "Off to the ice palace!": "isla/10e1603e3778.mp3",
   "To the ice palace I go!": "isla/346eb69e4ef7.mp3",
-  "The ice palace? Lovely!": "isla/49b19e0b2abb.mp3"
+  "The ice palace? Lovely!": "isla/49b19e0b2abb.mp3",
+  "Bubbles! They tickle my nose!": "isla/100318130bf4.mp3",
+  "The water is cool and lovely, like melted snow.": "isla/8683c8c27799.mp3",
+  "Off to the mermaid lagoon!": "isla/0da223c9a464.mp3",
+  "To the mermaid lagoon I go!": "isla/4b1ec71fb863.mp3",
+  "The mermaid lagoon? Lovely!": "isla/7553e96bfc6e.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -852,7 +863,11 @@
   "Ooh, an icicle chandelier. Very elegant, Tindra.": "nocturna/1d02ce37c5dd.mp3",
   "It is lovely, but could we have a fire? Just a little one?": "nocturna/76b32748037b.mp3",
   "To the ice palace! Away!": "nocturna/f9c2b6cbf779.mp3",
-  "The ice palace? How delightfully dramatic.": "nocturna/d0e2a9ba4694.mp3"
+  "The ice palace? How delightfully dramatic.": "nocturna/d0e2a9ba4694.mp3",
+  "A sunken ship. I wonder if the pirates left any spells behind.": "nocturna/8493cf4b80b9.mp3",
+  "Even a witch can breathe down here. How marvellous.": "nocturna/0086068c3298.mp3",
+  "To the mermaid lagoon! Away!": "nocturna/601a711fcd19.mp3",
+  "The mermaid lagoon? How delightfully dramatic.": "nocturna/f6f815cc7405.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -1095,7 +1110,10 @@
   "The caves. Okay.": "mochi/7dae08b28a8a.mp3",
   "Mochi's feet are slipping. Wheee.": "mochi/d276480cfd7e.mp3",
   "Mochi likes the fur rug. Mochi may stay here.": "mochi/a9ebab9a1532.mp3",
-  "The ice palace. Okay.": "mochi/728dbe6d0100.mp3"
+  "The ice palace. Okay.": "mochi/728dbe6d0100.mp3",
+  "Mochi is swimming! Capybaras are very good swimmers.": "mochi/c37dda864962.mp3",
+  "Mochi could stay in this bath forever.": "mochi/c9ce5bf5c27e.mp3",
+  "The mermaid lagoon. Okay.": "mochi/4e0f26843f9a.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1323,7 +1341,11 @@
   "Everything sparkles like my horn!": "stardust/df18919961d4.mp3",
   "Can I slide across the floor? Please?": "stardust/f23bdcbaa202.mp3",
   "Giddy-up! To the ice palace!": "stardust/ac8c0eda0d43.mp3",
-  "Race you to the ice palace!": "stardust/848900748b0b.mp3"
+  "Race you to the ice palace!": "stardust/848900748b0b.mp3",
+  "My mane floats like seaweed! Look!": "stardust/a68570a3e1e8.mp3",
+  "Seahorses! They are like tiny underwater unicorns!": "stardust/4c9ed04cf8ec.mp3",
+  "Giddy-up! To the mermaid lagoon!": "stardust/90aa05e1062d.mp3",
+  "Race you to the mermaid lagoon!": "stardust/52a8742d9b4d.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1513,7 +1535,10 @@
   "Whee! To the caves!": "iris/1f35a86fb7bc.mp3",
   "The light through the frosty windows makes rainbows!": "iris/5b4f979846c6.mp3",
   "Tindra, your palace is beautiful!": "iris/c1277d268840.mp3",
-  "Whee! To the ice palace!": "iris/a3449a00f605.mp3"
+  "Whee! To the ice palace!": "iris/a3449a00f605.mp3",
+  "The coral is every colour I have ever painted!": "iris/f77275361e25.mp3",
+  "Fishes in rainbow colours! Hello, fishes!": "iris/70b13dd89999.mp3",
+  "Whee! To the mermaid lagoon!": "iris/10c95140507d.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1824,7 +1849,11 @@
   "A splendid throne room, my dear. Fit for a queen.": "julia/e9a3994fbb9f.mp3",
   "Such elegant pillars. We must have a ball here.": "julia/04c96b50298e.mp3",
   "The ice palace? Make way!": "julia/16b18ac92e13.mp3",
-  "The ice palace. Time for an entrance.": "julia/db6b137b1394.mp3"
+  "The ice palace. Time for an entrance.": "julia/db6b137b1394.mp3",
+  "How enchanting. A ballroom under the sea.": "julia/5966c510dc32.mp3",
+  "Look at that pearl. It is fit for a crown.": "julia/515f0c9a86db.mp3",
+  "The mermaid lagoon? Make way!": "julia/7a9026e6d578.mp3",
+  "The mermaid lagoon. Time for an entrance.": "julia/d7d5cb1825a2.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -2093,7 +2122,11 @@
   "Tindra, can I sit on your throne? Just for a minute?": "clementine/73aa603915e4.mp3",
   "A snow globe! Can I shake it? Can I?": "clementine/0324ce8b3d95.mp3",
   "To the ice palace! Follow me!": "clementine/8085febe8dc0.mp3",
-  "Race you to the ice palace!": "clementine/848900748b0b.mp3"
+  "Race you to the ice palace!": "clementine/848900748b0b.mp3",
+  "A pirate ship! Is there treasure? There must be treasure!": "clementine/eeae5260020c.mp3",
+  "I can breathe underwater! It is magic!": "clementine/4eb8b532a0d4.mp3",
+  "To the mermaid lagoon! Follow me!": "clementine/7bc0a96f76c3.mp3",
+  "Race you to the mermaid lagoon!": "clementine/52a8742d9b4d.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2397,7 +2430,9 @@
   "My flowers! They will look lovely on the tables. Thank you, sweetheart.": "mum/eaad7f9078dd.mp3",
   "Any sign of my flowers? Roses and daisies, tied with a pink ribbon.": "mum/9b8430734f66.mp3",
   "Off to the ice palace, then.": "mum/d53966e284cb.mp3",
-  "The ice palace? Right you are.": "mum/e5b7121623cc.mp3"
+  "The ice palace? Right you are.": "mum/e5b7121623cc.mp3",
+  "Off to the mermaid lagoon, then.": "mum/298248fb0cbc.mp3",
+  "The mermaid lagoon? Right you are.": "mum/9f7ee47e1d3a.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2597,7 +2632,9 @@
   "I took my cuddly unicorn to meet the real unicorns, and now I cannot find her! Will you help?": "girl/439f6555b78d.mp3",
   "You found her! She says she had a lovely time with her cousins. Thank you!": "girl/bd4a1b4ea352.mp3",
   "To the ice palace! Race you!": "girl/8eb38c8ca836.mp3",
-  "Ooh, the ice palace! Coming!": "girl/707cc29c5312.mp3"
+  "Ooh, the ice palace! Coming!": "girl/707cc29c5312.mp3",
+  "To the mermaid lagoon! Race you!": "girl/d2ea83bbf41f.mp3",
+  "Ooh, the mermaid lagoon! Coming!": "girl/1a1f1f72b9dd.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2796,7 +2833,9 @@
   "My lantern! The ponies will be glad. Thank you kindly.": "stableboy/d3a345818e90.mp3",
   "I left my lantern down in the mine. I need it to check on the ponies tonight. Could you fetch it?": "stableboy/e7047788567d.mp3",
   "The ice palace? Okay.": "stableboy/1048e1bfaccd.mp3",
-  "To the ice palace, then.": "stableboy/dcb3da43ce7a.mp3"
+  "To the ice palace, then.": "stableboy/dcb3da43ce7a.mp3",
+  "The mermaid lagoon? Okay.": "stableboy/452a21bc965a.mp3",
+  "To the mermaid lagoon, then.": "stableboy/9f6d6c4b2ace.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -3013,6 +3052,8 @@
   "Tindra lent me her snowflake wand, and I dropped it in the snow. She will be so sad. Please help me find it.": "moth/aa248bfce1f1.mp3",
   "Oh, thank you. Tindra will never know. Well. I will tell her. That is the right thing to do.": "moth/f2b6b70bba9b.mp3",
   "The ice palace. Fine.": "moth/bb58e315be23.mp3",
-  "If I must. The ice palace.": "moth/8f7065b6914c.mp3"
+  "If I must. The ice palace.": "moth/8f7065b6914c.mp3",
+  "The mermaid lagoon. Fine.": "moth/01db7d83a5fc.mp3",
+  "If I must. The mermaid lagoon.": "moth/00e28d7ca845.mp3"
  }
 }

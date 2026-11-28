@@ -594,6 +594,22 @@ const WEATHER_LINES = {
 
 // the treasure hunt (version 57, src/features/treasure.js): the storyteller, when a gem is found, when they all are,
 // and a hint for each gem (by its id in src/content/treasures.js)
+// Mermaid Lagoon (version 88, src/places/lagoon.js)
+const LAGOON_LINES = {
+  narrator: ['Splash! Down through the bubbles into Mermaid Lagoon.', 'Welcome to Mermaid Lagoon, where everybody can breathe under the sea.'],
+  ship: ['The old pirate ship still has its treasure! Look at it sparkle.', 'Gold and gems, floating up like bubbles!'],
+  clam: ['The giant clam shuts with a clap, and opens again to show its pearl.', 'Clap! The clam is shy. But here comes the pearl again.'],
+  arrive: {
+    isla: ['The water is cool and lovely, like melted snow.', 'Bubbles! They tickle my nose!'],
+    nocturna: ['A sunken ship. I wonder if the pirates left any spells behind.', 'Even a witch can breathe down here. How marvellous.'],
+    mochi: ['Mochi is swimming! Capybaras are very good swimmers.', 'Mochi could stay in this bath forever.'],
+    stardust: ['Seahorses! They are like tiny underwater unicorns!', 'My mane floats like seaweed! Look!'],
+    iris: ['The coral is every colour I have ever painted!', 'Fishes in rainbow colours! Hello, fishes!'],
+    julia: ['How enchanting. A ballroom under the sea.', 'Look at that pearl. It is fit for a crown.'],
+    clementine: ['I can breathe underwater! It is magic!', 'A pirate ship! Is there treasure? There must be treasure!'],
+    any: ['Under the sea! How wonderful!', 'Look at all the fishes!'],
+  },
+};
 // the daily present (version 87, src/features/present.js), the storyteller
 const PRESENT_LINES = {
   today: ['Somebody has left a present somewhere in Bramblemoon today! Can you find it?', 'I spy, with my little eye, a present hidden somewhere! Have a look round.'],
@@ -802,6 +818,6 @@ const TREASURE_LINES = {
 
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
-const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES };
+const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
 
-export { PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

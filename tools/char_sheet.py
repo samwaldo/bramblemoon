@@ -161,6 +161,38 @@ PROPS = {
                "cosy loaf shape, eyes closed in happy curves, its tail wrapped round its paws, a little pink nose and a blue collar "
                "with a gold bell. Cute, chunky, simple, toy-like shapes. ",
     },
+    # Mermaid Lagoon (version 88)
+    'coral': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a bright coral reef clump on a rock: branching coral "
+               "in coral-pink and peach, round brain coral in lemon yellow, purple sea fans, little tube corals in mint, and a "
+               "few pearly shells. Chunky, simple, toy-like shapes. ",
+    },
+    'shipwreck': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a small friendly sunken pirate ship resting on the sea "
+               "floor, tilted a little: a round wooden hull with a gap in its side showing a glowing open treasure chest, a broken "
+               "mast with a torn teal sail, seaweed and starfish on the planks, sand drifted against it. Chunky, simple, toy-like "
+               "shapes. ",
+    },
+    'clam': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a giant open clam shell on the sea floor: a wavy shell "
+               "in soft pink and lilac with pale stripes, open wide, with one big shining pearl inside on a cushion of pale pink. "
+               "Chunky, simple, toy-like shapes. ",
+    },
+    'turtle': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a friendly little sea turtle swimming: a round "
+               "teal-green shell with honey-coloured plates, four soft flippers, a kind smiling face with big dark shiny eyes and "
+               "rosy cheeks. Cute, chunky, simple, toy-like shapes. ",
+    },
+    'seahorse': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a sweet little seahorse standing upright, its tail "
+               "curled into a spiral at the bottom: coral-pink with a pale yellow tummy, a little crown-like crest, big dark shiny "
+               "eyes and a tiny fin. Cute, chunky, simple, toy-like shapes. ",
+    },
     # Clementine's puppy, Biscuit (version 83)
     'puppy': {
         'refs': [STYLE_REF], 'pose': 'quad',
