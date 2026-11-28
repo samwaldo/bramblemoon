@@ -40,6 +40,7 @@ const ICON = {
   eye: svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
   teapot: svg('<path d="M6 10.5h10v3.5a5 5 0 0 1-10 0z"/><path d="M16 11.5c2.4-.3 3.6 1 3.2 2.6-.4 1.4-1.8 2-3.6 1.6M6 12 3.5 9.5M9 10.5c0-1.4 1.3-2.5 2.9-2.5s3.1 1.1 3.1 2.5M12 6.5v1.5M5 21h12"/>'),
   tree: svg('<path d="M12 21v-6"/><path d="M12 15c-4.5 0-7-2.2-7-5.2C5 6.5 8 3 12 3s7 3.5 7 6.8c0 3-2.5 5.2-7 5.2z"/><path d="M9 21h6"/>'),   // the forest (version 65)
+  camera: svg('<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>'),   // the snapshot camera (version 80)
   book: svg('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>'),   // bedtime stories (version 71)
   map: svg('<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),   // the world map (version 64)
   dress: svg('<path d="M9 2.5h6M9.5 2.5 9 7l-3.5 3.5L4 21.5h16l-1.5-11L15 7l-.5-4.5"/><path d="M9 7h6M8 13.5c2.6 1 5.4 1 8 0"/>'),   // the wardrobe

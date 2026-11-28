@@ -14,6 +14,7 @@ import { QUESTS } from '../content/quests.js';
 import { CRITTER_KINDS } from '../content/critters.js';
 import { WISHES } from '../content/wardrobe.js';
 import { Progress } from '../engine/progress.js';
+import { Photos } from './photos.js';
 
 let K = null;
 const PLACE_EMOJI = { castle: '🏰', orchard: '🍎', garden: '🥕', paddock: '🐴', crag: '🧙', village: '🏘️', lake: '🦢', forest: '🌲', ice: '❄️', caves: '💎', unicorn: '🌈' };
@@ -23,9 +24,10 @@ const Storybook = {
     K = kit;
     const el = this.el = document.createElement('div'); el.id = 'storybook'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bedtime stories');
     el.innerHTML = `<div class="sb-book"><button type="button" class="sb-x" aria-label="Close the book">✕</button>
-      <div class="sb-tabs" role="tablist"><button type="button" data-tab="stories" class="on">📖 Bedtime stories</button><button type="button" data-tab="stickers">⭐ My sticker book</button></div>
+      <div class="sb-tabs" role="tablist"><button type="button" data-tab="stories" class="on">📖 Bedtime stories</button><button type="button" data-tab="stickers">⭐ My sticker book</button><button type="button" data-tab="photos">📷 My photos</button></div>
       <div class="sb-shelf"><div class="sb-covers"></div></div>
       <div class="sb-stickers" hidden></div>
+      <div class="sb-photos" hidden></div>
       <div class="sb-read" hidden><div class="sb-pic"><img alt=""><div class="sb-title"></div></div>
         <div class="sb-page"><button type="button" class="sb-prev" aria-label="Previous page">◀</button><p class="sb-text"></p><button type="button" class="sb-next" aria-label="Next page">▶</button></div>
         <div class="sb-dots"></div></div></div>`;
@@ -38,7 +40,7 @@ const Storybook = {
       covers.appendChild(b);
     }
     el.querySelector('.sb-x').onclick = () => this.close();
-    for (const t of el.querySelectorAll('.sb-tabs button')) t.onclick = () => { K.sound('select'); t.dataset.tab === 'stickers' ? this.stickers() : this.shelf(); };
+    for (const t of el.querySelectorAll('.sb-tabs button')) t.onclick = () => { K.sound('select'); const w = t.dataset.tab; if (w === 'stickers') this.stickers(); else if (w === 'photos') this.photos(); else this.shelf(); };
     el.querySelector('.sb-prev').onclick = () => this.turn(-1);
     el.querySelector('.sb-next').onclick = () => this.turn(1);
     el.querySelector('.sb-pic').onclick = () => { if (this.reading) { this.reading = false; this.token++; K.hush(); this.el.classList.add('paused'); } else { this.el.classList.remove('paused'); this.reading = true; this.say(); } };
@@ -57,14 +59,26 @@ const Storybook = {
     this.story = null; this.token++; K.hush();
     const read = new Set(Progress.get('stories', []));
     for (const b of this.el.querySelectorAll('.sb-cover')) b.classList.toggle('read', read.has(b.dataset.id));
-    this.el.querySelector('.sb-shelf').hidden = false; this.el.querySelector('.sb-read').hidden = true; this.el.querySelector('.sb-stickers').hidden = true;
+    this.el.querySelector('.sb-shelf').hidden = false; this.el.querySelector('.sb-read').hidden = true; this.el.querySelector('.sb-stickers').hidden = true; this.el.querySelector('.sb-photos').hidden = true;
     this.el.querySelector('.sb-tabs').hidden = false; this.tab('stories');
   },
   tab(name) { for (const t of this.el.querySelectorAll('.sb-tabs button')) t.classList.toggle('on', t.dataset.tab === name); },
+  // the photo album (version 80): the snapshot camera's last twelve, as polaroids; tap one to see it large
+  photos() {
+    this.story = null; this.token++; K.hush(); this.tab('photos');
+    for (const k of ['.sb-shelf', '.sb-read', '.sb-stickers']) this.el.querySelector(k).hidden = true;
+    const box = this.el.querySelector('.sb-photos'), list = Photos.all();
+    box.innerHTML = list.length ? `<div class="sb-pols">${list.map((p, i) => `<button type="button" class="sb-pol" data-i="${i}" style="--r:${((i * 53) % 9) - 4}deg"><img alt="" src="${p.img}"><span>${p.where} · ${p.when}</span></button>`).join('')}</div><div class="sb-big" hidden><img alt=""><span></span></div>`
+      : '<p class="sb-empty">No photos yet. Tap the camera button (📷 by the zoom buttons) to take one!</p>';
+    const big = box.querySelector('.sb-big');
+    for (const b of box.querySelectorAll('.sb-pol')) b.onclick = () => { const p = list[+b.dataset.i]; big.querySelector('img').src = p.img; big.querySelector('span').textContent = `${p.where} · ${p.when}`; big.hidden = false; K.sound('select'); };
+    if (big) big.onclick = () => { big.hidden = true; };
+    box.hidden = false;
+  },
   // the sticker book (version 77): everything found, done and met, as stickers; grey question marks for the rest
   stickers() {
     this.story = null; this.token++; K.hush(); this.tab('stickers');
-    this.el.querySelector('.sb-shelf').hidden = true; this.el.querySelector('.sb-read').hidden = true;
+    this.el.querySelector('.sb-shelf').hidden = true; this.el.querySelector('.sb-read').hidden = true; this.el.querySelector('.sb-photos').hidden = true;
     const P = (k, f = []) => Progress.get(k, f), has = (list) => new Set(list);
     const explored = has(P('explored')), gems = has(P('gems')), done = has((P('quests', {}) || {}).done || []), met = has(P('met')), read = has(P('stories')), wished = has(P('wishesMet'));
     const sections = [

@@ -515,3 +515,20 @@ body.story-on .bubble { visibility: hidden !important; }   /* (the page is on th
 #storybook .sb-stks { display: flex; flex-wrap: wrap; gap: 6px; }
 #storybook .sb-stk { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 2px dashed #d8c49a; color: #c8b48a; font: 700 18px/1 Georgia, serif; background: #faf3e2; transform: rotate(var(--r)); }
 #storybook .sb-stk.got { border: 3px solid #fff; background: radial-gradient(circle at 35% 30%, #fff, var(--g, #ffe7a8) 70%); box-shadow: 0 2px 6px rgba(0,0,0,.25); font-size: 22px; color: inherit; }
+/* the snapshot camera (version 80): the flash, the polaroid that pops into the corner, and the album in the book */
+#photoflash { position: fixed; inset: 0; z-index: 40; background: #fff; opacity: 0; pointer-events: none; }
+#photoflash.on { animation: photoFlash .5s ease-out; }
+@keyframes photoFlash { 0% { opacity: .9; } 100% { opacity: 0; } }
+#photopop { position: fixed; right: 18px; top: calc(80px + env(safe-area-inset-top, 0px)); z-index: 39; width: 150px; padding: 8px 8px 22px; background: #fffdf6; border-radius: 4px; box-shadow: 0 8px 20px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transform: rotate(-4deg); }
+#photopop img { width: 100%; display: block; border-radius: 2px; }
+#photopop span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font: 600 11px/1 Georgia, serif; color: #6b5a44; }
+#photopop.on { animation: photoPop 3s ease forwards; }
+@keyframes photoPop { 0% { opacity: 0; transform: rotate(8deg) scale(.4); } 15% { opacity: 1; transform: rotate(-4deg) scale(1.05); } 25%, 80% { opacity: 1; transform: rotate(-4deg) scale(1); } 100% { opacity: 0; transform: rotate(-4deg) translateY(-20px) scale(.9); } }
+#storybook .sb-pols { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding: 6px; }
+#storybook .sb-pol { padding: 7px 7px 24px; position: relative; border: 0; background: #fffdf6; border-radius: 3px; box-shadow: 0 4px 10px rgba(0,0,0,.25); transform: rotate(var(--r)); cursor: pointer; }
+#storybook .sb-pol img { width: 100%; display: block; aspect-ratio: 3 / 2; object-fit: cover; }
+#storybook .sb-pol span { position: absolute; left: 0; right: 0; bottom: 5px; font: 600 11px/1 Georgia, serif; color: #6b5a44; }
+#storybook .sb-big { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: rgba(255,248,234,.96); border-radius: 14px; cursor: pointer; padding: 20px; }
+#storybook .sb-big img { max-width: 100%; max-height: 70vh; border: 8px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+#storybook .sb-big span { font: 600 14px/1 Georgia, serif; color: #6b5a44; }
+#storybook .sb-empty { text-align: center; font: 500 16px/1.5 Georgia, serif; margin: 30px 10px; }
