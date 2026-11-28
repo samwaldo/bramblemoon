@@ -30,7 +30,7 @@ Object.values(WEATHER_LINES).flat().forEach((t) => add('narrator', t));
 [...TREASURE_LINES.found, ...TREASURE_LINES.all, ...Object.values(TREASURE_LINES.hint)].forEach((t) => add('narrator', t));
 // the little errands: each friend asks, reminds and thanks; the storyteller gives the hints
 for (const q of QUESTS) { const L = QUEST_LINES[q.id]; [...L.ask, ...L.again, ...L.thanks].forEach((t) => add(q.giver, t)); add('narrator', L.hint); }
-QUEST_LINES.all.forEach((t) => add('narrator', t));
+[...QUEST_LINES.all, ...QUEST_LINES.all2].forEach((t) => add('narrator', t));
 // the world map's places still to come
 Object.values(MAP_LINES.soon).flat().forEach((t) => add('narrator', t));
 MAP_LINES.explorer.forEach((t) => add('narrator', t));

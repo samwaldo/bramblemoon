@@ -51,7 +51,7 @@ const Wishes = {   // (kept in the one save since version 57, src/engine/progres
 };
 // a sparkly thing can be a reward: `stars` (that many style stars) or `unlock: 'gems'` (every treasure gem found, version 57)
 const locked = (sp) => (sp.stars && Wishes.stars() < sp.stars) || (sp.unlock === 'gems' && Progress.get('gems', []).length < TREASURES.length)
-  || (sp.unlock === 'quests' && (Progress.get('quests', {}).done || []).length < QUESTS.length)
+  || (sp.unlock === 'quests' && !QUESTS.filter((q) => !q.round || q.round === 1).every((q) => (Progress.get('quests', {}).done || []).includes(q.id)))
   || (sp.unlock === 'explore' && Progress.get('explored', []).length < WORLD_MAP.spots.filter((x) => !x.soon).length);   // (every place on the map, version 69)   // (or `unlock: 'quests'`: every friend helped, version 63)
 const lockText = (sp) => sp.stars ? [`${sp.name}: ${sp.stars} ⭐`, `Earn ${sp.stars} style stars from the Magic Mirror's wishes or by helping friends`]
   : sp.unlock === 'quests' ? [`${sp.name}: help every friend`, 'Help every friend find what they have lost']

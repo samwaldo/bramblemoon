@@ -171,7 +171,12 @@
   "They crept down to the kitchen. Nocturna waved her wand, and out of the oven came cakes, and cocoa, and a whole bowl of sugared plums.": "narrator/575f76c339ad.mp3",
   "But the smell of cake floated up the stairs. Soon Mochi wandered in, and then Iris, and then Stardust, and then Tindra, all rubbing their eyes.": "narrator/d84c52ee560d.mp3",
   "\"I thought it was a secret,\" said Clementine. \"It was,\" smiled Nocturna. \"But a feast is much better with friends.\"": "narrator/92e1e6d814cb.mp3",
-  "So they all ate cake by the fire until the moon went to bed. And in the morning, nobody could understand why Queen Julia's cake was gone. The end.": "narrator/589e7c67a1c3.mp3"
+  "So they all ate cake by the fire until the moon went to bed. And in the morning, nobody could understand why Queen Julia's cake was gone. The end.": "narrator/589e7c67a1c3.mp3",
+  "The stable boy was in the Caves and Mines. Look near the miners' hut, by the rails.": "narrator/b0243a6c2ba3.mp3",
+  "The village girl was playing on Unicorn Island. Look under the candyfloss trees.": "narrator/4d5d64a5f0bf.mp3",
+  "Mum was picking flowers in Bramblemoon Forest. Look near the fallen log.": "narrator/e3ef11525165.mp3",
+  "Moth was in the Ice Kingdom, sledging. Look on the red sled.": "narrator/30b9468c84e8.mp3",
+  "You helped the village folk too! Everyone in Bramblemoon thinks you are wonderful.": "narrator/e50dd6fda437.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -2318,7 +2323,10 @@
   "Mind your heads, everyone!": "mum/8b95e81fe7a7.mp3",
   "My grandad used to work in a mine like this.": "mum/b93283c8321e.mp3",
   "Off to the caves, then.": "mum/4163e5a79264.mp3",
-  "The caves? Right you are.": "mum/b987abd86487.mp3"
+  "The caves? Right you are.": "mum/b987abd86487.mp3",
+  "Oh dear. I picked a bunch of flowers in the forest for the inn tables, and I put them down somewhere. Could you look for me, love?": "mum/5696f730d83e.mp3",
+  "My flowers! They will look lovely on the tables. Thank you, sweetheart.": "mum/eaad7f9078dd.mp3",
+  "Any sign of my flowers? Roses and daisies, tied with a pink ribbon.": "mum/9b8430734f66.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2513,7 +2521,10 @@
   "Gems! Can I take one home? Just a little one?": "girl/870f9c6aff9c.mp3",
   "Look, the fish glow! Like little lanterns!": "girl/7fec80f1da44.mp3",
   "Ooh, the caves! Coming!": "girl/bdfd9d261b50.mp3",
-  "To the caves! Race you!": "girl/b6ac3be3e3ac.mp3"
+  "To the caves! Race you!": "girl/b6ac3be3e3ac.mp3",
+  "Have you found my cuddly unicorn? She has a rainbow mane.": "girl/ac6d45c704af.mp3",
+  "I took my cuddly unicorn to meet the real unicorns, and now I cannot find her! Will you help?": "girl/439f6555b78d.mp3",
+  "You found her! She says she had a lovely time with her cousins. Thank you!": "girl/bd4a1b4ea352.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2707,7 +2718,10 @@
   "The ponies used to pull the carts, long ago.": "stableboy/5296a99a4b84.mp3",
   "Listen to that echo! Hello! Hello!": "stableboy/63381d21a1b9.mp3",
   "The caves? Okay.": "stableboy/759ced074d8a.mp3",
-  "To the caves, then.": "stableboy/f13e7d5ceecd.mp3"
+  "To the caves, then.": "stableboy/f13e7d5ceecd.mp3",
+  "Still no lantern? It is a little brass one.": "stableboy/a946f3eb352c.mp3",
+  "My lantern! The ponies will be glad. Thank you kindly.": "stableboy/d3a345818e90.mp3",
+  "I left my lantern down in the mine. I need it to check on the ponies tonight. Could you fetch it?": "stableboy/e7047788567d.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -2919,6 +2933,9 @@
   "I come here to think. The crystals hum to you.": "moth/a2714bcf3d50.mp3",
   "Watch the walls. The gems sparkle when nobody is looking.": "moth/6b2098b5c872.mp3",
   "The caves. Fine.": "moth/9afe293887e6.mp3",
-  "If I must. The caves.": "moth/8431867cc1f1.mp3"
+  "If I must. The caves.": "moth/8431867cc1f1.mp3",
+  "The snowflake wand is still lost. It sparkles, if the light catches it.": "moth/086b2bae6a4b.mp3",
+  "Tindra lent me her snowflake wand, and I dropped it in the snow. She will be so sad. Please help me find it.": "moth/aa248bfce1f1.mp3",
+  "Oh, thank you. Tindra will never know. Well. I will tell her. That is the right thing to do.": "moth/f2b6b70bba9b.mp3"
  }
 }
