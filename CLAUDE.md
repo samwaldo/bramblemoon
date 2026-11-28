@@ -54,7 +54,7 @@ Sam directs and Claude executes. Sam is new to git, so explain version-control s
 
 ## Skills
 - `.claude/skills/` holds five skills written from this work, which Claude Code loads by itself: `art-to-game-character` (a drawing to a rigged Meshy character, as Moth was made), `free-model-kit` (a free model pack to a recolourable kit, as the village was built), `storybook-ink-look`, `bramblemoon-add-a-place` and `bramblemoon-ship-a-change`. Keep them true when the way of working changes.
-- Copies are in Sam's Google Drive, folder `Bramblemoon/Skills` (id `19j7eJJz1ptZWhvxSk779T1Mw3FcnvVqs`), for Sam's other assistants: each skill as an installable `.skill` file (with the tools it describes bundled in) and as a plain `SKILL.md`. After changing a skill, run `python3 tools/pack_skills.py <folder>` and replace the copies there.
+- Copies are in Sam's Google Drive, folder `Bramblemoon/Skills` (id `19j7eJJz1ptZWhvxSk779T1Mw3FcnvVqs`), for Sam's other assistants: each skill as an installable `.skill` file (with the tools it describes bundled in) and as a plain `SKILL.md`. After changing a skill, run `python3 tools/pack_skills.py <folder>` and replace the copies there. Drive changes can stop for a permission prompt even with the allow rules (the connector has its own tool permissions at claude.ai/customize/connectors), so during long unattended runs don't touch Drive at all: refresh the copies only when Sam asks or is clearly around, and never let a pending Drive prompt hold up game work (Sam, 28 November 2026).
 
 ## ElevenLabs
 - The environment has an "ElevenLabs" API credential that adds the `xi-api-key` header to requests for api.elevenlabs.io. Call the API without a key; never ask Sam to paste one or write one into a file.
