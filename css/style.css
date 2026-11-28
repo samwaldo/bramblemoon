@@ -532,3 +532,6 @@ body.story-on .bubble { visibility: hidden !important; }   /* (the page is on th
 #storybook .sb-big img { max-width: 100%; max-height: 70vh; border: 8px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 #storybook .sb-big span { font: 600 14px/1 Georgia, serif; color: #6b5a44; }
 #storybook .sb-empty { text-align: center; font: 500 16px/1.5 Georgia, serif; margin: 30px 10px; }
+#photocount { position: fixed; left: 50%; top: 42%; z-index: 41; transform: translate(-50%, -50%); font: 900 clamp(48px, 12vw, 110px)/1 Georgia, serif; color: #fff3d6; text-shadow: 0 0 0 #000, 0 4px 0 #9e5a12, 0 10px 24px rgba(0,0,0,.45); -webkit-text-stroke: 3px #2f6e66; pointer-events: none; opacity: 0; white-space: nowrap; }
+#photocount.on { animation: photoCount .7s ease-out; }
+@keyframes photoCount { 0% { opacity: 0; transform: translate(-50%, -50%) scale(2); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.85); } }
