@@ -218,16 +218,19 @@ const pick = (a) => a[(Math.random() * a.length) | 0];
 // the leafy arch over the west path, on the castle's ground: two posts twined with leaves, a curved top and a sign
 function buildGate() {
   const g = new THREE.Group(); g.position.set(GATE.x, 0, GATE.z); g.rotation.y = 1.35; PLACES.castle.group.add(g);
-  const wood = paint(C.woodDark), leaf = NATURE_MAT.leaf;
+  // (the arch itself is one batch, a few meshes rather than thirty: version 79)
+  const b = new Batch(), wood = paint(C.woodDark), leaf = NATURE_MAT.leaf;
+  b.push(GATE.x, 0, GATE.z, 1.35);
   for (const s of [-1, 1]) {
-    mesh(cylGeo(0.13, 0.16, 3.0, 7), wood, s * 1.4, 1.5, 0, g);
-    for (let i = 0; i < 5; i++) mesh(bushGeo(), leaf, s * 1.4 + (i % 2 ? 0.12 : -0.12), 0.5 + i * 0.6, 0.05, g).scale.setScalar(0.55);
+    b.add(cylGeo(0.13, 0.16, 3.0, 7), wood, s * 1.4, 1.5, 0);
+    for (let i = 0; i < 5; i++) b.add(bushGeo(), leaf, s * 1.4 + (i % 2 ? 0.12 : -0.12), 0.5 + i * 0.6, 0.05, 0, 0, 0, 0.55, 0.55, 0.55);
   }
-  const arc = new THREE.TorusGeometry(1.4, 0.13, 6, 16, Math.PI); const top = mesh(arc, wood, 0, 3.0, 0, g);
-  for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI; mesh(bushGeo(), leaf, Math.cos(a) * 1.4, 3.0 + Math.sin(a) * 1.4, 0, g).scale.setScalar(0.6); }
-  for (let i = 0; i < 5; i++) { const a = 0.4 + i * 0.6; mesh(G.sphLo, paint([0xff9fc4, 0xfff6ea, 0xf6d24a][i % 3]), Math.cos(a) * 1.42, 3.0 + Math.sin(a) * 1.42, 0.3, g).scale.setScalar(0.12); }
+  b.add(new THREE.TorusGeometry(1.4, 0.13, 6, 16, Math.PI), wood, 0, 3.0, 0);
+  for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI; b.add(bushGeo(), leaf, Math.cos(a) * 1.4, 3.0 + Math.sin(a) * 1.4, 0, 0, 0, 0, 0.6, 0.6, 0.6); }
+  for (let i = 0; i < 5; i++) { const a = 0.4 + i * 0.6; b.add(G.sphLo, paint([0xff9fc4, 0xfff6ea, 0xf6d24a][i % 3]), Math.cos(a) * 1.42, 3.0 + Math.sin(a) * 1.42, 0.3, 0, 0, 0, 0.12, 0.12, 0.12); }
+  b.build(PLACES.castle.group);
   const sign = mesh(new THREE.BoxGeometry(2.0, 0.42, 0.06), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('Bramblemoon Forest', { w: 512, h: 112, size: 44 }), roughness: 0.8 }), MAT.wood], 0, 3.05, 0.12, g);
-  sign.castShadow = false; top.castShadow = true;
+  sign.castShadow = false;
   // (tapping the arch goes into the forest)
   const hit = mesh(boxGeo(3.4, 4.4, 1.2), HIT_MAT, 0, 2.2, 0, g, { cast: false, receive: false });
   addProp(hit, 'forestGate', () => View.go('forest'));

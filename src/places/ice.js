@@ -190,14 +190,17 @@ function buildIce() {
 // the frosty arch at the far end of the west path: icy posts, a snowy top with icicles, a sign, and snow on the ground
 function buildGate() {
   const g = new THREE.Group(); g.position.set(GATE.x, 0, GATE.z); g.rotation.y = 1.2; PLACES.castle.group.add(g);
-  const ice = paint(C.ice, { roughness: 0.25, emissive: 0x8fd8ff, emissiveIntensity: 0.15 }), snow = paint(C.snow, { roughness: 1 });
-  const patch = new THREE.CircleGeometry(3.4, 24); patch.rotateX(-Math.PI / 2); mesh(patch, snow, 0, 0.03, 0, g, { cast: false });
-  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3, s = 0.35 + (i % 3) * 0.12; mesh(G.sphLo, snow, Math.cos(a) * 2.6, 0.05, Math.sin(a) * 2.6, g, { cast: false }).scale.set(s * 1.4, s * 0.5, s); }
-  for (const s of [-1, 1]) { mesh(cylGeo(0.17, 0.22, 3.2, 6), ice, s * 1.45, 1.6, 0, g); mesh(G.sphLo, snow, s * 1.45, 3.25, 0, g).scale.set(0.3, 0.16, 0.3); }
-  const top = mesh(new THREE.TorusGeometry(1.45, 0.16, 6, 16, Math.PI), ice, 0, 3.2, 0, g);
-  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, x = Math.cos(a) * 1.45, y = 3.2 + Math.sin(a) * 1.45; mesh(G.sphLo, snow, x, y + 0.12, 0, g, { cast: false }).scale.set(0.22, 0.12, 0.22); if (i % 2) { const ic = mesh(new THREE.ConeGeometry(0.05, 0.35, 5), ice, x * 0.92, y - 0.3, 0, g, { cast: false }); ic.rotation.x = Math.PI; } }
+  // (the arch and its snow are one batch: version 79)
+  const b = new Batch(), ice = paint(C.ice, { roughness: 0.25, emissive: 0x8fd8ff, emissiveIntensity: 0.15 }), snow = paint(C.snow, { roughness: 1 });
+  b.push(GATE.x, 0, GATE.z, 1.2);
+  const patch = new THREE.CircleGeometry(3.4, 24); patch.rotateX(-Math.PI / 2); b.add(patch, snow, 0, 0.03, 0);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3, s = 0.35 + (i % 3) * 0.12; b.add(G.sphLo, snow, Math.cos(a) * 2.6, 0.05, Math.sin(a) * 2.6, 0, 0, 0, s * 1.4, s * 0.5, s); }
+  for (const s of [-1, 1]) { b.add(cylGeo(0.17, 0.22, 3.2, 6), ice, s * 1.45, 1.6, 0); b.add(G.sphLo, snow, s * 1.45, 3.25, 0, 0, 0, 0, 0.3, 0.16, 0.3); }
+  b.add(new THREE.TorusGeometry(1.45, 0.16, 6, 16, Math.PI), ice, 0, 3.2, 0);
+  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, x = Math.cos(a) * 1.45, y = 3.2 + Math.sin(a) * 1.45; b.add(G.sphLo, snow, x, y + 0.12, 0, 0, 0, 0, 0.22, 0.12, 0.22); if (i % 2) b.add(new THREE.ConeGeometry(0.05, 0.35, 5), ice, x * 0.92, y - 0.3, 0, Math.PI, 0, 0); }
+  b.build(PLACES.castle.group);
   const sign = mesh(new THREE.BoxGeometry(2.0, 0.42, 0.06), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('The Ice Kingdom', { w: 512, h: 112, size: 50 }), roughness: 0.8 }), MAT.wood], 0, 3.0, 0.14, g);
-  sign.castShadow = false; top.castShadow = true;
+  sign.castShadow = false;
   const hit = mesh(boxGeo(3.4, 4.6, 1.2), HIT_MAT, 0, 2.3, 0, g, { cast: false, receive: false });
   addProp(hit, 'iceGate', () => View.go('ice'));
 }
