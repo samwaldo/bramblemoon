@@ -4,19 +4,19 @@
 const DEFS = [
   { id: 'isla', title: 'The Ice Princess', name: 'Princess Tindra', short: 'Tindra', species: 'h', color: '#8fc6ff', c2: '#3f63c9', speed: 2.4,
     voice: { prefer: ['Samantha', 'Flo', 'Shelley', 'Karen', 'Google US English', 'Victoria', 'Allison', 'Ava'], pitch: 1.35, rate: 1.0 },
-    schedule: [['kitchen', 'eat'], ['throne', 'sit'], ['court', 'magic'], ['bedroom', 'sleep']] },
+    schedule: [['kitchen', 'eat'], ['ice', 'dance'], ['court', 'magic'], ['bedroom', 'sleep']] },   // (skating in her Ice Kingdom at midday, version 72)
   { id: 'nocturna', title: 'The Night Witch', name: 'Nocturna', short: 'Nocturna', species: 'h', color: '#c49bff', c2: '#4a2382', speed: 2.2,
     voice: { prefer: ['Moira', 'Tessa', 'Kate', 'Serena', 'Martha', 'Google UK English Female', 'Fiona', 'Karen'], pitch: 0.72, rate: 0.9 },
-    schedule: [['tower', 'nap'], ['kitchen', 'bake'], ['court', 'magic'], ['tower', 'brew']] },
+    schedule: [['tower', 'nap'], ['kitchen', 'bake'], ['forest', 'magic'], ['tower', 'brew']] },   // (gathering glowing mushrooms in the forest of an evening, version 72)
   { id: 'mochi', title: 'The Capybara in a Clementine Hat', name: 'Mochi', short: 'Mochi', species: 'q', color: '#ffac5a', c2: '#9a5a22', speed: 1.9,
     voice: { prefer: ['Grandpa', 'Rocko', 'Ralph', 'Fred', 'Reed', 'Daniel', 'Google UK English Male', 'Alex'], pitch: 0.55, rate: 0.72 },
-    schedule: [['stable', 'eat'], ['lake', 'bathe'], ['garden', 'eat'], ['bedroom', 'sleep']] },
+    schedule: [['caves', 'look'], ['lake', 'bathe'], ['throne', 'sit'], ['bedroom', 'sleep']] },   // (the mine cart in the caves of a morning, and back to the Throne Room in the evening, where he turns into a dragon beside the queen: version 72)
   { id: 'stardust', title: 'The Rainbow Unicorn', name: 'Stardust', short: 'Stardust', species: 'q', color: '#ffa6d6', c2: '#b0457e', speed: 3.0,
     voice: { prefer: ['Sandy', 'Karen', 'Tessa', 'Samantha', 'Google US English', 'Kathy', 'Victoria'], pitch: 1.25, rate: 1.08 },
-    schedule: [['stable', 'eat'], ['paddock', 'prance'], ['kitchen', 'eat'], ['stable', 'sleep']] },
+    schedule: [['stable', 'eat'], ['paddock', 'prance'], ['island', 'prance'], ['stable', 'sleep']] },   // (visiting her cousins on Unicorn Island of an evening, version 72)
   { id: 'iris', title: 'The Rainbow Fairy', name: 'Iris', short: 'Iris', species: 'f', color: '#ffd35c', c2: '#e2557a', speed: 2.7,
     voice: { prefer: ['Junior', 'Kathy', 'Flo', 'Shelley', 'Samantha', 'Google US English', 'Karen'], pitch: 1.9, rate: 1.12 },
-    schedule: [['garden', 'water'], ['throne', 'rainbow'], ['court', 'magic'], ['tower', 'stargaze']] },
+    schedule: [['garden', 'water'], ['forest', 'dance'], ['court', 'magic'], ['tower', 'stargaze']] },   // (dancing in the fairy ring at midday, version 72)
   { id: 'julia', title: 'Queen of Bramblemoon', name: 'Queen Julia', short: 'Julia', species: 'h', color: '#ff6b7a', c2: '#9e1230', speed: 2.3,
     voice: { prefer: ['Serena', 'Kate', 'Martha', 'Fiona', 'Google UK English Female', 'Moira', 'Tessa'], pitch: 0.95, rate: 0.95 },
     schedule: [['kitchen', 'eat'], ['gallery', 'look'], ['throne', 'sit'], ['court', 'sing']] },
@@ -40,7 +40,7 @@ const DEFS = [
     schedule: [['stable', 'brush'], ['paddock', 'brush'], ['stable', 'look'], ['inn', 'sleep']] },
   { id: 'moth', tier: 2, home: 'village', title: 'The Young Witch', name: 'Moth', short: 'Moth', species: 'h', color: '#6fb3c8', c2: '#1f3a5c', speed: 2.3,
     voice: { prefer: ['Kate', 'Serena', 'Google UK English Female', 'Moira', 'Samantha'], pitch: 1.35, rate: 0.92 },
-    schedule: [['hideout', 'read'], ['gallery', 'look'], ['court', 'magic'], ['hideout', 'stargaze']] },   // since version 40 she lives in her hideout in the village and visits the castle
+    schedule: [['hideout', 'read'], ['forest', 'read'], ['court', 'magic'], ['hideout', 'stargaze']] },   // since version 40 she lives in her hideout in the village and visits the castle
 ];
 
 export { DEFS };
