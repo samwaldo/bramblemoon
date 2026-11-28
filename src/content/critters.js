@@ -32,6 +32,8 @@ const CRITTERS = [
   { id: 'penguin2', model: 'props/penguin', height: 0.75, place: 'ice', home: [-4.6, 4.6], range: 1.8, move: 'waddle', when: 'any', sound: 'squeak', fx: 'heart' },
   { id: 'penguin3', model: 'props/penguin', height: 0.65, place: 'ice', home: [2.0, -2.0], range: 1.6, move: 'waddle', when: 'any', sound: 'squeak', fx: 'heart' },
   { id: 'arcticfox', model: 'props/arcticfox', height: 1.05, place: 'ice', home: [-10.2, -1.2], out: [-6.8, -0.4], move: 'peek', when: 'any', sound: 'pop', fx: 'heart' },
+  // the Caves and Mines (version 68): a mole miner in a helmet, pottering about by the mine cart
+  { id: 'mole', model: 'props/mole', height: 0.6, place: 'caves', home: [5.0, -3.4], range: 2.0, move: 'waddle', when: 'any', sound: 'squeak', fx: 'star' },
   { id: 'fox', model: 'props/fox', height: 1.1, place: 'castle', home: [44.6, 21.2], out: [47.6, 23.4], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
 ];
 

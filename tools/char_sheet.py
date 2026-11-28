@@ -161,6 +161,26 @@ PROPS = {
                "cosy loaf shape, eyes closed in happy curves, its tail wrapped round its paws, a little pink nose and a blue collar "
                "with a gold bell. Cute, chunky, simple, toy-like shapes. ",
     },
+    # the Caves and Mines (version 68)
+    'cavemouth': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a rocky hillock with a mine entrance in its front: "
+               "rounded warm grey and lilac rocks with moss and a few flowers on top, an arched tunnel opening framed with "
+               "chunky wooden beams, a little lantern hanging from the top beam, rails running out of the dark tunnel, and a few "
+               "glittering coloured gems poking out of the rocks. Chunky, simple, toy-like shapes. ",
+    },
+    'minecart': {
+        'refs': [STYLE_REF], 'pose': 'prop',
+        'who': "The last picture is only a guide to the drawing style. Draw a little wooden mine cart on four iron wheels, "
+               "with iron bands round it, heaped full of sparkling gems in pink, blue, green, gold and purple. Chunky, simple, "
+               "toy-like shapes. ",
+    },
+    'mole': {
+        'refs': [STYLE_REF], 'pose': 'quad',
+        'who': "The last picture is only a guide to the drawing style. Draw a friendly little mole miner standing on its hind "
+               "legs: soft dark grey velvet fur, a pink nose, tiny eyes behind round spectacles, big pink digging paws, a yellow "
+               "miner's helmet with a little lamp, and a tiny blue neckerchief. Cute, chunky, simple, toy-like shapes. ",
+    },
     # the Ice Kingdom (version 67)
     'icepalace': {
         'refs': [STYLE_REF], 'pose': 'prop',

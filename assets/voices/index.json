@@ -135,7 +135,12 @@
   "Welcome to the Ice Kingdom, where it snows all year round.": "narrator/84b3528dd765.mp3",
   "The snowman says: brrr, lovely weather!": "narrator/b8e854905f75.mp3",
   "Hats off to you! The snowman likes a bit of fun.": "narrator/564ea9eb8cd4.mp3",
-  "Who built this snowman? It has a very fine nose.": "narrator/2ba172f8b29d.mp3"
+  "Who built this snowman? It has a very fine nose.": "narrator/2ba172f8b29d.mp3",
+  "Down into the Caves and Mines, where the crystals glow!": "narrator/be7750270912.mp3",
+  "Welcome to the great cavern under the hills.": "narrator/a66314c00a46.mp3",
+  "All aboard the mine cart! Clickety clack!": "narrator/84bff3a8a722.mp3",
+  "Round and round the railway goes the cart full of gems!": "narrator/5794ef927bc7.mp3",
+  "Hold on to your hats! Here goes the mine cart!": "narrator/e31ea3665625.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -449,7 +454,12 @@
   "Snow, snow, lovely snow! Who wants to go skating?": "isla/677da2970131.mp3",
   "Off to the ice kingdom!": "isla/eb8340e4ac90.mp3",
   "To the ice kingdom I go!": "isla/dbed7e66e701.mp3",
-  "The ice kingdom? Lovely!": "isla/90e0d295bd6c.mp3"
+  "The ice kingdom? Lovely!": "isla/90e0d295bd6c.mp3",
+  "The crystals sparkle just like ice!": "isla/5fc6a0cdbf4f.mp3",
+  "It is cool and quiet down here. I like it.": "isla/2e2fa76d4e7f.mp3",
+  "Off to the caves!": "isla/becdc9943760.mp3",
+  "To the caves I go!": "isla/694e956606e2.mp3",
+  "The caves? Lovely!": "isla/a8070be08509.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -751,7 +761,11 @@
   "Brrr. A witch needs a warmer cloak for this.": "nocturna/de851f813a6b.mp3",
   "The northern lights are the best magic of all.": "nocturna/0a60fac1c210.mp3",
   "To the ice kingdom! Away!": "nocturna/c9ef94b55d28.mp3",
-  "The ice kingdom? How delightfully dramatic.": "nocturna/578d3fbe5ecf.mp3"
+  "The ice kingdom? How delightfully dramatic.": "nocturna/578d3fbe5ecf.mp3",
+  "A cave of crystals! My potions will be magnificent.": "nocturna/e5882f103009.mp3",
+  "Glowing fish! How wonderfully spooky.": "nocturna/10b308b09abc.mp3",
+  "To the caves! Away!": "nocturna/f415e38b98f1.mp3",
+  "The caves? How delightfully dramatic.": "nocturna/aeecaa751489.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -988,7 +1002,10 @@
   "The island. Okay.": "mochi/60b7feb5b99e.mp3",
   "Penguins! Mochi wants to waddle too.": "mochi/7f535c8ae083.mp3",
   "Mochi has cold toes. Mochi needs a scarf.": "mochi/0d9fa9d0396d.mp3",
-  "The ice kingdom. Okay.": "mochi/8515a601927c.mp3"
+  "The ice kingdom. Okay.": "mochi/8515a601927c.mp3",
+  "Mochi went underground. Mochi is an explorer now.": "mochi/cd363ecd2c2c.mp3",
+  "Is that mole wearing a hat? Mochi wants a hat like that. Oh wait.": "mochi/5c976f0b1aa6.mp3",
+  "The caves. Okay.": "mochi/7dae08b28a8a.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1208,7 +1225,11 @@
   "Let us gallop through the snow!": "stardust/68fb86d7d189.mp3",
   "Snowflakes on my mane! I feel like a snow unicorn!": "stardust/0a9d74ea714e.mp3",
   "Race you to the ice kingdom!": "stardust/d523521e9fda.mp3",
-  "Giddy-up! To the ice kingdom!": "stardust/f5c4f4997542.mp3"
+  "Giddy-up! To the ice kingdom!": "stardust/f5c4f4997542.mp3",
+  "The gems are every colour of the rainbow!": "stardust/9ae278cf562a.mp3",
+  "My horn is glowing in the dark! Look!": "stardust/e1e7c3a78a63.mp3",
+  "Giddy-up! To the caves!": "stardust/e0609b3a3af9.mp3",
+  "Race you to the caves!": "stardust/6bedc7c143a8.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1392,7 +1413,10 @@
   "Whee! To the island!": "iris/72822455f4eb.mp3",
   "Frost fairies have been painting everything silver!": "iris/dd0b4778a84a.mp3",
   "My wings are frosty! It tickles!": "iris/e93901b6b7ae.mp3",
-  "Whee! To the ice kingdom!": "iris/7232b127d6a0.mp3"
+  "Whee! To the ice kingdom!": "iris/7232b127d6a0.mp3",
+  "Even underground there are rainbows!": "iris/0a7439af1a6d.mp3",
+  "I could paint with these crystal colours forever.": "iris/1fbec1e5e936.mp3",
+  "Whee! To the caves!": "iris/1f35a86fb7bc.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1695,7 +1719,11 @@
   "What a magnificent palace. Tindra, it is splendid!": "julia/d4d97e2fb759.mp3",
   "Wrap up warm, my dears. Shall we skate?": "julia/404a19201108.mp3",
   "The ice kingdom? Make way!": "julia/c8d8400202b2.mp3",
-  "The ice kingdom. Time for an entrance.": "julia/d9cd21c0d352.mp3"
+  "The ice kingdom. Time for an entrance.": "julia/d9cd21c0d352.mp3",
+  "Mind your step, my dears. The rails are slippery.": "julia/e1c656a19506.mp3",
+  "A mine full of jewels! The royal treasury would approve.": "julia/4426bee8e349.mp3",
+  "The caves? Make way!": "julia/ea4a8fe4f06b.mp3",
+  "The caves. Time for an entrance.": "julia/5b5bdf14450c.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -1956,7 +1984,11 @@
   "A frozen pond! Teach me to skate, Tindra, please!": "clementine/aaf7d293c1c2.mp3",
   "Snowmen! Let us build one with a crown!": "clementine/1506e829bd80.mp3",
   "Race you to the ice kingdom!": "clementine/d523521e9fda.mp3",
-  "To the ice kingdom! Follow me!": "clementine/52c475e41a7c.mp3"
+  "To the ice kingdom! Follow me!": "clementine/52c475e41a7c.mp3",
+  "It is a bit spooky down here. I love it!": "clementine/04ee2bc2996e.mp3",
+  "A mine cart! Can I ride it? Please, please, please!": "clementine/3f843295feef.mp3",
+  "To the caves! Follow me!": "clementine/e3f239594c39.mp3",
+  "Race you to the caves!": "clementine/6bedc7c143a8.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2248,7 +2280,11 @@
   "Goodness, I should have brought my woolly hat.": "mum/2aa4e65209ed.mp3",
   "What a lovely spot for a cup of hot cocoa.": "mum/0f247b300362.mp3",
   "Off to the ice kingdom, then.": "mum/428186b3c5ed.mp3",
-  "The ice kingdom? Right you are.": "mum/5cb6c00215a1.mp3"
+  "The ice kingdom? Right you are.": "mum/5cb6c00215a1.mp3",
+  "Mind your heads, everyone!": "mum/8b95e81fe7a7.mp3",
+  "My grandad used to work in a mine like this.": "mum/b93283c8321e.mp3",
+  "Off to the caves, then.": "mum/4163e5a79264.mp3",
+  "The caves? Right you are.": "mum/b987abd86487.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2439,7 +2475,11 @@
   "Snow! Real snow! Snowball fight!": "girl/4c73db779404.mp3",
   "Look at the little penguins in their scarves!": "girl/573047131813.mp3",
   "To the ice kingdom! Race you!": "girl/363444db9d02.mp3",
-  "Ooh, the ice kingdom! Coming!": "girl/09426a1c6341.mp3"
+  "Ooh, the ice kingdom! Coming!": "girl/09426a1c6341.mp3",
+  "Gems! Can I take one home? Just a little one?": "girl/870f9c6aff9c.mp3",
+  "Look, the fish glow! Like little lanterns!": "girl/7fec80f1da44.mp3",
+  "Ooh, the caves! Coming!": "girl/bdfd9d261b50.mp3",
+  "To the caves! Race you!": "girl/b6ac3be3e3ac.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2629,7 +2669,11 @@
   "I hope the ponies have their winter coats on.": "stableboy/84daa66602f5.mp3",
   "That ice is slippery. Careful, everyone!": "stableboy/1f7ea6e58549.mp3",
   "The ice kingdom? Okay.": "stableboy/ea54c61ed1bd.mp3",
-  "To the ice kingdom, then.": "stableboy/c68582740e31.mp3"
+  "To the ice kingdom, then.": "stableboy/c68582740e31.mp3",
+  "The ponies used to pull the carts, long ago.": "stableboy/5296a99a4b84.mp3",
+  "Listen to that echo! Hello! Hello!": "stableboy/63381d21a1b9.mp3",
+  "The caves? Okay.": "stableboy/759ced074d8a.mp3",
+  "To the caves, then.": "stableboy/f13e7d5ceecd.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -2837,6 +2881,10 @@
   "Everything is so quiet in the snow.": "moth/5721cdc879ce.mp3",
   "Wait for the northern lights. They are worth the cold.": "moth/6b668019a6dd.mp3",
   "The ice kingdom. Fine.": "moth/6d1810dbd76e.mp3",
-  "If I must. The ice kingdom.": "moth/d188e7f60619.mp3"
+  "If I must. The ice kingdom.": "moth/d188e7f60619.mp3",
+  "I come here to think. The crystals hum to you.": "moth/a2714bcf3d50.mp3",
+  "Watch the walls. The gems sparkle when nobody is looking.": "moth/6b2098b5c872.mp3",
+  "The caves. Fine.": "moth/9afe293887e6.mp3",
+  "If I must. The caves.": "moth/8431867cc1f1.mp3"
  }
 }
