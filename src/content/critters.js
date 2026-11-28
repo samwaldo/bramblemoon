@@ -36,7 +36,7 @@ const CRITTERS = [
   // the Caves and Mines (version 68): a mole miner in a helmet, pottering about by the mine cart
   { id: 'mole', model: 'props/mole', height: 0.6, place: 'caves', home: [5.0, -3.4], range: 2.0, move: 'waddle', when: 'any', sound: 'squeak', fx: 'star' },
   // Clementine's puppy, Biscuit (version 83): goes everywhere she goes
-  { id: 'biscuit', model: 'props/puppy', height: 0.55, follow: 'clementine', move: 'follow', when: 'any', sound: 'yip', fx: 'heart' },
+  { id: 'biscuit', model: 'props/puppy', height: 0.55, follow: 'clementine', move: 'follow', when: 'any', sound: 'yip', fx: 'heart', hats: [0, 0.535, 0.2] },   // (`hats`: where his hats sit; each tap puts on the next, version 84)
   { id: 'fox', model: 'props/fox', height: 1.1, place: 'castle', home: [44.6, 21.2], out: [47.6, 23.4], move: 'peek', when: 'day', sound: 'pop', fx: 'heart' },
 ];
 
