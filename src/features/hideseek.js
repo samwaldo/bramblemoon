@@ -6,7 +6,7 @@
 // main.js calls HideSeek.init(kit): { FRIENDS(), send(agent, room), narrate(text), FX, face(agent), greet(agent), started() },
 // and asks HideSeek.hello(agent) first whenever a friend is tapped (true: found, so no hello).
 import * as THREE from 'three';
-import { ROOM_IDS, roomWord } from '../content/rooms.js';
+import { ROOMS, ROOM_IDS, roomWord } from '../content/rooms.js';
 import { HIDE_LINES } from '../content/lines.js';
 import { Progress } from '../engine/progress.js';
 import { AudioSys } from '../engine/audio.js';
@@ -28,7 +28,8 @@ const HideSeek = {
     if (this.who) { this.hint(); return; }
     const pool = K.FRIENDS().filter((a) => !(a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap')));
     const a = pick(pool.length ? pool : K.FRIENDS()); if (!a) return;
-    const rooms = ROOM_IDS.filter((r) => r !== a.room && r !== 'meadow');
+    // (not the Royal Wing's bedrooms: the hint would only say "the bedroom", and there are seven: version 95)
+    const rooms = ROOM_IDS.filter((r) => r !== a.room && r !== 'meadow' && !(r !== 'bedroom' && /'s Bedroom$/.test(ROOMS[r].name)));
     const room = pick(rooms);
     this.who = a; this.room = room;
     K.send(a, room);

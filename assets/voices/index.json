@@ -280,7 +280,8 @@
   "You found little one! Well done, super seeker!": "narrator/cd4aba7ed87f.mp3",
   "You found Moth! Well done, super seeker!": "narrator/839724f8f56a.mp3",
   "Home time, everyone! Off you go, back where you belong.": "narrator/86df027623f0.mp3",
-  "Everybody home, all neat and tidy!": "narrator/87bb921e4e13.mp3"
+  "Everybody home, all neat and tidy!": "narrator/87bb921e4e13.mp3",
+  "Try looking in the great hall!": "narrator/519dec6f5d1a.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -609,7 +610,10 @@
   "The water is cool and lovely, like melted snow.": "isla/8683c8c27799.mp3",
   "Off to the mermaid lagoon!": "isla/0da223c9a464.mp3",
   "To the mermaid lagoon I go!": "isla/4b1ec71fb863.mp3",
-  "The mermaid lagoon? Lovely!": "isla/7553e96bfc6e.mp3"
+  "The mermaid lagoon? Lovely!": "isla/7553e96bfc6e.mp3",
+  "Off to the great hall!": "isla/79054c24a3e1.mp3",
+  "To the great hall I go!": "isla/91ec344ff51f.mp3",
+  "The great hall? Lovely!": "isla/f9435eb591fd.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -923,7 +927,9 @@
   "A sunken ship. I wonder if the pirates left any spells behind.": "nocturna/8493cf4b80b9.mp3",
   "Even a witch can breathe down here. How marvellous.": "nocturna/0086068c3298.mp3",
   "To the mermaid lagoon! Away!": "nocturna/601a711fcd19.mp3",
-  "The mermaid lagoon? How delightfully dramatic.": "nocturna/f6f815cc7405.mp3"
+  "The mermaid lagoon? How delightfully dramatic.": "nocturna/f6f815cc7405.mp3",
+  "To the great hall! Away!": "nocturna/7bb88ea27385.mp3",
+  "The great hall? How delightfully dramatic.": "nocturna/49dd50176abc.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -1169,7 +1175,8 @@
   "The ice palace. Okay.": "mochi/728dbe6d0100.mp3",
   "Mochi is swimming! Capybaras are very good swimmers.": "mochi/c37dda864962.mp3",
   "Mochi could stay in this bath forever.": "mochi/c9ce5bf5c27e.mp3",
-  "The mermaid lagoon. Okay.": "mochi/4e0f26843f9a.mp3"
+  "The mermaid lagoon. Okay.": "mochi/4e0f26843f9a.mp3",
+  "The great hall. Okay.": "mochi/fc156a044f19.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1401,7 +1408,9 @@
   "My mane floats like seaweed! Look!": "stardust/a68570a3e1e8.mp3",
   "Seahorses! They are like tiny underwater unicorns!": "stardust/4c9ed04cf8ec.mp3",
   "Giddy-up! To the mermaid lagoon!": "stardust/90aa05e1062d.mp3",
-  "Race you to the mermaid lagoon!": "stardust/52a8742d9b4d.mp3"
+  "Race you to the mermaid lagoon!": "stardust/52a8742d9b4d.mp3",
+  "Giddy-up! To the great hall!": "stardust/554e066b00fd.mp3",
+  "Race you to the great hall!": "stardust/3d0f43bb621c.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1594,7 +1603,8 @@
   "Whee! To the ice palace!": "iris/a3449a00f605.mp3",
   "The coral is every colour I have ever painted!": "iris/f77275361e25.mp3",
   "Fishes in rainbow colours! Hello, fishes!": "iris/70b13dd89999.mp3",
-  "Whee! To the mermaid lagoon!": "iris/10c95140507d.mp3"
+  "Whee! To the mermaid lagoon!": "iris/10c95140507d.mp3",
+  "Whee! To the great hall!": "iris/5d5be577a4bf.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -1909,7 +1919,9 @@
   "How enchanting. A ballroom under the sea.": "julia/5966c510dc32.mp3",
   "Look at that pearl. It is fit for a crown.": "julia/515f0c9a86db.mp3",
   "The mermaid lagoon? Make way!": "julia/7a9026e6d578.mp3",
-  "The mermaid lagoon. Time for an entrance.": "julia/d7d5cb1825a2.mp3"
+  "The mermaid lagoon. Time for an entrance.": "julia/d7d5cb1825a2.mp3",
+  "The great hall? Make way!": "julia/7610aadf1cbd.mp3",
+  "The great hall. Time for an entrance.": "julia/e364a28ef9e5.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -2182,7 +2194,9 @@
   "A pirate ship! Is there treasure? There must be treasure!": "clementine/eeae5260020c.mp3",
   "I can breathe underwater! It is magic!": "clementine/4eb8b532a0d4.mp3",
   "To the mermaid lagoon! Follow me!": "clementine/7bc0a96f76c3.mp3",
-  "Race you to the mermaid lagoon!": "clementine/52a8742d9b4d.mp3"
+  "Race you to the mermaid lagoon!": "clementine/52a8742d9b4d.mp3",
+  "To the great hall! Follow me!": "clementine/385b27bbbf86.mp3",
+  "Race you to the great hall!": "clementine/3d0f43bb621c.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2488,7 +2502,9 @@
   "Off to the ice palace, then.": "mum/d53966e284cb.mp3",
   "The ice palace? Right you are.": "mum/e5b7121623cc.mp3",
   "Off to the mermaid lagoon, then.": "mum/298248fb0cbc.mp3",
-  "The mermaid lagoon? Right you are.": "mum/9f7ee47e1d3a.mp3"
+  "The mermaid lagoon? Right you are.": "mum/9f7ee47e1d3a.mp3",
+  "Off to the great hall, then.": "mum/5f25341ca7b8.mp3",
+  "The great hall? Right you are.": "mum/7e449a251051.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -2690,7 +2706,9 @@
   "To the ice palace! Race you!": "girl/8eb38c8ca836.mp3",
   "Ooh, the ice palace! Coming!": "girl/707cc29c5312.mp3",
   "To the mermaid lagoon! Race you!": "girl/d2ea83bbf41f.mp3",
-  "Ooh, the mermaid lagoon! Coming!": "girl/1a1f1f72b9dd.mp3"
+  "Ooh, the mermaid lagoon! Coming!": "girl/1a1f1f72b9dd.mp3",
+  "To the great hall! Race you!": "girl/46931a467d32.mp3",
+  "Ooh, the great hall! Coming!": "girl/ae71e7c8a7c5.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -2891,7 +2909,9 @@
   "The ice palace? Okay.": "stableboy/1048e1bfaccd.mp3",
   "To the ice palace, then.": "stableboy/dcb3da43ce7a.mp3",
   "The mermaid lagoon? Okay.": "stableboy/452a21bc965a.mp3",
-  "To the mermaid lagoon, then.": "stableboy/9f6d6c4b2ace.mp3"
+  "To the mermaid lagoon, then.": "stableboy/9f6d6c4b2ace.mp3",
+  "To the great hall, then.": "stableboy/617ba5460355.mp3",
+  "The great hall? Okay.": "stableboy/958cc69269db.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -3110,6 +3130,8 @@
   "The ice palace. Fine.": "moth/bb58e315be23.mp3",
   "If I must. The ice palace.": "moth/8f7065b6914c.mp3",
   "The mermaid lagoon. Fine.": "moth/01db7d83a5fc.mp3",
-  "If I must. The mermaid lagoon.": "moth/00e28d7ca845.mp3"
+  "If I must. The mermaid lagoon.": "moth/00e28d7ca845.mp3",
+  "The great hall. Fine.": "moth/eb1961a82fd3.mp3",
+  "If I must. The great hall.": "moth/07101c602077.mp3"
  }
 }

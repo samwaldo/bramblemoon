@@ -8,8 +8,8 @@
 const WORLD_MAP = {
   picture: 'assets/map/world.webp',
   spots: [
-    { id: 'castle', name: 'Bramblemoon Castle', at: [49, 24], place: 'castle', holds: ['castle', 'dungeon', 'nest', 'ballroom', 'dream'] },
-    { id: 'orchard', name: 'The Orchard', at: [27, 29], look: [-20, -20], view: 22 },
+    { id: 'castle', name: 'Bramblemoon Castle', at: [49, 24], place: 'castle', holds: ['castle', 'dungeon', 'nest', 'dream'] },
+    { id: 'orchard', name: 'The Orchard', at: [27, 29], look: [2, -44], view: 22 },
     { id: 'garden', name: 'Kitchen Garden', at: [31, 50], place: 'garden', holds: ['garden'] },
     { id: 'paddock', name: 'Pony Paddock', at: [60, 47], place: 'paddock', holds: ['paddock'] },
     { id: 'crag', name: "The Witch's Tower", at: [12, 40], look: [-28, -26], view: 24 },

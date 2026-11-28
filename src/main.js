@@ -28,7 +28,8 @@ import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeChain
 import { CASTLE } from './places/castle.js';
 import { DUNGEON, SW, inStairwell, useKit as useDungeonKit } from './places/dungeon.js';
 import { NEST, useKit as useNestKit } from './places/nest.js';
-import { useKit as useBallroomKit } from './places/ballroom.js';
+import { useKit as useBallroomKit, ballroomArrive } from './places/ballroom.js';
+import { ROOM_HOOKS, WING, buildWing, useKit as useWingKit } from './places/wing.js';
 import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
 import { useKit as useHideoutKit } from './places/hideout.js';
@@ -65,24 +66,26 @@ import { FLOWER_COLS, NATURE_MAT, WIND, bushGeo, butterfly, flowerGeos, scatterF
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
 //  cols 0-33 (x -17..17). The gate, drawbridge and meadow lie south.
 // =====================================================================
-const GW = 34, GH = 34, GX0 = -17, GZ0 = -11.5;
+// (version 95) the grid reaches NR rows further north for the Royal Wing across the moat; the old castle's rows keep
+// their numbers in the calls below (fillRect, doorH, doorV and wallH add NR), and the wing is laid out in world units
+const NR = 27, GW = 34, GH = 34 + NR, GX0 = -17, GZ0 = -11.5 - NR;
 const cellX = (c) => GX0 + c + 0.5, cellZ = (r) => GZ0 + r + 0.5;
 const toCol = (x) => Math.floor(x - GX0), toRow = (z) => Math.floor(z - GZ0);
 const inGrid = (r, c) => r >= 0 && c >= 0 && r < GH && c < GW;
 const TW = { x: -12.5, z: -6.9, R: 3.9, rin: 3.95, rout: 4.4, top: 3.2, H: 6.3 };   // the witch's tower
 
-const REGIONS = ['void', 'tower', 'throne', 'kitchen', 'gallery', 'bedroom', 'wclo', 'court', 'eclo', 'stable', 'gate', 'bridge', 'meadow'];
+const REGIONS = ['void', 'tower', 'throne', 'kitchen', 'gallery', 'bedroom', 'wclo', 'court', 'eclo', 'stable', 'gate', 'bridge', 'meadow', ...WING.regions.map((r) => r[0])];
 const RID = {}; REGIONS.forEach((n, i) => { RID[n] = i; });
 const grid = new Uint8Array(GW * GH), blockedCell = new Uint8Array(GW * GH);
 const cid = (r, c) => r * GW + c;
-function fillRect(name, c0, c1, r0, r1) { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) grid[cid(r, c)] = RID[name]; }
+function fillRect(name, c0, c1, r0, r1) { for (let r = r0 + NR; r <= r1 + NR; r++) for (let c = c0; c <= c1; c++) grid[cid(r, c)] = RID[name]; }
 fillRect('throne', 9, 24, 0, 8);
 fillRect('kitchen', 25, 33, 0, 8);
-for (let r = 0; r <= 8; r++) for (let c = 0; c <= 8; c++) {
+for (let r = NR; r <= NR + 8; r++) for (let c = 0; c <= 8; c++) {
   const dx = cellX(c) - TW.x, dz = cellZ(r) - TW.z;
   grid[cid(r, c)] = (dx * dx + dz * dz <= TW.R * TW.R + 0.01) ? RID.tower : RID.void;
 }
-grid[cid(8, 3)] = grid[cid(8, 4)] = grid[cid(8, 5)] = RID.tower;   // doorway alcove
+grid[cid(NR + 8, 3)] = grid[cid(NR + 8, 4)] = grid[cid(NR + 8, 5)] = RID.tower;   // doorway alcove
 fillRect('gallery', 0, 33, 9, 11);
 fillRect('bedroom', 0, 9, 12, 22);
 fillRect('wclo', 10, 11, 12, 22);
@@ -93,20 +96,22 @@ fillRect('gate', 15, 18, 23, 24);
 fillRect('bridge', 15, 18, 25, 27);
 fillRect('meadow', 5, 28, 28, 33);
 const regionAt = (x, z) => { const r = toRow(z), c = toCol(x); return inGrid(r, c) ? REGIONS[grid[cid(r, c)]] : 'void'; };
-const isCastleCell = (r, c) => r >= 0 && r <= 22 && c >= 0 && c < GW;
+const isCastleCell = (r, c) => r >= NR && r <= NR + 22 && c >= 0 && c < GW;
 
 // ---------- doors & extra walls ----------
 const doorEdges = new Set(), wallEdges = new Set(), DOORS = [];
 const ekey = (a, b) => (a < b ? a * 10000 + b : b * 10000 + a);
-function doorH(r, c0, c1, o = {}) {   // opening in the edge between row r and r+1
+function doorH(r, c0, c1, o = {}) { rawDoorH(r + NR, c0, c1, o); }
+function rawDoorH(r, c0, c1, o = {}) {   // opening in the edge between row r and r+1
   for (let c = c0; c <= c1; c++) doorEdges.add(ekey(cid(r, c), cid(r + 1, c)));
   DOORS.push({ axis: 'h', a: GX0 + c0, b: GX0 + c1 + 1, at: GZ0 + r + 1, ...o });
 }
-function doorV(c, r0, r1, o = {}) {   // opening in the edge between col c and c+1
+function doorV(c, r0, r1, o = {}) { rawDoorV(c, r0 + NR, r1 + NR, o); }
+function rawDoorV(c, r0, r1, o = {}) {   // opening in the edge between col c and c+1
   for (let r = r0; r <= r1; r++) doorEdges.add(ekey(cid(r, c), cid(r, c + 1)));
   DOORS.push({ axis: 'v', a: GZ0 + r0, b: GZ0 + r1 + 1, at: GX0 + c + 1, ...o });
 }
-function wallH(r, c0, c1) { for (let c = c0; c <= c1; c++) wallEdges.add(ekey(cid(r, c), cid(r + 1, c))); }
+function wallH(r, c0, c1) { r += NR; for (let c = c0; c <= c1; c++) wallEdges.add(ekey(cid(r, c), cid(r + 1, c))); }
 doorH(8, 3, 5, { style: 'tower' });
 doorH(8, 15, 18, { style: 'grand', torches: true, side: 1 });
 doorH(8, 28, 30, { style: 'arch', torches: true, side: 1 });
@@ -123,6 +128,13 @@ doorH(22, 15, 18, { style: 'none' });
 doorH(24, 15, 18, { style: 'none' });
 doorH(27, 15, 18, { style: 'none' });
 wallH(12, 31, 33); wallH(15, 31, 33); wallH(18, 31, 33);   // stable stall partitions
+// the Royal Wing across the moat (version 95, src/places/wing.js), laid out in world units
+function fillXZ(name, x0, x1, z0, z1) { for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) { const x = cellX(c), z = cellZ(r); if (x > x0 && x < x1 && z > z0 && z < z1) grid[cid(r, c)] = RID[name]; } }
+for (const [name, x0, x1, z0, z1] of WING.regions) fillXZ(name, x0, x1, z0, z1);
+for (const [axis, at, a, b, o] of WING.doors) {
+  if (axis === 'x') rawDoorH(toRow(at - 0.5), toCol(a + 0.5), toCol(b - 0.5), o);   // a door in a wall along x, at z = at
+  else rawDoorV(toCol(at - 0.5), toRow(a + 0.5), toRow(b - 0.5), o);               // one in a wall along z, at x = at
+}
 
 function block(x0, z0, x1, z1) {   // mark cells whose centres fall inside the rectangle as blocked
   for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) {
@@ -250,7 +262,7 @@ function topArc(from, to) {   // walk around the cauldron on the upper floor
   pts.push({ p: to.clone() });
   return pts;
 }
-const REGION_ROOM = { tower: 'tower', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow' };
+const REGION_ROOM = { tower: 'tower', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow', ...WING.regionRoom };
 function roomAt(x, z, y = 0) {
   const here = placeOf(x, z);
   for (const pl of PLACE_LIST) if (pl.parent === here && pl.id !== here && pl.entrance && pl.entrance(x, z)) return pl.id;   // its stairwell or door in the castle (or the inn's door in the village)
@@ -309,7 +321,7 @@ function wanderCells(regs) {
   const out = [];
   for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) {
     const reg = REGIONS[grid[cid(r, c)]];
-    if (!REACHABLE[cid(r, c)] || !regs.includes(reg) || reg === 'bridge') continue;
+    if (!REACHABLE[cid(r, c)] || !regs.includes(reg) || reg === 'bridge' || reg === 'span') continue;
     const x = cellX(c), z = cellZ(r);
     if (pointClear(x, z)) out.push(V3(x, 0, z));
   }
@@ -544,7 +556,7 @@ const fadeClone = (m) => { const c = m.clone(); c.transparent = true; return c; 
 const SB = new Batch();   // static world batch
 
 function buildGround() {
-  const base = roundedRectPts(-27, -21, 27, 27, 6, 10);
+  const base = roundedRectPts(-27, -42, 27, 27, 6, 10);   // (version 95: the land reaches north under the Royal Wing)
   const moatOuter = roundedRectPts(-22.5, -17, 22.5, 16.5, 4.5, 10);
   const moatCurb = roundedRectPts(-22.9, -17.4, 22.9, 16.9, 4.9, 10);
   const island = roundedRectPts(-19.5, -14, 19.5, 13.5, 2.2, 8);
@@ -563,8 +575,9 @@ function buildGround() {
 
 function buildFloors() {
   const matFor = { throne: MAT.marble, kitchen: MAT.tiles, gallery: MAT.flagWarm, bedroom: MAT.icetile, wclo: MAT.flag, eclo: MAT.flag, court: MAT.cobble, stable: MAT.planks, gate: MAT.flag };
+  for (const [reg, m] of Object.entries(WING.floors)) matFor[reg] = MAT[m];
   const buckets = new Map();
-  for (let r = 0; r <= 24; r++) for (let c = 0; c < GW; c++) {
+  for (let r = 0; r <= NR + 24; r++) for (let c = 0; c < GW; c++) {
     const m = matFor[REGIONS[grid[cid(r, c)]]]; if (!m || inStairwell(cellX(c), cellZ(r))) continue;
     if (!buckets.has(m)) buckets.set(m, []);
     buckets.get(m).push([GX0 + c, GZ0 + r]);
@@ -590,8 +603,8 @@ function buildInnerWalls() {
     SB.add(boxGeo(len + T, H, T), MAT.stone, cx, H / 2, cz, 0, ry, 0);
     SB.add(boxGeo(len + T + 0.08, 0.1, T + 0.1), MAT.stoneCap, cx, H + 0.05, cz, 0, ry, 0);
   };
-  for (let r = 0; r < 22; r++) { let run = -1; for (let c = 0; c <= GW; c++) { const k = c < GW && kind(r, c, r + 1, c) === 'wall'; if (k && run < 0) run = c; if (!k && run >= 0) { emit(GX0 + run, GZ0 + r + 1, GX0 + c, GZ0 + r + 1); run = -1; } } }
-  for (let c = 0; c < GW - 1; c++) { let run = -1; for (let r = 0; r <= 23; r++) { const k = r <= 22 && kind(r, c, r, c + 1) === 'wall'; if (k && run < 0) run = r; if (!k && run >= 0) { emit(GX0 + c + 1, GZ0 + run, GX0 + c + 1, GZ0 + r); run = -1; } } }
+  for (let r = NR; r < NR + 22; r++) { let run = -1; for (let c = 0; c <= GW; c++) { const k = c < GW && kind(r, c, r + 1, c) === 'wall'; if (k && run < 0) run = c; if (!k && run >= 0) { emit(GX0 + run, GZ0 + r + 1, GX0 + c, GZ0 + r + 1); run = -1; } } }
+  for (let c = 0; c < GW - 1; c++) { let run = -1; for (let r = NR; r <= NR + 23; r++) { const k = r <= NR + 22 && kind(r, c, r, c + 1) === 'wall'; if (k && run < 0) run = r; if (!k && run >= 0) { emit(GX0 + c + 1, GZ0 + run, GX0 + c + 1, GZ0 + r); run = -1; } } }
   // cloister arcades between the cloisters and the courtyard
   const arcade = (len, opens, Hh, spring, rise) => {
     const s = new THREE.Shape(); s.moveTo(0, 0);
@@ -644,7 +657,7 @@ function sideSpot(key, t, y) {   // a point on the inner face of a curtain side 
 }
 function buildCurtain() {
   const defs = {
-    N: { n: V3(0, 0, -1), axis: 'x', line: -11.5, segs: [[-8.3, 17.35]] },
+    N: { n: V3(0, 0, -1), axis: 'x', line: -11.5, segs: [[-5.0, 17.35]] },   // (from x -8 to -5: the way to the Royal Wing's bridge, version 95)
     S: { n: V3(0, 0, 1), axis: 'x', line: 11.5, segs: [[-17.35, -2.6], [2.6, 17.35]] },
     E: { n: V3(1, 0, 0), axis: 'z', line: 17, segs: [[-11.85, 11.85]] },
     W: { n: V3(-1, 0, 0), axis: 'z', line: -17, segs: [[-2.75, 11.85]] },
@@ -684,9 +697,9 @@ function decorateCurtain() {
     const rg = new THREE.Sprite(glowMat(0xffd6f0, 0.18)); rg.scale.setScalar(3.4); rg.position.z = 0.1; rose.add(rg);
     addProp(rose, 'rose', () => { FX.burst('rainbow', V3(0, 1.8, -10.4), 26); AudioSys.sparkle(); setRainbow('throne', 3.5); });
   }
-  Wn('N', -5.5, 1.15, 0.85, 1.9); Wn('N', 5.5, 1.15, 0.85, 1.9);
+  Wn('N', -4.3, 1.15, 0.75, 1.9); Wn('N', 5.5, 1.15, 0.85, 1.9);
   Bn('N', -2.6, 3.15, bRose, 0.8, 1.6); Bn('N', 2.6, 3.15, bBlue, 0.8, 1.6);
-  T('N', -7.0, 2.1); T('N', 7.0, 2.1);
+  T('N', 7.0, 2.1);
   Wn('N', 15.3, 2.05, 0.7, 1.1); T('N', 9.3, 2.1);
   { // copper pans hanging by the hearth, and a chimney stack above the hearth
     const [x, , z] = sideSpot('N', 10.2, 0);
@@ -706,6 +719,50 @@ function decorateCurtain() {
   Wn('S', 13.5, 1.3, 0.85, 1.5); T('S', 10.3, 2.1);
   // --- west: gallery end, bedroom
   Wn('W', 2.3, 1.3, 0.8, 1.45); Wn('W', 9.0, 1.3, 0.8, 1.45); Bn('W', 5.5, 3.2, bIce, 0.95, 1.4); T('W', 7.6, 2.1);
+}
+
+// ---------- the Royal Wing's walls (version 95) ----------
+// Inside the wing, low walls between rooms, as in the castle; round its outside, tall walls like the curtain walls,
+// grouped by which way they face (SIDES.wN, wS, wE, wW) so the ones towards the camera sink in the same way.
+function buildWingWalls() {
+  const reg = (r, c) => (inGrid(r, c) ? grid[cid(r, c)] : 0), wing = (r) => r >= 0 && r < NR;
+  const out = {}, H = CUR.H, T = CUR.T;
+  for (const [k, n] of [['N', V3(0, 0, -1)], ['S', V3(0, 0, 1)], ['E', V3(1, 0, 0)], ['W', V3(-1, 0, 0)]]) {
+    const g = new THREE.Group(), deco = new THREE.Group(); g.userData.keep = deco.userData.keep = true; world.add(g); world.add(deco);
+    SIDES['w' + k] = { group: g, deco, n, k: 1, target: 1 }; out[k] = new Batch();
+  }
+  const tall = (k, x0, z0, x1, z1) => {   // a run of outer wall along one grid line, its ends lapped over the corners
+    const b = out[k], alongX = Math.abs(x1 - x0) > 0.01, len = (alongX ? x1 - x0 : z1 - z0) + T, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ry = alongX ? 0 : Math.PI / 2;
+    b.add(boxGeo(len, H, T), MAT.stone, cx, H / 2, cz, 0, ry, 0);
+    b.add(boxGeo(len, 0.4, T + 0.26), MAT.stoneDark, cx, 0.2, cz, 0, ry, 0);
+    b.add(boxGeo(len, 0.16, T + 0.18), MAT.stoneCap, cx, H - 0.068, cz, 0, ry, 0);
+    const n = Math.max(1, Math.round(len / 1.15));
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5; b.add(boxGeo(0.58, 0.52, T), MAT.stoneCap, cx + (alongX ? t * len : 0), H + 0.26, cz + (alongX ? 0 : t * len), 0, ry, 0); }
+  };
+  const low = (x0, z0, x1, z1) => {
+    const len = Math.hypot(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ry = Math.abs(x1 - x0) > 0.01 ? 0 : Math.PI / 2, LH = 1.3, LT = 0.28;
+    SB.add(boxGeo(len + LT, LH, LT), MAT.stone, cx, LH / 2, cz, 0, ry, 0);
+    SB.add(boxGeo(len + LT + 0.08, 0.1, LT + 0.1), MAT.stoneCap, cx, LH + 0.05, cz, 0, ry, 0);
+  };
+  // what stands on the edge between two cells: an outer wall facing one way, an inner wall, or nothing
+  const edge = (r1, c1, r2, c2, kOut1, kOut2) => {
+    const a = reg(r1, c1), b2 = reg(r2, c2), w1 = wing(r1) && a, w2 = wing(r2) && b2;
+    if (!w1 && !w2) return null;
+    if (w1 && !b2) return kOut1; if (w2 && !a) return kOut2;
+    if (!w1 || !w2) return null;   // (where the bridge meets the Throne Room)
+    if (a === b2 || doorEdges.has(ekey(cid(r1, c1), cid(r2, c2)))) return null;
+    return 'in';
+  };
+  const runs = (count, get, emit) => { for (let i = 0; i < count; i++) { let k0 = null, s0 = 0; for (let j = 0; j <= GW + GH; j++) { const k = get(i, j); if (k !== k0) { if (k0) emit(k0, i, s0, j); k0 = k; s0 = j; } } } };
+  // edges between row r-1 and row r, along x at z = GZ0 + r
+  runs(NR + 1, (r, c) => (c < GW ? edge(r - 1, c, r, c, 'S', 'N') : null), (k, r, c0, c1) => { const z = GZ0 + r, x0 = GX0 + c0, x1 = GX0 + c1; if (k === 'in') low(x0, z, x1, z); else tall(k, x0, z, x1, z); });
+  // edges between col c-1 and col c, along z at x = GX0 + c
+  runs(GW + 1, (c, r) => (r < NR ? edge(r, c - 1, r, c, 'E', 'W') : null), (k, c, r0, r1) => { const x = GX0 + c, z0 = GZ0 + r0, z1 = GZ0 + r1; if (k === 'in') low(x, z0, x, z1); else tall(k, x, z0, x, z1); });
+  for (const k in out) out[k].build(SIDES['w' + k].group);
+  // the walls between the castle and the wing sink when the camera looks past them at the other side: the castle's
+  // back wall when you look at the wing from the south, the wing's front walls when you look at the castle from the north
+  SIDES.N.between = (g, d) => g.z < -14 && d.z > 0.1;
+  SIDES.wS.between = (g, d) => g.z > -16.5 && d.z < -0.1;
 }
 
 // ---------- corner towers & gatehouse (fade when in front) ----------
@@ -1526,7 +1583,7 @@ function ribbon(curve, w, y, mat, n = 120) {
 }
 function buildBeyond() {
   // the wide meadow around the castle's land (which ends at the rounded rectangle in buildGround)
-  const base = roundedRectPts(-27, -21, 27, 27, 6, 10), R = 170;
+  const base = roundedRectPts(-27, -42, 27, 27, 6, 10), R = 170;
   const ground = extrudeXZ(shapeFromXZ([[-R, -R], [R, -R], [R, R], [-R, R]], [base]), 0.1, 0.25); ground.translate(0, -0.1, 0);
   const gm = hazeMat(MAT.grass), gMesh = new THREE.Mesh(ground, [gm, gm]); gMesh.receiveShadow = true; world.add(gMesh);
   // the road south from the drawbridge, and two paths into the woods with a signpost at the fork
@@ -1548,7 +1605,7 @@ function buildBeyond() {
   const nearRoad = (x, z) => { let d = 1e9; for (const c of [ROAD.main, ...ROAD.paths]) for (let i = 0; i <= 60; i++) { const p = c.getPoint(i / 60); d = Math.min(d, Math.hypot(p.x - x, p.z - z)); } return d; };
   for (let tries = 0; tries < 5000 && trees[0].length + trees[1].length + trees[2].length < 460; tries++) {
     const a = r() * TAU, d = 30 + Math.pow(r(), 0.8) * 95, x = Math.cos(a) * d * 1.1, z = 4 + Math.sin(a) * d;
-    if (Math.abs(x) < 30 && z > -24 && z < 31) continue;
+    if (Math.abs(x) < 30 && z > -50 && z < 31) continue;
     if (r() > 1.15 - d / 110) { /* thinner far out */ } else if (d > 70) continue;
     if (nearRoad(x, z) < (d < 60 ? 3.2 : 2.6)) continue;
     if (Math.hypot(x + 41, z - 51) < 6 || Math.hypot(x - 36, z - 39) < 5) continue;   // clearings where the paths end
@@ -1659,6 +1716,18 @@ function buildRoofs() {
   turret(0, -2.0, 2.2, 22.5, 25.6, 9.0, blue, 0xffd35c);
   for (const [dx, dz] of [[-2.8, -4.6], [2.8, -4.6], [-2.8, 0.6], [2.8, 0.6]]) turret(dx, dz, 0.75, 17.0, 24.6, 3.8, dz > 0 ? pink : blue);
   for (const [x, z] of [[-5.6, -5.4], [5.6, -5.4], [-6.4, 2.6], [6.4, 2.6]]) turret(x, z, 0.55, 14.2, 21.0, 3.6, pink);   // slender spires round the keep
+  // 5. the Royal Wing (version 95): the bedroom wings either side, the Great Hall, the covered bridge, and the ballroom
+  // under a glass dome with gold ribs, with tall turrets at its corners
+  block(-17.6, -36.1, -9.8, -18.9, 0, 7.4, { rows: 2, roof: pink, pitch: 0.7 });
+  block(9.8, -36.1, 17.6, -18.9, 0, 7.4, { rows: 2, roof: pink, pitch: 0.7 });
+  block(-9.8, -24.6, 9.8, -19.0, 0, 8.0, { rows: 2, roof: blue, pitch: 0.55 });
+  block(-8.3, -19.2, -4.7, -11.9, 0, 5.2, { rows: 1, roof: blue, pitch: 0.8 });
+  block(-10.2, -39.0, 10.2, -24.4, 0, 9.4, { rows: 2, crenel: true });
+  const glass = std({ color: 0xcfeeff, roughness: 0.12, metalness: 0.15, emissive: 0x6fb8ff, emissiveIntensity: 0.3 });
+  b.add(new THREE.SphereGeometry(6.0, 28, 10, 0, TAU, 0, Math.PI / 2), glass, 0, 9.5, -31.7);
+  for (let i = 0; i < 8; i++) b.add(new THREE.TorusGeometry(6.03, 0.09, 6, 24, Math.PI), gold, 0, 9.5, -31.7, 0, i * Math.PI / 8, 0);
+  b.add(cylGeo(0.9, 1.0, 1.6, 12), trim, 0, 16.2, -31.7); finial(0, 17.0, -31.7, 1.6);
+  for (const [x, z, roof, f] of [[-17.6, -36.1, blue, 0xe2557a], [17.6, -36.1, blue, 0x4d6fe0], [-17.6, -19.0, pink, 0xffd35c], [17.6, -19.0, pink, 0x9a4ae0], [-10.6, -39.1, pink, 0xf3c653], [10.6, -39.1, pink, 0xf3c653]]) turret(x, z, 1.7, 0, 10.5, 5.6, roof, f);
   b.build(grp, { cast: true, receive: true });
   for (const [x, y, z, c] of flags) addFlag(grp, x, y, z, c, 1.5);
 }
@@ -1757,7 +1826,7 @@ function buildOutdoors() {
     const c = new THREE.Group(); const r = mulberry32(300 + i);
     for (let j = 0; j < 6; j++) mesh(G.sph, cloudMat, (r() - 0.5) * 3.4, (r() - 0.5) * 0.6, (r() - 0.5) * 1.6, c, { cast: false, receive: false }).scale.setScalar(0.8 + r() * 0.9);
     const high = i >= 6;
-    c.position.set(-40 + i * 9.5, high ? 13 + r() * 3 : 10 + r() * 4, high ? -42 - r() * 4 : (i % 2 ? -44 : 40) + r() * 6);   // (the northern ones further out since version 58: the witch's crag stands at z -30)
+    c.position.set(-40 + i * 9.5, high ? 13 + r() * 3 : 10 + r() * 4, high ? -62 - r() * 4 : (i % 2 ? -64 : 40) + r() * 6);   // (the northern ones further out since version 58, and beyond the Royal Wing and the orchard since version 95)
     c.scale.setScalar(high ? 1.6 : 1.3);
     world.add(c); c.userData.keep = true;
     CLOUDS.push({ c, v: 0.35 + r() * 0.3 });
@@ -1787,7 +1856,7 @@ function buildOverlays() {
 
 function buildWorld() {
   buildGround(); buildFloors(); buildInnerWalls(); buildDoors();
-  buildCurtain(); decorateCurtain();
+  buildCurtain(); decorateCurtain(); buildWingWalls(); buildWing();   // (the Royal Wing, version 95)
   cornerTower(17.8, -12.3, TEX.shinglePink ? std({ map: TEX.shinglePink, roughness: 0.7 }) : MAT.roofBlue, 0x9a4ae0);   // the Secret Tower is up in this one cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
   buildGatehouse(); buildWitchTower();
   buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOuterWall(); buildOutdoors(); buildBeyond(); buildStream(); buildHills(); buildOrchard(); buildMeadowToys(); buildRoofs();
@@ -3200,7 +3269,7 @@ function onArrive(a) {
     const b = others[0];
     if (now - (a.lastGreet[b.id] || -99) > 35) { greet(a, b); return; }
   }
-  const here = PLACES[a.room];   // a place with something to say when a friend walks in
+  const here = PLACES[a.room] || ROOM_HOOKS[a.room];   // a place (or a room of the Royal Wing) with something to say when a friend walks in
   if (here && here.onArrive && (a.announceArrival || Math.random() < 0.6) && !Chat.busy && here.onArrive(a)) { a.announceArrival = false; return; }
   if (a.announceArrival || Math.random() < 0.4) {
     const pool = LINES[a.id].verb[a.verb];
@@ -4054,7 +4123,7 @@ function updateWalls(dt) {
   // the outside view: roofs drop on and every wall stays standing
   ROOFS.k = damp(ROOFS.k, out ? 1 : 0, out ? 5 : 2.6, dt); ROOFS.group.visible = ROOFS.k > 0.02; ROOFS.group.position.y = (1 - ROOFS.k) * 18;
   for (const k in SIDES) {
-    const s = SIDES[k]; s.target = s.n.dot(d) > 0.1 && !out ? CUR.low / CUR.H : 1; s.k = damp(s.k, s.target, 4, dt); s.group.scale.y = s.k; s.texK.value = s.k;
+    const s = SIDES[k]; s.target = (s.n.dot(d) > 0.1 || (s.between && s.between(Cam.goal, d))) && !out ? CUR.low / CUR.H : 1; s.k = damp(s.k, s.target, 4, dt); s.group.scale.y = s.k; s.texK.value = s.k;
     s.deco.scale.y = s.k; s.deco.visible = s.k > 0.6;
   }
   for (const f of FADERS) {
@@ -4088,7 +4157,8 @@ function toScreen(v) { _sp.copy(v).project(Cam.cam); return [(_sp.x + 1) / 2 * i
 // made by tools/portraits.py); until one exists the card shows a large render of the 3D model.
 // ---------- the scroll: a checklist of things to try, ticked by hand and kept in this browser ----------
 const TODO = [
-  'Send a friend through the golden doors to the ballroom',
+  'Send a friend over the bridge to the ballroom in the Royal Wing',
+  'Put everyone to bed in their own bedrooms',
   'Click the piano in the ballroom to start the grand ball',
   'Have a tea party in the meadow',
   'Leave someone out of the tea party, then help Clementine make it right',
@@ -4332,7 +4402,7 @@ const UI = {
   setOutside(on) {
     const was = View.outside;
     View.outside = on && View.place === 'castle'; const b = document.getElementById('outBtn');
-    if (was !== View.outside && Game.started) { Cam.goal.y = View.outside ? 7 : 0; if (View.outside) { Cam.goal.x = -0.2; Cam.goal.z = 1; Cam.viewGoal = Math.max(Cam.viewGoal, 58); } else Cam.viewGoal = Math.min(Cam.viewGoal, Cam.defaultView()); }
+    if (was !== View.outside && Game.started) { Cam.goal.y = View.outside ? 7 : 0; if (View.outside) { Cam.goal.x = -0.2; Cam.goal.z = -8; Cam.viewGoal = Math.max(Cam.viewGoal, 64); } else Cam.viewGoal = Math.min(Cam.viewGoal, Cam.defaultView()); }
     b.innerHTML = `${ICON[View.outside ? 'eye' : 'roof']}<span>${View.outside ? 'Look inside' : 'Castle top'}</span>`;
     b.setAttribute('aria-pressed', View.outside ? 'true' : 'false');
   },
@@ -4699,7 +4769,7 @@ function start() {
     WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)
     Pickers.init({ AGENTS, face: (a) => Portrait.face(a), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
-      here: () => View.place, go: (id) => View.go(id), whereIs: (a) => (HideSeek.who === a ? null : placeOf(a.pos.x, a.pos.z)),
+      here: () => View.place, go: (id) => (WING_LOOKS[id] ? lookAt(...WING_LOOKS[id]) : View.go(id)), whereIs: (a) => (HideSeek.who === a ? null : a.room === 'ballroom' ? 'ballroom' : WING.beds.some((r) => r.id === a.room) ? 'wing' : placeOf(a.pos.x, a.pos.z)),
       places: () => {   // (the Places sheet: the castle, then every place with a button, grouped by its spot on the world map
         // unless its button names a group, and in the map's order, each place after the one it is inside)
         const G = { castle: 'At the castle', village: 'In the village', away: 'Further away' }, order = Object.values(G);
@@ -4707,7 +4777,7 @@ function start() {
         const grp = (q) => G[q.button.group] || (sp(q.id).id === 'castle' ? G.castle : sp(q.id).id === 'village' ? G.village : G.away);
         const list = PLACE_LIST.filter((q) => q.button).map((q) => ({ id: q.id, label: q.button.label, icon: ICON[q.button.icon] || ICON.map, group: grp(q), k: [spots.indexOf(sp(q.id)), depth(q)] }));
         list.sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group) || x.k[0] - y.k[0] || x.k[1] - y.k[1]);
-        return [{ id: 'castle', label: 'The castle', icon: ICON.castle, group: G.castle }, ...list];
+        return [{ id: 'castle', label: 'The castle', icon: ICON.castle, group: G.castle }, { id: 'ballroom', label: 'Ballroom', icon: ICON.music, group: G.castle }, { id: 'wing', label: 'Bedrooms', icon: ICON.bed, group: G.castle }, ...list];
       } });   // (the Places sheet, version 93)
     Photos.init({ snap: () => { Post.render(1 / 60); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       where: () => (WorldMap.spotHere() || {}).name || 'Bramblemoon', pose: () => { for (const a of AGENTS) if (viewOf(a.pos.x, a.pos.z) === View.place && a.verb !== 'sleep') a.doGreet(); } });   // (the snapshot camera, version 80; say cheese, 81)
@@ -4726,7 +4796,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {
@@ -4742,6 +4812,10 @@ function start() {
 
 
 // Hands each place file the parts of the game it uses that are still in this file (see useKit in src/places/*.js).
+// the camera glides to a spot on the castle's ground (from somewhere else: back to the castle first). The Places sheet
+// uses it for the rooms of the Royal Wing (version 95), the ballroom's grand ball too
+function lookAt(x, z, view) { const go = () => { Cam.follow = null; Cam.goal.set(x, 0, z); Cam.viewGoal = view; Cam.clampGoal(); }; if (View.place !== 'castle') { View.go('castle'); setTimeout(go, 450); } else go(); }
+const WING_LOOKS = { ballroom: [0, -31.5, 22], wing: [0, -27.5, 30] };
 function installKits() {
   useGroundsKit({ FX, SB, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world });
   useGardenKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
@@ -4755,7 +4829,9 @@ function installKits() {
   useIceHallKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useLagoonKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
-  useBallroomKit({ AGENTS, Day, FX, Glow, HIT_MAT, LIGHTS, SIDES, Speech, View, addProp, addWindow, applySchedule, archFrameGeo, flatCircle, onTick, pickLine, sayLine, spot, table, world });
+  // the Royal Wing and its ballroom (version 95)
+  const wingKit = { AGENTS, CUR, Day, FX, Glow, HIT_MAT, SB, SIDES, Speech, View, addBanner, addCandles, addLight, addProp, addTorch, addWindow, applySchedule, archFrameGeo, ballroomArrive, block, blockCircle, buildArmour, cornerTower, flatCircle, lookAt, onTick, pickLine, runnerGeo, sayLine, spot, stool, table, world };
+  useBallroomKit(wingKit); useWingKit(wingKit);
   useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
   useInnKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
   useHideoutKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, onTick, pickLine, sayLine, spot });
