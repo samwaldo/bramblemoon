@@ -12,6 +12,9 @@ Copy from the place most like the new one:
 
 - `src/places/ballroom.js`: indoors, built from shapes in code, fixed lighting.
 - `src/places/village.js`: outdoors, lit by the castle's time of day, built from a sourced model kit.
+- `src/places/caves.js`: indoors on its own plot with its own `light`, whose way in starts in a joined place (`parent:
+  'lake'`): it adds its entrance model to the lake's group (`userData.keep`, as the lake is flattened). `island.js` is the
+  same pattern outdoors (a rainbow on the lake's shore).
 - `src/places/forest.js`: outdoors on its own plot (no `light`, so the castle's sky and time of day), built from shapes, the
   nature kit and Meshy props; its way in is an arch it builds on the castle's ground. Night effects read `Day.night`.
 - `src/places/inn.js` and `src/places/hideout.js`: inside the village (`parent`). The hideout's door is a building from
@@ -26,7 +29,8 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    and `src/content/` but never `main.js`. What it still needs from `main.js` arrives through a kit: module-level
    variables filled by `useKit()`, usable only inside functions. Import the file in `main.js` and add its `useKit`
    call to `installKits()`.
-2. **The record.** `id`, `name`, `floor`, `key` (keyboard shortcut), `models` (files to load at start), `button`
+2. **The record.** `id`, `name`, `floor`, `key` (keyboard shortcut: pick a free letter; `main.js`'s keydown already uses
+   e, h, m (mute), o, q, t and w/a/s/d (pan), the map uses k, and every place has its own: grep `key: '` in `src/places/`), `models` (files to load at start), `button`
    (the camera button: icon, label and the two tooltips), `narration` for the first visit, `entrance` (the patch of
    castle ground that counts as its doorway), `overlay` (the highlight drawn on both sides), `onArrive` (what a friend
    says on arriving) and `build`. Leave `x` out to get the next free plot; `camera` (home, zoom, bounds), `labelAt`
@@ -58,7 +62,9 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    which the voice tools read: since version 48 `tools/export_lines.mjs` needs no change), and an icon to
    `src/ui/icons.js` if it needs one. Give every friend at least two arrival lines. A new room adds a recording of every
    line that names a room ("Off to the {room}!"), about 40 clips.
-8. **Things to do.** A place needs something to click: the village has a well that sparkles and a bell that rings.
+8. **On the map.** Give the place's spot in `src/content/worldmap.js` a `place` (and `holds`), or add a spot if the
+   picture shows somewhere new. A new place counts towards the explorer's stamps by itself.
+9. **Things to do.** A place needs something to click: the village has a well that sparkles and a bell that rings.
    Add an entry or two to the to-do scroll.
    **People who live there.** A ghost or a talking mirror that stays put is a resident: an entry in `RESIDENTS`
    (name and colours for the bubble, an anchor that follows them), `residentSay`, a voice role in
@@ -69,10 +75,10 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    up the castle gates), lines, pairs and a voice. They appear in the More panel, grouped by `home`.
    A one-outfit character on `meshyOutfits` needs `homeOutfit = 0`, or the time-of-day gown change dresses it in
    outfits it lacks and it vanishes. Never put `{name}` twice in one line: only the first is filled in.
-9. **Voices.** `python3 tools/voice_lines.py` records every missing line with ElevenLabs, including each line that
+10. **Voices.** `python3 tools/voice_lines.py` records every missing line with ElevenLabs, including each line that
    names the new room. Check the allowance first (`GET /v1/user/subscription`). The credential is added by the
    environment: never ask for a key.
-10. **Nothing outside the place's own file should name it,** apart from the import and kit call in `main.js`.
+11. **Nothing outside the place's own file should name it,** apart from the import and kit call in `main.js`.
 
 ## Testing
 
