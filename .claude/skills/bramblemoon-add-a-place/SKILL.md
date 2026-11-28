@@ -31,7 +31,8 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    call to `installKits()`.
 2. **The record.** `id`, `name`, `floor`, `key` (keyboard shortcut: pick a free letter; `main.js`'s keydown already uses
    e, h, m (mute), o, q, t and w/a/s/d (pan), the map uses k, and every place has its own: grep `key: '` in `src/places/`), `models` (files to load at start), `button`
-   (the camera button: icon, label and the two tooltips), `narration` for the first visit, `entrance` (the patch of
+   (its card in the Places sheet since version 93: icon, label, the two tooltips and an optional `group: 'castle'`; without a
+   group its spot on the world map decides whether it shows at the castle, in the village or further away), `narration` for the first visit, `entrance` (the patch of
    castle ground that counts as its doorway), `overlay` (the highlight drawn on both sides), `onArrive` (what a friend
    says on arriving) and `build`. Leave `x` out to get the next free plot; `camera` (home, zoom, bounds), `labelAt`
    and `portal` are set just after the record because they use that `x`. Give `light` and `music` for an indoor

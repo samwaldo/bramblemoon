@@ -3,7 +3,7 @@
 // back, an icicle chandelier, a frozen fountain in the middle (tap it and it thaws into a sparkling spray, then freezes
 // again), a big magic snow globe on a stand (tap it and the snow swirls), and Tindra's ice throne with its snowflake back
 // (made in Meshy). Indoors on its own plot, its own cool light; its parent is the Ice Kingdom, so friends walk up to the
-// palace door and in. It has no camera button: the palace door, the map and the way out at the front take you in and out.
+// palace door and in. The palace door, the Places sheet, the map and the way out at the front take you in and out.
 import * as THREE from 'three';
 import { definePlace, PLACES } from '../engine/places.js';
 import { ICEHALL_LINES } from '../content/lines.js';
@@ -26,6 +26,7 @@ const HALL = definePlace({
   light: { sun: 0xe8f6ff, sunI: 1.25, sky: 0xd8f0ff, ground: 0x8fb8d8, hemiI: 1.0, amb: 0.3, exposure: 1.05, fog: 0xc8e4f4, env: 0.15,
     top: '#bfe6ff', bot: '#7fb0d8', lift: [0.0, 0.01, 0.03], gain: [0.98, 1.0, 1.05], sat: 1.05, con: 1.06, vig: 0.3, bl: 0.45, bt: 0.85 },
   music: { bpm: 66, per: 8, root: 64, prog: [[0, 4, 7], [5, 9, 12], [9, 12, 16], [7, 11, 14]], lead: 'flute', arp: 'harp', dens: 0.36 },
+  button: { icon: 'snowflake', label: 'Ice Palace', go: 'Go inside the ice palace', back: 'Go back out to the Ice Kingdom' },   // (for the Places sheet: version 93)
   narration: ICEHALL_LINES.narrator,
   entrance: (x, z) => Math.hypot(x - (ICE.x + DOOR[0]), z - DOOR[1]) < 0.8,
   overlay(mat) {

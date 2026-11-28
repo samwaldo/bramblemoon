@@ -25,6 +25,7 @@ const LAKE = definePlace({
   joined: true, flatten: true, x: 60, z: 2,
   models: ['props/swanboat'],
   area: (x, z) => x > 44.5 && Math.hypot(x - 60, z - 2) < 17.5,
+  button: { icon: 'boat', label: 'Lake', go: 'Go down to the lake', back: 'Go back to the castle' },   // (for the Places sheet: version 93)
   narration: LAKE_LINES.narrator,
   overlay(mat) {
     const c = new THREE.CircleGeometry(16, 40); c.rotateX(-Math.PI / 2);

@@ -4,7 +4,7 @@
 // gold ring pulses where the camera is now, and the places not built yet (the forest, the ice kingdom, the caves, Unicorn
 // Island) say "coming soon" and the storyteller tells you a little about them. The picture downloads the first time the
 // map opens. This module never imports main.js; what it needs comes through init(kit):
-//   { AGENTS, FRIENDS() (the castle seven), placeOf(x, z), View, Cam, visit(agent), face(agent) -> picture url,
+//   { AGENTS, FRIENDS() (the castle seven), placeOf(x, z), hiding(agent) (true while they hide: no face on the map), View, Cam, visit(agent), face(agent) -> picture url,
 //     narrate(text), sound(name), started(), onTick(fn) }
 import { WORLD_MAP } from '../content/worldmap.js';
 import { MAP_LINES } from '../content/lines.js';
@@ -61,12 +61,13 @@ const WorldMap = {
     this.place(); this.open = true; this.el.classList.add('on'); K.sound('whoosh');
   },
   close() { if (!this.open) return; this.open = false; this.el.classList.remove('on'); K.sound('select'); },
+  spots() { return WORLD_MAP.spots; },
   // the spot a place belongs to (the inn is in the village, the Secret Tower in the castle)
   spotOf(placeId) { return WORLD_MAP.spots.find((s) => (s.holds || []).includes(placeId)) || WORLD_MAP.spots.find((s) => s.place === 'castle'); },
   // faces by the place each friend is in, and the ring where the camera is
   place() {
     const by = new Map();
-    for (const a of K.FRIENDS()) { const s = this.spotOf(K.placeOf(a.pos.x, a.pos.z)); if (!by.has(s.id)) by.set(s.id, []); by.get(s.id).push(a); }
+    for (const a of K.FRIENDS()) { if (K.hiding && K.hiding(a)) continue; const s = this.spotOf(K.placeOf(a.pos.x, a.pos.z)); if (!by.has(s.id)) by.set(s.id, []); by.get(s.id).push(a); }
     for (const b of this.el.querySelectorAll('.wm-spot')) {
       const box = b.querySelector('.wm-faces'); box.innerHTML = '';
       for (const a of by.get(b.dataset.id) || []) {

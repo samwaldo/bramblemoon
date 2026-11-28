@@ -52,6 +52,7 @@ import { Present } from './features/present.js';
 import { Seasons } from './features/seasons.js';
 import { HideSeek } from './features/hideseek.js';
 import { WorldMap } from './ui/worldmap.js';
+import { Pickers } from './ui/picker.js';
 import { Storybook } from './ui/storybook.js';
 import { Photos } from './ui/photos.js';
 import { QUESTS } from './content/quests.js';
@@ -4232,40 +4233,22 @@ const UI = {
       const b = document.createElement('button'); b.className = 'friend'; b.type = 'button'; b.id = 'friend-' + a.id;
       b.style.setProperty('--c1', a.def.color); b.style.setProperty('--c2', a.def.c2);
       b.setAttribute('aria-label', a.def.name);
-      b.innerHTML = `<span class="medal">${key ? `<span class="key">${key}</span>` : ''}</span><span class="nm">${a.def.tier ? a.def.name.replace(/^The /, '') : a.def.short}</span><span class="doing"></span>`;
+      b.innerHTML = `<span class="medal">${key ? `<span class="key">${key}</span>` : ''}</span><span class="nm">${a.def.short}</span>`;
       parent.appendChild(b); this.friendEls[a.id] = b;
       b.addEventListener('pointerdown', (e) => { if (!Game.started || e.button !== 0) return; e.preventDefault(); Ptr.begin(e, 'tray', a); });
       b.addEventListener('dblclick', () => { this.select(a); Cam.follow = a; });
       b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.select(a); Cam.focusOn(a); agentHello(a); } });
       return b;
     };
+    // the Friends button (version 93) opens the big picker with everyone in it (the village folk too, Everyone and
+    // Everyone home); the tray itself keeps just the castle seven. While a village friend is picked it wears their face.
+    const pk = document.createElement('button'); pk.className = 'friend pick'; pk.type = 'button'; pk.id = 'friend-pick';
+    pk.setAttribute('aria-label', 'All the friends'); pk.setAttribute('aria-expanded', 'false');
+    pk.innerHTML = `<span class="medal">${ICON.group}</span><span class="nm">Friends</span>`;
+    tray.appendChild(pk);
+    pk.addEventListener('click', () => { if (Game.started) Pickers.toggle('friends'); });
+    this.pickEl = pk;
     FRIENDS().forEach((a, i) => friendBtn(a, i + 1, tray));
-    // the Everyone button picks the whole cast at once
-    const all = document.createElement('button'); all.className = 'friend all'; all.type = 'button'; all.id = 'friend-all';
-    all.setAttribute('aria-label', 'Pick everyone');
-    all.innerHTML = `<span class="medal"><span class="key">0</span>${ICON.group}</span><span class="nm">Everyone</span><span class="doing"></span>`;
-    tray.appendChild(all);
-    all.addEventListener('pointerdown', (e) => { if (!Game.started || e.button !== 0) return; e.preventDefault(); Ptr.begin(e, 'all'); });
-    all.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.selectAll(); } });
-    // the More button (version 38): everyone else (the people of the village, Moth) waits in a panel just above the
-    // tray, grouped by where they live, so the tray stays the same size however many join; while one of them is
-    // picked the button wears their face
-    const others = AGENTS.filter((a) => a.def.tier);
-    if (others.length) {
-      const more = document.createElement('button'); more.className = 'friend more'; more.type = 'button'; more.id = 'friend-more';
-      more.setAttribute('aria-label', 'More friends'); more.setAttribute('aria-expanded', 'false');
-      more.innerHTML = `<span class="medal">${ICON.group}</span><span class="nm">More</span><span class="doing"></span>`;
-      tray.appendChild(more);
-      const panel = document.createElement('div'); panel.id = 'cast2'; panel.hidden = true; document.body.appendChild(panel);
-      const HOMES = { village: 'In the village', castle: 'At the castle' };
-      for (const [home, title] of Object.entries(HOMES)) {
-        const who = others.filter((a) => (a.def.home || 'castle') === home); if (!who.length) continue;
-        const grp = document.createElement('section'); grp.innerHTML = `<h3>${title}</h3><div class="row"></div>`; panel.appendChild(grp);
-        for (const a of who) friendBtn(a, null, grp.querySelector('.row'));
-      }
-      more.addEventListener('click', () => { if (!Game.started) return; panel.hidden = !panel.hidden; more.setAttribute('aria-expanded', String(!panel.hidden)); AudioSys.select(); });
-      this.moreEl = more; this.morePanel = panel;
-    }
     // room labels
     for (const r of ROOM_IDS) {
       const el = document.createElement('div'); el.className = 'room-label'; el.dataset.room = r;
@@ -4296,12 +4279,14 @@ const UI = {
     $('rotL').onclick = () => Cam.rotate(-1); $('rotR').onclick = () => Cam.rotate(1);
     $('zoomIn').onclick = () => Cam.zoomAt(0.8); $('zoomOut').onclick = () => Cam.zoomAt(1.25);
     $('homeBtn').onclick = () => { if (View.place !== 'castle') View.go('castle'); else Cam.home(); };
-    // a camera button for every place that wants one, upstairs places above downstairs ones
-    for (const pl of PLACE_LIST.filter((q) => q.button).sort((a, b) => b.floor - a.floor)) {
-      const b = document.createElement('button'); b.className = 'iconbtn placebtn'; b.type = 'button'; b.id = 'place-' + pl.id;
-      b.onclick = () => View.go(View.place === pl.id ? pl.parent || 'castle' : pl.id);
-      $('camctl').insertBefore(b, $('teaBtn'));
-    }
+    // the Places button (version 93): one button opens the picture sheet of every place (it replaced a button for each);
+    // the Back button shows inside a place that is itself inside another (the inn in the village) and goes up one
+    const placesBtn = document.createElement('button'); placesBtn.className = 'iconbtn placebtn'; placesBtn.type = 'button'; placesBtn.id = 'placesBtn';
+    placesBtn.setAttribute('aria-label', 'Go somewhere'); placesBtn.setAttribute('aria-expanded', 'false');
+    placesBtn.innerHTML = `${ICON.map}<span>Places</span>`; placesBtn.onclick = () => Pickers.toggle('places');
+    const backBtn = document.createElement('button'); backBtn.className = 'iconbtn placebtn'; backBtn.type = 'button'; backBtn.id = 'backBtn';
+    backBtn.onclick = () => { const pl = PLACES[View.place]; if (pl && pl.parent) View.go(pl.parent); };
+    $('camctl').insertBefore(placesBtn, $('outBtn')); $('camctl').insertBefore(backBtn, $('outBtn'));
     $('outBtn').onclick = () => UI.setOutside(!View.outside);
     this.setPlaceBtns();
     $('teaBtn').onclick = () => Tea.toggle();
@@ -4329,16 +4314,9 @@ const UI = {
   },
   // the place buttons: each says Castle while you're there
   setPlaceBtns() {
-    for (const pl of PLACE_LIST) {
-      const b = document.getElementById('place-' + pl.id); if (!b) continue;
-      const here = View.place === pl.id, up = PLACES[pl.parent || 'castle'];
-      b.innerHTML = `${ICON[here ? (up.button ? up.button.icon : 'castle') : pl.button.icon]}<span>${here ? (up.button ? up.button.label : 'Castle') : pl.button.label}</span>`;
-      b.setAttribute('aria-label', here ? pl.button.back : pl.button.go);
-      b.hidden = pl.parent !== 'castle' && View.place !== pl.id && viewOfPlace(pl.parent) !== View.place;   // the inn's button shows where the village is seen (the castle's view since version 45) and in the inn
-      // and its parent's button takes you home to the castle from inside it
-      if (!pl.joined && View.place !== pl.id && PLACES[View.place] && PLACES[View.place].parent === pl.id) { b.innerHTML = `${ICON.castle}<span>Castle</span>`; b.setAttribute('aria-label', 'Go back to the castle'); b.onclick = () => View.go('castle'); }
-      else b.onclick = () => View.go(View.place === pl.id ? pl.parent || 'castle' : pl.id);
-    }
+    const pl = PLACES[View.place], up = pl && pl.parent && pl.parent !== 'castle' ? PLACES[pl.parent] : null, b = document.getElementById('backBtn');
+    b.hidden = !up;
+    if (up) { const lb = up.button || { icon: 'house', label: up.name.replace(/^The /, '') }; b.innerHTML = `${ICON.rotL}<span>${lb.label}</span>`; b.setAttribute('aria-label', 'Go back to ' + up.name); }
     document.getElementById('outBtn').hidden = View.place !== 'castle';
     this.setOutside(View.outside);
   },
@@ -4373,22 +4351,29 @@ const UI = {
     for (const o of AGENTS) o.selected = g.includes(o);
     this.selected = g.length ? g[g.length - 1] : null;
     for (const id in this.friendEls) this.friendEls[id].classList.toggle('sel', g.some((a) => a.id === id));
-    document.getElementById('friend-all').classList.toggle('sel', g.length > 1 && FRIENDS().every((a) => g.includes(a)));
-    this.setMore();
+    this.setPickBtn();
     overlay.classList.toggle('show-rooms', g.length > 0);
     if (sound && g.length) AudioSys.select();
     if (g.length === 1) Portrait.show(g[0]); else Portrait.hide();
-    if (this.morePanel && this.selected && this.selected.def.tier) { this.morePanel.hidden = true; this.moreEl.setAttribute('aria-expanded', 'false'); }
   },
   deselect() { this.select(null); },
-  // the More button wears the face and name of a second-tier friend while one is picked
-  setMore() {
-    const more = this.moreEl; if (!more) return;
-    const a = this.selected && this.selected.def.tier ? this.selected : null, medal = more.querySelector('.medal');
-    more.classList.toggle('sel', !!a); more.style.setProperty('--c1', a ? a.def.color : ''); more.style.setProperty('--c2', a ? a.def.c2 : '');
+  // what a friend is up to, for the Friends sheet (version 93: it was a line under each face in the tray)
+  status(a) {
+    if (HideSeek.who === a) return { icon: '', text: '🙈 Hiding somewhere!' };   // (no peeking during hide and seek)
+    const rn = (r) => (ROOMS[r] ? ROOMS[r].name : '');
+    if (a.mode === 'walk' && a.dest) return { icon: ICON.feet, text: 'Off to ' + rn(a.dest.room) };
+    if (a.mode === 'wait') return { icon: ICON.feet, text: 'Waiting' };
+    const r = a.room && ROOMS[a.room];
+    return { icon: r ? ICON[r.icon] : '', text: (VERB_LABEL[a.verb] || 'Hanging out') + (r ? ' · ' + r.name : '') };
+  },
+  // the Friends button wears the face and name of a village friend while one is picked, and glows for a group
+  setPickBtn() {
+    const pk = this.pickEl; if (!pk) return;
+    const a = this.selected && this.selected.def.tier && this.group.length === 1 ? this.selected : null, medal = pk.querySelector('.medal');
+    pk.classList.toggle('sel', !!a || this.group.length > 1); pk.style.setProperty('--c1', a ? a.def.color : ''); pk.style.setProperty('--c2', a ? a.def.c2 : '');
     const face = a && Portrait.face(a);
     medal.innerHTML = face ? `<img src="${face}" alt="">` : ICON.group;
-    more.querySelector('.nm').textContent = a ? a.def.name.replace(/^The /, '') : 'More';
+    pk.querySelector('.nm').textContent = a ? a.def.short : this.group.length > 1 ? 'Everyone' : 'Friends';
   },
   // send the picked friends to a room: only the first one answers, so a group doesn't talk over itself
   send(room) {
@@ -4461,20 +4446,6 @@ const UI = {
       a.tagEl.classList.toggle('show', show);
       if (show) { const p = a.root.position.clone(); p.y -= 0.2; const [x, y] = toScreen(p); a.tagEl.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, 0)`; }
       a.hover = this.hoverAgent === a || this.dragging === a;
-    }
-    // tray status
-    this.statusT -= dt;
-    if (this.statusT <= 0) {
-      this.statusT = 0.3;
-      for (const a of AGENTS) {
-        const el = this.friendEls[a.id].querySelector('.doing');
-        let txt, ic;
-        if (a.mode === 'walk' && a.dest) { txt = 'To ' + ROOMS[a.dest.room].name.replace("Tindra's ", '').replace('Unicorn ', '').replace("Witch's ", ''); ic = ICON.feet; }
-        else if (a.mode === 'wait') { txt = 'Waiting'; ic = ICON.feet; }
-        else { txt = VERB_LABEL[a.verb] || 'Hanging out'; ic = a.room && ROOMS[a.room] ? ICON[ROOMS[a.room].icon] : ''; }
-        const html = ic + `<span>${txt}</span>`;
-        if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
-      }
     }
   },
 };
@@ -4717,8 +4688,20 @@ function start() {
     document.getElementById('hideBtn').innerHTML = '<span class="emo" aria-hidden="true">🙈</span>'; document.getElementById('hideBtn').onclick = () => HideSeek.start();
     Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the winter festival, version 90)
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
-    WorldMap.init({ AGENTS, FRIENDS, placeOf, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
+    WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)
+    Pickers.init({ AGENTS, FRIENDS, face: (a) => Portrait.face(a), status: (a) => UI.status(a), stay: (a) => a.stay, sound: (n) => AudioSys[n] && AudioSys[n](),
+      started: () => Game.started, onTick, here: () => View.place, go: (id) => View.go(id), whereIs: (a) => (HideSeek.who === a ? null : placeOf(a.pos.x, a.pos.z)),
+      pick: (a) => { UI.select(a); Cam.focusOn(a); agentHello(a); }, pickAll: () => UI.selectAll(), everyoneHome,
+      places: () => {   // (the Places sheet: the castle, then every place with a button, grouped by its spot on the world map
+        // unless its button names a group, and in the map's order, each place after the one it is inside)
+        const G = { castle: 'At the castle', village: 'In the village', away: 'Further away' }, order = Object.values(G);
+        const spots = WorldMap.spots(), sp = (id) => WorldMap.spotOf(id), depth = (q) => { let n = 0; while (q && q.parent && q.parent !== 'castle') { n++; q = PLACES[q.parent]; } return n; };
+        const grp = (q) => G[q.button.group] || (sp(q.id).id === 'castle' ? G.castle : sp(q.id).id === 'village' ? G.village : G.away);
+        const list = PLACE_LIST.filter((q) => q.button).map((q) => ({ id: q.id, label: q.button.label, icon: ICON[q.button.icon] || ICON.map, group: grp(q), k: [spots.indexOf(sp(q.id)), depth(q)] }));
+        list.sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group) || x.k[0] - y.k[0] || x.k[1] - y.k[1]);
+        return [{ id: 'castle', label: 'The castle', icon: ICON.castle, group: G.castle }, ...list];
+      } });   // (the Friends and Places sheets, version 93)
     Photos.init({ snap: () => { Post.render(1 / 60); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       where: () => (WorldMap.spotHere() || {}).name || 'Bramblemoon', pose: () => { for (const a of AGENTS) if (viewOf(a.pos.x, a.pos.z) === View.place && a.verb !== 'sleep') a.doGreet(); } });   // (the snapshot camera, version 80; say cheese, 81)
     document.getElementById('photoBtn').innerHTML = ICON.camera; document.getElementById('photoBtn').onclick = () => Photos.cheese();
@@ -4736,7 +4719,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, WorldMap, Storybook, Photos, Present, Seasons, HideSeek };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {
