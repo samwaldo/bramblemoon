@@ -354,7 +354,6 @@
   "A Sparkle Potion! All the friends are sparkling!": "narrator/6ffabbf19ef1.mp3",
   "A Dragon Potion! Oh my, Mochi is a dragon!": "narrator/9697f283ef20.mp3",
   "Fizz, pop, bang! Oh dear, that one just made funny smoke. Try another mix!": "narrator/2e7aa0c72735.mp3",
-  "Every new potion goes in Nocturna's recipe book.": "narrator/5477f835c336.mp3",
   "Phew, what a smell! That mix made a silly puff. Try two different things.": "narrator/9af5165664d6.mp3",
   "Pearls hide in Mermaid Lagoon. Bring one to the cauldron in the Witch's Tower!": "narrator/673302d7caf7.mp3",
   "Frost crystals sparkle in the Ice Kingdom. Bring one to the cauldron in the Witch's Tower!": "narrator/3e9dab97fb3d.mp3",
@@ -362,7 +361,8 @@
   "Rainbow drops fall on Unicorn Island. Bring one to the cauldron in the Witch's Tower!": "narrator/fcd453ebeb96.mp3",
   "The bees make honey in the kitchen garden. Bring some to the cauldron in the Witch's Tower!": "narrator/b7a229c9ab09.mp3",
   "Golden apples grow in the orchard behind the castle. Bring one to the cauldron in the Witch's Tower!": "narrator/b02dd51a3dbf.mp3",
-  "Star dust twinkles in Clementine's Dream Room. Bring some to the cauldron in the Witch's Tower!": "narrator/aa9e56625891.mp3"
+  "Star dust twinkles in Clementine's Dream Room. Bring some to the cauldron in the Witch's Tower!": "narrator/aa9e56625891.mp3",
+  "Every new potion goes in Moth's spell book.": "narrator/4c059335fc94.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -1051,10 +1051,7 @@
   "Home sweet tower. The cauldron missed me.": "nocturna/118a745fb538.mp3",
   "Ah, my armchair, my books, my bubbling pot. Perfect.": "nocturna/690a79bb3555.mp3",
   "To the library! Away!": "nocturna/b780406c21d4.mp3",
-  "The library? How delightfully dramatic.": "nocturna/67ba80a900c7.mp3",
-  "Hee hee! Magnificent!": "nocturna/6db0cc77d16a.mp3",
-  "Ooh, a fine brew, darling!": "nocturna/2a3adbc7e4d1.mp3",
-  "That is my favourite potion.": "nocturna/c2d574ee2712.mp3"
+  "The library? How delightfully dramatic.": "nocturna/67ba80a900c7.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -3527,6 +3524,11 @@
   "Nocturna's tower! I love it up here.": "moth/b120d3f80c8b.mp3",
   "One day I will have a tower just like this.": "moth/301b1cd37ddc.mp3",
   "The library. Fine.": "moth/b6e058307b40.mp3",
-  "If I must. The library.": "moth/081cf2624183.mp3"
+  "If I must. The library.": "moth/081cf2624183.mp3",
+  "Page forty-two. Told you.": "moth/70c0c3d20a95.mp3",
+  "Obviously. I knew that would work.": "moth/3ab555a82da0.mp3",
+  "That was on purpose. Mostly.": "moth/e7b0a803247f.mp3",
+  "You did not see me grin. You did not.": "moth/53c899280169.mp3",
+  "Hm. The book was wrong. Not me.": "moth/ddac65472996.mp3"
  }
 }

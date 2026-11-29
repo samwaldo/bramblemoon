@@ -1,4 +1,4 @@
-// Nocturna's potions (version 109): the ingredients that sparkle in places round the kingdom, and what two of them make
+// Moth's potions (version 109; Moth's since version 111): the ingredients that sparkle in places round the kingdom, and what two of them make
 // in the cauldron in the Witch's Tower. Plain data, read by src/features/potions.js (and the voice tools, for the lines
 // in src/content/lines.js POTION_LINES).
 // An ingredient: where it sparkles (`place`, and `at`: on a place's own plot measured from its middle, on the castle's
