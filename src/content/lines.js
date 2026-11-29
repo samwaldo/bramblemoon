@@ -698,6 +698,23 @@ const ISLAND_LINES = {
   },
 };
 // Bramblemoon Forest (version 65, src/places/forest.js)
+// the Witch's Tower on the crag (version 101, src/places/witchtower.js): Nocturna's room at the top
+const TOWER_LINES = {
+  narrator: ["Up and up the winding steps, to the Witch's Tower on the crag.", "Welcome to the Witch's Tower, high above the castle, where the cauldron is always bubbling."],
+  arrive: {
+    isla: ['So many stairs! My crown nearly fell off.', 'You can see my mountains from up here!'],
+    nocturna: ['Home sweet tower. The cauldron missed me.', 'Ah, my armchair, my books, my bubbling pot. Perfect.'],
+    mochi: ['Mochi climbed all the way up. Mochi needs a snack.', 'The pot smells funny. Mochi will sniff it anyway.'],
+    stardust: ['Ooh, the potions are glowing like rainbows!', 'Is that an owl? Hello, sleepy owl!'],
+    iris: ['The telescope! Can I look at the stars?', 'Floating candles! How do they do that?'],
+    julia: ['What a view, darling. The whole kingdom!', 'Nocturna, your tower is wonderfully mysterious.'],
+    clementine: ['A real witch tower! Can I stir the cauldron?', 'I can see my bedroom window from up here!'],
+    mum: ['Goodness, what a lot of steps. Lovely books, though.', 'Is that potion safe to sniff? Better not.'],
+    girl: ['A crystal ball! Can it show me the future?', 'This is the best tower in the whole world!'],
+    stableboy: ['The ponies look tiny from up here!', 'I hope the owl does not mind visitors.'],
+    moth: ['Nocturna\'s tower! I love it up here.', 'One day I will have a tower just like this.'],
+  },
+};
 const FOREST_LINES = {
   narrator: ['Into Bramblemoon Forest, where the sunbeams dance through the leaves.', 'Welcome to the glade in the middle of Bramblemoon Forest.'],
   fairies: ['Shh! The fairies are dancing in their ring!', 'Round and round the fairy ring! Can you see them twinkle?', 'A fairy ring! Make a wish while they dance.'],
@@ -873,6 +890,6 @@ const TREASURE_LINES = {
 
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
-const PLACE_LINES = { dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
+const PLACE_LINES = { tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
 
-export { STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
