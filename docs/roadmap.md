@@ -48,7 +48,7 @@ First-generation, in order of how much it shows:
   floating islands drifting past, a moon you could almost touch, a rainbow road off into the sky.
 - [x] **The Ice Kingdom with relief** (version 105): snow banks and ice cliffs round the courtyard, a frozen waterfall, the palace
   on a rise with steps, icicle arches, the mountains closer.
-- [ ] **The Caves as caverns**: an irregular cave with side chambers, stalactites, an underground river under a
+- [x] **The Caves as caverns** (version 106): an irregular cave with side chambers, stalactites, an underground river under a
   little bridge, glow-worm ceilings, the rail running off into a tunnel.
 - [ ] **The Lagoon and the Ice Palace hall**: break the ring: reef walls with openings to the open sea, kelp
   forests, a sunken arch; the hall as a long throne room with pillars and side galleries.
