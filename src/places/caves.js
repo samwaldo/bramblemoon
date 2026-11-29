@@ -14,6 +14,7 @@ import { Batch, G, boxGeo, cylGeo, mesh } from '../engine/geometry.js';
 import { MAT } from '../engine/materials.js';
 import { AudioSys } from '../engine/audio.js';
 import { sourcedProp } from '../engine/assets.js';
+import { storyWater } from '../engine/water.js';
 
 let FX, Glow, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ FX, Glow, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot } = k); }
@@ -93,8 +94,8 @@ function buildCaves() {
 
   // ---- the underground pool, with glowing fish ----
   const pool = [-4.6, -3.2], PR = 2.4;
-  const water = MAT.plain(C.water, { roughness: 0.1, metalness: 0.1, emissive: 0x2fb8d8, emissiveIntensity: 0.35, transparent: true, opacity: 0.92 });
-  { const w = new THREE.CircleGeometry(PR, 32); w.rotateX(-Math.PI / 2); const wm = mesh(w, water, X + pool[0], 0.04, pool[1], g, { cast: false }); wm.userData.noAO = true; }
+  const water = storyWater({ deep: 0x0f5f80, shallow: 0x3fc8e0, circles: [[X + pool[0], pool[1], PR - 0.1]], bank: 0.3, fade: 1.6, glow: 0.35, wobble: 0.15, bankCol: 0x6a6280 });   // (storybook water, version 102)
+  { const w = new THREE.PlaneGeometry(PR * 2 + 1, PR * 2 + 1); w.rotateX(-Math.PI / 2); const wm = mesh(w, water, X + pool[0], 0.04, pool[1], g, { cast: false }); wm.userData.noAO = true; wm.userData.keep = true; }
   for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, s = 0.3 + r() * 0.2; b.add(G.sphLo, paint(C.rock2), pool[0] + Math.cos(a) * (PR + 0.1), 0.05, pool[1] + Math.sin(a) * (PR + 0.1), 0, 0, 0, s, s * 0.5, s); }
   posts.push([X + pool[0], pool[1], PR + 0.3]);
   const fishGeo = new THREE.SphereGeometry(0.12, 8, 5); fishGeo.scale(1.6, 0.6, 0.8);
@@ -169,7 +170,7 @@ function buildCaves() {
 
   onTick((t, dt) => {
     if (!g.visible) return;
-    water.emissiveIntensity = 0.3 + Math.sin(t * 1.3) * 0.06;
+    water.uniforms.uGlow.value = 0.3 + Math.sin(t * 1.3) * 0.06;
     for (const f of fish) {
       const a = t * f.sp + f.ph, j = f.jump; f.jump = Math.max(0, j - dt * 1.4);
       f.f.position.set(X + pool[0] + Math.cos(a) * f.rr, 0.0 + Math.sin(j * Math.PI) * 1.2, pool[1] + Math.sin(a) * f.rr * 0.8);

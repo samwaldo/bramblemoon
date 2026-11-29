@@ -16,6 +16,7 @@ import { MAT } from '../engine/materials.js';
 import { AudioSys } from '../engine/audio.js';
 import { NATURE_MAT, bushGeo, scatterFlowers, scatterGrass, treeKinds } from '../engine/nature.js';
 import { sourcedProp } from '../engine/assets.js';
+import { storyWater } from '../engine/water.js';
 
 let FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot } = k); }
@@ -66,8 +67,8 @@ function buildIsland() {
 
   // ---- the sea all round, a pink sand beach, and the grass on top ----
   const sea = new THREE.CircleGeometry(60, 48); sea.rotateX(-Math.PI / 2);
-  const seaM = MAT.plain(C.sea, { roughness: 0.2, metalness: 0.05, emissive: 0x2f9ab0, emissiveIntensity: 0.18 });
-  const seaMesh = mesh(sea, seaM, X, -0.35, 0, g, { cast: false }); seaMesh.receiveShadow = true;
+  const seaM = storyWater({ deep: 0x1f7fa8, shallow: 0x8fe0d8, circles: [[X, 0, 15.2]], inside: false, bank: 0.5, fade: 9, wobble: 0.5, flow: [0.06, 0.1] });   // (storybook water, version 102)
+  const seaMesh = mesh(sea, seaM, X, -0.3, 0, g, { cast: false }); seaMesh.userData.noAO = true; seaMesh.userData.keep = true;
   b.add(cylGeo(13.6, 15.6, 0.7, 48), paint(C.sand, { roughness: 0.95 }), 0, -0.34, 0);
   const grass = new THREE.CircleGeometry(12.2, 48); grass.rotateX(-Math.PI / 2);
   { const uv = grass.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 5, uv.getY(i) * 5); }

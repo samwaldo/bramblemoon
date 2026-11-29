@@ -34,6 +34,7 @@ import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
 import { useKit as useHideoutKit } from './places/hideout.js';
 import { buildWilds, inWilds, useKit as useWildsKit } from './places/wilds.js';
+import { WATER } from './engine/water.js';
 import { OUTER, buildHills, buildMeadowToys, inClearing, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
 import { useKit as useGardenKit } from './places/garden.js';
 import { useKit as usePaddockKit } from './places/paddock.js';
@@ -403,11 +404,18 @@ MAT.water = new THREE.ShaderMaterial({
   vertexShader: 'varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: `uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uGlint; uniform float uAlpha; varying vec2 vW;
     float wv(vec2 p){ return sin(p.x*1.3+uTime*1.1)*0.5 + sin(p.y*1.7-uTime*0.9)*0.5 + sin((p.x+p.y)*0.8+uTime*0.7)*0.5; }
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
     void main(){
       float w = wv(vW);
       vec3 c = mix(uDeep, uShallow, 0.5 + 0.22*w);
       float gl = smoothstep(1.1, 1.42, wv(vW*2.3 + vec2(3.0,1.0)));
-      c += uGlint * gl * 0.5;
+      c += uGlint * gl * 0.35;
+      // (version 102) ripple strokes like the storybook water's (src/engine/water.js), and twinkling glints
+      vec2 q = vW + vec2(0.1, 0.05) * uTime;
+      float band = abs(fract(q.y * 0.9 + q.x * 0.25 + noise(q * 0.55) * 2.2) - 0.5);
+      c = mix(c, mix(uShallow, vec3(1.0), 0.5), smoothstep(0.045, 0.0, band - 0.012) * smoothstep(0.5, 0.72, noise(q * vec2(1.6, 0.9) + 3.0)) * 0.45);
+      float h = hash(floor(q * 2.2)); c += uGlint * step(0.965, h) * smoothstep(0.35, 0.0, length(fract(q * 2.2) - 0.5)) * (0.5 + 0.5 * sin(uTime * 3.0 + h * 40.0)) * 0.6;
       gl_FragColor = vec4(c, uAlpha);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -1557,7 +1565,8 @@ function buildTeaTable() {
 // ---------- beyond the castle (version 18): open country, a road and woods fading into the haze ----------
 // The castle no longer floats: its land sits in a wide meadow. A road runs south from the drawbridge with paths off
 // into the woods, and everything far away fades into the sky colour (hazeMat), so the kingdom seems to go on.
-const HAZE = { uHaze: { value: new THREE.Color(0xcfefff) }, uNear: { value: 72 }, uFar: { value: 150 }, uCenter: { value: new THREE.Vector2(22, 32) } };   // (version 45: centred between the castle and the village, which share the ground)
+const HAZE = { uHaze: { value: new THREE.Color(0xcfefff) }, uNear: { value: 72 }, uFar: { value: 150 }, uCenter: { value: new THREE.Vector2(22, 32) } };
+WATER.haze = HAZE;   // (the storybook water out on the castle's ground fades with it too: version 102)   // (version 45: centred between the castle and the village, which share the ground)
 function hazeMat(base) {
   const m = base.clone();
   m.onBeforeCompile = (sh) => {
@@ -3803,6 +3812,7 @@ const SKY = LOOK.ink ? SKY_INK : SKY_CLASSIC;
 SKY.push({ ...SKY[0], t: 4.0 });
 const starsEl = document.getElementById('stars');
 const L = { top: C('#fff'), bot: C('#fff'), sun: C('#fff'), hs: C('#fff'), hg: C('#fff') };
+const WATER_NIGHT_TINT = new THREE.Color(0.42, 0.5, 0.78);
 const WATER_DAY = LOOK.ink ? { deep: C('#2b8a96'), shallow: C('#8fd3ca'), glint: C('#ffffff') } : { deep: C('#2f86c4'), shallow: C('#7fd3ea'), glint: C('#ffffff') };
 const WATER_NIGHT = LOOK.ink ? { deep: C('#0d3a48'), shallow: C('#2f7482'), glint: C('#d2f2ee') } : { deep: C('#141f4d'), shallow: C('#2c4a8a'), glint: C('#c7d6ff') };
 const WIN_DAY = C(LOOK.ink ? '#a6d2cf' : '#9cc6ea'), WIN_NIGHT = C(LOOK.ink ? '#16404c' : '#2a2c55');
@@ -3821,6 +3831,7 @@ function applyLighting(t) {
   SkyBG.set(L.top, L.bot, smoothstep(0.35, 0.9, n));
   scene.fog.color.lerpColors(L.bot, L.top, 0.35);
   HAZE.uHaze.value.lerpColors(L.bot, L.top, 0.2);
+  WATER.tint.value.setRGB(1, 1, 1).lerp(WATER_NIGHT_TINT, n);   // (the storybook water darkens to a moonlit blue: version 102)
   scene.environmentIntensity = lerp(0.14, 0.08, n);
   Post.grade(A, B, k);
   const u = MAT.water.uniforms;
@@ -4739,7 +4750,7 @@ function step(dt) {
   Moments.update(dt, T);
   for (const f of TICKS) f(T, dt);
   flicker(T, dt, n);
-  MAT.water.uniforms.uTime.value = T;
+  MAT.water.uniforms.uTime.value = T; WATER.time.value = T;
   FX.update(dt, T, n, Cam.pxPerUnit);
   UI.update(dt);
 }
