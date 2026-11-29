@@ -17,13 +17,13 @@ function useKit(k) { ({ FX, SB, addFlag, addProp, blockCircle, hazeMat, onTick, 
 // lie of the land rather than a rectangle, with round and square towers of different heights and an outer gatehouse
 // where the road leaves. In front of it a stream winds across the land under a stone bridge, and rolling hills rise
 // beyond the woods. Today's rooms are the upper ward inside it, unchanged. Nothing here is walked on but the road.
-const OUTER = { pts: null, gate: V3(0.8, 0, 31), postern: V3(0, 0, -52.6), stream: null };   // (the postern: a little back gate in the north wall, version 99)
+const OUTER = { pts: null, gate: V3(0.8, 0, 31), postern: V3(0, 0, -52.6), stream: null };   // (the postern: a little back gate in the north wall, version 100)
 // the witch's crag (version 58) stands outside the north-west corner; the far woods keep clear of it (inClearing)
 const CRAG = [-31.5, -30.3], CRAG_H = 16, CRAG_PIER = [-28.7, -27.7];   // (the pier holds up the bridge's far end, just outside the corner tower)
 const FAIRY = [24, -36.5];   // Iris's fairy house (version 59; moved north-east in version 95, for the Royal Wing)
 const CLEARINGS = [[CRAG[0], CRAG[1], 8]];
 const inClearing = (x, z) => CLEARINGS.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
-// (version 99: the stream runs down from the snowy mountains in the north-west, past the witch's crag, as on the world map)
+// (version 100: the stream runs down from the snowy mountains in the north-west, past the witch's crag, as on the world map)
 const STREAM_CTRL = [[-88, -84], [-73, -63], [-61, -42], [-54, -20], [-51, 2], [-43, 22], [-30, 38.5], [-12, 35], [1.3, 34.5], [16, 33.8], [34, 30.5], [52, 34], [78, 31], [120, 38], [170, 33]];
 const STREAM_PTS = new THREE.CatmullRomCurve3(STREAM_CTRL.map(([x, z]) => V3(x, 0, z))).getSpacedPoints(300);
 const nearStream = (x, z) => STREAM_PTS.reduce((d, p) => Math.min(d, Math.hypot(p.x - x, p.z - z)), 1e9);
@@ -88,7 +88,7 @@ function buildOuterWall() {
   }
   const arch = portalGeo(4.2, 2.8, 0.9, 0.5, 1.3, 0.6); arch.translate(0, 0, -0.65);
   gs.b.add(arch, stone, g.x, 0, g.z, 0, ry - Math.PI / 2, 0);
-  // the postern in the north wall (version 99): two little turrets under green roofs and an arch, its oak door open
+  // the postern in the north wall (version 100): two little turrets under green roofs and an arch, its oak door open
   // onto the path north to the forest and the mountains
   const q = OUTER.postern, qry = Math.atan2(pts[(pi + 1) % N].x - pts[(pi - 1 + N) % N].x, pts[(pi + 1) % N].z - pts[(pi - 1 + N) % N].z), qs = secOf(q.x, q.z);
   for (const s of [-1, 1]) {
@@ -122,7 +122,7 @@ function buildHills() {
   const m = hazeMat(MAT.grass), r = mulberry32(777);
   for (let i = 0; i < 14; i++) {
     const a = i / 14 * TAU + r() * 0.3, d = 120 + r() * 35, x = Math.cos(a) * d * 1.1 + 20, z = Math.sin(a) * d + 30;
-    if (z < -20 && x < 70) { r(); r(); r(); r(); continue; }   // (the north is Bramblemoon Forest and the snowy mountains now, version 99)
+    if (z < -20 && x < 70) { r(); r(); r(); r(); continue; }   // (the north is Bramblemoon Forest and the snowy mountains now, version 100)
     const h = mesh(G.sph, m, x, -6 - r() * 4, z, world, { cast: false }); h.scale.set(28 + r() * 26, 14 + r() * 8, 22 + r() * 18); h.rotation.y = r() * TAU; h.userData.noAO = true;
   }
 }
@@ -137,7 +137,7 @@ function buildOrchard() {
     if (!insideOuter(x, zz - 2.5) || Math.abs(x) > 23) continue;
     if (Math.hypot(x - FAIRY[0], zz - FAIRY[1]) < 3.6) continue;   // (the fairy house's corner)
     if (Math.hypot(x + 24.2, zz + 21.8) < 5.6) continue;   // (the treehouse's corner)
-    if (Math.abs(x) < 2.8) continue;   // (the path from the ballroom's balcony doors to the postern: version 99)
+    if (Math.abs(x) < 2.8) continue;   // (the path from the ballroom's balcony doors to the postern: version 100)
     const s = 0.85 + r() * 0.25, ry = r() * TAU;
     for (const [geo, key, y] of TK[0]) b.add(geo, NATURE_MAT[key], x, y * s, zz, 0, ry, 0, s, s, s);
     b.add(fruitGeo(20 + i + row * 9, 12), fruit[(i + row) % 3], x, 0, zz, 0, ry, 0, s, s, s);

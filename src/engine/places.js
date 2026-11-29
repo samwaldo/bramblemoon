@@ -40,7 +40,7 @@
 //   portal: { outside, castleSide, arrive, placeSide, foot }
 //     outside     the point in the parent (the castle, mostly) where the way in starts
 //     castleSide  the steps from there to the doorway (points on the parent's plot); a step whose point has `hop`
-//                 set is a jump through a door in a wall rather than a walk (version 99: the ballroom's balcony doors)
+//                 set is a jump through a door in a wall rather than a walk (version 100: the ballroom's balcony doors)
 //     arrive      where the friend appears on the place's own plot
 //     placeSide   the steps from there down (or up) to the floor
 //     foot        the first point on the open floor (make it placeSide's last point too: a route walks on from the
@@ -102,7 +102,7 @@ function openFloorWander(place, room, taken) {
 // order never strands a friend halfway, and the one that jumps between the two plots is marked `warp`.
 function portalIn(place) {
   const P = place.portal, out = [];
-  for (const p of P.castleSide) out.push({ p: p.clone(), transit: true, ...(p.hop ? { warp: true } : {}) });   // (a `hop` is a step through a door in a wall: version 99)
+  for (const p of P.castleSide) out.push({ p: p.clone(), transit: true, ...(p.hop ? { warp: true } : {}) });   // (a `hop` is a step through a door in a wall: version 100)
   out.push({ p: P.arrive.clone(), warp: !place.joined, transit: true });   // (a joined place is walked into: no jump)
   for (const p of P.placeSide) out.push({ p: p.clone(), transit: true });
   return out;

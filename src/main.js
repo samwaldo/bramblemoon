@@ -1603,7 +1603,7 @@ function buildBeyond() {
   for (const p of ROAD.paths) ribbon(p, 2.0, 0.018, roadM, 70);
   const b = SB;
   b.add(boxGeo(0.16, 2.0, 0.16), MAT.woodDark, 2.9, 1.0, 42.5);
-  const signs = [['Castle', 0.25, -1], ['Village', -0.15, 1]];   // (the forest's path went north in version 99)
+  const signs = [['Castle', 0.25, -1], ['Village', -0.15, 1]];   // (the forest's path went north in version 100)
   signs.forEach(([txt, rot, dir], i) => {
     const sg = mesh(new THREE.BoxGeometry(1.7, 0.36, 0.07), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex(txt, { w: 512, h: 112, size: txt.length > 10 ? 44 : 60 }), roughness: 0.8 }), MAT.wood], 2.9 + dir * 0.55, 1.55 - i * 0.45, 42.5, world);
     sg.rotation.y = rot + (dir < 0 ? 0 : 0); sg.userData.keep = false;
@@ -1617,7 +1617,7 @@ function buildBeyond() {
     if (r() > 1.15 - d / 110) { /* thinner far out */ } else if (d > 70) continue;
     if (nearRoad(x, z) < (d < 60 ? 3.2 : 2.6)) continue;
     if (Math.hypot(x - 36, z - 39) < 5) continue;   // a clearing where a path ends
-    if (inWilds(x, z)) continue;   // the forest's edge, the snowfield and the mountains, and the paths north (version 99)
+    if (inWilds(x, z)) continue;   // the forest's edge, the snowfield and the mountains, and the paths north (version 100)
     if (Math.hypot(x - 52, z - 70) < 36) continue;   // the village (version 45)
     if (insideOuter(x, z, 4.5) || nearStream(x, z) < 4) continue;   // the outer wall and the stream (version 46)
     if (placeOf(x, z) !== 'castle' || nearWay(x, z) < 3) continue;   // the places joined to the castle and the ways to them (version 50)
@@ -3928,7 +3928,7 @@ const Cam = {
     const d = V3(Math.cos(this.elev) * Math.sin(this.az), Math.sin(this.elev), Math.cos(this.elev) * Math.cos(this.az));
     c.position.copy(this.target).addScaledVector(d, 150); c.lookAt(this.target);
     this.pxPerUnit = renderer.domElement.height / h;
-    HAZE.uCenter.value.set(this.target.x, this.target.z);   // (the haze sits round wherever the camera looks, so the far north is clear when you go there: version 99)
+    HAZE.uCenter.value.set(this.target.x, this.target.z);   // (the haze sits round wherever the camera looks, so the far north is clear when you go there: version 100)
   },
 };
 // ---------- castle or dungeon: which one the camera shows ----------
@@ -4836,7 +4836,7 @@ function start() {
     Photos.init({ snap: () => { Post.render(1 / 60); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       where: () => (WorldMap.spotHere() || {}).name || 'Bramblemoon', pose: () => { for (const a of AGENTS) if (viewOf(a.pos.x, a.pos.z) === View.place && a.verb !== 'sleep') a.doGreet(); } });   // (the snapshot camera, version 80; say cheese, 81)
     document.getElementById('photoBtn').innerHTML = ICON.camera; document.getElementById('photoBtn').onclick = () => Photos.cheese();
-    Storybook.init({ read: (t, onEnd) => Speech.say('narrator', t, 3, onEnd), hush: () => Speech.stopCurrent(), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started });   // (bedtime stories, version 71)
+    Storybook.init({ read: (who, t, onEnd) => Speech.say(who === 'narrator' ? 'narrator' : (AGENTS.find((a) => a.id === who) || 'narrator'), t, 3, onEnd), hush: () => Speech.stopCurrent(), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started });   // (bedtime stories, version 71)
     document.getElementById('storyBtn').innerHTML = ICON.book; document.getElementById('storyBtn').onclick = () => Storybook.toggle();
     document.getElementById('mapBtn').innerHTML = ICON.map; document.getElementById('mapBtn').onclick = () => { if (Game.started) WorldMap.toggle(); };
     TexPack.applyNormals([scene]);

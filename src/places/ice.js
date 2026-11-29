@@ -2,7 +2,7 @@
 // mountains before a little palace of ice, on its own plot under the castle's sky and time of day. A frozen pond for
 // skating, snowy pines, three snowmen (tap one and its hat hops), an ice-swan sculpture, a palace that chimes when tapped,
 // snow always falling, and at night the northern lights ripple across the sky. Baby penguins in scarves waddle round the
-// pond and an arctic fox peeks out of the pines (src/content/critters.js). The way in (version 99, where the world map
+// pond and an arctic fox peeks out of the pines (src/content/critters.js). The way in (version 100, where the world map
 // has it): out through the ballroom's balcony doors and the postern in the north wall, along the path past the witch's
 // crag to the snow line below the mountains, where a frosty arch stands in a pass between two rocky spurs
 // (src/places/wilds.js has the mountains, the snowfield and the palace glittering on its ledge).
@@ -22,7 +22,7 @@ import { NORTH } from './wilds.js';
 let Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot } = k); }
 
-const GATE = NORTH.iceGate;   // the frosty arch in the pass at the snow line (the castle's ground, version 99)
+const GATE = NORTH.iceGate;   // the frosty arch in the pass at the snow line (the castle's ground, version 100)
 const ICE = definePlace({
   id: 'ice', name: 'The Ice Kingdom', floor: 0, key: 'j',
   models: ['props/icepalace', 'props/iceswan'],
@@ -190,7 +190,7 @@ function buildIce() {
   });
 }
 
-// the way in on the castle's side (version 99): a frosty arch of ice crystals in a pass at the snow line, between two
+// the way in on the castle's side (version 100): a frosty arch of ice crystals in a pass at the snow line, between two
 // rocky spurs capped with snow, with drifts, frosted pines, two blue lanterns and a sign; the path runs on up behind it
 const ARCH_RY = 0.94;   // across the path, which comes up from the south-east
 function crystalGeo(seed) {   // a cluster of hexagonal ice crystals, pointing up and out

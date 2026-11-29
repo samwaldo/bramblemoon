@@ -20,7 +20,7 @@ Copy from the place most like the new one:
 - `src/places/forest.js`: outdoors on its own plot (no `light`, so the castle's sky and time of day), built from shapes, the
   nature kit and Meshy props; its way in is a gateway it builds on the castle's ground (two giant trees at the edge of
   the deep wood, `src/places/wilds.js`). Night effects read `Day.night`.
-- Entrances (Sam, version 99: "the entrances are underwhelming, they're just stuck there; the map looks much better"):
+- Entrances (Sam, version 100: "the entrances are underwhelming, they're just stuck there; the map looks much better"):
   put a place where the world map has it, and make the land round its door already look like the place (the forest's
   edge, the snow line and mountains for the Ice Kingdom), not a lone arch in a meadow. Shared land and the ways to
   it belong in `src/places/wilds.js` or `grounds.js`; the gate itself in the place's own file.

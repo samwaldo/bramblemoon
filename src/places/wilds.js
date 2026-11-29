@@ -1,4 +1,4 @@
-// The lands beyond the north wall (version 99), laid out as the world map has them. Out through the golden balcony
+// The lands beyond the north wall (version 100), laid out as the world map has them. Out through the golden balcony
 // doors of the ballroom in the Royal Wing, across the north lawn between the orchard trees and out of a little postern
 // gate in the outer wall, a path forks: north to the edge of Bramblemoon Forest, a deep wood of big old trees that
 // fills the whole north of the map; north-west past the witch's crag and up to the snow line, where the Ice Kingdom's

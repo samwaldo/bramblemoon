@@ -3,7 +3,7 @@
 // a big hollow oak with a little door, a fairy's toadstool cottage, a fairy ring of red-spotted mushrooms (tap it and the
 // fairies dance), a brook with a footbridge, a picnic blanket and a fallen log to sit on. Sunbeams slant through the
 // leaves by day; at night the little mushrooms glow blue and lilac and fireflies drift about. A fawn peeks out of the
-// trees and a squirrel scampers round the oak (src/content/critters.js). The way in (version 99, where the world map has
+// trees and a squirrel scampers round the oak (src/content/critters.js). The way in (version 100, where the world map has
 // it): out through the ballroom's balcony doors and the postern in the north wall, up the path to the edge of the deep
 // wood that fills the north, under two giant old trees whose boughs meet over the path (src/places/wilds.js); the
 // curtain falls there and friends come out on the glade's path.
@@ -23,7 +23,7 @@ import { NORTH } from './wilds.js';
 let Day, FX, HIT_MAT, View, addProp, onTick, pickLine, ribbon, sayLine, spot;
 function useKit(k) { ({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, ribbon, sayLine, spot } = k); }
 
-const GATE = NORTH.forestGate;   // the giant trees over the forest path, on the castle's ground (version 99)
+const GATE = NORTH.forestGate;   // the giant trees over the forest path, on the castle's ground (version 100)
 const FOREST = definePlace({
   id: 'forest', name: 'Bramblemoon Forest', floor: 0, key: 'f',
   models: ['props/hollowtree', 'props/toadstool'],
@@ -218,7 +218,7 @@ function buildForest() {
 }
 const pick = (a) => a[(Math.random() * a.length) | 0];
 
-// the way in on the castle's side (version 99): two giant old trees either side of the path at the forest's edge, their
+// the way in on the castle's side (version 100): two giant old trees either side of the path at the forest's edge, their
 // boughs meeting overhead in a leafy arch hung with lanterns, glowing toadstools at their roots and a signboard on a post
 function buildGate() {
   const g = PLACES.castle.group, b = new Batch(), TK = treeKinds('near');

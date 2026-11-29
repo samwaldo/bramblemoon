@@ -574,6 +574,9 @@ body.atelier-on #tray, body.atelier-on #camctl, body.atelier-on #portrait, body.
 #storybook .sb-page { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 #storybook .sb-text { flex: 1; margin: 0; min-height: 4.4em; font: 500 clamp(15px, 2.2vw, 20px)/1.45 Georgia, serif; text-align: center; }
 #storybook .sb-text.in { animation: sbIn .5s ease; }
+#storybook .sb-text q { color: var(--q); font-weight: 700; quotes: '“' '”' '‘' '’'; }   /* (a friend's own words, in their colour: version 99) */
+#storybook .sb-pic img.in { animation: sbPic .6s ease; }
+@keyframes sbPic { from { opacity: .25; } to { opacity: 1; } }
 @keyframes sbIn { from { opacity: 0; transform: translateY(6px); } }
 #storybook .sb-prev, #storybook .sb-next { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #e2c88a; background: #fffdf6; color: #2f6e66; font-size: 16px; cursor: pointer; }
 #storybook .sb-prev:disabled { opacity: .35; cursor: default; }
