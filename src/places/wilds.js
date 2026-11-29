@@ -171,17 +171,17 @@ function buildCountryside(clear) {
   const g = new THREE.Group(); g.userData.keep = true; world.add(g);
   // drifts of wildflowers out across the meadows, each patch all one colour
   scatterFlowers(g, (add) => {
-    for (let p = 0, n = 0; p < 400 && n < 34; p++) {
+    for (let p = 0, n = 0; p < 400 && n < 20; p++) {   // (twenty patches: flowers cost triangles, version 111)
       const a = r() * TAU, d = 30 + r() * 45, cx = Math.cos(a) * d * 1.1, cz = 8 + Math.sin(a) * d;
       if (!clear(cx, cz) || Math.hypot(cx - HILL.x, cz - HILL.z) < HILL.r + 1) continue;
       const col = FLOWER_COLS[(r() * FLOWER_COLS.length) | 0], tul = r() < 0.3; n++;
-      for (let i = 0; i < 26; i++) { const x = cx + (r() - 0.5) * 5, z = cz + (r() - 0.5) * 4; if (clear(x, z)) add(x, z, r() < 0.85 ? col : FLOWER_COLS[(r() * FLOWER_COLS.length) | 0], tul); }
+      for (let i = 0; i < 16; i++) { const x = cx + (r() - 0.5) * 4.5, z = cz + (r() - 0.5) * 4; if (clear(x, z)) add(x, z, r() < 0.85 ? col : FLOWER_COLS[(r() * FLOWER_COLS.length) | 0], tul); }
     }
-    for (let i = 0; i < 70; i++) { const a = r() * TAU, d = HILL.r + 0.4 + r() * 1.6, x = HILL.x + Math.cos(a) * d, z = HILL.z + Math.sin(a) * d * 0.8; add(x, z, FLOWER_COLS[i % FLOWER_COLS.length], r() < 0.3); }   // (a ring of flowers round the hill's foot)
+    for (let i = 0; i < 40; i++) { const a = r() * TAU, d = HILL.r + 0.4 + r() * 1.6, x = HILL.x + Math.cos(a) * d, z = HILL.z + Math.sin(a) * d * 0.8; add(x, z, FLOWER_COLS[i % FLOWER_COLS.length], r() < 0.3); }   // (a ring of flowers round the hill's foot)
   });
   // fallen leaves in autumn colours along the forest's edge
   { const leaf = new THREE.CircleGeometry(0.16, 5); leaf.rotateX(-Math.PI / 2); leaf.scale(1, 1, 0.6);
-    const list = []; for (let i = 0; i < 520; i++) { const x = -34 + r() * 80, z = edgeZ(x) + 0.5 + r() * 4.5 - r() * 3; if (nearPath(x, z) < 1.2) continue; list.push([x, z]); }
+    const list = []; for (let i = 0; i < 320; i++) { const x = -34 + r() * 80, z = edgeZ(x) + 0.5 + r() * 4.5 - r() * 3; if (nearPath(x, z) < 1.2) continue; list.push([x, z]); }
     const im = new THREE.InstancedMesh(leaf, hazeMat(MAT.plain(0xffffff, { roughness: 1, side: THREE.DoubleSide })), list.length); const cols = [0xe8703c, 0xf2c14e, 0xd8473a, 0xc8843a, 0xa8c060];
     list.forEach(([x, z], i) => { im.setMatrixAt(i, M.compose(V3(x, 0.03, z), Q.setFromAxisAngle(UP, r() * TAU), V3(1, 1, 1))); im.setColorAt(i, new THREE.Color(cols[i % cols.length])); });
     im.castShadow = false; im.userData.noAO = true; g.add(im); }
