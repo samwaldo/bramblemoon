@@ -155,5 +155,5 @@ The short list of lessons that cost the most to learn:
 ## Each new session
 
 1. `cd tools && npm install`; `pip install scipy xatlas` if models will be processed; serve the repository on port 8768.
-2. Meshy starts signed out: `meshy auth login --device` and ask Sam to approve the code (it lasts about ten minutes). Start it only when Sam says they are there, run it as a background command that writes straight to a file (a pipe through `grep` holds the code back), give Sam the code and end the turn: on 18 and 19 November three codes ran out while Sam was away.
+2. Meshy: Sam's API key is saved on the environment (29 November 2026), so there is no sign-in to approve. Once per session, give the command-line tool a stand-in key: `meshy auth login --with-key msy_proxy_injected_placeholder_0000000000` (the proxy swaps in the real one), then `meshy balance` to check.
 3. `git fetch` and work on the session branch named in the session's instructions; `main` only with Sam's yes.

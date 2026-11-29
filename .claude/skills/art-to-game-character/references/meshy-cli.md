@@ -12,12 +12,15 @@ NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt npm exec --yes
 
 ## Signing in
 
-The sign-in lives only in the container, so a new session starts signed out.
+Since 29 November 2026 Sam's Meshy API key is saved on the cloud environment as a network secret for `api.meshy.ai`:
+the proxy adds it to every request, so nobody has to approve a sign-in. The command-line tool still wants a key of its
+own, so each new session gives it a stand-in once (the proxy replaces it with the real one):
 
-1. `meshy auth login --device` prints a short code.
-2. The owner approves it at https://www.meshy.ai/oauth/device. The code lasts about ten minutes, so start the login
-   only when the person is there to approve it.
-3. `meshy auth status` and `meshy balance` confirm it and cost nothing.
+1. `meshy auth login --with-key msy_proxy_injected_placeholder_0000000000`
+2. `meshy balance` (free) confirms it. `curl https://api.meshy.ai/openapi/v1/balance` works too, with no key at all.
+
+Never write the real key anywhere. Elsewhere (no saved key), the old way still works: `meshy auth login --device`
+prints a short code that the account owner approves at https://www.meshy.ai/oauth/device within about ten minutes.
 
 ## Network
 
