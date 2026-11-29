@@ -8,7 +8,7 @@ import { ROOMS, roomWord } from '../src/content/rooms.js';
 import { DEFS } from '../src/content/cast.js';
 import { QUESTS } from '../src/content/quests.js';
 import { STORIES } from '../src/content/stories.js';
-import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES, SEASON_LINES, HIDE_LINES, STYLE_LINES } from '../src/content/lines.js';
+import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, POTION_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES, SEASON_LINES, HIDE_LINES, STYLE_LINES } from '../src/content/lines.js';
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
 for (const [id, L] of Object.entries(LINES)) for (const [k, v] of Object.entries(L)) (k === 'verb' ? Object.values(v).flat() : v).forEach((t) => add(id, t));
@@ -26,6 +26,9 @@ for (const L of Object.values(PLACE_LINES)) {
 [...Object.values(WISH_LINES.ask), ...WISH_LINES.met, ...WISH_LINES.tiara].forEach((t) => add('mirror', t));
 // the weather
 Object.values(WEATHER_LINES).flat().forEach((t) => add('narrator', t));
+// Nocturna's potions (version 109): the storyteller finds and names them, Nocturna cheers
+[...Object.values(POTION_LINES.found), ...Object.values(POTION_LINES.where), ...POTION_LINES.first, ...POTION_LINES.empty, ...Object.values(POTION_LINES.made), ...POTION_LINES.fizzle, ...POTION_LINES.book].forEach((t) => add('narrator', t));
+POTION_LINES.nocturna.forEach((t) => add('nocturna', t));
 // the treasure hunt
 [...TREASURE_LINES.found, ...TREASURE_LINES.all, ...TREASURE_LINES.all2, ...Object.values(TREASURE_LINES.hint)].forEach((t) => add('narrator', t));
 // the little errands: each friend asks, reminds and thanks; the storyteller gives the hints

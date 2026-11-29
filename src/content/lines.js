@@ -698,6 +698,42 @@ const ISLAND_LINES = {
   },
 };
 // Bramblemoon Forest (version 65, src/places/forest.js)
+// Nocturna's potions (version 109, src/features/potions.js): finding ingredients and brewing them in the Witch's Tower
+const POTION_LINES = {
+  found: {   // the storyteller, when an ingredient is picked up (by id)
+    mushroom: 'A glowing mushroom! Into the satchel it goes.',
+    frost: 'A frost crystal, cold and sparkly. Into the satchel!',
+    pearl: 'A shining pearl from the bottom of the sea!',
+    rainbow: 'A rainbow drop from the waterfall! It tickles.',
+    honey: 'A little pot of honey from the bees. Thank you, bees!',
+    apple: 'A golden apple from the orchard!',
+    star: 'A pinch of star dust from the Dream Room. It twinkles!',
+  },
+  where: {   // the storyteller's hint when the satchel is tapped (by id)
+    mushroom: 'Glowing mushrooms grow in Bramblemoon Forest. Bring one to the cauldron in the Witch\'s Tower!',
+    frost: 'Frost crystals sparkle in the Ice Kingdom. Bring one to the cauldron in the Witch\'s Tower!',
+    pearl: 'Pearls hide in Mermaid Lagoon. Bring one to the cauldron in the Witch\'s Tower!',
+    rainbow: 'Rainbow drops fall on Unicorn Island. Bring one to the cauldron in the Witch\'s Tower!',
+    honey: 'The bees make honey in the kitchen garden. Bring some to the cauldron in the Witch\'s Tower!',
+    apple: 'Golden apples grow in the orchard behind the castle. Bring one to the cauldron in the Witch\'s Tower!',
+    star: 'Star dust twinkles in Clementine\'s Dream Room. Bring some to the cauldron in the Witch\'s Tower!',
+  },
+  first: ['Ooh, that would be good in a potion! Take it up to the cauldron in the Witch\'s Tower.'],
+  empty: ['The cauldron is hungry for ingredients! Look for sparkling things around the kingdom.', 'Nothing to brew yet. Find two sparkly ingredients, then come back to the cauldron.'],
+  made: {   // the storyteller, when a potion is made (by id)
+    snow: 'A Snow Potion! Look outside. It is snowing on the castle!',
+    rainbow: 'A Rainbow Potion! Rainbows are popping up all over the castle!',
+    starfall: 'A Starfall Potion! Look up, the stars are falling!',
+    bloom: 'A Blossom Potion! Flowers are bursting into bloom everywhere!',
+    bubbles: 'A Bubble Potion! Bubbles, bubbles, everywhere!',
+    glow: 'A Sparkle Potion! All the friends are sparkling!',
+    dragon: 'A Dragon Potion! Oh my, Mochi is a dragon!',
+  },
+  fizzle: ['Fizz, pop, bang! Oh dear, that one just made funny smoke. Try another mix!', 'Phew, what a smell! That mix made a silly puff. Try two different things.'],
+  nocturna: ['Ooh, a fine brew, darling!', 'Hee hee! Magnificent!', 'That is my favourite potion.'],
+  book: ['Every new potion goes in Nocturna\'s recipe book.'],
+};
+
 // the Witch's Tower on the crag (version 101, src/places/witchtower.js): Nocturna's room at the top
 const TOWER_LINES = {
   narrator: ["Up and up the winding steps, to the Witch's Tower on the crag.", "Welcome to the Witch's Tower, high above the castle, where the cauldron is always bubbling."],
@@ -892,4 +928,4 @@ const TREASURE_LINES = {
 // storyteller, unless `speakers` names someone else for a list (version 48)
 const PLACE_LINES = { tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
 
-export { TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

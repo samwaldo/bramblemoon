@@ -14,6 +14,7 @@ import { Batch, G, boxGeo, cylGeo, mesh } from '../engine/geometry.js';
 import { MAT } from '../engine/materials.js';
 import { AudioSys } from '../engine/audio.js';
 import { sourcedProp } from '../engine/assets.js';
+import { storyWater } from '../engine/water.js';
 
 let FX, Glow, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ FX, Glow, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot } = k); }
@@ -52,6 +53,10 @@ const glowMat = (c, k = 0.9) => MAT.plain(c, { emissive: c, emissiveIntensity: k
 const pick = (a) => a[(Math.random() * a.length) | 0];
 const RAIL = { rx: 6.4, rz: 4.4, cx: 1.0, cz: 0.6 };   // the railway's oval
 const onRail = (a) => [RAIL.cx + Math.cos(a) * RAIL.rx, RAIL.cz + Math.sin(a) * RAIL.rz];
+// the cavern's wall (version 106): a wobbly edge with two deep side chambers, the crystal grotto to the west and the
+// stream chamber to the north
+const bump = (a, at, w, h) => { let d = Math.abs(((a - at) % TAU + TAU) % TAU); d = Math.min(d, TAU - d); return h * Math.exp(-(d / w) * (d / w)); };
+const caveR = (a) => 11.6 + 0.5 * Math.sin(a * 5 + 1) + bump(a, Math.PI * 1.03, 0.24, 4.2) + bump(a, Math.PI * 1.5, 0.22, 3.8);
 
 function buildCaves() {
   const g = new THREE.Group(); scene.add(g); g.visible = false; CAVES.group = g;
@@ -59,10 +64,11 @@ function buildCaves() {
   b.push(X, 0, 0);
 
   // ---- the cavern: a floor of dark stone, rock walls round the back, lower rocks at the front ----
-  b.add(cylGeo(12.5, 12.5, 0.4, 48), paint(C.floor), 0, -0.2, 0);
-  for (let i = 0; i < 46; i++) {
-    const a = i / 46 * TAU + r() * 0.1, front = Math.cos(a) + Math.sin(a) > 0.6, d = 11.4 + r() * 1.5;
-    const h = front ? 0.8 + r() * 0.9 : 3 + r() * 3.5, w = 1.6 + r() * 1.4;
+  { const pts = []; for (let i = 0; i < 96; i++) { const a = i / 96 * TAU, rr = caveR(a) + 1.2; pts.push(new THREE.Vector2(Math.cos(a) * rr, -Math.sin(a) * rr)); }
+    const fl = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 0.4, bevelEnabled: false }); fl.rotateX(-Math.PI / 2); fl.translate(0, -0.4, 0); b.add(fl, paint(C.floor)); }
+  for (let i = 0; i < 64; i++) {
+    const a = i / 64 * TAU + r() * 0.08, front = Math.cos(a) + Math.sin(a) > 0.6, d = caveR(a) - 0.2 + r() * 1.5;
+    const h = (front ? 0.8 + r() * 0.9 : 3 + r() * 3.5) * (1 - 0.5 * Math.min(1, bump(a, Math.PI * 1.03, 0.4, 1) + bump(a, Math.PI * 1.5, 0.4, 1))), w = 1.6 + r() * 1.4;   // (lower round the side chambers, so you can see in)
     if (Math.hypot(Math.cos(a) * d - 8.2, Math.sin(a) * d - 9.2) < 3) continue;   // (the tunnel in)
     b.add(G.sphLo, paint([C.rock, C.rock2, C.rock3][i % 3]), Math.cos(a) * d, h * 0.45, Math.sin(a) * d, 0, r() * 6, 0, w, h, w * 0.9);
   }
@@ -75,13 +81,45 @@ function buildCaves() {
   const veinMats = GEMS.map((c) => glowMat(c, 0.7)), gemGeo = new THREE.OctahedronGeometry(1, 0);
   const veins = [];
   for (let i = 0; i < 60; i++) {
-    const a = Math.PI * (0.9 + r() * 1.3), d = 10.4 + r() * 0.8, y = 0.4 + r() * 3.6, s = 0.08 + r() * 0.14;
+    const a = Math.PI * (0.9 + r() * 1.3), d = caveR(a) - 1.2 + r() * 0.8, y = 0.4 + r() * 3.6, s = 0.08 + r() * 0.14;
     const x = Math.cos(a) * d, z = Math.sin(a) * d, m = veinMats[i % GEMS.length];
     b.add(gemGeo, m, x, y, z, r() * 3, r() * 3, 0, s, s * 1.4, s);
     if (i % 6 === 0) veins.push([x, y, z, GEMS[i % GEMS.length]]);
   }
   // stalagmites rising from the floor near the walls
   for (let i = 0; i < 16; i++) { const a = Math.PI * (0.85 + r() * 1.4), d = 9 + r() * 1.6, h = 0.8 + r() * 1.8; b.add(new THREE.ConeGeometry(0.25 + h * 0.12, h, 6), paint(C.rock2), Math.cos(a) * d, h / 2, Math.sin(a) * d, 0, r() * 6, 0); posts.push([X + Math.cos(a) * d, Math.sin(a) * d, 0.5]); }
+
+  // ---- the side chambers (version 106) ----
+  { // the crystal grotto to the west: big glowing crystals, and the dark mouth of a tunnel going on into the hill
+    const ga = Math.PI * 1.03, gx = Math.cos(ga) * 13.4, gz = Math.sin(ga) * 13.4;
+    for (let k = 0; k < 9; k++) { const c = GEMS[k % GEMS.length], h = 0.8 + r() * 1.8, ox = (r() - 0.5) * 3.2, oz = (r() - 0.5) * 3.4; b.add(new THREE.ConeGeometry(0.22 + h * 0.12, h, 6), glowMat(c, 0.75), gx + ox + 0.8, h / 2, gz + oz, (r() - 0.5) * 0.5, r() * 6, (r() - 0.5) * 0.5); }
+    const tm = new THREE.CircleGeometry(1.4, 20, 0, Math.PI); b.add(tm, MAT.plain(0x120e1c, { roughness: 1 }), Math.cos(ga) * (caveR(ga) + 0.4), 0.0, Math.sin(ga) * (caveR(ga) + 0.4), 0, Math.PI / 2 + 0.1, 0);
+    // the railway's spur, running off the oval into the tunnel
+    const s0 = [RAIL.cx - RAIL.rx, RAIL.cz], s1 = [Math.cos(ga) * (caveR(ga) + 0.2), Math.sin(ga) * (caveR(ga) + 0.2)], len = Math.hypot(s1[0] - s0[0], s1[1] - s0[1]), ry = Math.atan2(s1[0] - s0[0], s1[1] - s0[1]);
+    for (let k = 0; k < len / 0.55; k++) { const t = k * 0.55 / len; b.add(boxGeo(0.95, 0.06, 0.2), paint(C.sleeper), s0[0] + (s1[0] - s0[0]) * t, 0.04, s0[1] + (s1[1] - s0[1]) * t, 0, ry, 0); }
+    for (const off of [-0.32, 0.32]) b.add(boxGeo(0.07, 0.07, len), paint(C.rail, { metalness: 0.5, roughness: 0.4 }), (s0[0] + s1[0]) / 2 + Math.cos(ry) * off, 0.1, (s0[1] + s1[1]) / 2 - Math.sin(ry) * off, 0, ry, 0);
+    posts.push([X + gx + 0.8, gz, 1.8]);
+  }
+  { // the stream chamber to the north: an underground stream from rock to rock under a little wooden footbridge
+    // (it runs out of the rocks and round the back of the cavern behind the pool, under the footbridge)
+    const curve = new THREE.CatmullRomCurve3([1.06, 1.14, 1.22, 1.3, 1.38, 1.46].map((k, i) => { const a = Math.PI * k, rr = 9.7 + (i % 2) * 0.5; return V3(Math.cos(a) * rr, 0, Math.sin(a) * rr); }));
+    const N = 40, pos = [], uv = [], idx = []; let len = 0, prev = null;
+    for (let i = 0; i <= N; i++) { const p = curve.getPoint(i / N), t = curve.getTangent(i / N); if (prev) len += p.distanceTo(prev); prev = p; pos.push(p.x - t.z * 1.1, 0.03, p.z + t.x * 1.1, p.x + t.z * 1.1, 0.03, p.z - t.x * 1.1); uv.push(0, len / 2.2, 1, len / 2.2); if (i) idx.push(i * 2 - 2, i * 2, i * 2 - 1, i * 2 - 1, i * 2, i * 2 + 1); }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); sg.setIndex(idx); sg.computeVertexNormals();
+    const sw = mesh(sg, storyWater({ deep: 0x0f5f80, shallow: 0x3fc8e0, ribbon: 2.2, bank: 0.3, fade: 0.6, glow: 0.08, wobble: 0.1, bankCol: 0x5c5672 }), X, 0, 0, g, { cast: false }); sw.userData.noAO = true; sw.userData.keep = true;
+    const bp = curve.getPoint(0.5), bt = curve.getTangent(0.5), bry = Math.atan2(bt.x, bt.z);
+    b.push(bp.x, 0, bp.z, bry + Math.PI / 2);
+    for (let k = 0; k < 7; k++) b.add(boxGeo(0.34, 0.08, 1.1), paint(C.wood), -1.05 + k * 0.35, 0.22 + Math.sin(k / 6 * Math.PI) * 0.14, 0);
+    for (const sd of [-1, 1]) { b.add(boxGeo(2.4, 0.06, 0.06), paint(C.sleeper), 0, 0.72, sd * 0.52); for (const x of [-1.1, 0, 1.1]) b.add(boxGeo(0.07, 0.55, 0.07), paint(C.sleeper), x, 0.48, sd * 0.52); }
+    b.pop();
+    for (const k of [0.3, 0.68, 0.9]) { const p = curve.getPoint(k); posts.push([X + p.x, p.z, 1.2]); }
+  }
+  // glow-worms on the walls, and the miners' things lying about
+  const worm = glowMat(0x8ff8ff, 1.2);
+  for (let i = 0; i < 120; i++) { const a = Math.PI * (0.8 + r() * 1.5), d = caveR(a) - 0.3 + r() * 0.8, y = 2.2 + r() * 3.6; b.add(G.sphLo, worm, Math.cos(a) * d, y, Math.sin(a) * d, 0, 0, 0, 0.035, 0.035, 0.035); }
+  for (const [x, z, ry] of [[-8.6, 3.4, 0.4], [-7.8, 4.4, 1.2], [9.4, -2.2, 0.2]]) { b.add(boxGeo(0.8, 0.6, 0.8), paint(C.wood), x, 0.3, z, 0, ry, 0); b.add(boxGeo(0.84, 0.06, 0.84), paint(C.sleeper), x, 0.62, z, 0, ry, 0); posts.push([X + x, z, 0.6]); }
+  b.add(cylGeo(0.03, 0.03, 1.3, 5), paint(C.wood), -7.0, 0.62, 5.0, 0.3, 0, 0.2); b.add(boxGeo(0.5, 0.06, 0.08), paint(C.rail, { metalness: 0.6, roughness: 0.4 }), -6.85, 1.25, 4.85, 0.3, 0.6, 0.2);   // a pickaxe against the crates
+  for (const [x, z] of [[-9.6, -4.6], [7.8, -7.4], [-2.6, 9.2]]) { b.add(cylGeo(0.05, 0.06, 1.6, 6), paint(C.sleeper), x, 0.8, z); b.add(boxGeo(0.22, 0.28, 0.22), glowMat(C.lantern, 1.0), x, 1.7, z); posts.push([X + x, z, 0.3]); }
 
   // ---- the railway: an oval of rails on sleepers ----
   const railPts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU; railPts.push(V3(RAIL.cx + Math.cos(a) * RAIL.rx, 0, RAIL.cz + Math.sin(a) * RAIL.rz)); }
@@ -93,8 +131,8 @@ function buildCaves() {
 
   // ---- the underground pool, with glowing fish ----
   const pool = [-4.6, -3.2], PR = 2.4;
-  const water = MAT.plain(C.water, { roughness: 0.1, metalness: 0.1, emissive: 0x2fb8d8, emissiveIntensity: 0.35, transparent: true, opacity: 0.92 });
-  { const w = new THREE.CircleGeometry(PR, 32); w.rotateX(-Math.PI / 2); const wm = mesh(w, water, X + pool[0], 0.04, pool[1], g, { cast: false }); wm.userData.noAO = true; }
+  const water = storyWater({ deep: 0x0f5f80, shallow: 0x3fc8e0, circles: [[X + pool[0], pool[1], PR - 0.1]], bank: 0.3, fade: 1.6, glow: 0.35, wobble: 0.15, bankCol: 0x6a6280 });   // (storybook water, version 102)
+  { const w = new THREE.PlaneGeometry(PR * 2 + 1, PR * 2 + 1); w.rotateX(-Math.PI / 2); const wm = mesh(w, water, X + pool[0], 0.04, pool[1], g, { cast: false }); wm.userData.noAO = true; wm.userData.keep = true; }
   for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, s = 0.3 + r() * 0.2; b.add(G.sphLo, paint(C.rock2), pool[0] + Math.cos(a) * (PR + 0.1), 0.05, pool[1] + Math.sin(a) * (PR + 0.1), 0, 0, 0, s, s * 0.5, s); }
   posts.push([X + pool[0], pool[1], PR + 0.3]);
   const fishGeo = new THREE.SphereGeometry(0.12, 8, 5); fishGeo.scale(1.6, 0.6, 0.8);
@@ -169,7 +207,7 @@ function buildCaves() {
 
   onTick((t, dt) => {
     if (!g.visible) return;
-    water.emissiveIntensity = 0.3 + Math.sin(t * 1.3) * 0.06;
+    water.uniforms.uGlow.value = 0.3 + Math.sin(t * 1.3) * 0.06;
     for (const f of fish) {
       const a = t * f.sp + f.ph, j = f.jump; f.jump = Math.max(0, j - dt * 1.4);
       f.f.position.set(X + pool[0] + Math.cos(a) * f.rr, 0.0 + Math.sin(j * Math.PI) * 1.2, pool[1] + Math.sin(a) * f.rr * 0.8);

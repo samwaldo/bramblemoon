@@ -34,6 +34,7 @@ import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
 import { useKit as useHideoutKit } from './places/hideout.js';
 import { buildWilds, inWilds, useKit as useWildsKit } from './places/wilds.js';
+import { WATER } from './engine/water.js';
 import { OUTER, buildHills, buildMeadowToys, inClearing, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
 import { useKit as useGardenKit } from './places/garden.js';
 import { useKit as usePaddockKit } from './places/paddock.js';
@@ -49,6 +50,7 @@ import { useKit as useTowerKit } from './places/witchtower.js';   // (last, so t
 import { Atelier } from './ui/atelier.js';
 import { Weather } from './engine/weather.js';
 import { Treasure } from './features/treasure.js';
+import { Potions } from './features/potions.js';
 import { Critters } from './features/critters.js';
 import { Quests } from './features/quests.js';
 import { Present } from './features/present.js';
@@ -403,11 +405,18 @@ MAT.water = new THREE.ShaderMaterial({
   vertexShader: 'varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: `uniform float uTime; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uGlint; uniform float uAlpha; varying vec2 vW;
     float wv(vec2 p){ return sin(p.x*1.3+uTime*1.1)*0.5 + sin(p.y*1.7-uTime*0.9)*0.5 + sin((p.x+p.y)*0.8+uTime*0.7)*0.5; }
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
     void main(){
       float w = wv(vW);
       vec3 c = mix(uDeep, uShallow, 0.5 + 0.22*w);
       float gl = smoothstep(1.1, 1.42, wv(vW*2.3 + vec2(3.0,1.0)));
-      c += uGlint * gl * 0.5;
+      c += uGlint * gl * 0.35;
+      // (version 102) ripple strokes like the storybook water's (src/engine/water.js), and twinkling glints
+      vec2 q = vW + vec2(0.1, 0.05) * uTime;
+      float band = abs(fract(q.y * 0.9 + q.x * 0.25 + noise(q * 0.55) * 2.2) - 0.5);
+      c = mix(c, mix(uShallow, vec3(1.0), 0.5), smoothstep(0.045, 0.0, band - 0.012) * smoothstep(0.5, 0.72, noise(q * vec2(1.6, 0.9) + 3.0)) * 0.45);
+      float h = hash(floor(q * 2.2)); c += uGlint * step(0.965, h) * smoothstep(0.35, 0.0, length(fract(q * 2.2) - 0.5)) * (0.5 + 0.5 * sin(uTime * 3.0 + h * 40.0)) * 0.6;
       gl_FragColor = vec4(c, uAlpha);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -1557,7 +1566,8 @@ function buildTeaTable() {
 // ---------- beyond the castle (version 18): open country, a road and woods fading into the haze ----------
 // The castle no longer floats: its land sits in a wide meadow. A road runs south from the drawbridge with paths off
 // into the woods, and everything far away fades into the sky colour (hazeMat), so the kingdom seems to go on.
-const HAZE = { uHaze: { value: new THREE.Color(0xcfefff) }, uNear: { value: 72 }, uFar: { value: 150 }, uCenter: { value: new THREE.Vector2(22, 32) } };   // (version 45: centred between the castle and the village, which share the ground)
+const HAZE = { uHaze: { value: new THREE.Color(0xcfefff) }, uNear: { value: 72 }, uFar: { value: 150 }, uCenter: { value: new THREE.Vector2(22, 32) } };
+WATER.haze = HAZE;   // (the storybook water out on the castle's ground fades with it too: version 102)   // (version 45: centred between the castle and the village, which share the ground)
 function hazeMat(base) {
   const m = base.clone();
   m.onBeforeCompile = (sh) => {
@@ -3302,8 +3312,8 @@ const Ambient = { t: 20 };
 function dragonCheck(dt) {
   const m = AGENTS.find((a) => a.id === 'mochi'), j = AGENTS.find((a) => a.id === 'julia');
   if (!m || !j || !(m.baseRig || m.rig).dragon) return;
-  const together = Day.slot === 2 && m.room === 'throne' && j.room === 'throne';
-  const want = m.dragon ? together : together && m.mode === 'act' && j.mode === 'act';
+  const together = (Day.slot === 2 && m.room === 'throne' && j.room === 'throne') || Potions.dragonOn();   // (or a Dragon Potion: version 109)
+  const want = Potions.dragonOn() || (m.dragon ? together : together && m.mode === 'act' && j.mode === 'act');
   if (want === !!m.dragon) { m.dragonT = 0; return; }
   m.dragonT = (m.dragonT || 0) + dt; if (m.dragonT < (want ? 1.2 : 0.2)) return;
   m.dragonT = 0; m.setDragon(want);
@@ -3803,6 +3813,7 @@ const SKY = LOOK.ink ? SKY_INK : SKY_CLASSIC;
 SKY.push({ ...SKY[0], t: 4.0 });
 const starsEl = document.getElementById('stars');
 const L = { top: C('#fff'), bot: C('#fff'), sun: C('#fff'), hs: C('#fff'), hg: C('#fff') };
+const WATER_NIGHT_TINT = new THREE.Color(0.42, 0.5, 0.78);
 const WATER_DAY = LOOK.ink ? { deep: C('#2b8a96'), shallow: C('#8fd3ca'), glint: C('#ffffff') } : { deep: C('#2f86c4'), shallow: C('#7fd3ea'), glint: C('#ffffff') };
 const WATER_NIGHT = LOOK.ink ? { deep: C('#0d3a48'), shallow: C('#2f7482'), glint: C('#d2f2ee') } : { deep: C('#141f4d'), shallow: C('#2c4a8a'), glint: C('#c7d6ff') };
 const WIN_DAY = C(LOOK.ink ? '#a6d2cf' : '#9cc6ea'), WIN_NIGHT = C(LOOK.ink ? '#16404c' : '#2a2c55');
@@ -3821,6 +3832,7 @@ function applyLighting(t) {
   SkyBG.set(L.top, L.bot, smoothstep(0.35, 0.9, n));
   scene.fog.color.lerpColors(L.bot, L.top, 0.35);
   HAZE.uHaze.value.lerpColors(L.bot, L.top, 0.2);
+  WATER.tint.value.setRGB(1, 1, 1).lerp(WATER_NIGHT_TINT, n);   // (the storybook water darkens to a moonlit blue: version 102)
   scene.environmentIntensity = lerp(0.14, 0.08, n);
   Post.grade(A, B, k);
   const u = MAT.water.uniforms;
@@ -4690,6 +4702,7 @@ const Game = {
     AudioSys.init(); Speech.init();
     const st = document.getElementById('start'); st.classList.add('gone'); setTimeout(() => { st.hidden = true; }, 1000);
     if (Treasure.el) Treasure.el.hidden = false;
+    if (Potions.el) Potions.el.hidden = false;
     if (Quests.chip) Quests.chip.hidden = false;
     Present.announce(); Seasons.announce();
     setTimeout(() => { for (const a of AGENTS) if (DRESSERS[a.id] && a.rig.wearGown) tidyLook(a, { quiet: true }); }, 1500);   // (everyone in their own look: version 92)   // the treasure counter (version 57)
@@ -4739,7 +4752,7 @@ function step(dt) {
   Moments.update(dt, T);
   for (const f of TICKS) f(T, dt);
   flicker(T, dt, n);
-  MAT.water.uniforms.uTime.value = T;
+  MAT.water.uniforms.uTime.value = T; WATER.time.value = T;
   FX.update(dt, T, n, Cam.pxPerUnit);
   UI.update(dt);
 }
@@ -4810,7 +4823,8 @@ function start() {
     TexPack.applyImages();
     buildWorld();
     Weather.init({ Cam, Day, AGENTS, FX, outdoor: () => !PLACES[View.place].light, setRainbow, narrate: (t) => Speech.narrate(t, 1) }); onTick((t, dt) => Weather.update(dt, t));   // (rain, snow, fireflies and shooting stars, version 56)
-    Treasure.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (twelve gems hidden round the world, version 57)
+    Treasure.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });
+    Potions.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); }, AGENTS, setRainbow, Weather, View, Cam });   // (Nocturna's potions, version 109)   // (twelve gems hidden round the world, version 57)
     Critters.init({ PLACES, Day, addProp, onTick, FX, AGENTS, viewOf, View });   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
     Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, scene, walkTo: walkToPoint, play: (a) => { if (UI.selected !== a || UI.group.length !== 1) UI.select(a); Cam.focusOn(a); Cam.follow = a; },
       wear: (a, key) => { const R = a.rig; if (R.setAccessory) { R.setAccessory(key, true); a.outfitHold = true; FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.4, 0)), 20); AudioSys.sparkle(); Portrait.trayFace(a); } }, playing: () => Game.started,
@@ -4849,7 +4863,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {

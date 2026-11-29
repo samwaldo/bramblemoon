@@ -14,6 +14,7 @@ import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
 import { NATURE_MAT, scatterFlowers, scatterGrass, treeKinds } from '../engine/nature.js';
 import { sourcedProp } from '../engine/assets.js';
+import { storyWater } from '../engine/water.js';
 
 let FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot;
 function useKit(k) { ({ FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot } = k); }
@@ -58,12 +59,11 @@ function buildLake() {
   const b = new Batch(), r = mulberry32(5050);
 
   // ---- the water: a pale shore under three round pools, and lily pads ----
-  const shore = paint(0xd9c48e, { roughness: 1 }), water = MAT.plain(0x5fb3c4, { roughness: 0.25, metalness: 0.1 });
-  for (const [x, z, rad] of POOLS) {
-    const c = new THREE.CircleGeometry(rad + 1.1, 36); c.rotateX(-Math.PI / 2); b.add(c, shore, x, 0.014, z);
-    const w = mesh(new THREE.CircleGeometry(rad, 36).rotateX(-Math.PI / 2), water, x, 0.03 + rad * 0.0004, z, g, { cast: false }); w.userData.noAO = true; w.userData.keep = true;
-    LAKE.posts.push([x, z, rad + 0.25]);
-  }
+  // (version 102: one storybook water over the three pools, with a wobbly sandy shore: src/engine/water.js)
+  { const x0 = Math.min(...POOLS.map(([x, , r]) => x - r)) - 2, x1 = Math.max(...POOLS.map(([x, , r]) => x + r)) + 2, z0 = Math.min(...POOLS.map(([, z, r]) => z - r)) - 2, z1 = Math.max(...POOLS.map(([, z, r]) => z + r)) + 2;
+    const pl = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 1, 1); pl.rotateX(-Math.PI / 2);
+    const w = mesh(pl, storyWater({ circles: POOLS, bank: 1.2, fade: 3.2, hazy: true }), (x0 + x1) / 2, 0.03, (z0 + z1) / 2, g, { cast: false }); w.userData.noAO = true; w.userData.keep = true; w.receiveShadow = false; }
+  for (const [x, z, rad] of POOLS) LAKE.posts.push([x, z, rad + 0.25]);
   for (let i = 0; i < 26; i++) {
     const [px, pz, rad] = POOLS[i % 3], a = r() * TAU, d = rad * (0.45 + r() * 0.45), x = px + Math.cos(a) * d, z = pz + Math.sin(a) * d;
     if (Math.hypot(x - JETTY.end.x, z - JETTY.end.z) < 2.2) continue;
