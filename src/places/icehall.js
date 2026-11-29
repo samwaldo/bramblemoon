@@ -128,6 +128,29 @@ function buildHall() {
   // ---- benches of ice along the sides, a rug of white fur before the throne ----
   for (const [x, z, ry] of [[-6.0, 2.8, 1.1], [3.4, -5.0, -0.5]]) { b.push(x, 0, z, ry); b.add(boxGeo(1.8, 0.42, 0.6), paint(C.ice2, { roughness: 0.2 }), 0, 0.21, 0); b.add(boxGeo(1.7, 0.08, 0.5), paint(C.snow, { roughness: 1 }), 0, 0.46, 0); b.pop(); }
   { const rug = new THREE.CircleGeometry(1.6, 24); rug.rotateX(-Math.PI / 2); rug.scale(1.3, 1, 0.8); b.add(rug, paint(C.snow, { roughness: 1 }), th[0], 0.012, th[1] + 2.3); }
+  // ---- (version 108) the palace round the hall: the throne raised on a stepped dais under an arch of ice, a carpet of
+  // midnight blue edged in silver from the door to the throne, snowflake banners on the buttresses, ice statues in
+  // niches, the palace's spires rising beyond the back wall, and an archway of ice over the way in ----
+  { const silver = paint(C.silver, { metalness: 0.4 }), blue = paint(0x2f4f8f, { roughness: 0.8 });
+    for (let k = 0; k < 3; k++) b.add(cylGeo(2.6 - k * 0.45, 2.7 - k * 0.45, 0.14, 24), paint(k % 2 ? C.ice : C.ice2, { roughness: 0.12 }), th[0], 0.07 + k * 0.14 - 0.14, th[1] - 0.4);
+    const arch = new THREE.TorusGeometry(2.0, 0.22, 6, 20, Math.PI); b.add(arch, glass(C.ice2, 0.3), th[0], 3.6, th[1] - 1.4);
+    for (const sd of [-1, 1]) { b.add(cylGeo(0.22, 0.26, 3.6, 8), glass(C.ice2, 0.25), th[0] + sd * 2.0, 1.8, th[1] - 1.4); b.add(new THREE.ConeGeometry(0.3, 0.8, 6), paint(C.ice, { roughness: 0.2 }), th[0] + sd * 2.0, 3.9, th[1] - 1.4); }
+    b.add(new THREE.OctahedronGeometry(0.45, 0), glass(0xffffff, 0.9), th[0], 5.9, th[1] - 1.4);
+    // the carpet runner, from the way in to the throne
+    const run = new THREE.CatmullRomCurve3([V3(5.0, 0, 5.8), V3(2.6, 0, 2.8), V3(1.0, 0, 0.2), V3(0.2, 0, -2.4), V3(0, 0, -3.6)]), rp = run.getSpacedPoints(30);
+    for (let k = 0; k < rp.length - 1; k++) { const p0 = rp[k], p1 = rp[k + 1], ry = Math.atan2(p1.x - p0.x, p1.z - p0.z), L = p0.distanceTo(p1) + 0.04; const c = new THREE.PlaneGeometry(1.3, L); c.rotateX(-Math.PI / 2); b.add(c, blue, (p0.x + p1.x) / 2, 0.016, (p0.z + p1.z) / 2, 0, ry, 0); for (const sd of [-1, 1]) { const e = new THREE.PlaneGeometry(0.08, L); e.rotateX(-Math.PI / 2); b.add(e, silver, (p0.x + p1.x) / 2 + Math.cos(ry) * 0.66 * sd, 0.02, (p0.z + p1.z) / 2 - Math.sin(ry) * 0.66 * sd, 0, ry, 0); } }
+    // banners on the buttresses, and ice statues in niches either side
+    for (let i = 1; i < 9; i += 2) { const a = Math.PI * (0.78 + i * 0.118), x = Math.cos(a) * (R - 0.15), z = Math.sin(a) * (R - 0.15), ry = faceTo(x, z, 0, 0);
+      b.push(x, 0, z, ry); b.add(boxGeo(0.9, 2.2, 0.04), blue, 0, 4.0, 0.15); b.add(new THREE.ConeGeometry(0.45, 0.4, 3), blue, 0, 2.75, 0.15, Math.PI, 0, 0); b.add(boxGeo(1.0, 0.06, 0.08), silver, 0, 5.12, 0.15);
+      for (let k = 0; k < 3; k++) { const fl = new THREE.PlaneGeometry(0.06, 0.6); b.add(fl, silver, 0, 4.1, 0.18, 0, 0, k * Math.PI / 3); }
+      b.pop(); }
+    for (const [x, z] of [[-7.4, -3.4], [3.6, -7.2]]) { b.add(cylGeo(0.5, 0.55, 0.5, 10), silver, x, 0.25, z); b.add(G.sphLo, glass(C.ice, 0.3), x, 1.1, z, 0, 0, 0, 0.45, 0.6, 0.35); b.add(G.sphLo, glass(C.ice, 0.3), x, 1.75, z + 0.15, 0, 0, 0, 0.26, 0.3, 0.26); b.add(new THREE.ConeGeometry(0.06, 0.4, 5), glass(0xffffff, 0.6), x, 2.1, z + 0.18, -0.5, 0, 0); posts.push([X + x, z, 0.7]); }
+    // the palace's spires beyond the back wall
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (0.8 + i * 0.11), d = R + 3 + (i % 3) * 2.2, h = 8 + ((i * 7) % 5) * 1.6, x = Math.cos(a) * d, z = Math.sin(a) * d;
+      b.add(cylGeo(0.7 + (i % 2) * 0.3, 0.9 + (i % 2) * 0.3, h, 8), paint(i % 2 ? C.ice : C.ice2, { roughness: 0.2 }), x, h / 2 - 1, z); b.add(new THREE.ConeGeometry(1.1 + (i % 2) * 0.3, 2.6, 8), paint(C.deep, { roughness: 0.3 }), x, h + 0.2, z); b.add(G.sphLo, glass(0xffffff, 0.9), x, h + 1.7, z, 0, 0, 0, 0.15, 0.15, 0.15); }
+    // the archway over the way in
+    { const ax = 5.6, az = 6.4, ry = Math.PI / 4; b.push(ax, 0, az, ry); for (const sd of [-1, 1]) b.add(cylGeo(0.26, 0.3, 3.2, 8), glass(C.ice2, 0.25), sd * 1.6, 1.6, 0); const aa = new THREE.TorusGeometry(1.6, 0.2, 6, 16, Math.PI); b.add(aa, glass(C.ice2, 0.3), 0, 3.2, 0); b.pop(); }
+  }
   b.build(g);
 
   // ---- the way out at the front, and the palace door in the Ice Kingdom ----
