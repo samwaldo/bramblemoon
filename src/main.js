@@ -34,7 +34,7 @@ import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
 import { useKit as useHideoutKit } from './places/hideout.js';
 import { buildWilds, inWilds, useKit as useWildsKit } from './places/wilds.js';
-import { buildHills, buildMeadowToys, inClearing, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
+import { OUTER, buildHills, buildMeadowToys, inClearing, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
 import { useKit as useGardenKit } from './places/garden.js';
 import { useKit as usePaddockKit } from './places/paddock.js';
 import { useKit as useLakeKit } from './places/lake.js';
@@ -45,6 +45,7 @@ import { useKit as useCavesKit } from './places/caves.js';
 import { useKit as useIceHallKit } from './places/icehall.js';
 import { useKit as useLagoonKit } from './places/lagoon.js';
 import { useKit as useDreamKit } from './places/dream.js';
+import { useKit as useTowerKit } from './places/witchtower.js';   // (last, so the places before it keep their plots: version 101)
 import { Atelier } from './ui/atelier.js';
 import { Weather } from './engine/weather.js';
 import { Treasure } from './features/treasure.js';
@@ -73,9 +74,9 @@ const NR = 27, GW = 34, GH = 34 + NR, GX0 = -17, GZ0 = -11.5 - NR;
 const cellX = (c) => GX0 + c + 0.5, cellZ = (r) => GZ0 + r + 0.5;
 const toCol = (x) => Math.floor(x - GX0), toRow = (z) => Math.floor(z - GZ0);
 const inGrid = (r, c) => r >= 0 && c >= 0 && r < GH && c < GW;
-const TW = { x: -12.5, z: -6.9, R: 3.9, rin: 3.95, rout: 4.4, top: 3.2, H: 6.3 };   // the witch's tower
+const TW = { x: -12.5, z: -6.9, R: 3.9, rin: 3.95, rout: 4.4, top: 3.2, H: 6.3 };   // the round tower in the castle's north-west corner: the Library (the Witch's Tower until version 101)
 
-const REGIONS = ['void', 'tower', 'throne', 'kitchen', 'gallery', 'bedroom', 'wclo', 'court', 'eclo', 'stable', 'gate', 'bridge', 'meadow', ...WING.regions.map((r) => r[0])];
+const REGIONS = ['void', 'library', 'throne', 'kitchen', 'gallery', 'bedroom', 'wclo', 'court', 'eclo', 'stable', 'gate', 'bridge', 'meadow', ...WING.regions.map((r) => r[0])];
 const RID = {}; REGIONS.forEach((n, i) => { RID[n] = i; });
 const grid = new Uint8Array(GW * GH), blockedCell = new Uint8Array(GW * GH);
 const cid = (r, c) => r * GW + c;
@@ -84,9 +85,9 @@ fillRect('throne', 9, 24, 0, 8);
 fillRect('kitchen', 25, 33, 0, 8);
 for (let r = NR; r <= NR + 8; r++) for (let c = 0; c <= 8; c++) {
   const dx = cellX(c) - TW.x, dz = cellZ(r) - TW.z;
-  grid[cid(r, c)] = (dx * dx + dz * dz <= TW.R * TW.R + 0.01) ? RID.tower : RID.void;
+  grid[cid(r, c)] = (dx * dx + dz * dz <= TW.R * TW.R + 0.01) ? RID.library : RID.void;
 }
-grid[cid(NR + 8, 3)] = grid[cid(NR + 8, 4)] = grid[cid(NR + 8, 5)] = RID.tower;   // doorway alcove
+grid[cid(NR + 8, 3)] = grid[cid(NR + 8, 4)] = grid[cid(NR + 8, 5)] = RID.library;   // doorway alcove
 fillRect('gallery', 0, 33, 9, 11);
 fillRect('bedroom', 0, 9, 12, 22);
 fillRect('wclo', 10, 11, 12, 22);
@@ -263,12 +264,12 @@ function topArc(from, to) {   // walk around the cauldron on the upper floor
   pts.push({ p: to.clone() });
   return pts;
 }
-const REGION_ROOM = { tower: 'tower', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow', ...WING.regionRoom };
+const REGION_ROOM = { library: 'library', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow', ...WING.regionRoom };
 function roomAt(x, z, y = 0) {
   const here = placeOf(x, z);
   for (const pl of PLACE_LIST) if (pl.parent === here && pl.id !== here && pl.entrance && pl.entrance(x, z)) return pl.id;   // its stairwell or door in the castle (or the inn's door in the village)
   if (here !== 'castle') return here;
-  if (y > 2.2 && Math.hypot(x - TW.x, z - TW.z) < TW.rout + 0.2) return 'tower';
+  if (y > 2.2 && Math.hypot(x - TW.x, z - TW.z) < TW.rout + 0.2) return 'library';
   return REGION_ROOM[regionAt(x, z)] || null;
 }
 
@@ -296,7 +297,7 @@ function finalizeSpots() {
 function wanderSpot(room) {
   const regs = Object.keys(REGION_ROOM).filter((k) => REGION_ROOM[k] === room);
   if (PLACES[room] && PLACES[room] !== CASTLE) return openFloorWander(PLACES[room], room, (p) => AGENTS.some((a) => a.spot && a.spot.pos.distanceTo(p) < 1.1));
-  if (room === 'tower') { const a = rand(-70, 115) * DEG; const p = polarT(a, rand(1.3, 2.2), TW.top); return { room, pos: p, face: a + Math.PI, verbs: ['idle'], sp: 'hqf', level: 1, hop: 0, approach: p.clone(), temp: true }; }
+  if (room === 'library') { const a = rand(-70, 115) * DEG; const p = polarT(a, rand(1.3, 2.2), TW.top); return { room, pos: p, face: a + Math.PI, verbs: ['idle'], sp: 'hqf', level: 1, hop: 0, approach: p.clone(), temp: true }; }
   // every cell of the room a friend can stand on and walk to (worked out once per room, after the world is built).
   // Picking from this list, rather than trying cells at random, means an order to a crowded room is never dropped
   // because the cell chosen happened to be walled in (a stable stall) or eighty random tries all missed the room.
@@ -598,7 +599,7 @@ function buildInnerWalls() {
     if (!isCastleCell(r1, c1) || !isCastleCell(r2, c2)) return null;
     const a = cid(r1, c1), b = cid(r2, c2), A = REGIONS[grid[a]], B = REGIONS[grid[b]];
     if (A === B || doorEdges.has(ekey(a, b))) return null;
-    if (A === 'tower' || B === 'tower' || (A === 'void' && B === 'void')) return null;
+    if (A === 'library' || B === 'library' || (A === 'void' && B === 'void')) return null;
     if ((A === 'court' && (B === 'wclo' || B === 'eclo')) || (B === 'court' && (A === 'wclo' || A === 'eclo'))) return null;
     return 'wall';
   };
@@ -895,11 +896,12 @@ onTick((t, dt) => {
   }
 });
 
-// ---------- the witch's tower ----------
+// ---------- the Library (version 101; the witch's tower until then, which is up on the crag now) ----------
+// a round tower of two floors: shelves of books below, and up the spiral stair a reading room with a telescope
 const WT = { panels: [], roofFader: null, focus: 0 };
 function buildWitchTower() {
   const grp = new THREE.Group(); grp.position.set(TW.x, 0, TW.z); world.add(grp); grp.userData.keep = true; WT.group = grp;
-  const winV = new THREE.Color(0xc98bff);
+  const winV = new THREE.Color(0xffc46b);   // (warm lamplight in the windows at night)
   const makePanel = (a0, a1, y0, y1) => {
     const pts = [...arcPts(0, 0, TW.rout, a0, a1, 6), ...arcPts(0, 0, TW.rin, a1, a0, 6)];
     const g = extrudeXZ(shapeFromXZ(pts), y1 - y0, 0.5); g.translate(0, y0, 0);
@@ -925,18 +927,18 @@ function buildWitchTower() {
   }
   // doorway portal on the lintel panel
   mesh(portalGeo(2.5, 1.85, 0.5, 0.3, 0.75), lintel.mat, 0, 0, TW.rin + 0.25, lintel.group);
-  // corbel ring + crooked witch-hat roof
+  // corbel ring + a tall pointed roof
   const roofGrp = new THREE.Group(); grp.add(roofGrp);
-  const cap = fadeClone(MAT.stoneCap), roofM = fadeClone(MAT.roofViolet), gold = fadeClone(MAT.gold);
+  const cap = fadeClone(MAT.stoneCap), roofM = fadeClone(MAT.roofBlue), gold = fadeClone(MAT.gold);
   mesh(cylGeo(TW.rout + 0.28, TW.rout + 0.05, 0.42, 28), cap, 0, TW.H - 0.1, 0, roofGrp);
   const prof = []; const Rr = 5.1, Hh = 5.4;
   for (let i = 0; i <= 14; i++) { const t = i / 14; prof.push(new THREE.Vector2(Math.max(0.02, Rr * Math.pow(1 - t, 1.3)), t * Hh)); }
   const rg = new THREE.LatheGeometry(prof, 30); const rp = rg.attributes.position;
-  for (let i = 0; i < rp.count; i++) { const y = rp.getY(i); if (y > 2.4) { const k = (y - 2.4); rp.setX(i, rp.getX(i) + k * k * 0.1); rp.setY(i, y - k * k * 0.03); } }
+  for (let i = 0; i < rp.count; i++) { const y = rp.getY(i); if (y > 2.4) { const k = (y - 2.4); rp.setX(i, rp.getX(i) + k * k * 0.03); } }   // (a little lean, not the witch's crooked hat)
   rg.computeVertexNormals();
   const ruv = rg.attributes.uv; for (let i = 0; i < ruv.count; i++) ruv.setXY(i, ruv.getX(i) * 12, ruv.getY(i) * 3);
   const roof = mesh(rg, roofM, 0, TW.H + 0.1, 0, roofGrp);
-  const tipX = 3.0 * 3.0 * 0.1, tipY = TW.H + 0.1 + Hh - 9 * 0.03;
+  const tipX = 3.0 * 3.0 * 0.03, tipY = TW.H + 0.1 + Hh;
   const starShape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.16 : 0.38; const px = Math.cos(a) * r, py = Math.sin(a) * r; if (i) starShape.lineTo(px, py); else starShape.moveTo(px, py); }
   const star = mesh(new THREE.ExtrudeGeometry(starShape, { depth: 0.1, bevelEnabled: false }), gold, tipX, tipY + 0.35, 0, roofGrp); star.userData.keep = true;
   const starGlow = new THREE.Sprite(glowMat(0xffd76a, 0.6)); starGlow.position.set(tipX, tipY + 0.45, 0); starGlow.scale.setScalar(1.6); roofGrp.add(starGlow);
@@ -952,81 +954,76 @@ function buildWitchTower() {
     b.add(boxGeo(1.4, 0.2, 0.98), MAT.stoneCap, Math.cos(a) * 3.2, y - 0.1, Math.sin(a) * 3.2, 0, -a, 0);
     b.add(boxGeo(0.25, y, 0.5), MAT.stoneDark, Math.cos(a) * 3.8, y / 2, Math.sin(a) * 3.8, 0, -a, 0);
   }
-  // ground floor bits: barrels and a lantern
-  barrel(b, Math.cos(150 * DEG) * 2.9, Math.sin(150 * DEG) * 2.9, 0.9);
-  barrel(b, Math.cos(165 * DEG) * 3.1, Math.sin(165 * DEG) * 3.1, 0.8);
-  crate(b, Math.cos(135 * DEG) * 3.2, Math.sin(135 * DEG) * 3.2, 0.6, 0.4);
+  // shelves of books round the walls, on both floors (version 101)
+  const rb = mulberry32(55), BOOK = [0x7b3fa0, 0x3f7ba0, 0xa03f5a, 0x4fa06a, 0xc9a24a, 0x2f8f8a, 0xe8703c];
+  const shelf = (deg, y0, rr = 3.45, rows = 4, w = 1.4) => {
+    b.push(Math.cos(deg * DEG) * rr, y0, Math.sin(deg * DEG) * rr, Math.atan2(-Math.cos(deg * DEG), -Math.sin(deg * DEG)));
+    b.add(boxGeo(w, rows * 0.48 + 0.2, 0.42), MAT.woodDark, 0, (rows * 0.48 + 0.2) / 2, 0);
+    for (let s = 0; s < rows; s++) { b.add(boxGeo(w - 0.1, 0.05, 0.36), MAT.wood, 0, 0.2 + s * 0.48, 0.03); let x = -(w - 0.2) / 2; while (x < (w - 0.25) / 2) { const bw = 0.07 + rb() * 0.06, h = 0.26 + rb() * 0.12; b.add(boxGeo(bw, h, 0.26), MAT.plain(BOOK[(rb() * BOOK.length) | 0]), x + bw / 2, 0.23 + s * 0.48 + h / 2, 0.06); x += bw + 0.01; } }
+    b.pop();
+  };
+  for (const deg of [150, 175]) shelf(deg, 0, 3.35, 4);   // (under the top of the stair)
   // ---- upper room ----
   const T = TW.top;
   flatCircle(1.75, T + 0.012, std({ map: TEX.rugMoon, roughness: 1 }), 0, 0, grp);
-  // bookshelf
-  b.push(Math.cos(-62 * DEG) * 3.45, T, Math.sin(-62 * DEG) * 3.45, Math.atan2(-Math.cos(-62 * DEG), -Math.sin(-62 * DEG)));
-  b.add(boxGeo(1.4, 2.0, 0.42), MAT.woodDark, 0, 1.0, 0);
-  const rb = mulberry32(55);
-  for (let s = 0; s < 4; s++) { b.add(boxGeo(1.3, 0.05, 0.36), MAT.wood, 0, 0.2 + s * 0.48, 0.03); let x = -0.58; while (x < 0.55) { const w = 0.07 + rb() * 0.06, h = 0.26 + rb() * 0.12; b.add(boxGeo(w, h, 0.26), MAT.plain(pick([0x7b3fa0, 0x3f7ba0, 0xa03f5a, 0x4fa06a, 0xc9a24a])), x + w / 2, 0.23 + s * 0.48 + h / 2, 0.06); x += w + 0.015; } }
-  b.pop();
-  // armchair
+  // shelves along the upper room's back wall
+  for (const deg of [-60, 105]) shelf(deg, T, 3.45, 4);   // (the upper floor runs from -80 to 125 degrees: the stairwell is the rest)
+  // armchair, in teal velvet
   b.push(Math.cos(20 * DEG) * 3.0, T, Math.sin(20 * DEG) * 3.0, Math.atan2(-Math.cos(20 * DEG), -Math.sin(20 * DEG)));
-  const velvet = MAT.cloth(0x6a2c8f);
+  const velvet = MAT.cloth(0x2f8f8a);
   b.add(boxGeo(1.05, 0.42, 0.95), velvet, 0, 0.21, 0); b.add(boxGeo(1.05, 1.2, 0.25), velvet, 0, 0.6, -0.4);
   b.add(boxGeo(0.2, 0.62, 0.9), velvet, -0.5, 0.42, 0); b.add(boxGeo(0.2, 0.62, 0.9), velvet, 0.5, 0.42, 0);
   b.add(G.sph, velvet, -0.5, 1.2, -0.4, 0, 0, 0, 0.14, 0.14, 0.14); b.add(G.sph, velvet, 0.5, 1.2, -0.4, 0, 0, 0, 0.14, 0.14, 0.14);
   b.pop();
-  // broom leaning
-  b.add(G.cylLo, MAT.wood, Math.cos(100 * DEG) * 3.55, T + 0.8, Math.sin(100 * DEG) * 3.55, 0.25, 0, 0.15, 0.04, 1.6, 0.04);
-  b.add(G.cone, MAT.hay, Math.cos(100 * DEG) * 3.62, T + 0.12, Math.sin(100 * DEG) * 3.5, 0, 0, 0.1, 0.18, 0.45, 0.18);
-  // crystal ball table
-  const cbx = Math.cos(80 * DEG) * 3.05, cbz = Math.sin(80 * DEG) * 3.05;
-  b.add(cylGeo(0.34, 0.34, 0.06, 16), MAT.woodDark, cbx, T + 0.72, cbz); b.add(cylGeo(0.06, 0.1, 0.7, 8), MAT.woodDark, cbx, T + 0.35, cbz);
+  // the library ladder against the shelves
+  b.push(Math.cos(-78 * DEG) * 3.15, T, Math.sin(-78 * DEG) * 3.15, Math.atan2(-Math.cos(-78 * DEG), -Math.sin(-78 * DEG)));
+  for (const sx of [-0.22, 0.22]) b.add(boxGeo(0.05, 2.2, 0.05), MAT.wood, sx, 1.05, 0.1, -0.12, 0, 0);
+  for (let k = 0; k < 6; k++) b.add(boxGeo(0.44, 0.04, 0.05), MAT.wood, 0, 0.25 + k * 0.34, 0.2 - k * 0.04);
+  b.pop();
+  // the reading table in the middle with open books, and a reading lamp by the armchair
+  b.add(cylGeo(0.75, 0.75, 0.07, 20), MAT.woodDark, 0, T + 0.72, 0); b.add(cylGeo(0.1, 0.16, 0.7, 10), MAT.woodDark, 0, T + 0.35, 0);
+  b.add(boxGeo(0.5, 0.03, 0.34), MAT.plain(0xfff3dc), -0.2, T + 0.77, 0.15, 0, 0.3, 0.06); b.add(boxGeo(0.4, 0.08, 0.3), MAT.plain(0xa03f5a), 0.3, T + 0.79, -0.2, 0, -0.4, 0);
+  const cbx = Math.cos(70 * DEG) * 3.05, cbz = Math.sin(70 * DEG) * 3.05;
+  b.add(cylGeo(0.04, 0.12, 1.5, 8), MAT.gold, cbx, T + 0.75, cbz); b.add(cylGeo(0.12, 0.32, 0.3, 12, 0.5, true), MAT.plain(0x2f8f8a, { side: THREE.DoubleSide }), cbx, T + 1.55, cbz);
   b.build(grp);
-  const ballMat = std({ color: 0xc8b2ff, emissive: 0x7a4dff, emissiveIntensity: 0.7, roughness: 0.08, transparent: true, opacity: 0.8 });
-  const ball = mesh(new THREE.SphereGeometry(0.26, 20, 14), ballMat, cbx, T + 1.0, cbz, grp);
-  const ballGlow = new THREE.Sprite(glowMat(0xa37bff, 0.5)); ballGlow.position.set(cbx, T + 1.0, cbz); ballGlow.scale.setScalar(1.2); grp.add(ballGlow);
-  let ballPulse = 0;
-  addProp(ball, 'crystal', () => { ballPulse = 1; FX.burst('sparkle', worldPos(ball), 20, { color: 0xc49bff }); AudioSys.chime(1); });
-  onTick((t, dt) => { ballPulse = Math.max(0, ballPulse - dt * 0.5); ballMat.emissiveIntensity = 0.6 + 0.3 * Math.sin(t * 2.3) + ballPulse * 2; ballGlow.scale.setScalar(1.1 + ballPulse * 1.5); });
+  const lampMat = MAT.plain(0xfff1c8, { emissive: 0xffc46b, emissiveIntensity: 1.2 });
+  mesh(G.sphLo, lampMat, cbx, T + 1.45, cbz, grp, { cast: false }).scale.setScalar(0.1);
+  // the globe on the reading table: tap it and it spins
+  const globe = new THREE.Group(); globe.position.set(0.25, T + 0.78, 0.25); grp.add(globe);
+  mesh(cylGeo(0.03, 0.1, 0.12, 8), MAT.gold, 0, 0.06, 0, globe);
+  const ball = mesh(new THREE.SphereGeometry(0.22, 16, 12), MAT.plain(0x4fa3c8, { roughness: 0.5 }), 0, 0.36, 0, globe);
+  for (let k = 0; k < 4; k++) { const land = mesh(new THREE.SphereGeometry(0.225, 8, 6, k * 1.6, 0.7, 0.6 + k * 0.2, 0.7), MAT.plain(0x7fb069, { roughness: 0.8 }), 0, 0, 0, ball); land.userData.noAO = true; }
+  mesh(new THREE.TorusGeometry(0.26, 0.012, 6, 24), MAT.gold, 0, 0.36, 0, globe).rotation.x = 0.4;
+  let spin = 0;
+  addProp(globe, 'globe', () => { spin = 1; FX.burst('sparkle', worldPos(globe).add(V3(0, 0.5, 0)), 14, { color: 0xffe39a }); AudioSys.chime(1); });
+  onTick((t, dt) => { spin = Math.max(0, spin - dt * 0.35); ball.rotation.y += dt * (0.2 + spin * 9); });
   // telescope
   const tel = new THREE.Group(); const ta = -40 * DEG; tel.position.set(Math.cos(ta) * 3.05, T, Math.sin(ta) * 3.05); tel.rotation.y = Math.atan2(Math.cos(ta), Math.sin(ta)); grp.add(tel);
   for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; const leg = mesh(G.cylLo, MAT.woodDark, Math.cos(a) * 0.22, 0.45, Math.sin(a) * 0.22, tel); leg.scale.set(0.03, 0.95, 0.03); leg.rotation.set(Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25); }
   const tube = mesh(cylGeo(0.1, 0.14, 1.25, 12), MAT.copper, 0, 1.15, 0.05, tel); tube.rotation.x = 0.95;
   mesh(cylGeo(0.05, 0.05, 0.2, 8), MAT.iron, 0, 0.8, -0.45, tel).rotation.x = 0.95;
   addProp(tel, 'telescope', () => { FX.shootingStar(); AudioSys.chime(2); });
-  // cauldron
-  const caul = new THREE.Group(); caul.position.set(0, T, 0); grp.add(caul);
-  const pot = mesh(new THREE.SphereGeometry(0.62, 20, 14, 0, TAU, 0.35, Math.PI - 0.35), MAT.soot, 0, 0.62, 0, caul); pot.scale.y = 0.85;
-  mesh(new THREE.TorusGeometry(0.55, 0.07, 8, 24), MAT.iron, 0, 1.12, 0, caul).rotation.x = Math.PI / 2;
-  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; mesh(G.cylLo, MAT.iron, Math.cos(a) * 0.42, 0.12, Math.sin(a) * 0.42, caul).scale.set(0.05, 0.3, 0.05); }
-  const brewMat = new THREE.MeshBasicMaterial({ color: 0x9b5cff, toneMapped: false });
-  const brew = flatCircle(0.52, 1.06, brewMat, 0, 0, caul); brew.userData.keep = true;
-  const caulGlow = new THREE.Sprite(glowMat(0xa26bff, 0.55)); caulGlow.position.set(0, 1.3, 0); caulGlow.scale.setScalar(2.2); caul.add(caulGlow);
-  const brewCols = [0x9b5cff, 0x5cffb0, 0xff6bd6, 0x6bb8ff];
-  let brewIdx = 0, poof = 0;
-  addProp(caul, 'cauldron', () => { brewIdx = (brewIdx + 1) % brewCols.length; poof = 1; FX.burst('puff', V3(TW.x, T + 1.3, TW.z), 22, { color: brewCols[brewIdx] }); FX.burst('sparkle', V3(TW.x, T + 1.4, TW.z), 18, { color: brewCols[brewIdx] }); AudioSys.poof(); });
-  onTick((t, dt) => {
-    poof = Math.max(0, poof - dt); const c = new THREE.Color(brewCols[brewIdx]); brewMat.color.lerp(c, 0.05); caulGlow.material.color.copy(brewMat.color);
-    caulGlow.scale.setScalar(2.0 + Math.sin(t * 3) * 0.15 + poof * 2);
-    if (Math.random() < dt * 3) FX.emit('bubble', V3(TW.x + rand(-0.35, 0.35), T + 1.1, TW.z + rand(-0.35, 0.35)), { color: brewMat.color.getHex() });
-  });
-  addLight(TW.x, T + 1.9, TW.z, 0xb07bff, 9, 8, 0.25);
-  // hit proxies: tower body = room, roof = bats
+  addLight(TW.x, T + 1.9, TW.z, 0xffc88a, 9, 8, 0.25);
+  // hit proxies: tower body = room, roof = a shooting star
   const proxy = mesh(new THREE.CylinderGeometry(TW.rout + 0.2, TW.rout + 0.2, TW.H + 0.4, 16), HIT_MAT, 0, TW.H / 2, 0, grp, { cast: false, receive: false });
-  proxy.userData.room = 'tower';
+  proxy.userData.room = 'library';
   const roofProxy = mesh(new THREE.ConeGeometry(Rr, Hh, 12), HIT_MAT, 0.8, TW.H + Hh / 2, 0, grp, { cast: false, receive: false });
-  roofProxy.userData.room = 'tower';
+  roofProxy.userData.room = 'library';
   WT.proxies = [proxy, roofProxy];
-  // spots: the upper room
+  // spots: the upper room, and the shelves below
   const P = (deg, r, y = T) => polarT(deg * DEG, r, y);
   const faceIn = (deg) => Math.atan2(-Math.cos(deg * DEG), -Math.sin(deg * DEG));
   const faceOut = (deg) => Math.atan2(Math.cos(deg * DEG), Math.sin(deg * DEG));
   let s;
-  s = P(90, 1.15); spot('tower', s.x, s.z, { y: T, level: 1, face: faceIn(90), verbs: ['brew', 'stir', 'magic'], sp: 'h', owner: 'nocturna' });
-  s = P(180, 1.15); spot('tower', s.x, s.z, { y: T, level: 1, face: faceIn(180), verbs: ['brew', 'sparkle', 'magic'], sp: 'fh' });
-  s = P(-40, 2.15); spot('tower', s.x, s.z, { y: T, level: 1, face: faceOut(-40), verbs: ['stargaze', 'look'], sp: 'fh', owner: 'iris' });
-  s = P(20, 2.9); { const ap = P(20, 1.9); spot('tower', s.x, s.z, { y: T + 0.42, level: 1, face: faceIn(20), verbs: ['nap', 'sit', 'read'], sp: 'h', owner: 'nocturna', approach: [ap.x, ap.z], hop: 0.35, pose: 'chair' }); }
-  s = P(-62, 2.65); spot('tower', s.x, s.z, { y: T, level: 1, face: faceOut(-62), verbs: ['read', 'look'], sp: 'hf' });
-  s = P(80, 2.2); spot('tower', s.x, s.z, { y: T, level: 1, face: faceOut(80), verbs: ['look', 'magic'], sp: 'hf' });
-  s = P(155, 1.55); spot('tower', s.x, s.z, { y: T, level: 1, face: faceIn(155), verbs: ['sleep', 'idle', 'eat'], sp: 'q' });
-  s = P(-5, 1.6); spot('tower', s.x, s.z, { y: T, level: 1, face: faceIn(-5), verbs: ['idle', 'dance', 'magic'], sp: 'hqf' });
+  s = P(90, 1.15); spot('library', s.x, s.z, { y: T, level: 1, face: faceIn(90), verbs: ['read', 'look', 'idle'], sp: 'hf' });   // at the reading table
+  s = P(180, 1.15); spot('library', s.x, s.z, { y: T, level: 1, face: faceIn(180), verbs: ['read', 'look', 'magic'], sp: 'hf' });
+  s = P(-40, 2.15); spot('library', s.x, s.z, { y: T, level: 1, face: faceOut(-40), verbs: ['stargaze', 'look'], sp: 'fh' });   // at the telescope
+  s = P(20, 2.9); { const ap = P(20, 1.9); spot('library', s.x, s.z, { y: T + 0.42, level: 1, face: faceIn(20), verbs: ['nap', 'sit', 'read'], sp: 'h', approach: [ap.x, ap.z], hop: 0.35, pose: 'chair' }); }
+  s = P(-60, 2.65); spot('library', s.x, s.z, { y: T, level: 1, face: faceOut(-62), verbs: ['read', 'look'], sp: 'hf' });
+  s = P(105, 2.65); spot('library', s.x, s.z, { y: T, level: 1, face: faceOut(105), verbs: ['read', 'look'], sp: 'hf' });
+  s = P(155, 1.55); spot('library', s.x, s.z, { y: T, level: 1, face: faceIn(155), verbs: ['sleep', 'idle', 'eat'], sp: 'q' });
+  s = P(-5, 1.6); spot('library', s.x, s.z, { y: T, level: 1, face: faceIn(-5), verbs: ['idle', 'sing', 'read'], sp: 'hqf' });
+  s = P(162, 2.2, 0); spot('library', s.x, s.z, { face: faceOut(160), verbs: ['read', 'look'], sp: 'hf' });   // the shelves downstairs
 }
 const RESIDENTS = {
   ghost: { def: { name: 'Boo the Ghost', short: 'Boo', color: '#d6ecff', c2: '#5d6fb8' }, anchor: V3() },
@@ -1851,7 +1848,7 @@ function buildOverlays() {
     const grp = new THREE.Group(); world.add(grp); grp.userData.keep = true;
     if (PLACES[room] && PLACES[room].overlay) {
       PLACES[room].overlay(mat, grp);
-    } else if (room === 'tower') {
+    } else if (room === 'library') {
       flatCircle(3.9, TW.top + 0.03, mat, TW.x, TW.z, grp).renderOrder = 3;
       flatCircle(3.9, 0.05, mat, TW.x, TW.z, grp).renderOrder = 3;
     } else {
@@ -2705,8 +2702,9 @@ const FX = (() => {
   }
   // ---- shooting stars ----
   const streaks = [];
-  function shootingStar() { const s = V3(TW.x + rand(-6, 2), rand(12, 15), TW.z + rand(-8, -2)); streaks.push({ p: s, v: V3(rand(5, 8), -rand(1.5, 3), rand(3, 6)), life: 1.3 }); }
-  // ---- bats around the witch's tower ----
+  function shootingStar(at = null) { const o = at || V3(TW.x, 0, TW.z), s = V3(o.x + rand(-6, 2), o.y + rand(9, 12), o.z + rand(-8, -2));   // (over `at`: a telescope anywhere, version 101)
+    streaks.push({ p: s, v: V3(rand(5, 8), -rand(1.5, 3), rand(3, 6)), life: 1.3 }); }
+  // ---- bats around the Witch's Tower on the crag (version 101; round the castle's old tower before) ----
   const bats = []; let batBoost = 0;
   const batMat = toon(0x2d1f45), wingMat = new THREE.MeshToonMaterial({ color: 0x3d2a5c, gradientMap: TOON_GRAD, side: THREE.DoubleSide });
   const wingG = new THREE.BufferGeometry(); wingG.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.1, 0.42, 0.05, 0, 0, 0, -0.12, 0.42, 0.05, 0, 0.3, -0.06, -0.1, 0, 0, -0.12], 3)); wingG.computeVertexNormals();
@@ -2747,7 +2745,7 @@ const FX = (() => {
       const boost = batBoost > 0 ? 1.8 : 1;
       b.ph += dt * b.sp * boost;
       const r = b.r * (batBoost > 0 ? 1.4 : 1), h = b.h + Math.sin(t * 1.3 + b.ph) * 0.8;
-      b.g.position.set(TW.x + Math.cos(b.ph) * r, h, TW.z + Math.sin(b.ph) * r);
+      b.g.position.set(OUTER.cragTop.x + Math.cos(b.ph) * r * 0.55, h + 6, OUTER.cragTop.z + Math.sin(b.ph) * r * 0.55);   // (round the Witch's Tower on the crag: version 101)
       b.g.rotation.y = -b.ph; const f = Math.sin(t * 22 + b.ph * 5) * 0.9; b.wl.rotation.z = f; b.wr.rotation.z = -f;
     }
     const day = 1 - night;
@@ -3253,7 +3251,7 @@ class Agent {
       case 'sparkle': FX.emit('rainbow', at(rand(-0.3, 0.3), 1.0, rand(-0.3, 0.3)), { scale: 0.7 }); this.fxT = 0.2; break;
       case 'prance': FX.emit('rainbow', rp.clone().add(V3(0, 0.6, 0)), { scale: 0.8 }); setRainbow('meadow', 2); this.fxT = 0.1; break;
       case 'brush': FX.emit('sparkle', hp.clone().add(fwd.clone().multiplyScalar(0.6)).add(V3(0, -0.3, 0)), { color: pick([0xff9fd2, 0xbfe6ff, 0xffe39a]), scale: 0.6 }); this.fxT = 0.3; break;
-      case 'stargaze': if (Math.random() < 0.1) FX.shootingStar(); this.fxT = 1.2; break;
+      case 'stargaze': if (Math.random() < 0.1) FX.shootingStar(this.pos); this.fxT = 1.2; break;
       case 'tea': {
         const cp = this.rig.cup ? worldPos(this.rig.cup).add(V3(0, 0.12, 0)) : TEA.cups.reduce((m, c) => (c.distanceTo(rp) < m.distanceTo(rp) ? c : m), TEA.cups[0]).clone();
         FX.emit('steam', cp, { scale: 0.35 }); if (Math.random() < 0.15) FX.emit('heart', hp.clone().add(V3(0, 0.2, 0)), { scale: 0.6 });
@@ -4148,8 +4146,8 @@ const Post = {
   },
 };
 function towerFocus() {
-  if (UI.hoverRoom === 'tower') return true;
-  return AGENTS.some((a) => a.level === 1 || a.room === 'tower' || (a.mode === 'walk' && a.dest && a.dest.room === 'tower' && a.pos.distanceTo(V3(TW.x, 0, TW.z)) < 9));
+  if (UI.hoverRoom === 'library') return true;
+  return AGENTS.some((a) => a.level === 1 || a.room === 'library' || (a.mode === 'walk' && a.dest && a.dest.room === 'library' && a.pos.distanceTo(V3(TW.x, 0, TW.z)) < 9));
 }
 function updateWalls(dt) {
   const d = V3(Math.sin(Cam.azT), 0, Math.cos(Cam.azT)), out = View.outside;
@@ -4212,10 +4210,11 @@ const TODO = [
   "See all four of Clementine's dresses (slide the sun along the sky bar)",
   'Hear Queen Julia sing to the moon at midnight',
   "Spot a shooting star with the telescope in the Witch's Tower",
+  'Find a book to read in the Library',
   'Play the lullaby on the music box',
   'Make the fountain splash',
   'Lower the drawbridge and send Stardust to the meadow',
-  'Wake the bats on the Witch\'s Tower roof',
+  'Climb the Witch\'s Tower on the crag and wake the sleepy owl',
   'Get the oven to bake a cookie',
   'Go out through the ballroom\'s garden doors and into Bramblemoon Forest',
   'Tap the fairy ring in the forest and watch the fairies dance',
@@ -4527,7 +4526,7 @@ const UI = {
       const el = this.labels[r], away = !inner && (View.place !== 'castle' || !!(PLACES[r] && PLACES[r].parent !== 'castle')) && r !== View.place;
       el.classList.toggle('away', !!away);   // (a force of undefined would flip it every frame: the blinking labels, version 43)
       if (showRooms && !away) {
-        const p = r === View.place ? V3(...PLACES[r].labelAt) : inner ? V3(...PLACES[r].doorLabel) : V3(...ROOMS[r].label); if (r === 'tower' && !WT.focus) p.y += 3.5;
+        const p = r === View.place ? V3(...PLACES[r].labelAt) : inner ? V3(...PLACES[r].doorLabel) : V3(...ROOMS[r].label); if (r === 'library' && !WT.focus) p.y += 3.5;
         const [x, y] = toScreen(p);
         el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
         el.classList.toggle('hot', hot === r);
@@ -4582,7 +4581,7 @@ function pickRoom(x, y) {
   setRay(x, y);
   const tw = ray.intersectObjects(WT.proxies, false);
   const g = new THREE.Vector3(); const hitG = ray.ray.intersectPlane(groundPlane, g);
-  if (tw.length) { const gr = hitG ? roomAt(g.x, g.z) : null; const tp = tw[0].point; if (!gr || gr === 'tower' || tp.y > 1.2) return 'tower'; }
+  if (tw.length) { const gr = hitG ? roomAt(g.x, g.z) : null; const tp = tw[0].point; if (!gr || gr === 'library' || tp.y > 1.2) return 'library'; }
   return hitG ? roomAt(g.x, g.z) : null;
 }
 function hitsTowerRoof(x, y) { setRay(x, y); const h = ray.intersectObject(WT.proxies[1], false); return h.length > 0 && !WT.focus; }
@@ -4651,7 +4650,7 @@ function initInput() {
     // a thing to play with plays even while someone is picked (and they go to it); open ground lets go of them
     if (Ptr.kind === 'prop' && Ptr.prop) { Ptr.prop.onClick(); if (UI.selected && !Ptr.prop.noSend) { const room = roomUnder(x, y); if (room) UI.send(room); } return; }
     if (UI.selected) { const room = roomUnder(x, y); if (room) UI.send(room); else UI.deselect(); return; }
-    if (Ptr.kind === 'empty' && hitsTowerRoof(x, y)) FX.batBurst();
+    if (Ptr.kind === 'empty' && hitsTowerRoof(x, y)) FX.shootingStar();   // (the Library's roof: a shooting star over it; the bats live on the crag since version 101)
   });
   cv.addEventListener('dblclick', (e) => { const a = pickAgent(e.clientX, e.clientY); Cam.follow = a || null; if (a) UI.select(a); });
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -4871,7 +4870,7 @@ function start() {
 function lookAt(x, z, view) { const go = () => { Cam.follow = null; Cam.goal.set(x, 0, z); Cam.viewGoal = view; Cam.clampGoal(); }; if (View.place !== 'castle') { View.go('castle'); setTimeout(go, 450); } else go(); }
 const WING_LOOKS = { ballroom: [0, -31.5, 22], wing: [0, -27.5, 30] };
 function installKits() {
-  useGroundsKit({ FX, SB, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world });
+  useGroundsKit({ FX, HIT_MAT, SB, View, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world });
   useWildsKit({ Day, hazeMat, onTick, ribbon, world });
   useGardenKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
@@ -4890,5 +4889,6 @@ function installKits() {
   useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
   useInnKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
   useHideoutKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, onTick, pickLine, sayLine, spot });
+  useTowerKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
 }

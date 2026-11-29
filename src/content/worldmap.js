@@ -12,7 +12,7 @@ const WORLD_MAP = {
     { id: 'orchard', name: 'The Orchard', at: [27, 29], look: [2, -44], view: 22 },
     { id: 'garden', name: 'Kitchen Garden', at: [31, 50], place: 'garden', holds: ['garden'] },
     { id: 'paddock', name: 'Pony Paddock', at: [60, 47], place: 'paddock', holds: ['paddock'] },
-    { id: 'crag', name: "The Witch's Tower", at: [12, 40], look: [-28, -26], view: 24 },
+    { id: 'crag', name: "The Witch's Tower", at: [12, 40], place: 'tower', holds: ['tower'], look: [-28, -26], view: 24 },   // (inside since version 101; `look` still stamps it from the castle's ground)
     { id: 'village', name: 'The Village', at: [60, 75], place: 'village', holds: ['village', 'inn', 'hideout'] },
     { id: 'lake', name: 'The Lake', at: [81, 33], place: 'lake', holds: ['lake'] },
     { id: 'forest', name: 'Bramblemoon Forest', at: [42, 10], place: 'forest', holds: ['forest'] },
