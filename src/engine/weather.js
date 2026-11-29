@@ -64,7 +64,8 @@ const Weather = {
       if (this.showerLeft > 0) { this.showerLeft -= dt; if (this.showerLeft <= 0) { this.rainGoal = 0; K.setRainbow('meadow', 28); if (out) K.narrate(pick(WEATHER_LINES.rainbow)); } }
       else if ((this.nextShower -= dt) <= 0) { this.nextShower = 120 + Math.random() * 160; if (Math.random() < 0.6) { this.showerLeft = 18 + Math.random() * 14; this.rainGoal = 1; if (out) K.narrate(pick(WEATHER_LINES.rain)); } }
     } else if (this.showerLeft > 0) { this.showerLeft = 0; this.rainGoal = 0; }
-    this.snowGoal = this.snowNight && D.slot === 3 ? 1 : 0;
+    if (this.potionSnow > 0) this.potionSnow -= dt;   // (a Snow Potion: version 109)
+    this.snowGoal = (this.snowNight && D.slot === 3) || this.potionSnow > 0 ? 1 : 0;
     this.rain += (this.rainGoal - this.rain) * Math.min(1, dt * 0.8); this.snow += (this.snowGoal - this.snow) * Math.min(1, dt * 0.5);
     // rain
     const rm = this.rainMesh; rm.visible = out && this.rain > 0.01; rm.material.opacity = this.rain * 0.8;

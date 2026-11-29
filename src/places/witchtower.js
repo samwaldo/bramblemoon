@@ -21,6 +21,7 @@ import { TEX } from '../engine/textures.js';
 import { AudioSys } from '../engine/audio.js';
 import { NORTH } from './wilds.js';
 import { OUTER } from './grounds.js';
+import { Potions } from '../features/potions.js';
 
 let FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot } = k); }
@@ -113,7 +114,7 @@ function buildTower() {
   const brewCols = [0x9b5cff, 0x5cffb0, 0xff6bd6, 0x6bb8ff];
   let brewIdx = 0;
   const caulHit = mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.3, 10), HIT_MAT, 0, 0.65, 0, caul, { cast: false, receive: false });
-  addProp(caulHit, 'cauldron', () => { brewIdx = (brewIdx + 1) % brewCols.length; FX.burst('puff', TP(0.3, 1.3, 0), 22, { color: brewCols[brewIdx] }); FX.burst('sparkle', TP(0.3, 1.4, 0), 18, { color: brewCols[brewIdx] }); AudioSys.poof && AudioSys.poof(); });
+  addProp(caulHit, 'cauldron', () => { Potions.open(); brewIdx = (brewIdx + 1) % brewCols.length; FX.burst('puff', TP(0.3, 1.3, 0), 22, { color: brewCols[brewIdx] }); FX.burst('sparkle', TP(0.3, 1.4, 0), 18, { color: brewCols[brewIdx] }); AudioSys.poof && AudioSys.poof(); });
   TOWER.posts.push([X + 0.3, 0, 0.95]);
 
   // ---- along the walls ----
