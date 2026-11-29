@@ -18,12 +18,7 @@ Copy from the place most like the new one:
   'lake'`): it adds its entrance model to the lake's group (`userData.keep`, as the lake is flattened). `island.js` is the
   same pattern outdoors (a rainbow on the lake's shore).
 - `src/places/forest.js`: outdoors on its own plot (no `light`, so the castle's sky and time of day), built from shapes, the
-  nature kit and Meshy props; its way in is a gateway it builds on the castle's ground (two giant trees at the edge of
-  the deep wood, `src/places/wilds.js`). Night effects read `Day.night`.
-- Entrances (Sam, version 100: "the entrances are underwhelming, they're just stuck there; the map looks much better"):
-  put a place where the world map has it, and make the land round its door already look like the place (the forest's
-  edge, the snow line and mountains for the Ice Kingdom), not a lone arch in a meadow. Shared land and the ways to
-  it belong in `src/places/wilds.js` or `grounds.js`; the gate itself in the place's own file.
+  nature kit and Meshy props; its way in is an arch it builds on the castle's ground. Night effects read `Day.night`.
 - `src/places/inn.js` and `src/places/hideout.js`: inside the village (`parent`). The hideout's door is a building from
   the village's kit: the village publishes that building's frame (`VILLAGE.sawmill.at` and `.local`), and the hideout
   dresses its outside from its own file, in a group inside the building's group so it sinks with it.

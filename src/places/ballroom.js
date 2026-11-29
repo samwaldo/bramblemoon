@@ -90,11 +90,6 @@ function buildBallroom() {
   K.addProp(balHit, 'balconyDoors', () => { K.FX.burst('sparkle', P(0, 1.6, -hd + 1), 24, { color: 0xffe39a }); K.FX.burst('star', P(0, 2.2, -hd + 1), 8); AudioSys.sparkle(); });
   K.Glow.add(P(0, 1.9, -hd + 0.6), 0xffd98a, 1.2, 0.5);
   void balcony;
-  // (version 100) the same doors on the outside, with two stone steps down to the north lawn: friends go out this way to
-  // the postern in the outer wall, and on to Bramblemoon Forest and the Ice Kingdom (src/places/wilds.js)
-  goldDoors(N, 0, 0, BZ - hd - 0.37, Math.PI);
-  for (const [w, y, z] of [[2.6, 0.08, -0.55], [2.2, 0.16, -0.3]]) mesh(boxGeo(w, y * 2, 0.5), MAT.stoneCap || MAT.stone, 0, 0, BZ - hd + z - 0.2, K.world, { cast: false });
-  for (const s of [-1, 1]) { mesh(cylGeo(0.32, 0.26, 0.5, 10), MAT.terracotta || MAT.stone, s * 1.7, 0.25, BZ - hd - 0.9, K.world, { cast: false }); mesh(G.sphLo, MAT.leafDark || MAT.leaf, s * 1.7, 0.85, BZ - hd - 0.9, K.world, { cast: false }).scale.setScalar(0.45); }
   // ---- the chandelier over the dance floor: two gold rings of candles and a spray of crystals (click it) ----
   const ch = new THREE.Group(); ch.position.set(0, 4.6, BZ); K.world.add(ch); ch.userData.keep = true;
   const cb = new Batch();

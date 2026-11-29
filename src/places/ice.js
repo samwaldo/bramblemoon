@@ -2,27 +2,24 @@
 // mountains before a little palace of ice, on its own plot under the castle's sky and time of day. A frozen pond for
 // skating, snowy pines, three snowmen (tap one and its hat hops), an ice-swan sculpture, a palace that chimes when tapped,
 // snow always falling, and at night the northern lights ripple across the sky. Baby penguins in scarves waddle round the
-// pond and an arctic fox peeks out of the pines (src/content/critters.js). The way in (version 100, where the world map
-// has it): out through the ballroom's balcony doors and the postern in the north wall, along the path past the witch's
-// crag to the snow line below the mountains, where a frosty arch stands in a pass between two rocky spurs
-// (src/places/wilds.js has the mountains, the snowfield and the palace glittering on its ledge).
+// pond and an arctic fox peeks out of the pines (src/content/critters.js). The way in is a frosty arch at the far end of
+// the west path, past the forest's; snow lies round it even in summer.
 import * as THREE from 'three';
 import { definePlace, PLACES } from '../engine/places.js';
 import { ICE_LINES } from '../content/lines.js';
 import { TAU, V3, faceTo, mulberry32 } from '../engine/util.js';
 import { scene } from '../engine/renderer.js';
-import { Batch, G, boxGeo, cylGeo, mergeGeos, mesh } from '../engine/geometry.js';
+import { Batch, G, boxGeo, cylGeo, mesh } from '../engine/geometry.js';
 import { MAT, std } from '../engine/materials.js';
 import { textTex } from '../engine/textures.js';
 import { AudioSys } from '../engine/audio.js';
 import { NATURE_MAT, treeKinds } from '../engine/nature.js';
 import { sourcedProp } from '../engine/assets.js';
-import { NORTH } from './wilds.js';
 
 let Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot } = k); }
 
-const GATE = NORTH.iceGate;   // the frosty arch in the pass at the snow line (the castle's ground, version 100)
+const GATE = { x: -36.4, z: 48.6 };   // the frosty arch on the west path (the castle's ground)
 const ICE = definePlace({
   id: 'ice', name: 'The Ice Kingdom', floor: 0, key: 'j',
   models: ['props/icepalace', 'props/iceswan'],
@@ -41,11 +38,11 @@ const ICE = definePlace({
 });
 ICE.camera = { home: [ICE.x - 1.2, 0, -0.2], zoom: 0.62, min: 14, max: 40, bounds: [ICE.x - 13, ICE.x + 13, -12, 13] };
 ICE.labelAt = [ICE.x, 8.0, -11];
-ICE.doorLabel = [GATE.x, 7.5, GATE.z];
+ICE.doorLabel = [GATE.x, 4.4, GATE.z];
 const KP = (lx, y, lz) => V3(ICE.x + lx, y, lz);
-// the way in: through the ballroom's balcony doors, out of the postern and along the path north-west to the arch
+// the way in: out of the castle gate, down the road to the fork and all the way along the west path to the arch
 ICE.portal = {
-  outside: NORTH.door.clone(), castleSide: NORTH.iceWay(),
+  outside: V3(0, 0, 22), castleSide: [V3(0.2, 0, 27), V3(1.3, 0, 35), V3(-0.6, 0, 44), V3(-9, 0, 47.5), V3(-19, 0, 49), V3(-30, 0, 46), V3(GATE.x, 0, GATE.z)],
   arrive: KP(8.6, 0, 9.4), placeSide: [KP(6.0, 0, 6.6)], foot: KP(6.0, 0, 6.6),
 };
 
@@ -190,60 +187,21 @@ function buildIce() {
   });
 }
 
-// the way in on the castle's side (version 100): a frosty arch of ice crystals in a pass at the snow line, between two
-// rocky spurs capped with snow, with drifts, frosted pines, two blue lanterns and a sign; the path runs on up behind it
-const ARCH_RY = 0.94;   // across the path, which comes up from the south-east
-function crystalGeo(seed) {   // a cluster of hexagonal ice crystals, pointing up and out
-  const R = mulberry32(seed), geos = [];
-  for (let i = 0; i < 5; i++) {
-    const h = 0.6 + R() * 1.0, c = new THREE.CylinderGeometry(0, 0.16 + R() * 0.1, h * 0.35, 6); c.translate(0, h * 0.5 + h * 0.175, 0);
-    const b = new THREE.CylinderGeometry(0.16 + R() * 0.1, 0.18 + R() * 0.1, h, 6); b.translate(0, h / 2, 0);
-    for (const q of [b, c]) { q.rotateZ((R() - 0.5) * 0.9); q.rotateX((R() - 0.5) * 0.9); q.translate((R() - 0.5) * 0.3, 0, (R() - 0.5) * 0.3); geos.push(q.toNonIndexed()); }
-  }
-  return mergeGeos(geos);
-}
-function spurGeo(r, h, seed) {   // a jagged rock spur, snow on its top
-  const R = mulberry32(seed), geo = new THREE.ConeGeometry(1, 1, 7, 4).toNonIndexed(), p = geo.attributes.position, j = new Map(), col = [];
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = `${x.toFixed(3)},${y.toFixed(3)},${z.toFixed(3)}`; if (!j.has(k)) j.set(k, 0.7 + R() * 0.6); const s = y > 0.49 ? 1 : j.get(k); p.setXYZ(i, x * r * s, (y + 0.5) * h, z * r * s); }
-  const snow = new THREE.Color(0xf4f8ff), rock = [new THREE.Color(0x6f8199), new THREE.Color(0x857fa8)];
-  for (let i = 0; i < p.count; i += 3) { const y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3 / h, c = y > 0.62 - R() * 0.15 ? snow : rock[(R() * 2) | 0]; for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b); }
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals(); return geo;
-}
+// the frosty arch at the far end of the west path: icy posts, a snowy top with icicles, a sign, and snow on the ground
 function buildGate() {
-  const g = PLACES.castle.group, b = new Batch(), r = mulberry32(9191);
-  const ice = paint(C.ice, { roughness: 0.2, emissive: 0x8fd8ff, emissiveIntensity: 0.25 }), snow = paint(C.snow, { roughness: 1 }), frost = paint(C.frost, { roughness: 0.8 });
-  b.push(GATE.x, 0, GATE.z, ARCH_RY);
-  // the snow on the ground round the arch, and drifts
-  const patch = new THREE.CircleGeometry(5.5, 28); patch.rotateX(-Math.PI / 2); b.add(patch, snow, 0, 0.03, -1);
-  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + r(), d = 3.6 + r() * 2.2, s = 0.45 + r() * 0.5; b.add(G.sphLo, snow, Math.cos(a) * d, 0.04, Math.sin(a) * d - 1, 0, r() * 6, 0, s * 1.6, s * 0.5, s); }
-  // the two rocky spurs either side of the pass
-  const rockM = MAT.plain(0xffffff, { vertexColors: true, flatShading: true, roughness: 0.9 });
-  b.add(spurGeo(3.4, 11.5, 41), rockM, -6.2, -0.1, -1.6, 0, 0.3, 0);
-  b.add(spurGeo(3.0, 9.5, 42), rockM, 6.0, -0.1, -2.0, 0, 1.1, 0);
-  // the arch: posts of clustered crystals, an icy hoop with snow along its top, icicles and crystals crowning it
-  for (const s of [-1, 1]) { b.add(cylGeo(0.26, 0.34, 4.0, 6), ice, s * 2.0, 2.0, 0); b.add(crystalGeo(50 + s), ice, s * 2.0, 0, 0, 0, s, 0, 1.3, 1.3, 1.3); b.add(G.sphLo, snow, s * 2.0, 4.05, 0, 0, 0, 0, 0.42, 0.2, 0.42); }
-  b.add(new THREE.TorusGeometry(2.0, 0.22, 6, 20, Math.PI), ice, 0, 4.0, 0);
-  for (let i = 0; i <= 10; i++) {
-    const a = i / 10 * Math.PI, x = Math.cos(a) * 2.0, y = 4.0 + Math.sin(a) * 2.0;
-    b.add(G.sphLo, snow, x, y + 0.18, 0, 0, 0, 0, 0.3, 0.14, 0.3);
-    if (i % 2) b.add(new THREE.ConeGeometry(0.07, 0.5, 5), ice, x * 0.9, y - 0.42, 0, Math.PI, 0, 0);
-  }
-  b.add(crystalGeo(60), ice, 0, 5.9, 0, 0, 0, 0, 1.1, 1.4, 1.1);
-  // frosted pines either side, and lantern posts with blue lights
-  const pine = treeKinds('mid')[1];
-  for (const [x, z, s] of [[-9.4, -1.6, 1.8], [9.0, -3.4, 1.6], [-4.6, -5.8, 2.0], [3.8, -6.6, 1.9], [-8.0, 2.4, 1.2]]) for (const [geo, key, y] of pine) b.add(geo, key === 'trunk' ? NATURE_MAT.trunk : frost, x, y * s, z, 0, r() * 6, 0, s, s, s);
-  for (const s of [-1, 1]) b.add(cylGeo(0.06, 0.08, 1.8, 6), MAT.woodDark, s * 3.0, 0.9, 1.4);
-  b.pop(); for (const m of b.build(g)) if (m.material === rockM) m.userData.keep = true;   // (kept out of the castle's merge, which drops colours by the corner)
-  const lampM = MAT.plain(0xcfefff, { emissive: 0x7fd0ff, emissiveIntensity: 0.4, roughness: 0.3 });
-  const cs = Math.cos(ARCH_RY), sn = Math.sin(ARCH_RY), W = (lx, lz) => [GATE.x + lx * cs + lz * sn, GATE.z - lx * sn + lz * cs];
-  for (const s of [-1, 1]) { const [x, z] = W(s * 3.0, 1.4); mesh(G.sphLo, lampM, x, 1.95, z, g, { cast: false }).scale.set(0.22, 0.26, 0.22); }
-  onTick(() => { lampM.emissiveIntensity = 0.4 + (Day.night || 0) * 2.0; });
-  const [sx, sz] = W(-2.6, 2.2);
-  const sign = mesh(new THREE.BoxGeometry(2.0, 0.42, 0.06), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('The Ice Kingdom', { w: 512, h: 112, size: 50 }), roughness: 0.8 }), MAT.wood], sx, 1.5, sz, g);
-  sign.rotation.y = ARCH_RY + 0.3; sign.castShadow = false;
-  mesh(cylGeo(0.06, 0.07, 1.4, 6), MAT.woodDark, sx, 0.7, sz, g);
-  const hit = mesh(boxGeo(6, 7, 2), HIT_MAT, 0, 3.5, 0, g, { cast: false, receive: false });
-  hit.position.set(GATE.x, 3.5, GATE.z); hit.rotation.y = ARCH_RY;
+  const g = new THREE.Group(); g.position.set(GATE.x, 0, GATE.z); g.rotation.y = 1.2; PLACES.castle.group.add(g);
+  // (the arch and its snow are one batch: version 79)
+  const b = new Batch(), ice = paint(C.ice, { roughness: 0.25, emissive: 0x8fd8ff, emissiveIntensity: 0.15 }), snow = paint(C.snow, { roughness: 1 });
+  b.push(GATE.x, 0, GATE.z, 1.2);
+  const patch = new THREE.CircleGeometry(3.4, 24); patch.rotateX(-Math.PI / 2); b.add(patch, snow, 0, 0.03, 0);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3, s = 0.35 + (i % 3) * 0.12; b.add(G.sphLo, snow, Math.cos(a) * 2.6, 0.05, Math.sin(a) * 2.6, 0, 0, 0, s * 1.4, s * 0.5, s); }
+  for (const s of [-1, 1]) { b.add(cylGeo(0.17, 0.22, 3.2, 6), ice, s * 1.45, 1.6, 0); b.add(G.sphLo, snow, s * 1.45, 3.25, 0, 0, 0, 0, 0.3, 0.16, 0.3); }
+  b.add(new THREE.TorusGeometry(1.45, 0.16, 6, 16, Math.PI), ice, 0, 3.2, 0);
+  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, x = Math.cos(a) * 1.45, y = 3.2 + Math.sin(a) * 1.45; b.add(G.sphLo, snow, x, y + 0.12, 0, 0, 0, 0, 0.22, 0.12, 0.22); if (i % 2) b.add(new THREE.ConeGeometry(0.05, 0.35, 5), ice, x * 0.92, y - 0.3, 0, Math.PI, 0, 0); }
+  b.build(PLACES.castle.group);
+  const sign = mesh(new THREE.BoxGeometry(2.0, 0.42, 0.06), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('The Ice Kingdom', { w: 512, h: 112, size: 50 }), roughness: 0.8 }), MAT.wood], 0, 3.0, 0.14, g);
+  sign.castShadow = false;
+  const hit = mesh(boxGeo(3.4, 4.6, 1.2), HIT_MAT, 0, 2.3, 0, g, { cast: false, receive: false });
   addProp(hit, 'iceGate', () => View.go('ice'));
 }
 
