@@ -17,6 +17,7 @@ import { TREASURES } from '../content/treasures.js';
 import { QUESTS } from '../content/quests.js';
 import { CRITTER_KINDS } from '../content/critters.js';
 import { WISHES } from '../content/wardrobe.js';
+import { INGREDIENTS, POTIONS, WISHES as FRIEND_WISHES } from '../content/potions.js';
 import { Progress } from '../engine/progress.js';
 import { Photos } from './photos.js';
 
@@ -104,6 +105,10 @@ const Storybook = {
       ['Treasure gems', TREASURES.map((t) => [t.id, '💎', gems.has(t.id), t.color])],
       ['Magic Mirror wishes', WISHES.map((w) => [w.key, w.emoji, wished.has(w.key)])],
       ['Stories read', STORIES.map((st) => [st.title, '📖', read.has(st.id)])],
+      // (version 113) Moth's potions: ingredients found, potions brewed, and friends' wishes come true
+      ['Potion ingredients found', INGREDIENTS.map((i) => [i.name, i.icon, has(P('ingFound')).has(i.id)])],
+      ['Potions brewed', POTIONS.map((p) => [p.name, '🧪', has(P('potions')).has(p.id), p.color])],
+      ['Wishes come true', FRIEND_WISHES.map((w) => [w.who, w.icon, has(P('wishGranted')).has(w.who)])],
     ];
     const all = sections.flatMap(([, l]) => l), got = all.filter((x) => x[2]).length;
     const box = this.el.querySelector('.sb-stickers');

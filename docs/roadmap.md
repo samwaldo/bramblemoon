@@ -65,7 +65,7 @@ First-generation, in order of how much it shows:
    snow anywhere, a rainbow over the castle, flowers bloom, everyone tiny for a minute, a friend glows, Mochi turns
    into a dragon by day. A recipe book fills in as you discover them. No failure: a wrong mix makes a funny puff of
    coloured smoke and a giggle.
-2. **The Kingdom Journal.** One book that remembers: places explored, friends' favourite things learned by
+2. **[Mostly there: the sticker book, which since version 113 also keeps ingredients, potions and wishes] The Kingdom Journal.** One book that remembers: places explored, friends' favourite things learned by
    watching them, potions made, gems and stickers found, photos. It replaces the scattered progress pieces with a
    single, beautiful record a child can leaf through.
 3. **[Started, version 112: wishes granted with potions] Friends who want things.** Grow the errands into little wishes that need a trip: Tindra wants frost flowers for
