@@ -45,6 +45,7 @@ const Potions = {
   grant(potId) {
     const w = this.wish(); if (!w || w.potion !== potId) return;
     Progress.set('wish', null); this.wishWait = 75;
+    Progress.update('wishGranted', (o) => [...new Set([...(o || []), w.who])], []);   // (for the sticker book: version 113)
     const a = K.AGENTS.find((x) => x.id === w.who);
     setTimeout(() => { K.say(w.who, pick(POTION_LINES.wish[w.who].thanks)); if (a) { K.FX.burst('heart', a.root.position.clone().add(V3(0, 1.6, 0)), 8); if (K.kind) K.kind(a); } }, 4200);
   },
@@ -95,6 +96,7 @@ const Potions = {
     const first = this.count() === 0 && this.book().size === 0;
     Progress.update('satchel', (o) => ({ ...(o || {}), [r.ing.id]: Math.min(MAX_EACH, ((o || {})[r.ing.id] || 0) + 1) }), {});
     r.g.visible = false; r.wait = GROW_BACK;
+    Progress.update('ingFound', (o) => [...new Set([...(o || []), r.ing.id])], []);   // (for the sticker book: version 113)
     const p = r.g.position.clone().add(V3(0, 0.6, 0));
     K.FX.burst('star', p, 18, { color: r.ing.color }); K.FX.burst('sparkle', p, 14); AudioSys.chime && AudioSys.chime(2);
     K.narrate(POTION_LINES.found[r.ing.id]); if (first) K.narrate(POTION_LINES.first[0]);   // (each line on its own, so each plays its recording)
