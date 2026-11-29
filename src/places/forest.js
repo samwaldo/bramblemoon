@@ -19,6 +19,7 @@ import { AudioSys } from '../engine/audio.js';
 import { NATURE_MAT, bushGeo, scatterFlowers, scatterGrass, treeKinds } from '../engine/nature.js';
 import { sourcedProp } from '../engine/assets.js';
 import { NORTH } from './wilds.js';
+import { storyWater } from '../engine/water.js';
 
 let Day, FX, HIT_MAT, View, addProp, onTick, pickLine, ribbon, sayLine, spot;
 function useKit(k) { ({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, ribbon, sayLine, spot } = k); }
@@ -72,8 +73,8 @@ function buildForest() {
 
   // ---- the brook: in from the north-west, past the glade's west side and away to the south, with a footbridge ----
   const brook = new THREE.CatmullRomCurve3([FP(-14, 0, -16), FP(-11.5, 0, -7), FP(-10.2, 0, 0), FP(-11, 0, 6), FP(-8.4, 0, 13), FP(-9.5, 0, 22)]);
-  const water = MAT.plain(C.water, { roughness: 0.15, metalness: 0.05, emissive: 0x2f8f9a, emissiveIntensity: 0.12 });
-  { const m = ribbon(brook, 1.6, 0.03, water, 70); m.userData.noAO = true; g.add(m); }
+  const water = storyWater({ ribbon: 2.2, bank: 0.35, fade: 0.7, wobble: 0.12, flow: [0, 0], scale: 0.6, bankCol: 0xc9b98c });   // (storybook water, version 102)
+  { const m = ribbon(brook, 2.2, 0.03, water, 70); m.userData.noAO = true; m.userData.keep = true; g.add(m); }
   for (let i = 0; i < 26; i++) { const p = brook.getPoint(i / 25), s = 0.18 + r() * 0.2; b.add(G.sphLo, paint(C.stone), p.x - X + (r() < 0.5 ? -0.95 : 0.95), 0.04, p.z + (r() - 0.5) * 0.6, 0, r() * 6, 0, s * 1.3, s * 0.6, s); }
   { // the footbridge, at the brook's bend west of the glade
     const p = brook.getPoint(0.42), bx = p.x - X, bz = p.z;

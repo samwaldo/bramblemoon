@@ -9,6 +9,7 @@ import { NATURE_MAT, fruitGeo, treeKinds } from '../engine/nature.js';
 import { CASTLE } from './castle.js';
 import { sourcedProp } from '../engine/assets.js';
 import { AudioSys } from '../engine/audio.js';
+import { storyWater } from '../engine/water.js';
 
 let FX, HIT_MAT, SB, View, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world;
 function useKit(k) { ({ FX, HIT_MAT, SB, View, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world } = k); }
@@ -121,8 +122,8 @@ function buildStream() {
   // a stream winding across the land in front of the outer wall, under a stone bridge on the road
   const C = new THREE.CatmullRomCurve3(STREAM_CTRL.map(([x, z]) => V3(x, 0, z)));
   OUTER.stream = C;
-  const bank = hazeMat(MAT.plain(0xcfc08f, { roughness: 1 })), water = hazeMat(MAT.plain(0x5fb3c4, { roughness: 0.25, metalness: 0.1 }));
-  ribbon(C, 5.0, 0.012, bank, 240); const w = ribbon(C, 3.6, 0.016, water, 240); w.userData.noAO = true;
+  // (version 102: storybook water, its sandy banks and its flow drawn by one shader: src/engine/water.js)
+  const w = ribbon(C, 5.4, 0.014, storyWater({ ribbon: 5.4, bank: 0.9, fade: 1.6, wobble: 0.22, flow: [0.0, 0.0], hazy: true }), 240); w.userData.noAO = true; w.userData.keep = true;
   // the bridge: a stone deck with low parapets and a hump of arches either side
   const b = SB, [bx, bz] = [1.35, 34.5], deck = MAT.flag || MAT.stone;
   b.add(boxGeo(4.4, 0.12, 6.2), deck, bx, 0.06, bz);
