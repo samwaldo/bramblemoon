@@ -196,7 +196,7 @@ function buildTower() {
   sp(0.3, -1.1, 0.3, 0, ['brew', 'stir', 'magic'], { sp: 'h', owner: 'nocturna' });   // stirring the cauldron
   sp(1.4, 0.2, 0.3, 0, ['brew', 'sparkle', 'magic'], { sp: 'fh' });
   { const [x, z] = at(65, A - 1.4); const [ax, az] = at(65, A - 2.4); sp(x, z, 0, 0, ['nap', 'sit', 'read'], { sp: 'h', owner: 'nocturna', y: 0.42, hop: 0.35, pose: 'chair', approach: [ax, az] }); }   // in the armchair
-  { const [x, z] = at(-135, 2.5); sp(x, z, x * 2, z * 2, ['stargaze', 'look'], { sp: 'fh', owner: 'iris' }); }   // at the telescope, under the moon window
+  { const [x, z] = at(-135, 2.5); sp(x, z, x * 2, z * 2, ['stargaze', 'look', 'read'], { sp: 'fh', owner: 'moth' }); }   // at the telescope, under the moon window (Moth's: version 111)
   { const [x, z] = at(-90, A - 1.35); sp(x, z, x * 2, z * 2, ['read', 'look'], { sp: 'hf' }); }   // at the shelves
   { const [x, z] = at(180, A - 1.35); sp(x, z, x * 2, z * 2, ['read', 'look', 'magic'], { sp: 'hf' }); }
   sp(cbx - 0.75, cbz + 0.35, cbx, cbz, ['look', 'magic'], { sp: 'hf' });   // gazing into the crystal ball

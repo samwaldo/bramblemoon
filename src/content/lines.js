@@ -698,7 +698,7 @@ const ISLAND_LINES = {
   },
 };
 // Bramblemoon Forest (version 65, src/places/forest.js)
-// Nocturna's potions (version 109, src/features/potions.js): finding ingredients and brewing them in the Witch's Tower
+// Moth's potions (version 109, Moth's since version 111; src/features/potions.js): finding ingredients and brewing them in the Witch's Tower
 const POTION_LINES = {
   found: {   // the storyteller, when an ingredient is picked up (by id)
     mushroom: 'A glowing mushroom! Into the satchel it goes.',
@@ -730,8 +730,9 @@ const POTION_LINES = {
     dragon: 'A Dragon Potion! Oh my, Mochi is a dragon!',
   },
   fizzle: ['Fizz, pop, bang! Oh dear, that one just made funny smoke. Try another mix!', 'Phew, what a smell! That mix made a silly puff. Try two different things.'],
-  nocturna: ['Ooh, a fine brew, darling!', 'Hee hee! Magnificent!', 'That is my favourite potion.'],
-  book: ['Every new potion goes in Nocturna\'s recipe book.'],
+  moth: ['Obviously. I knew that would work.', 'Page forty-two. Told you.', 'You did not see me grin. You did not.'],   // (Moth, in her own voice, when a brew works)
+  mothFizzle: ['That was on purpose. Mostly.', 'Hm. The book was wrong. Not me.'],
+  book: ['Every new potion goes in Moth\'s spell book.'],
 };
 
 // the Witch's Tower on the crag (version 101, src/places/witchtower.js): Nocturna's room at the top

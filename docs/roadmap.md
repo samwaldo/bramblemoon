@@ -58,7 +58,7 @@ First-generation, in order of how much it shows:
 
 ## Next: the soul of the world (game systems, each small and self-contained)
 
-1. **[Done, version 109] Nocturna's potions (the loop that ties the map together).** Ingredients grow or hide in each place: glowing
+1. **[Done, versions 109 and 111] Moth's potions (the loop that ties the map together).** Ingredients grow or hide in each place: glowing
    mushrooms (forest, at night), frost crystals (Ice Kingdom), pearls (lagoon), rainbow drops (island waterfall),
    star dust (the Library telescope), honey (kitchen garden). Friends gather them (tap a sparkle, or send a friend
    on an errand). In the Witch's Tower the cauldron takes three, and the potion does something to the world: make it

@@ -1,10 +1,10 @@
-// Nocturna's potions (version 109; docs/roadmap.md, "the loop that ties the map together"). Ingredients sparkle in places
+// Moth's potions (version 109, Moth's since version 111: Sam's own cast leads new work; docs/roadmap.md, "the loop that ties the map together"). Ingredients sparkle in places
 // all over the kingdom (src/content/potions.js): a glowing mushroom in the forest, a frost crystal in the Ice Kingdom, a
 // pearl in Mermaid Lagoon, a rainbow drop on Unicorn Island, honey in the kitchen garden, a golden apple in the orchard
 // and star dust in the Dream Room. Tap one and it flies into your satchel (the little counter under the gems); it grows
 // back a while later. In the Witch's Tower, tap the cauldron: drop in two ingredients and it brews a potion that does
 // something to the world (snow, rainbows, falling stars, flowers, bubbles, sparkling friends, Mochi as a dragon) and
-// goes in Nocturna's recipe book. A mix that isn't a recipe makes a funny puff of smoke. Nothing is ever lost.
+// goes in Moth's spell book. Moth has a word for it if she is in the tower. A mix that isn't a recipe makes a funny puff of smoke. Nothing is ever lost.
 // main.js calls Potions.init(kit) once the world is built:
 //   { PLACES, addProp, onTick, FX, narrate(text), say(friendId, text), AGENTS, setRainbow(key, secs), Weather, View, Cam }
 import * as THREE from 'three';
@@ -84,10 +84,10 @@ const Potions = {
   // the cauldron: drop in two ingredients and it brews
   buildPanel() {
     const p = this.panel = document.createElement('div'); p.id = 'cauldron'; p.hidden = true;
-    p.innerHTML = `<div class="cd-card" role="dialog" aria-label="Nocturna's cauldron"><button class="cd-x" type="button" aria-label="Close">✕</button>
-      <h2>Nocturna's Cauldron</h2><p class="cd-say">Drop in two ingredients!</p>
+    p.innerHTML = `<div class="cd-card" role="dialog" aria-label="Moth's cauldron"><button class="cd-x" type="button" aria-label="Close">✕</button>
+      <h2>Moth's Cauldron</h2><p class="cd-say">Drop in two ingredients!</p>
       <div class="cd-pot"><span class="cd-slot"></span><span class="cd-plus">+</span><span class="cd-slot"></span></div>
-      <div class="cd-shelf"></div><h3>Recipe book</h3><div class="cd-book"></div></div>`;
+      <div class="cd-shelf"></div><h3>Moth's spell book</h3><div class="cd-book"></div></div>`;
     p.querySelector('.cd-x').onclick = () => this.close();
     p.addEventListener('pointerdown', (e) => { if (e.target === p) this.close(); });
     document.body.appendChild(p);
@@ -121,13 +121,13 @@ const Potions = {
     Progress.update('satchel', (o) => { const n = { ...(o || {}) }; for (const id of [a, b]) n[id] = Math.max(0, (n[id] || 0) - 1); return n; }, {});
     this.close(); this.showCount(true);
     const tw = K.PLACES.tower, at = V3((tw && tw.x || 0) + 0.3, 1.3, 0);
-    if (!pot) { K.FX.burst('puff', at, 30, { color: pick([0x9fe08a, 0xc8a8ff, 0xffb86b]) }); AudioSys.poof && AudioSys.poof(); K.narrate(pick(POTION_LINES.fizzle)); return; }
+    if (!pot) { K.FX.burst('puff', at, 30, { color: pick([0x9fe08a, 0xc8a8ff, 0xffb86b]) }); AudioSys.poof && AudioSys.poof(); K.narrate(pick(POTION_LINES.fizzle)); const m = K.AGENTS.find((x) => x.id === 'moth'); if (m && m.room === 'tower') setTimeout(() => K.say('moth', pick(POTION_LINES.mothFizzle)), 2600); return; }
     const isNew = !this.book().has(pot.id);
     Progress.update('potions', (o) => [...new Set([...(o || []), pot.id])], []);
     K.FX.burst('puff', at, 30, { color: pot.color }); K.FX.burst('star', at.clone().add(V3(0, 0.5, 0)), 30, { color: pot.color }); K.FX.burst('sparkle', at, 30, { color: pot.color });
     AudioSys.magic && AudioSys.magic(); AudioSys.chime && AudioSys.chime(3);
     K.narrate(POTION_LINES.made[pot.id]); if (isNew) K.narrate(POTION_LINES.book[0]);
-    const noct = K.AGENTS.find((x) => x.id === 'nocturna'); if (noct && noct.room === 'tower') setTimeout(() => K.say('nocturna', pick(POTION_LINES.nocturna)), 2600);
+    const moth = K.AGENTS.find((x) => x.id === 'moth'); if (moth && moth.room === 'tower') setTimeout(() => K.say('moth', pick(POTION_LINES.moth)), 2600);
     this.showCount(true);
     // the potion works on the world: back down to the castle to see it
     const E = this.effects;

@@ -4228,7 +4228,7 @@ const TODO = [
   'Lower the drawbridge and send Stardust to the meadow',
   'Climb the Witch\'s Tower on the crag and wake the sleepy owl',
   'Find a sparkling ingredient and brew a potion in the Witch\'s Tower',
-  'Fill Nocturna\'s recipe book with all seven potions',
+  'Fill Moth\'s spell book with all seven potions',
   'Turn Mochi into a dragon with a potion',
   'Get the oven to bake a cookie',
   'Go out through the ballroom\'s garden doors and into Bramblemoon Forest',
@@ -4827,7 +4827,7 @@ function start() {
     buildWorld();
     Weather.init({ Cam, Day, AGENTS, FX, outdoor: () => !PLACES[View.place].light, setRainbow, narrate: (t) => Speech.narrate(t, 1) }); onTick((t, dt) => Weather.update(dt, t));   // (rain, snow, fireflies and shooting stars, version 56)
     Treasure.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });
-    Potions.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); }, AGENTS, setRainbow, Weather, View, Cam });   // (Nocturna's potions, version 109)   // (twelve gems hidden round the world, version 57)
+    Potions.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); }, AGENTS, setRainbow, Weather, View, Cam });   // (Moth's potions, version 109)
     Critters.init({ PLACES, Day, addProp, onTick, FX, AGENTS, viewOf, View });   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
     Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, scene, walkTo: walkToPoint, play: (a) => { if (UI.selected !== a || UI.group.length !== 1) UI.select(a); Cam.focusOn(a); Cam.follow = a; },
       wear: (a, key) => { const R = a.rig; if (R.setAccessory) { R.setAccessory(key, true); a.outfitHold = true; FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.4, 0)), 20); AudioSys.sparkle(); Portrait.trayFace(a); } }, playing: () => Game.started,
