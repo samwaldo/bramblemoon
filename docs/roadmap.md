@@ -41,7 +41,7 @@ First-generation, in order of how much it shows:
 - [x] **Storybook water** (version 102) everywhere outdoors: a shared shader with a shallow edge, a deeper middle, drifting
   ripple lines like ink strokes, foam along the shore, glints that sparkle, and night colours; banks with stones and
   reeds. Lake, stream, island sea, forest brook, moat, lagoon pool.
-- [ ] **Unicorn Island as a real island**: a wobbly coastline with coves and a sandbar, rocky headlands, a little
+- [x] **Unicorn Island as a real island** (version 103): a wobbly coastline with coves and a sandbar, rocky headlands, a little
   jetty, tide pools, the waterfall cliff rising higher, palms and blossom groves; far islands and a lighthouse on the
   horizon.
 - [ ] **The Dream Room as a dreamscape**: terraces of cloud at different heights joined by little bridges and steps,

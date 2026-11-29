@@ -7,6 +7,8 @@
 //                     `bank` wide runs round the outside of them; anything beyond is not drawn (draw a plane over the lot)
 //   circles + !inside: the water is everywhere outside the circles (the sea round an island); the bank lies inside them
 //   ribbon (width):   a stream drawn as a ribbon (uv.x runs across it, 0 to 1): water in the middle, banks at its edges
+//   blob: { x, z, r, waves: [[amp, freq, phase] x4] }: the sea round an island whose coast is r plus bulges,
+//                     r + sum of amp * max(0, sin(freq * angle + phase)) (islandR below gives the same in JavaScript)
 // The time, the light of the time of day (WATER.tint) and the castle's haze (WATER.haze, set by main.js) are shared.
 import * as THREE from 'three';
 
@@ -16,13 +18,16 @@ const WATER = {
   haze: null,                                    // the castle's haze uniforms (main.js), for water out on the castle's ground
 };
 const MAX_C = 6;
+// an island's coast at an angle: its radius plus bulges that only ever push outwards
+const islandR = (blob, a) => blob.r + blob.waves.reduce((s, [amp, f, ph]) => s + amp * Math.max(0, Math.sin(f * a + ph)), 0);
 
-function storyWater({ deep = 0x2b8a96, shallow = 0x8fd3ca, foam = 0xfff8ea, bankCol = 0xe2cf9c, circles = null, inside = true, ribbon = 0, bank = 1.1, fade = 3.0, glow = 0, wobble = 0.35, flow = [0.12, 0.05], hazy = false, scale = 1 } = {}) {
+function storyWater({ deep = 0x2b8a96, shallow = 0x8fd3ca, foam = 0xfff8ea, bankCol = 0xe2cf9c, circles = null, inside = true, ribbon = 0, blob = null, bank = 1.1, fade = 3.0, glow = 0, wobble = 0.35, flow = [0.12, 0.05], hazy = false, scale = 1 } = {}) {
   const cs = (circles || []).slice(0, MAX_C).map(([x, z, r]) => new THREE.Vector3(x, z, r));
   while (cs.length < MAX_C) cs.push(new THREE.Vector3(0, 0, -1));
   const uniforms = {
     uTime: WATER.time, uTint: WATER.tint,
     uDeep: { value: new THREE.Color(deep) }, uShallow: { value: new THREE.Color(shallow) }, uFoam: { value: new THREE.Color(foam) }, uBankC: { value: new THREE.Color(bankCol) },
+    uBlob: { value: new THREE.Vector3(blob ? blob.x : 0, blob ? blob.z : 0, blob ? blob.r : -1) }, uWaves: { value: [0, 1, 2, 3].map((i) => new THREE.Vector3(...((blob && blob.waves[i]) || [0, 1, 0]))) },
     uC: { value: cs }, uN: { value: Math.min(MAX_C, (circles || []).length) }, uInside: { value: inside ? 1 : 0 }, uRibbon: { value: ribbon }, uBank: { value: bank },
     uFade: { value: fade }, uGlow: { value: glow }, uWob: { value: wobble }, uFlow: { value: new THREE.Vector2(...flow) }, uScale: { value: scale },
     uHaze: { value: new THREE.Color(0xcfefff) }, uNear: { value: 1e6 }, uFar: { value: 2e6 }, uCenter: { value: new THREE.Vector2() },
@@ -32,7 +37,7 @@ function storyWater({ deep = 0x2b8a96, shallow = 0x8fd3ca, foam = 0xfff8ea, bank
     uniforms,
     vertexShader: `varying vec2 vW; varying vec2 vUv;
       void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform float uTime; uniform vec3 uTint, uDeep, uShallow, uFoam, uBankC; uniform vec3 uC[${MAX_C}]; uniform int uN; uniform float uInside, uRibbon, uBank, uFade, uGlow, uWob, uScale;
+    fragmentShader: `uniform float uTime; uniform vec3 uTint, uDeep, uShallow, uFoam, uBankC; uniform vec3 uC[${MAX_C}]; uniform vec3 uBlob; uniform vec3 uWaves[4]; uniform int uN; uniform float uInside, uRibbon, uBank, uFade, uGlow, uWob, uScale;
       uniform vec2 uFlow; uniform vec3 uHaze; uniform float uNear, uFar; uniform vec2 uCenter; varying vec2 vW; varying vec2 vUv;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -42,6 +47,11 @@ function storyWater({ deep = 0x2b8a96, shallow = 0x8fd3ca, foam = 0xfff8ea, bank
         // how far into the water this point is (negative: on the bank)
         float d = 100.0;
         if (uRibbon > 0.0) { d = (0.5 - abs(vUv.x - 0.5)) * uRibbon - uBank; }
+        else if (uBlob.z > 0.0) {
+          vec2 v = vW - uBlob.xy; float a = atan(v.y, v.x), R = uBlob.z;
+          for (int i = 0; i < 4; i++) R += uWaves[i].x * max(0.0, sin(uWaves[i].y * a + uWaves[i].z));
+          d = length(v) - R;
+        }
         else if (uN > 0) {
           float best = uInside > 0.5 ? -1e5 : 1e5;
           for (int i = 0; i < ${MAX_C}; i++) { if (i >= uN) break; float e = uC[i].z - length(vW - uC[i].xy); if (uInside > 0.5) best = max(best, e); else best = min(best, -e); }
@@ -93,4 +103,4 @@ function storyWater({ deep = 0x2b8a96, shallow = 0x8fd3ca, foam = 0xfff8ea, bank
   return m;
 }
 
-export { WATER, storyWater };
+export { WATER, islandR, storyWater };
