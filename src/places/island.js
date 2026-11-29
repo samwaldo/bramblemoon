@@ -1,4 +1,4 @@
-// Unicorn Island (version 66, a "coming soon" place on the world map, Stardust's): a round green island in a turquoise
+// Unicorn Island (version 66, a "coming soon" place on the world map, Stardust's): a green island (a real coastline since version 103) in a turquoise
 // sea, on its own plot under the castle's sky and time of day. A rainbow stands on the lake's far shore: walk onto it and
 // you come down another rainbow onto the island's pink sand beach (the curtain is a swirl of colour, `veil: 'magic'`).
 // On the island: a waterfall falling in rainbow stripes into a round pool, a grove of glowing crystals, six singing
@@ -16,7 +16,7 @@ import { MAT } from '../engine/materials.js';
 import { AudioSys } from '../engine/audio.js';
 import { NATURE_MAT, bushGeo, scatterFlowers, scatterGrass, treeKinds } from '../engine/nature.js';
 import { sourcedProp } from '../engine/assets.js';
-import { storyWater } from '../engine/water.js';
+import { islandR, storyWater } from '../engine/water.js';
 
 let FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot } = k); }
@@ -47,6 +47,9 @@ const IP = (lx, y, lz) => V3(ISLAND.x + lx, y, lz);
 // the way in: from the lake's north path, east along the shore to the rainbow; down onto the island's south-east beach
 ISLAND.portal = { outside: V3(53.2, 0, 10.4), castleSide: [V3(62, 0, 11.8), V3(BOW.x, 0, BOW.z)], arrive: IP(8.6, 0, 8.6), placeSide: [IP(6.2, 0, 6.2)], foot: IP(6.2, 0, 6.2) };
 
+// the island's coast (version 103): radius 14.4 plus bulges outwards (src/engine/water.js, islandR), never in, so the
+// walkable middle stays as it was
+const COAST = { r: 14.4, waves: [[2.2, 2, 0.7], [1.5, 3, 2.1], [0.9, 5, 4.0], [0.6, 7, 1.2]] };
 const C = { sand: 0xffd6c8, sea: 0x5fc8d8, seaDeep: 0x3fa8c8, rock: 0xb9a8c8, shell: 0xffb8c8, shell2: 0xfff0e0, gold: 0xf2c14e, white: 0xffffff };
 const paint = (() => { const m = new Map(); return (hex, o = {}) => { const k = hex + JSON.stringify(o); if (!m.has(k)) m.set(k, MAT.plain(hex, { roughness: 0.75, ...o })); return m.get(k); }; })();
 const pick = (a) => a[(Math.random() * a.length) | 0];
@@ -66,16 +69,62 @@ function buildIsland() {
   b.push(X, 0, 0);
 
   // ---- the sea all round, a pink sand beach, and the grass on top ----
-  const sea = new THREE.CircleGeometry(60, 48); sea.rotateX(-Math.PI / 2);
-  const seaM = storyWater({ deep: 0x1f7fa8, shallow: 0x8fe0d8, circles: [[X, 0, 15.2]], inside: false, bank: 0.5, fade: 9, wobble: 0.5, flow: [0.06, 0.1] });   // (storybook water, version 102)
+  // (version 103: not a circle any more. The coast bulges out into headlands and bays (COAST, the same shape the sea's
+  // shader finds its shore by), a sandbar trails off to the south, rocks stand in the surf, and a cliff rises behind the
+  // waterfall; out at sea a little islet with a lighthouse, sea stacks and far islands on the horizon)
+  const sea = new THREE.CircleGeometry(70, 48); sea.rotateX(-Math.PI / 2);
+  const seaM = storyWater({ deep: 0x1f7fa8, shallow: 0x8fe0d8, blob: { x: X, z: 0, r: COAST.r + 0.6, waves: COAST.waves }, bank: 0.6, fade: 9, wobble: 0.45, flow: [0.06, 0.1] });   // (storybook water, version 102)
   const seaMesh = mesh(sea, seaM, X, -0.3, 0, g, { cast: false }); seaMesh.userData.noAO = true; seaMesh.userData.keep = true;
-  b.add(cylGeo(13.6, 15.6, 0.7, 48), paint(C.sand, { roughness: 0.95 }), 0, -0.34, 0);
-  const grass = new THREE.CircleGeometry(12.2, 48); grass.rotateX(-Math.PI / 2);
-  { const uv = grass.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 5, uv.getY(i) * 5); }
+  const blobShape = (inset, n = 96) => { const pts = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, rr = islandR(COAST, a) - inset; pts.push(new THREE.Vector2(Math.cos(a) * rr, -Math.sin(a) * rr)); } return new THREE.Shape(pts); };
+  { const sand = new THREE.ExtrudeGeometry(blobShape(-0.9), { depth: 0.66, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.9, bevelSegments: 2, curveSegments: 4 }); sand.rotateX(-Math.PI / 2); sand.translate(0, -0.87, 0);   // (its top, bevel and all, just under the grass)
+    const sm = mesh(sand, paint(C.sand, { roughness: 0.95 }), X, 0, 0, g, { cast: false }); sm.receiveShadow = true; }
+  const grass = new THREE.ShapeGeometry(blobShape(2.2), 4); grass.rotateX(-Math.PI / 2);
+  { const uv = grass.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.4, uv.getY(i) * 0.4); }
   const gm = mesh(grass, MAT.grass, X, 0.015, 0, g, { cast: false }); gm.receiveShadow = true;
-  // little waves round the beach: a ring of white foam
-  { const foam = new THREE.RingGeometry(14.5, 15.1, 64); foam.rotateX(-Math.PI / 2); const fm = mesh(foam, MAT.plain(C.white, { emissive: 0xffffff, emissiveIntensity: 0.2, transparent: true, opacity: 0.7 }), X, -0.32, 0, g, { cast: false, receive: false }); fm.userData.noAO = true; ISLAND.foam = fm; }
-
+  // the sandbar, trailing off to the south into the shallows, with a few shells
+  { const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24, w = 1.3 * Math.sin(t * Math.PI) + 0.25; pts.push([-2 + t * 3 - w * 0.6, 13 + t * 9]); } for (let i = 24; i >= 0; i--) { const t = i / 24, w = 1.3 * Math.sin(t * Math.PI) + 0.25; pts.push([-2 + t * 3 + w * 0.6, 13 + t * 9]); }
+    const bar = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))), 2); bar.rotateX(-Math.PI / 2);
+    b.add(bar, paint(C.sand, { roughness: 0.95 }), 0, -0.12, 0);
+    for (let k = 0; k < 4; k++) b.add(G.sphLo, paint(k % 2 ? C.shell : C.shell2), -1.4 + k * 0.8, -0.08, 15 + k * 1.6, 0, k, 0, 0.18, 0.1, 0.24); }
+  // the cliff behind the waterfall: tumbled rock with grassy tops, the island's high ground
+  { const rockA = paint(C.rock, { roughness: 0.9, flatShading: true }), rockB = paint(0xa898c0, { roughness: 0.9, flatShading: true }), top = paint(0x9fd18a, { roughness: 0.9 });
+    for (const [x, z, sx, sy, sz, ry] of [[-3.8, -13.2, 2.2, 2.4, 1.8, 0.3], [0.4, -14.2, 2.6, 3.4, 2.0, 1.1], [4.4, -13.0, 2.2, 2.8, 1.8, 2.0], [7.6, -11.4, 1.7, 1.9, 1.5, 0.6], [-7.0, -11.6, 1.8, 1.7, 1.6, 1.7], [2.2, -16.2, 2.2, 2.4, 1.7, 0.2]]) {
+      b.add(G.dodec, r() < 0.5 ? rockA : rockB, x, sy * 0.45, z, 0, ry, 0, sx, sy, sz);
+      b.add(G.sphLo, top, x, sy * 1.12, z, 0, ry, 0, sx * 0.62, sy * 0.22, sz * 0.58);
+      posts.push([X + x, z, Math.max(sx, sz) * 0.8]);
+    }
+    for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + (r() - 0.5) * 1.6, d = 14 + r() * 3; b.add(G.dodec, r() < 0.5 ? rockA : rockB, Math.cos(a) * d, 0.1, Math.sin(a) * d, r(), r() * 6, 0, 0.8 + r(), 0.6 + r() * 0.8, 0.8 + r()); }   // rocks in the surf below the cliff
+  }
+  // the little jetty on the east shore, with a rowing boat
+  { const jx = islandR(COAST, 0.1) - 1.4; b.push(jx, 0, 1.2, 0);
+    for (let k = 0; k < 9; k++) b.add(boxGeo(0.6, 0.08, 1.4), MAT.wood, k * 0.62, 0.12, 0);
+    for (let k = 2; k <= 4; k++) for (const s of [-1, 1]) b.add(cylGeo(0.07, 0.07, 1.1, 6), MAT.woodDark || MAT.wood, k * 1.3, -0.25, s * 0.66);
+    b.push(4.6, -0.18, 1.5, 0.3); b.add(G.sphLo, paint(0xffffff), 0, 0, 0, 0, 0, 0, 1.0, 0.3, 0.42); b.add(G.sphLo, paint(0xff9fb8), 0, 0.12, 0, 0, 0, 0, 0.95, 0.16, 0.38); b.pop();
+    b.pop(); }
+  // tide pools on the beach, with starfish
+  for (const [a, rr] of [[2.4, 13.4], [3.6, 13.0], [-2.2, 13.6]]) { const x = Math.cos(a) * rr, z = Math.sin(a) * rr; const tp = new THREE.CircleGeometry(0.55 + r() * 0.3, 14); tp.rotateX(-Math.PI / 2); b.add(tp, paint(0x7fd8d8, { roughness: 0.15, emissive: 0x2fa8b0, emissiveIntensity: 0.2 }), x, 0.025, z); const st = new THREE.ShapeGeometry(star5(0.16, 0.07)); st.rotateX(-Math.PI / 2); b.add(st, paint(0xff9f7a), x + 0.15, 0.035, z + 0.1, 0, r() * 6, 0); }
+  // dressing the wider beaches: dune grass, shells, driftwood and a few trees out on the headlands
+  { const dune = paint(0xa8d08a, { roughness: 0.9 }), drift = paint(0xc8b49a, { roughness: 1 });
+    for (let k = 0, n = 0; k < 400 && n < 46; k++) {
+      const a = r() * TAU, outer = islandR(COAST, a), inner = outer - 2.2, wide = outer - 14.4; if (wide < 0.8) continue;
+      const d = inner + 0.5 + r() * (outer - inner - 0.9), x = Math.cos(a) * d, z = Math.sin(a) * d;
+      if (Math.hypot(x - 8.6, z - 8.6) < 3.5 || (z < -9 && Math.abs(x) < 9)) continue;
+      const pick3 = r();
+      if (pick3 < 0.55) b.add(bushGeo(), dune, x, 0.12, z, 0, r() * 6, 0, 0.5, 0.7, 0.5);
+      else if (pick3 < 0.8) b.add(G.sphLo, paint([C.shell, C.shell2, 0xffd27a][n % 3]), x, 0.04, z, 0, r() * 6, 0, 0.16, 0.09, 0.22);
+      else if (pick3 < 0.9) b.add(G.cylLo, drift, x, 0.08, z, 0, r() * 6, Math.PI / 2, 0.09, 1.1, 0.09);
+      else if (wide > 1.6) { const s = 0.9 + r() * 0.4; for (const [geo, key, y] of TK0()[2]) b.add(geo, key === 'leaf' ? paint([0xffd0e6, 0xd8c8ff][n % 2], { roughness: 0.9 }) : NATURE_MAT[key], x, y * s, z, 0, r() * 6, 0, s, s, s); posts.push([X + x, z, 0.5]); }
+      n++;
+    }
+  }
+  // out at sea: an islet with a lighthouse, sea stacks, and far islands on the horizon
+  { const ix = -24, iz = 9; const isl = new THREE.CylinderGeometry(2.4, 3.2, 0.9, 14); b.add(isl, paint(C.sand, { roughness: 0.95 }), ix, -0.3, iz); b.add(G.sphLo, paint(0x9fd18a), ix, 0.15, iz, 0, 0, 0, 2.0, 0.35, 2.0);
+    for (let k = 0; k < 5; k++) b.add(cylGeo(0.62 - k * 0.06, 0.68 - k * 0.06, 0.8, 12), paint(k % 2 ? 0xffffff : 0xff8fa3), ix + 0.4, 0.55 + k * 0.8, iz - 0.3);
+    b.add(cylGeo(0.5, 0.5, 0.5, 12), paint(0xfff2b0, { emissive: 0xffd36b, emissiveIntensity: 0.8 }), ix + 0.4, 4.6, iz - 0.3); b.add(G.cone, paint(0x7a68d0), ix + 0.4, 5.25, iz - 0.3, 0, 0, 0, 0.62, 0.8, 0.62);
+    ISLAND.lamp = V3(X + ix + 0.4, 4.6, iz - 0.3);
+    for (const [x, z, s] of [[20, -10, 1.6], [22, -7, 1.0], [-18, -16, 1.4], [16, 19, 1.2], [-20, 18, 1.0]]) b.add(G.dodec, paint(C.rock, { flatShading: true }), x, 0.2 * s, z, 0, x, 0, s, s * 2.2, s);
+    for (const [x, z, sx, sy] of [[-52, -30, 16, 4], [-36, -48, 12, 3], [44, -44, 18, 5], [56, 22, 12, 3]]) b.add(G.sphLo, paint(0x9fc8c8, { roughness: 1 }), x, -0.6, z, 0, 0, 0, sx, sy, sx * 0.6);
+  }
   // ---- the waterfall and its pool at the north end (made in Meshy) ----
   const wf = [0.4, -8.4];
   const fall = sourcedProp('props/waterfall', 4.6);
@@ -172,8 +221,6 @@ function buildIsland() {
   let k = 0;
   onTick((t, dt) => {
     if (!g.visible) return;
-    seaM.emissiveIntensity = 0.16 + Math.sin(t * 0.8) * 0.04;
-    if (ISLAND.foam) ISLAND.foam.scale.setScalar(1 + Math.sin(t * 1.1) * 0.012);
     for (const s of sing) { s.glow = Math.max(0, s.glow - dt * 1.2); s.m.emissiveIntensity = 0.3 + s.glow * 1.4; s.cr.scale.y = 1 + s.glow * 0.08; }
     if ((k -= dt) < 0) { k = 0.6 + Math.random(); const a = Math.random() * TAU, d = 15 + Math.random() * 10; FX.burst('sparkle', IP(Math.cos(a) * d, -0.1, Math.sin(a) * d), 2, { color: 0xffffff }); }
     if (ISLAND.celebrate > 0) {   // the tune played: rainbows burst over the island
@@ -183,6 +230,7 @@ function buildIsland() {
   });
 }
 // a five-pointed star as a flat shape (a starfish)
+const TK0 = () => treeKinds('near');
 function star5(R, r) { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); } return sh; }
 
 export { ISLAND, useKit };
