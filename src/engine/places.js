@@ -39,7 +39,8 @@
 // ([x, z, radius] obstacles), hub and wander (open points on the floor), and
 //   portal: { outside, castleSide, arrive, placeSide, foot }
 //     outside     the point in the parent (the castle, mostly) where the way in starts
-//     castleSide  the steps from there to the doorway (points on the parent's plot)
+//     castleSide  the steps from there to the doorway (points on the parent's plot); a step whose point has `hop`
+//                 set is a jump through a door in a wall rather than a walk (version 99: the ballroom's balcony doors)
 //     arrive      where the friend appears on the place's own plot
 //     placeSide   the steps from there down (or up) to the floor
 //     foot        the first point on the open floor (make it placeSide's last point too: a route walks on from the
@@ -101,7 +102,7 @@ function openFloorWander(place, room, taken) {
 // order never strands a friend halfway, and the one that jumps between the two plots is marked `warp`.
 function portalIn(place) {
   const P = place.portal, out = [];
-  for (const p of P.castleSide) out.push({ p: p.clone(), transit: true });
+  for (const p of P.castleSide) out.push({ p: p.clone(), transit: true, ...(p.hop ? { warp: true } : {}) });   // (a `hop` is a step through a door in a wall: version 99)
   out.push({ p: P.arrive.clone(), warp: !place.joined, transit: true });   // (a joined place is walked into: no jump)
   for (const p of P.placeSide) out.push({ p: p.clone(), transit: true });
   return out;
@@ -110,8 +111,8 @@ function portalOut(place) {
   const P = place.portal, out = [];
   for (let i = P.placeSide.length - 1; i >= 0; i--) if (P.placeSide[i].distanceTo(P.foot) > 0.01) out.push({ p: P.placeSide[i].clone(), transit: true });
   out.push({ p: P.arrive.clone(), transit: true });
-  for (let i = P.castleSide.length - 1; i >= 0; i--) out.push({ p: P.castleSide[i].clone(), transit: true, ...(i === P.castleSide.length - 1 && !place.joined ? { warp: true } : {}) });
-  out.push({ p: P.outside.clone() });
+  for (let i = P.castleSide.length - 1; i >= 0; i--) out.push({ p: P.castleSide[i].clone(), transit: true, ...((i === P.castleSide.length - 1 && !place.joined) || (P.castleSide[i + 1] && P.castleSide[i + 1].hop) ? { warp: true } : {}) });
+  out.push({ p: P.outside.clone(), ...(P.castleSide[0] && P.castleSide[0].hop ? { warp: true } : {}) });
   return out;
 }
 
