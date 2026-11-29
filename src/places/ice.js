@@ -90,6 +90,35 @@ function buildIce() {
   { const rim = new THREE.TorusGeometry(PR + 0.1, 0.22, 5, 40); rim.rotateX(-Math.PI / 2); b.add(rim, paint(C.snow, { roughness: 1 }), pond[0], 0.05, pond[1]); }
   for (let i = 0; i < 5; i++) { const a = r() * TAU, d = r() * PR * 0.7, line = new THREE.PlaneGeometry(0.03, 0.9 + r()); line.rotateX(-Math.PI / 2); b.add(line, paint(0xffffff, { roughness: 0.3 }), pond[0] + Math.cos(a) * d, 0.035, pond[1] + Math.sin(a) * d, 0, r() * 6, 0); }   // skate marks
 
+  // ---- relief (version 105, Sam: "less like circles, more like actual places"): ice cliffs behind the palace, a frozen
+  // waterfall, snow banks round the courtyard, a packed-snow path with footprints and ice lanterns up to the palace door,
+  // sled tracks, and snow that twinkles ----
+  const rockM = MAT.plain(0xffffff, { vertexColors: true, flatShading: true, roughness: 0.9 }), iceGlow = paint(0xcfefff, { roughness: 0.15, emissive: 0x8fd8ff, emissiveIntensity: 0.35 });
+  for (const [a, d, rr, h, seed] of [[3.6, 15, 3.4, 9, 71], [3.9, 14, 2.6, 7, 72], [4.15, 16, 3.8, 11, 73], [4.5, 15.5, 3.0, 8, 74], [4.85, 16.5, 3.6, 10, 75], [5.2, 15, 2.8, 7.5, 76], [5.6, 14.5, 2.4, 6, 77], [3.25, 16, 2.6, 6.5, 78]]) {
+    b.add(spurGeo(rr, h, seed), rockM, Math.cos(a) * d, -0.1, Math.sin(a) * d, 0, a, 0);
+  }
+  { // the frozen waterfall: icicle columns pouring down an ice cliff into a frozen pool, on the back right
+    const fx = 9.4, fz = -9.2;
+    b.add(spurGeo(3.2, 7.5, 79), rockM, fx + 1.2, -0.1, fz - 1.6, 0, 0.6, 0);
+    for (let k = 0; k < 9; k++) { const t = k / 8, h = 3.5 + Math.sin(t * Math.PI) * 2.2; b.add(cylGeo(0.12 + r() * 0.12, 0.3 + r() * 0.15, h, 6), iceGlow, fx - 1.2 + t * 2.4 - 0.6, h / 2, fz + 0.2 - t * 0.6); }
+    const fp = new THREE.CircleGeometry(1.9, 24); fp.rotateX(-Math.PI / 2); b.add(fp, iceGlow, fx - 0.6, 0.035, fz + 1.4);
+    posts.push([X + fx - 0.6, fz + 1.4, 2.0]); posts.push([X + fx + 1.2, fz - 1.6, 3.0]);
+  }
+  // snow banks ringing the courtyard into a bowl (open on the camera's side and the way in)
+  for (let i = 0; i < 22; i++) { const a = Math.PI * 0.55 + i / 21 * Math.PI * 1.4, d = 12.5 + r() * 2.5, s = 2.2 + r() * 1.8; b.add(G.sph, paint(i % 3 ? C.snow : C.snow2, { roughness: 1 }), Math.cos(a) * d, -0.3, Math.sin(a) * d, 0, r() * 6, 0, s * 1.5, s * 0.55, s); }
+  // the path of packed snow from the way in to the palace door, with footprints and ice lanterns along it
+  { const path = new THREE.CatmullRomCurve3([V3(8.4, 0, 9.2), V3(6.2, 0, 5.8), V3(6.0, 0, 1.6), V3(4.0, 0, -1.8), V3(0.6, 0, -2.8), V3(-2.4, 0, -3.4)]);
+    const pts = path.getSpacedPoints(60);
+    for (let k = 0; k < pts.length - 1; k++) { const p0 = pts[k], p1 = pts[k + 1], mx = (p0.x + p1.x) / 2, mz = (p0.z + p1.z) / 2, ry = Math.atan2(p1.x - p0.x, p1.z - p0.z); const seg = new THREE.PlaneGeometry(1.5, p0.distanceTo(p1) + 0.05); seg.rotateX(-Math.PI / 2); b.add(seg, paint(0xcfdced, { roughness: 1 }), mx, 0.012, mz, 0, ry, 0); }
+    const step = paint(0xa9b9d0, { roughness: 1 });
+    for (let k = 1; k < pts.length - 1; k += 2) { const p0 = pts[k], p1 = pts[k + 1], ry = Math.atan2(p1.x - p0.x, p1.z - p0.z), side = k % 4 === 1 ? 1 : -1, ox = Math.cos(ry) * 0.18 * side, oz = -Math.sin(ry) * 0.18 * side; b.add(G.sphLo, step, p0.x + ox, 0.02, p0.z + oz, 0, ry, 0, 0.09, 0.01, 0.15); }
+    for (let k = 6; k < pts.length - 4; k += 12) { const p = pts[k], q = pts[k + 1], ry = Math.atan2(q.x - p.x, q.z - p.z); for (const sd of [-1, 1]) { const lx = p.x + Math.cos(ry) * 1.3 * sd, lz = p.z - Math.sin(ry) * 1.3 * sd; b.add(cylGeo(0.07, 0.1, 1.0, 6), paint(C.iceDeep, { roughness: 0.3 }), lx, 0.5, lz); b.add(G.sphLo, iceGlow, lx, 1.12, lz, 0, 0, 0, 0.18, 0.22, 0.18); } }
+  }
+  // sled tracks curving round the pond, and twinkles in the snow
+  for (const off of [-0.25, 0.25]) for (let k = 0; k < 40; k++) { const a = 0.6 + k / 40 * 2.4, rr = PR + 2.2 + off, x = pond[0] + Math.cos(a) * rr, z = pond[1] + Math.sin(a) * rr; const tl = new THREE.PlaneGeometry(0.05, 0.42); tl.rotateX(-Math.PI / 2); b.add(tl, paint(0xc8d4e2, { roughness: 1 }), x, 0.015, z, 0, -a, 0); }
+  const twinkle = paint(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.8 });
+  for (let i = 0; i < 90; i++) { const a = r() * TAU, d = 1 + r() * 11, x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.hypot(x - pond[0], z - pond[1]) < PR + 0.3) continue; b.add(G.sphLo, twinkle, x, 0.02, z, 0, 0, 0, 0.03, 0.03, 0.03); }
+
   // ---- snowy pines all round: dark ones and frosted ones, open on the camera's side ----
   const PINE = treeKinds('near')[1], PINEF = treeKinds('far')[1], woods = [0, 1].map(() => { const w = new Batch(); w.push(X, 0, 0); return w; });
   const frosted = paint(C.frost, { roughness: 0.9 }), snowCap = paint(C.snow, { roughness: 1 });

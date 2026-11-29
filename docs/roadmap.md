@@ -46,7 +46,7 @@ First-generation, in order of how much it shows:
   horizon.
 - [x] **The Dream Room as a dreamscape** (version 104): terraces of cloud at different heights joined by little bridges and steps,
   floating islands drifting past, a moon you could almost touch, a rainbow road off into the sky.
-- [ ] **The Ice Kingdom with relief**: snow banks and ice cliffs round the courtyard, a frozen waterfall, the palace
+- [x] **The Ice Kingdom with relief** (version 105): snow banks and ice cliffs round the courtyard, a frozen waterfall, the palace
   on a rise with steps, icicle arches, the mountains closer.
 - [ ] **The Caves as caverns**: an irregular cave with side chambers, stalactites, an underground river under a
   little bridge, glow-worm ceilings, the rail running off into a tunnel.
