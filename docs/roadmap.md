@@ -52,9 +52,9 @@ First-generation, in order of how much it shows:
   little bridge, glow-worm ceilings, the rail running off into a tunnel.
 - [x] **The Lagoon and the Ice Palace hall** (versions 107 and 108): break the ring: reef walls with openings to the open sea, kelp
   forests, a sunken arch; the hall as a long throne room with pillars and side galleries.
-- [ ] **Texture on the ground**: worn paths, stepping stones, flower drifts, pebbles, puddles after rain, leaves in
+- [x] **Texture on the ground** (version 110: flower drifts and fallen leaves; more to do inside places): worn paths, stepping stones, flower drifts, pebbles, puddles after rain, leaves in
   autumn colours under the forest's edge, footprints in the snow.
-- [ ] **The old meadow**: a picnic hill with a kite, or the start of the **Bramble Road** (see below).
+- [x] **The old meadow** (version 110: the picnic hill): a picnic hill with a kite, or the start of the **Bramble Road** (see below).
 
 ## Next: the soul of the world (game systems, each small and self-contained)
 

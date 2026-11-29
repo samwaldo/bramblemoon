@@ -33,7 +33,7 @@ import { ROOM_HOOKS, WING, buildWing, useKit as useWingKit } from './places/wing
 import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
 import { useKit as useHideoutKit } from './places/hideout.js';
-import { buildWilds, inWilds, useKit as useWildsKit } from './places/wilds.js';
+import { buildCountryside, buildWilds, inWilds, useKit as useWildsKit } from './places/wilds.js';
 import { WATER } from './engine/water.js';
 import { OUTER, buildHills, buildMeadowToys, inClearing, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
 import { useKit as useGardenKit } from './places/garden.js';
@@ -1875,7 +1875,7 @@ function buildWorld() {
   buildCurtain(); decorateCurtain(); buildWingWalls(); buildWing();   // (the Royal Wing, version 95)
   cornerTower(17.8, -12.3, TEX.shinglePink ? std({ map: TEX.shinglePink, roughness: 0.7 }) : MAT.roofBlue, 0x9a4ae0);   // the Secret Tower is up in this one cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
   buildGatehouse(); buildWitchTower();
-  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOuterWall(); buildOutdoors(); buildBeyond(); buildStream(); buildHills(); buildWilds(); buildOrchard(); buildMeadowToys(); buildRoofs();
+  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOuterWall(); buildOutdoors(); buildBeyond(); buildStream(); buildHills(); buildWilds(); buildCountryside((x, z) => !insideOuter(x, z, 4) && placeOf(x, z) === 'castle' && nearWay(x, z) > 3 && nearStream(x, z) > 4 && !inWilds(x, z) && Math.hypot(x - 52, z - 70) > 36 && Math.abs(x) > 3.5); buildOrchard(); buildMeadowToys(); buildRoofs();
   for (const pl of PLACE_LIST) if (pl.build) pl.build();   // every other place: the dungeon, the Secret Tower, the ballroom...
   for (const pl of PLACE_LIST) if (pl.flatten && pl.group && pl.group !== world) flattenInto(pl.group);   // (a place built of many small plain-coloured pieces asks for them to be merged, version 48)
   SB.build(world);
@@ -4227,6 +4227,9 @@ const TODO = [
   'Make the fountain splash',
   'Lower the drawbridge and send Stardust to the meadow',
   'Climb the Witch\'s Tower on the crag and wake the sleepy owl',
+  'Find a sparkling ingredient and brew a potion in the Witch\'s Tower',
+  'Fill Nocturna\'s recipe book with all seven potions',
+  'Turn Mochi into a dragon with a potion',
   'Get the oven to bake a cookie',
   'Go out through the ballroom\'s garden doors and into Bramblemoon Forest',
   'Tap the fairy ring in the forest and watch the fairies dance',
@@ -4885,7 +4888,7 @@ function lookAt(x, z, view) { const go = () => { Cam.follow = null; Cam.goal.set
 const WING_LOOKS = { ballroom: [0, -31.5, 22], wing: [0, -27.5, 30] };
 function installKits() {
   useGroundsKit({ FX, HIT_MAT, SB, View, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world });
-  useWildsKit({ Day, hazeMat, onTick, ribbon, world });
+  useWildsKit({ Day, FX, addProp, hazeMat, onTick, ribbon, world });
   useGardenKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   useDreamKit({ AGENTS, FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot });
