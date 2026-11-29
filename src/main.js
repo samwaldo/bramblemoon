@@ -433,7 +433,8 @@ function addProp(root, name, onClick) {
 }
 const TORCH_FLAMES = new THREE.InstancedMesh(new THREE.ConeGeometry(0.1, 0.34, 10), MAT.fire, 96);
 const TORCH_CORES = new THREE.InstancedMesh(new THREE.ConeGeometry(0.055, 0.2, 8), MAT.fireCore, 96);
-for (const im of [TORCH_FLAMES, TORCH_CORES]) { im.count = 0; im.frustumCulled = false; im.castShadow = false; scene.add(im); }
+const CANDLE_FLAMES = new THREE.InstancedMesh(GEO.candleFlame, MAT.fire, 128), _cq = new THREE.Quaternion();   // (version 98)
+for (const im of [TORCH_FLAMES, TORCH_CORES, CANDLE_FLAMES]) { im.count = 0; im.frustumCulled = false; im.castShadow = false; scene.add(im); }
 function addTorch(parent, x, y, z, ang, side = null) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ang; parent.add(g);
   mesh(boxGeo(0.16, 0.34, 0.05), MAT.iron, 0, -0.05, 0.025, g, { cast: false });
@@ -452,8 +453,10 @@ function addCandles(parent, x, y, z, n = 3, spread = 0.22) {
   for (let i = 0; i < n; i++) {
     const cx = x + (n === 1 ? 0 : (i / (n - 1) - 0.5) * 2 * spread);
     mesh(GEO.candle, MAT.plain(0xfff4e0), cx, y + 0.14, z, parent, { cast: false });
-    const f = mesh(GEO.candleFlame, MAT.fire, cx, y + 0.34, z, parent, { cast: false, receive: false }); f.userData.keep = true;
-    CANDLES.push({ f, gl: Glow.add(V3(cx, y + 0.36, z), 0xffb35c, 0.55, 0.55), phase: Math.random() * 10 });
+    // (version 98: every candle flame is one instance of a single mesh, flickering as before)
+    parent.updateMatrixWorld(true); const p = V3(cx, y + 0.34, z).applyMatrix4(parent.matrixWorld);
+    const idx = CANDLE_FLAMES.count++;
+    CANDLES.push({ f: true, idx, p, gl: Glow.add(V3(cx, y + 0.36, z).applyMatrix4(parent.matrixWorld), 0xffb35c, 0.55, 0.55), phase: Math.random() * 10 });
   }
 }
 function archFrameGeo(w, h, t, d) {
@@ -849,6 +852,7 @@ function buildGatehouse() {
   for (const zz of [0.3, 1.5, 2.7]) mesh(boxGeo(4.06, 0.05, 0.14), MAT.iron, 0, 0.02, zz, deck, { cast: false });
   for (let i = 0; i < 9; i++) mesh(boxGeo(0.03, 0.02, 2.95), MAT.soot, -1.8 + i * 0.45, 0.005, 1.5, deck, { cast: false, receive: false });
   BRIDGE.hinge = hinge; BRIDGE.deck = deck;
+  flattenInto(port); flattenInto(deck);   // (version 98: each moves as one piece, so its bars and planks are merged: drawn in two steps, not thirty)
   for (const sx of [-1, 1]) {
     const a = new THREE.Object3D(); a.position.set(sx * 1.85, 0.05, 2.85); deck.add(a); BRIDGE.anchors.push(a);
     BRIDGE.tops.push(V3(sx * 1.85, 3.9, 13.6));
@@ -1190,20 +1194,23 @@ function buildGallery() {
 function buildArmour(x, z, ry) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; world.add(g);
   const st = MAT.steel;
-  mesh(boxGeo(0.7, 0.14, 0.5), MAT.stoneCap, 0, 0.07, 0, g);
-  for (const sx of [-1, 1]) mesh(cylGeo(0.09, 0.08, 0.75, 10), st, sx * 0.13, 0.52, 0, g);
-  mesh(cylGeo(0.26, 0.2, 0.62, 14), st, 0, 1.18, 0, g);
-  mesh(cylGeo(0.22, 0.27, 0.16, 14), st, 0, 0.86, 0, g);
+  // (version 98) the body, base and the arm holding the halberd never move: they go in the castle's static batch
+  SB.push(x, 0, z, ry);
+  SB.add(boxGeo(0.7, 0.14, 0.5), MAT.stoneCap, 0, 0.07, 0);
+  for (const sx of [-1, 1]) SB.add(cylGeo(0.09, 0.08, 0.75, 10), st, sx * 0.13, 0.52, 0);
+  SB.add(cylGeo(0.26, 0.2, 0.62, 14), st, 0, 1.18, 0);
+  SB.add(cylGeo(0.22, 0.27, 0.16, 14), st, 0, 0.86, 0);
+  SB.add(cylGeo(0.07, 0.06, 0.55, 8), st, -0.32, 1.15, 0);
+  SB.add(G.cylLo, MAT.woodDark, -0.37, 1.12, 0.12, 0, 0, 0, 0.03, 2.4, 0.03);
+  SB.add(new THREE.ConeGeometry(0.1, 0.35, 4), st, -0.37, 2.4, 0.12);
+  SB.pop();
+  mesh(boxGeo(0.7, 2.2, 0.5), HIT_MAT, 0, 1.1, 0, g, { cast: false, receive: false });   // (something to tap, now the body is in the batch)
   const head = new THREE.Group(); head.position.set(0, 1.66, 0); g.add(head); head.userData.keep = true;
   mesh(new THREE.SphereGeometry(0.2, 16, 12), st, 0, 0, 0, head);
   mesh(boxGeo(0.26, 0.05, 0.05), MAT.soot, 0, 0.0, 0.18, head, { cast: false });
   const plume = mesh(new THREE.SphereGeometry(0.12, 10, 8), MAT.cloth(0xd62f5a), 0, 0.24, -0.08, head); plume.scale.set(0.6, 1.4, 1.6);
   const armL = new THREE.Group(); armL.position.set(0.32, 1.42, 0); g.add(armL); armL.userData.keep = true;
   mesh(cylGeo(0.07, 0.06, 0.55, 8), st, 0, -0.27, 0, armL);
-  const armR = new THREE.Group(); armR.position.set(-0.32, 1.42, 0); g.add(armR);
-  mesh(cylGeo(0.07, 0.06, 0.55, 8), st, 0, -0.27, 0, armR);
-  const pole = mesh(G.cylLo, MAT.woodDark, -0.05, -0.3, 0.12, armR); pole.scale.set(0.03, 2.4, 0.03);
-  mesh(new THREE.ConeGeometry(0.1, 0.35, 4), st, -0.05, 0.98, 0.12, armR);
   let wave = 0;
   addProp(g, 'armour', () => { wave = 2.2; AudioSys.clank(); FX.burst('sparkle', V3(x, 1.8, z), 8, { color: 0xdfe8ff }); });
   onTick((t, dt) => {
@@ -2715,10 +2722,15 @@ const FX = (() => {
   const bflies = [];
   for (let i = 0; i < 14; i++) {
     // (version 44: two wings that flap, instead of a flat picture)
-    const s = butterfly(bfTex, new THREE.Color().setHSL(rand(0, 1), 0.6, 0.78)); s.scale.setScalar(1.25); scene.add(s);
+    const s = butterfly(bfTex, new THREE.Color().setHSL(rand(0, 1), 0.6, 0.78)); s.scale.setScalar(1.25);   // (not in the scene: drawn through BFI below, version 98)
     const home = i < 9 ? V3(rand(-11, 11), 0.7, rand(17.5, 24.5)) : V3(rand(-3.5, 3.5), 1.1, rand(2, 10));
     bflies.push({ s, home, ph: rand(0, 10), last: home.clone() });
   }
+  // (version 98) all the butterflies are drawn as three instanced meshes, each butterfly in its own colour: three
+  // drawing steps instead of forty-two. Each butterfly's group still works out where its wings are.
+  const BFI = bflies[0].s.children.map((m, k) => { const im = new THREE.InstancedMesh(m.geometry, k < 2 ? m.material.clone() : m.material, bflies.length); if (k < 2) im.material.color.set(0xffffff); im.frustumCulled = false; im.userData.noAO = true; scene.add(im); return im; });
+  bflies.forEach((b, i) => { BFI[0].setColorAt(i, b.s.children[0].material.color); BFI[1].setColorAt(i, b.s.children[1].material.color); });
+  for (const im of BFI.slice(0, 2)) im.instanceColor.needsUpdate = true;
   function update(dt, t, night, pxPerUnit) {
     glow.mat.uniforms.uScale.value = soft.mat.uniforms.uScale.value = pxPerUnit;
     stepSys(glow, dt, t); stepSys(soft, dt, t);
@@ -2746,6 +2758,8 @@ const FX = (() => {
       const dx = b.s.position.x - b.last.x, dz = b.s.position.z - b.last.z; if (dx * dx + dz * dz > 1e-6) b.s.rotation.y = Math.atan2(dx, dz);
       b.s.userData.flap(t * 13 + b.ph);
     }
+    { const on = day > 0.4; for (const im of BFI) im.count = on ? bflies.length : 0;
+      if (on) { bflies.forEach((b, i) => { b.s.updateMatrixWorld(true); b.s.children.forEach((m, k) => BFI[k].setMatrixAt(i, m.matrixWorld)); }); for (const im of BFI) im.instanceMatrix.needsUpdate = true; } }
     if (night > 0.5 && Math.random() < dt * 5 * night) {
       const where = Math.random();
       const p = where < 0.4 ? V3(rand(-4.5, 4.5), rand(0.5, 1.8), rand(1, 11)) : where < 0.8 ? V3(rand(-12, 12), rand(0.4, 1.6), rand(17, 24)) : V3(rand(-20, 20), rand(0.2, 1.2), pick([-15.5, 15.2]));
@@ -3846,7 +3860,8 @@ function flicker(t, dt, n) {
     Glow.set(tc.glow, hidden ? 0 : (0.8 + n * 1.0) * (1 + tc.flare * 1.4), hidden ? 0 : (0.3 + n * 0.55) * (0.85 + Math.sin(t * 17 + tc.phase) * 0.1) + tc.flare * 0.4);
   }
   TORCH_FLAMES.instanceMatrix.needsUpdate = TORCH_CORES.instanceMatrix.needsUpdate = true;
-  for (const c of CANDLES) { const f = 1 + Math.sin(t * 15 + c.phase) * 0.15; if (c.f) c.f.scale.y = f; Glow.set(c.gl, c.f ? 0.55 : 1.3, (0.3 + n * 0.5) * f); }
+  for (const c of CANDLES) { const f = 1 + Math.sin(t * 15 + c.phase) * 0.15; if (c.f) { _fs.set(1, f, 1); CANDLE_FLAMES.setMatrixAt(c.idx, _fm.compose(c.p, _cq, _fs)); } Glow.set(c.gl, c.f ? 0.55 : 1.3, (0.3 + n * 0.5) * f); }
+  CANDLE_FLAMES.instanceMatrix.needsUpdate = true;
   Glow.update(Cam.pxPerUnit);
   for (const l of LIGHTS) { const fl = l.flicker ? 1 + Math.sin(t * 11 + l.phase) * 0.06 + Math.sin(t * 27 + l.phase) * 0.04 : 1; l.l.intensity = l.base * (l.day + (1 - l.day) * n) * fl; }
   for (const f of FLAGS) {
@@ -4755,8 +4770,25 @@ function frame(now) {
   const dt = Math.min(0.05, raw) * DEBUG.speed; last = now; FRAMES++;
   step(dt);
   renderer.shadowMap.needsUpdate = idle || (FRAMES & 1) === 0;   // shadows at about 30 a second either way
+  if (Meter.on) { renderer.info.autoReset = false; renderer.info.reset(); }
   Post.render(dt);
+  if (Meter.on) Meter.tick(now);
 }
+// The speed meter (version 98): add ?fps to the address and a little panel in the corner shows how fast the picture is
+// drawn (frames a second, and how long the slowest one took), what one frame costs (drawing steps, triangles, pixels),
+// which picture mode is on, and the memory in use where the browser says. For checking the game on a real iPad.
+const Meter = {
+  on: /[?&]fps\b/.test(location.search), el: null, n: 0, t0: 0, worst: 0, prev: 0,
+  tick(now) {
+    if (!this.el) { this.el = document.createElement('div'); this.el.id = 'meter'; document.body.appendChild(this.el); this.t0 = now; this.prev = now; }
+    this.n++; this.worst = Math.max(this.worst, now - this.prev); this.prev = now;
+    if (now - this.t0 < 1000) return;
+    const fps = this.n * 1000 / (now - this.t0), i = renderer.info.render, px = renderer.domElement.width * renderer.domElement.height;
+    const mem = performance.memory ? ` · ${Math.round(performance.memory.usedJSHeapSize / 1048576)} MB` : '';
+    this.el.innerHTML = `<b>${fps.toFixed(0)} fps</b> (slowest ${this.worst.toFixed(0)} ms, aiming for ${Pace.fps})<br>${i.calls} drawing steps · ${(i.triangles / 1000).toFixed(0)}k triangles<br>${(px / 1e6).toFixed(1)}M pixels ×${renderer.getPixelRatio().toFixed(2)} · ${QUALITY.lite ? 'lite' : 'full'}${Post.ao && Post.ao.enabled ? ' · AO' : ''}${Post.bloom && Post.bloom.enabled ? ' · glow' : ''}${mem}`;
+    this.n = 0; this.t0 = now; this.worst = 0;
+  },
+};
 function onResize() {
   Perf.pr = Math.min(Perf.pr, basePixelRatio()); renderer.setPixelRatio(Perf.pr);
   renderer.setSize(innerWidth, innerHeight);
@@ -4815,7 +4847,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {

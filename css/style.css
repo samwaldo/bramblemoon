@@ -639,3 +639,6 @@ body.story-on .bubble { visibility: hidden !important; }   /* (the page is on th
 #gift .gf-thanks { background: linear-gradient(135deg, #ff8fb8, #e2557a); }
 #gift .gf-wear { background: linear-gradient(135deg, #3f8f84, #2f6e66); }
 @keyframes gf-bob { 50% { transform: translateY(-6px) rotate(4deg); } }
+/* the speed meter (?fps, version 98) */
+#meter { position: fixed; left: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 60; padding: 6px 9px; border-radius: 10px; background: rgba(10, 16, 24, .78); color: #dff7ec; font: 600 11.5px/1.35 ui-monospace, Menlo, monospace; pointer-events: none; }
+#meter b { color: #ffe39a; font-size: 14px; }

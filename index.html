@@ -6,6 +6,14 @@
 <title>Bramblemoon Castle</title>
 <meta name="description" content="A dollhouse castle full of royals, magic and one very sleepy capybara, in the kingdom of Bramblemoon.">
 <meta name="theme-color" content="#2b2468">
+<!-- the home-screen app (version 98): its name, icon and full-screen launch; sw.js keeps a copy for playing offline -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/app/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bramblemoon">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- where the game's code finds three.js (a copy lives in vendor/three). This must stay above every script. -->
 <script type="importmap">
 { "imports": {
@@ -13,6 +21,7 @@
   "three/addons/": "./vendor/three/addons/"
 } }
 </script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Uncial+Antiqua&display=swap">
@@ -90,6 +99,7 @@
     <dt>Follow a friend</dt><dd>Double-click them</dd>
     <dt>Explore</dt><dd>Click the drawbridge, fountain, torches, oven, chest, cauldron, music box, armour and ducks. Down in the dungeon, click Boo the ghost, Mr. Bones, the cell door, the mushrooms, the spider and the mouse</dd>
     <dt>Stay in one time</dt><dd>Click Time moves to stop the clock. Friends keep playing; click again to let the day run</dd>
+    <dt>Play it like an app</dt><dd>On an iPad or iPhone, open it in Safari, tap Share, then Add to Home Screen: it opens full screen with its own icon, and plays offline</dd>
     <dt>Keys</dt><dd>Space stops or starts the clock, 1 to 9 picks a friend, 0 picks everyone, T starts a tea party, M mutes</dd>
   </dl>
   <p style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">Voices made with ElevenLabs.</p>
