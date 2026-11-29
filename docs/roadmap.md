@@ -44,7 +44,7 @@ First-generation, in order of how much it shows:
 - [x] **Unicorn Island as a real island** (version 103): a wobbly coastline with coves and a sandbar, rocky headlands, a little
   jetty, tide pools, the waterfall cliff rising higher, palms and blossom groves; far islands and a lighthouse on the
   horizon.
-- [ ] **The Dream Room as a dreamscape**: terraces of cloud at different heights joined by little bridges and steps,
+- [x] **The Dream Room as a dreamscape** (version 104): terraces of cloud at different heights joined by little bridges and steps,
   floating islands drifting past, a moon you could almost touch, a rainbow road off into the sky.
 - [ ] **The Ice Kingdom with relief**: snow banks and ice cliffs round the courtyard, a frozen waterfall, the palace
   on a rise with steps, icicle arches, the mountains closer.
