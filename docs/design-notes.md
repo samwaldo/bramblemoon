@@ -1,6 +1,6 @@
 # Bramblemoon Castle: design notes
 
-The game is `index.html` at the root of this repository plus `css/`, `src/` and `vendor/three/` (it was a single self-contained HTML file until version 24), and the repository is the source of truth. It is currently version 106 ("The Caves as caverns"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
+The game is `index.html` at the root of this repository plus `css/`, `src/` and `vendor/three/` (it was a single self-contained HTML file until version 24), and the repository is the source of truth. It is currently version 107 ("Mermaid Lagoon opens to the deep"). The playable copy is https://starbramble.netlify.app/, which Netlify deploys automatically from the `main` branch. It started as a claude.ai artifact, which is now retired.
 
 ## What it is
 An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seven friends follow a four-part daily schedule. You can pick any friend and send them to any room, and the day runs on its own or can be scrubbed along the sky ribbon. There is no score, no fail state and no inventory.
@@ -173,6 +173,8 @@ Keeping it cool (version 23): the picture is drawn at most 60 times a second, an
 - Version 105: the Ice Kingdom with relief. The flat white courtyard is now a snowy bowl: a ridge of jagged ice cliffs capped with snow rises behind the palace, a frozen waterfall of icicle columns pours down an ice cliff on the back right into a frozen pool, soft snow banks ring the courtyard, a path of packed snow with footprints winds from the way in round the pond to the palace door between pairs of glowing ice lanterns, sled tracks curve round the pond, and the snow twinkles. How: in `buildIce` (ice.js), the rock spurs from the gate's `spurGeo`.
 
 - Version 106: the Caves as caverns. The round floor now has a wobbly edge with two deep side chambers: a crystal grotto to the west, full of big glowing crystals, where a spur of the railway runs off into the dark mouth of a tunnel going on into the hill; and the north chamber. A glowing underground stream runs out of the rocks round the back of the cavern behind the pool, under a little wooden footbridge. Glow-worms speckle the walls, and the miners have left crates, a pickaxe and lantern posts about. The rocks round the chambers' mouths are lower so you can see in. How: `caveR(a)` in caves.js (the wall's radius at each angle) and the stream on `storyWater`.
+
+- Version 107: Mermaid Lagoon opens to the deep. The ring of rocks round the sandy floor is now a wobbly reef wall with two gaps where the seabed drops away into deep blue: a sunken stone arch, mossy and old, stands in one; the broken and toppled columns of an old sea palace lie beyond the other. A forest of tall kelp rises out of the deep behind the reef, and a big friendly whale glides slowly round, far out in the blue, waving its tail. How: in `buildLagoon` (lagoon.js).
 
 ## Ideas for the next pass
 - The current roadmap, with Sam's priorities of 17 November 2026 (elaborate dress-up, Clementine's own big room, a bigger castle, the new characters in the game, a world map, outfits that unlock missions), is in `docs/handover.md`.
