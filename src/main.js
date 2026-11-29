@@ -4833,7 +4833,7 @@ function start() {
     Photos.init({ snap: () => { Post.render(1 / 60); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       where: () => (WorldMap.spotHere() || {}).name || 'Bramblemoon', pose: () => { for (const a of AGENTS) if (viewOf(a.pos.x, a.pos.z) === View.place && a.verb !== 'sleep') a.doGreet(); } });   // (the snapshot camera, version 80; say cheese, 81)
     document.getElementById('photoBtn').innerHTML = ICON.camera; document.getElementById('photoBtn').onclick = () => Photos.cheese();
-    Storybook.init({ read: (t, onEnd) => Speech.say('narrator', t, 3, onEnd), hush: () => Speech.stopCurrent(), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started });   // (bedtime stories, version 71)
+    Storybook.init({ read: (who, t, onEnd) => Speech.say(who === 'narrator' ? 'narrator' : (AGENTS.find((a) => a.id === who) || 'narrator'), t, 3, onEnd), hush: () => Speech.stopCurrent(), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started });   // (bedtime stories, version 71)
     document.getElementById('storyBtn').innerHTML = ICON.book; document.getElementById('storyBtn').onclick = () => Storybook.toggle();
     document.getElementById('mapBtn').innerHTML = ICON.map; document.getElementById('mapBtn').onclick = () => { if (Game.started) WorldMap.toggle(); };
     TexPack.applyNormals([scene]);
