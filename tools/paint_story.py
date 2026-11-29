@@ -65,6 +65,18 @@ def meshy_paint(prompt, refs, tag):
     url = re.search(r'https://[^"\s]+?\.(?:png|jpe?g|webp)[^"\s]*', json.dumps(done)).group(0)
     with urllib.request.urlopen(url, timeout=120) as r: return Image.open(io.BytesIO(r.read())).convert('RGB')
 
+def trim_border(im):   # Nano Banana sometimes paints a plain paper margin round the picture: cut it off
+    from PIL import ImageChops
+    g = im.convert('L'); w, h = g.size
+    def plain(box): px = g.crop(box); lo, hi = px.getextrema(); return hi - lo < 40 and lo > 200
+    l, t, r, b = 0, 0, w, h
+    while l < w // 8 and plain((l, h // 4, l + 1, 3 * h // 4)): l += 1
+    while r > 7 * w // 8 and plain((r - 1, h // 4, r, 3 * h // 4)): r -= 1
+    while t < h // 8 and plain((w // 4, t, 3 * w // 4, t + 1)): t += 1
+    while b > 7 * h // 8 and plain((w // 4, b - 1, 3 * w // 4, b)): b -= 1
+    m = 4 if (l, t, r, b) != (0, 0, w, h) else 0   # (and the pencil edge just inside it)
+    return im.crop((l + m, t + m, r - m, b - m))
+
 def write_index(all_stories):   # assets/stories/index.json: { story id: [pages painted] }, read by the book (a page without its own painting shows the nearest one)
     idx = {st['id']: [n for n in range(1, len(st['pages']) + 1) if os.path.exists(out_path(st, n))] for st in all_stories}
     json.dump(idx, open(os.path.join(OUT, 'index.json'), 'w'), indent=0)
@@ -97,6 +109,7 @@ def paint_page(st, n, quality):
     if ENGINE == 'meshy':
         while len(refs) > 5: refs.pop()   # (Meshy takes at most five pictures: drop style guides from the end)
         im = meshy_paint(' '.join(parts).replace('The last two pictures', 'The last pictures'), refs, f"{st['id']}-{n}")
+        im = trim_border(im)
         w, h = im.size; ch = round(w * 2 / 3); im = im.crop((0, (h - ch) // 2, w, (h - ch) // 2 + ch))   # (4:3 to the book's 3:2)
     else:
         data = paint(' '.join(parts), refs, quality, size='1536x1024')
