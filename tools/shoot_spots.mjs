@@ -1,6 +1,7 @@
 // Pictures of chosen spots on the castle's ground, for checking scenery out in the world (entrances, landmarks).
 //   node tools/shoot_spots.mjs http://localhost:8768/index.html <prefix> "name:x,z,view[,az]" ...
-// OUT=dir sets the output folder (default ./shots); TOD=0..3 picks the time of day (default 1, midday).
+// OUT=dir sets the output folder (default ./shots); TOD=0..3 picks the time of day (default 1, midday); PLACE=id looks
+// inside that place instead, with x measured from the place's own middle.
 import fs from 'fs';
 import { openGame } from './browser.mjs';
 const [,, file, prefix = 'spot', ...specs] = process.argv;
@@ -14,12 +15,13 @@ await p.evaluate((tod) => {
 }, +(process.env.TOD ?? 1));
 for (const s of specs) {
   const [name, rest] = s.split(':'); const [x, z, view, az] = rest.split(',').map(Number);
-  await p.evaluate(([x, z, view, az]) => {
+  await p.evaluate(([x, z, view, az, place]) => {
     const c = window.__castle, C = c.Cam;
+    if (place) { c.View.set(place); x += c.PLACES[place].x || 0; C.clampGoal = () => {}; }
     C.follow = null; C.goal.set(x, 0, z); C.target.set(x, 0, z); C.viewGoal = C.view = view;
     if (Number.isFinite(az)) C.az = C.azT = az * Math.PI / 180;
     c.sim(1.2, 1 / 10);
-  }, [x, z, view, az]);
+  }, [x, z, view, az, process.env.PLACE || '']);
   await p.screenshot({ path: `${OUT}/${prefix}-${name}.png` });
 }
 console.log(prefix, 'errors:', errs.filter((e) => !e.includes('GPU stall')).slice(0, 8));

@@ -47,7 +47,7 @@ const DREAM = definePlace({
   onArrive(a) { const pool = DREAM_LINES.arrive[a.id]; if (!pool) return false; sayLine(a, pickLine(a.id, pool), 1); return true; },
   build() { buildDream(); },
 });
-DREAM.camera = { home: [DREAM.x, 0.6, 0.5], zoom: 0.62, min: 14, max: 34, bounds: [DREAM.x - 9, DREAM.x + 9, -9, 9] };
+DREAM.camera = { home: [DREAM.x, 0.6, 0.5], zoom: 0.72, min: 14, max: 42, bounds: [DREAM.x - 12, DREAM.x + 12, -12, 12] };   // (wider since version 104, to take in the dreamscape)
 DREAM.labelAt = [DREAM.x, 5.2, -8.5];
 DREAM.doorLabel = [NEST.x + NWARD.x, 3.0, NWARD.z + 0.3];   // in the Secret Tower, over its wardrobe
 const DP = (lx, y, lz) => V3(DREAM.x + lx, y, lz);
@@ -73,7 +73,7 @@ function buildDream() {
   // clouds under and round the floor
   for (let i = 0; i < 34; i++) {
     const a = i / 34 * TAU + r() * 0.2, d = DR.R - 1 + r() * 3.5, s = 1.4 + r() * 1.8;
-    b.add(G.sphLo, paint(C.white, { roughness: 1 }), Math.cos(a) * d, -1.2 - r() * 1.2, Math.sin(a) * d, 0, 0, 0, s * 1.4, s * 0.7, s * 1.2);
+    b.add(G.sph, paint(0xfff8fc, { roughness: 1, emissive: 0xffeaf6, emissiveIntensity: 0.12 }), Math.cos(a) * d, -1.2 - r() * 1.2, Math.sin(a) * d, 0, 0, 0, s * 1.4, s * 0.7, s * 1.2);
   }
 
   // ---- the back of the room: slim white pillars with gold caps, pink drapes between, a moon and stars in the sky ----
@@ -256,6 +256,92 @@ function buildDream() {
   sp(bx - 1.2, bz + 0.9, bx, bz, ['nap', 'sleep', 'read'], { y: 0.78, approach: [bx - 2.2, bz + 1.6], hop: 0.4, pose: 'bench' });   // on the bed
   for (const [x, z] of poufs.slice(0, 3)) sp(x, z, tx, tz, ['sit', 'tea', 'eat'], { y: 0.45, approach: [x + (x - tx) * 0.5, z + (z - tz) * 0.5], hop: 0.3, pose: 'bench' });
   for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + 0.8, x = Math.cos(a) * 2.0, z = Math.sin(a) * 2.0; sp(x, z, 0, 0, ['dance', 'play', 'prance', 'magic', 'sing']); }   // round the star
+  buildDreamscape(g);
 }
+
+// ---------- the dreamscape round the room (version 104, Sam: "less like circles and more like actual places") ----------
+// The floor's edge scalloped into petals; floating cloud islets drifting at different heights all round (a tiny castle,
+// a crescent-moon swing, a blossom tree with a bench, a gazebo with a star, a fountain of light); a cloud stair climbing
+// to a high terrace behind the wardrobe; a rainbow road curving off into the sky; a sea of clouds to the horizon with
+// hot-air balloons; and lanterns drifting up. Nothing here is walked on: the room itself is unchanged.
+function buildDreamscape(g) {
+  const X = DREAM.x, r = mulberry32(10404), b = new Batch(), gold = MAT.gold;
+  const cloud = paint(0xfff8fc, { roughness: 1, emissive: 0xffeaf6, emissiveIntensity: 0.12 }), cloud2 = paint(0xffeef8, { roughness: 1, emissive: 0xf8dcff, emissiveIntensity: 0.1 }), glow = (c, k = 0.8) => MAT.plain(c, { emissive: c, emissiveIntensity: k, roughness: 0.4 });
+  b.push(X, 0, 0);
+  // the floor's edge: petals of marble with gold rims
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * TAU + 0.11, x = Math.cos(a) * (DR.R + 0.2), z = Math.sin(a) * (DR.R + 0.2);
+    const pet = new THREE.CircleGeometry(1.5, 16, 0, Math.PI); pet.rotateX(-Math.PI / 2); pet.rotateY(-a - Math.PI / 2);
+    b.add(pet, paint(i % 2 ? C.cream : C.pink, { roughness: 0.35 }), x, -0.02, z);
+    const rim = new THREE.TorusGeometry(1.5, 0.05, 4, 16, Math.PI); rim.rotateX(-Math.PI / 2); rim.rotateY(-a - Math.PI / 2); b.add(rim, gold, x, 0.0, z);
+    b.add(G.sph, cloud, Math.cos(a) * (DR.R + 1.2), -0.9, Math.sin(a) * (DR.R + 1.2), 0, 0, 0, 1.8, 0.9, 1.6);
+  }
+  // the sea of clouds below, out to the horizon
+  for (let i = 0; i < 40; i++) { const a = r() * TAU, d = 18 + r() * 30, s = 2.4 + r() * 3.4; b.add(G.sph, r() < 0.5 ? cloud : cloud2, Math.cos(a) * d, -9 - r() * 3, Math.sin(a) * d, 0, 0, 0, s * 1.7, s * 0.55, s * 1.4); }
+  // the cloud stair behind the wardrobe, climbing to a high terrace with a little star gazebo
+  for (let i = 0; i < 9; i++) { const a = -2.2 + i * 0.13, d = 13 + i * 0.35; b.add(G.sph, cloud, Math.cos(a) * d, 0.2 + i * 0.75, Math.sin(a) * d, 0, a, 0, 1.3, 0.35, 0.9); b.add(boxGeo(1.4, 0.06, 0.7), paint(C.cream, { roughness: 0.4 }), Math.cos(a) * d, 0.48 + i * 0.75, Math.sin(a) * d, 0, -a, 0); }
+  { const tx = Math.cos(-0.9) * 16.5, tz = Math.sin(-0.9) * 16.5, ty = 7.2;
+    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; b.add(G.sph, cloud, tx + Math.cos(a) * 2.2, ty - 0.6, tz + Math.sin(a) * 2.2, 0, 0, 0, 2.0, 0.9, 1.8); }
+    b.add(cylGeo(2.6, 2.4, 0.3, 24), paint(C.cream, { roughness: 0.35 }), tx, ty, tz);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; b.add(cylGeo(0.09, 0.09, 2.4, 8), paint(C.white, { roughness: 0.4 }), tx + Math.cos(a) * 1.8, ty + 1.35, tz + Math.sin(a) * 1.8); }
+    b.add(new THREE.ConeGeometry(2.4, 1.6, 6), paint(C.lilac), tx, ty + 3.3, tz); b.add(G.sphLo, gold, tx, ty + 4.2, tz, 0, 0, 0, 0.2, 0.2, 0.2);
+    const st = new THREE.ExtrudeGeometry(star5(0.5, 0.22), { depth: 0.1, bevelEnabled: false }); b.add(st, glow(0xfff2b0, 1.0), tx, ty + 1.4, tz);
+  }
+  // the rainbow road: six bands curving off from the floor's front edge, up and away into the sky
+  { const curve = new THREE.CatmullRomCurve3([V3(7.4, 0.02, 7.4), V3(11, 0.6, 11.5), V3(15, 2.6, 13), V3(20, 5.6, 11), V3(24, 8.6, 6), V3(26, 11, -1)]);
+    const cols = [0xff8fa3, 0xffb86b, 0xffe27a, 0x9fe0a0, 0x8fd0ff, 0xc8a8ff];
+    cols.forEach((c, i) => { const off = (i - 2.5) * 0.28, pts = curve.getPoints(40).map((p, k, arr) => { const nx = k < arr.length - 1 ? arr[k + 1].clone().sub(p) : p.clone().sub(arr[k - 1]); const side = V3(-nx.z, 0, nx.x).normalize(); return p.clone().addScaledVector(side, off); });
+      b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.14, 4, false), glow(c, 0.45), 0, 0, 0); });
+  }
+  b.pop(); b.build(g);
+  // floating islets, each bobbing on its own: [angle, distance, height, what]
+  const islets = [];
+  const islet = (a, d, h, make) => {
+    const ig = new THREE.Group(); ig.position.set(X + Math.cos(a) * d, h, Math.sin(a) * d); g.add(ig);
+    const ib = new Batch();
+    ib.add(G.sph, cloud, 0, -0.4, 0, 0, 0, 0, 2.4, 0.9, 2.0); ib.add(G.sph, cloud2, 1.2, -0.5, 0.6, 0, 0, 0, 1.4, 0.7, 1.2); ib.add(G.sph, cloud, -1.1, -0.55, -0.5, 0, 0, 0, 1.3, 0.6, 1.1);
+    ib.add(cylGeo(2.0, 1.6, 0.35, 20), paint(0xb8e6a8, { roughness: 0.9 }), 0, 0.05, 0);
+    make(ib); ib.build(ig);
+    islets.push({ ig, y: h, ph: r() * TAU, sp: 0.4 + r() * 0.3 });
+  };
+  islet(0.5, 18, 1.5, (ib) => {   // a tiny pink castle
+    ib.add(boxGeo(1.6, 1.2, 1.2), paint(C.pink), 0, 0.8, 0);
+    for (const [x, z] of [[-0.8, -0.6], [0.8, -0.6], [-0.8, 0.6], [0.8, 0.6]]) { ib.add(cylGeo(0.26, 0.26, 1.7, 10), paint(C.cream), x, 1.05, z); ib.add(new THREE.ConeGeometry(0.36, 0.7, 10), paint(C.rose), x, 2.25, z); }
+    ib.add(boxGeo(0.4, 0.6, 0.05), paint(C.violet), 0, 0.55, 0.62);
+  });
+  islet(1.7, 20, 4.5, (ib) => {   // a blossom tree with a bench
+    ib.add(cylGeo(0.14, 0.22, 1.6, 7), NATURE_TRUNK, 0, 0.9, 0); ib.add(G.sphLo, paint(C.pink, { roughness: 0.9 }), 0, 2.1, 0, 0, 0, 0, 1.1, 0.9, 1.1); ib.add(G.sphLo, paint(0xffe0ee, { roughness: 0.9 }), 0.5, 2.4, 0.3, 0, 0, 0, 0.7, 0.6, 0.7);
+    ib.add(boxGeo(1.0, 0.08, 0.36), paint(C.cream), 0.9, 0.45, 0.9, 0, 0.6, 0);
+  });
+  islet(2.6, 19, -0.5, (ib) => {   // a fountain of light
+    ib.add(cylGeo(0.9, 1.0, 0.35, 16), paint(C.cream, { roughness: 0.4 }), 0, 0.35, 0); ib.add(cylGeo(0.12, 0.16, 1.2, 8), paint(C.cream), 0, 0.9, 0); ib.add(G.sphLo, glow(0xbfe6ff, 1.1), 0, 1.6, 0, 0, 0, 0, 0.35, 0.35, 0.35);
+  });
+  islet(3.6, 21, 6, (ib) => {   // a crescent moon to swing on
+    const mo = new THREE.Shape(); mo.absarc(0, 0, 1.1, 0, TAU, false); const bt = new THREE.Path(); bt.absarc(0.5, 0.25, 0.95, 0, TAU, true); mo.holes.push(bt);
+    ib.add(new THREE.ExtrudeGeometry(mo, { depth: 0.2, bevelEnabled: false, curveSegments: 18 }), glow(0xffe39a, 0.8), -0.3, 2.6, 0);
+    for (const s of [-1, 1]) ib.add(cylGeo(0.015, 0.015, 1.2, 4), gold, s * 0.35, 1.5, 0.1); ib.add(boxGeo(0.9, 0.06, 0.3), paint(C.rose), 0, 0.92, 0.1);
+  });
+  islet(5.2, 17, 2.5, (ib) => {   // a little round gazebo of hearts
+    for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; ib.add(cylGeo(0.06, 0.06, 1.4, 6), paint(C.white), Math.cos(a) * 0.9, 0.85, Math.sin(a) * 0.9); }
+    ib.add(new THREE.ConeGeometry(1.2, 0.8, 10), paint(C.mint), 0, 1.9, 0); ib.add(G.sphLo, paint(C.rose), 0, 0.5, 0, 0, 0, 0, 0.35, 0.3, 0.35);
+  });
+  // hot-air balloons drifting far off, and lanterns rising
+  const balloons = [];
+  for (let i = 0; i < 3; i++) {
+    const bg = new THREE.Group(); g.add(bg); const bb = new Batch(), col = [C.rose, C.mint, C.lilac][i];
+    bb.add(G.sph, paint(col, { roughness: 0.6 }), 0, 2.2, 0, 0, 0, 0, 1.3, 1.5, 1.3); bb.add(G.sphLo, paint(C.cream), 0, 1.1, 0, 0, 0, 0, 0.5, 0.4, 0.5); bb.add(boxGeo(0.6, 0.45, 0.6), paint(0xc8a06a), 0, 0.2, 0);
+    for (const [x, z] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]]) bb.add(cylGeo(0.012, 0.012, 0.9, 3), MAT.woodDark || MAT.wood, x, 0.8, z);
+    bb.build(bg); balloons.push({ bg, a: i * 2.1 + 0.4, d: 30 + i * 4, h: 6 + i * 2.5 });
+  }
+  const lanterns = [], lm = glow(0xffd27a, 1.0);
+  for (let i = 0; i < 14; i++) { const l = mesh(G.sphLo, lm, 0, 0, 0, g, { cast: false }); l.scale.set(0.16, 0.22, 0.16); lanterns.push({ l, a: r() * TAU, d: 12 + r() * 10, y: r() * 14, sp: 0.4 + r() * 0.4 }); }
+  onTick((t, dt) => {
+    if (!g.visible) return;
+    for (const s of islets) { s.ig.position.y = s.y + Math.sin(t * s.sp + s.ph) * 0.35; s.ig.rotation.y = Math.sin(t * 0.1 + s.ph) * 0.15; }
+    for (const bl of balloons) { bl.a += dt * 0.012; bl.bg.position.set(X + Math.cos(bl.a) * bl.d, bl.h + Math.sin(t * 0.3 + bl.a) * 0.6, Math.sin(bl.a) * bl.d); }
+    for (const ln of lanterns) { ln.y += dt * ln.sp; if (ln.y > 16) ln.y = -3; ln.l.position.set(X + Math.cos(ln.a + ln.y * 0.03) * ln.d, ln.y, Math.sin(ln.a + ln.y * 0.03) * ln.d); }
+  });
+}
+const NATURE_TRUNK = MAT.plain(0x9a6a5a, { roughness: 0.9 });
 
 export { DREAM, useKit };

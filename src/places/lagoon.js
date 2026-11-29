@@ -58,10 +58,28 @@ function buildLagoon() {
   // ---- the sea floor: rippled sand, rocks round the edge, rising higher at the back ----
   b.add(cylGeo(R + 2, R + 2, 0.4, 48), paint(C.sand), 0, -0.2, 0);
   for (let i = 0; i < 26; i++) { const a = r() * TAU, d = 2 + r() * 8, s = 0.6 + r() * 1.2; const rip = new THREE.TorusGeometry(s, 0.03, 3, 20, Math.PI * 0.7); rip.rotateX(-Math.PI / 2); b.add(rip, paint(C.sand2), Math.cos(a) * d, 0.01, Math.sin(a) * d, 0, r() * 6, 0); }
-  for (let i = 0; i < 40; i++) {
-    const a = i / 40 * TAU + r() * 0.1, front = Math.cos(a) + Math.sin(a) > 0.6, d = R + r() * 1.5, h = front ? 0.35 + r() * 0.4 : 2 + r() * 3, w = front ? 0.7 + r() * 0.5 : 1.4 + r() * 1.2;
+  // (version 107: the reef wall wobbles, and two gaps open on the deep blue beyond, where the seabed drops away)
+  const GAPS = [Math.PI * 1.08, Math.PI * 1.58], inGap = (a) => GAPS.some((ga) => { let d = Math.abs(((a - ga) % TAU + TAU) % TAU); d = Math.min(d, TAU - d); return d < 0.2; });
+  for (let i = 0; i < 48; i++) {
+    const a = i / 48 * TAU + r() * 0.08, front = Math.cos(a) + Math.sin(a) > 0.6, d = R + 0.8 * Math.sin(a * 4 + 1) + r() * 1.5, h = front ? 0.35 + r() * 0.4 : 2 + r() * 3.4, w = front ? 0.7 + r() * 0.5 : 1.4 + r() * 1.2;
     if (Math.hypot(Math.cos(a) * d - 7.4, Math.sin(a) * d - 8.0) < 2.6) continue;   // (the way in)
+    if (!front && inGap(a)) continue;
     b.add(G.sphLo, paint([C.rock, C.rock2][i % 2]), Math.cos(a) * d, h * 0.4, Math.sin(a) * d, 0, r() * 6, 0, w, h, w * 0.9);
+  }
+
+  // the drop-off beyond the gaps: the seabed sloping away into deep blue, with a sunken arch standing in one gap and
+  // the broken columns of an old sea palace beyond the other
+  { const deep = new THREE.CylinderGeometry(R + 2, 34, 6, 48, 1, true); b.add(deep, paint(0x2f6f8f, { side: THREE.DoubleSide, roughness: 1 }), 0, -3.2, 0);
+    const abyss = new THREE.CircleGeometry(36, 40); abyss.rotateX(-Math.PI / 2); b.add(abyss, paint(0x1a4a6a, { roughness: 1 }), 0, -6.1, 0);
+    const stone = paint(0xa8b8b0, { roughness: 0.9 }), moss = paint(0x5fa87a, { roughness: 0.9 });
+    { const ga = GAPS[0], ax = Math.cos(ga) * (R + 0.6), az = Math.sin(ga) * (R + 0.6); b.push(ax, 0, az, -ga);
+      for (const sd of [-1, 1]) { b.add(cylGeo(0.36, 0.42, 3.4, 10), stone, 0, 1.7, sd * 1.6); b.add(boxGeo(0.9, 0.24, 0.9), stone, 0, 0.12, sd * 1.6); b.add(G.sphLo, moss, 0.1, 2.2, sd * 1.6, 0, 0, 0, 0.42, 0.3, 0.42); }
+      const arch = new THREE.TorusGeometry(1.6, 0.3, 6, 16, Math.PI); arch.rotateY(Math.PI / 2); b.add(arch, stone, 0, 3.4, 0);
+      b.pop(); }
+    { const ga = GAPS[1]; for (let k = 0; k < 6; k++) { const d = R + 3 + k * 1.8, a = ga + (r() - 0.5) * 0.5, x = Math.cos(a) * d, z = Math.sin(a) * d, h = 1.2 + r() * 2.6, y = -0.5 - (d - R) * 0.35;
+      if (k % 3 === 2) b.add(cylGeo(0.4, 0.4, 2.6, 10), stone, x, y + 0.4, z, Math.PI / 2, r() * 6, 0); else { b.add(cylGeo(0.4, 0.46, h, 10), stone, x, y + h / 2, z); b.add(G.sphLo, moss, x, y + h, z, 0, 0, 0, 0.48, 0.2, 0.48); } } }
+    // a kelp forest out in the deep beyond the back wall: tall dark fronds
+    for (let k = 0; k < 40; k++) { const a = Math.PI * (0.95 + r() * 0.9), d = R + 3 + r() * 10, h = 5 + r() * 6, y = -1 - (d - R) * 0.3; b.add(cylGeo(0.08, 0.16, h, 5), paint(0x2f7f5f, { roughness: 0.9 }), Math.cos(a) * d, y + h / 2, Math.sin(a) * d, (r() - 0.5) * 0.2, 0, (r() - 0.5) * 0.2); for (let j = 0; j < 3; j++) b.add(G.sphLo, paint(0x3f9f6f, { roughness: 0.9 }), Math.cos(a) * d + (r() - 0.5) * 0.4, y + h * (0.4 + j * 0.25), Math.sin(a) * d, 0, r() * 6, 0, 0.5, 0.9, 0.12); }
   }
 
   // ---- seaweed: tall green ribbons that sway (one swaying material) ----
@@ -155,6 +173,14 @@ function buildLagoon() {
   sp(-5.6, 2.2, -7.6, 2.8, ['stargaze', 'look', 'nap']);                           // watching the sunbeams
   sp(3.4, 4.0, 5, 1.8, ['play', 'dance', 'idle']);
 
+  // a whale gliding slowly round, far out in the blue
+  const whale = new THREE.Group(); g.add(whale); { const wm = MAT.plain(0x3f6f9f, { roughness: 0.6 }), belly = MAT.plain(0xbfd8e8, { roughness: 0.6 });
+    mesh(G.sph, wm, 0, 0, 0, whale, { cast: false }).scale.set(1.3, 1.1, 3.6); mesh(G.sph, belly, 0, -0.45, 0.4, whale, { cast: false }).scale.set(1.0, 0.6, 2.8);
+    const tail = new THREE.Group(); tail.position.set(0, 0.1, -3.6); whale.add(tail); for (const sd of [-1, 1]) { const f = mesh(G.sphLo, wm, sd * 0.9, 0, -0.4, tail, { cast: false }); f.scale.set(1.0, 0.12, 0.5); f.rotation.y = sd * 0.5; }
+    for (const sd of [-1, 1]) { const fin = mesh(G.sphLo, wm, sd * 1.3, -0.4, 1.0, whale, { cast: false }); fin.scale.set(0.7, 0.1, 0.35); fin.rotation.z = sd * 0.4; }
+    for (const sd of [-1, 1]) mesh(G.sphLo, MAT.plain(0x10202a), sd * 0.95, 0.2, 2.6, whale, { cast: false }).scale.setScalar(0.1);
+    whale.userData.tail = tail; whale.traverse((o) => { o.userData.noAO = true; }); }
+  onTick((t) => { if (!g.visible) return; const a = t * 0.04; whale.position.set(X + Math.cos(a) * 24, 5.5 + Math.sin(t * 0.3) * 0.6, Math.sin(a) * 24); whale.rotation.y = -a; whale.userData.tail.rotation.x = Math.sin(t * 1.2) * 0.25; });
   onTick((t, dt) => {
     if (weedM.userData.sh) weedM.userData.sh.uniforms.uT.value = t;
     if (!g.visible) { swirlM.emissiveIntensity = 0.35 + Math.sin(t * 2.4) * 0.15; if (ISLAND.group.visible && Math.random() < dt * 4) FX.burst('sparkle', IP(DIVE[0] + (Math.random() - 0.5), 0.3, DIVE[1] + (Math.random() - 0.5)), 1, { color: 0xdffcff }); return; }
