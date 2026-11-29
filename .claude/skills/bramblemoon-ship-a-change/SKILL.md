@@ -51,6 +51,11 @@ to the session branch's files, less that folder, as one commit. (A plain `git me
 but squashes leave no history in common, so a second release from the same branch conflicts with the first; making
 `main`'s files match the branch's always works, and it brings deletions across too.)
 
+**First, always:** `git fetch origin main && git log --oneline HEAD..origin/main`. If that lists anything, another
+session has put work live that this branch lacks: merge `origin/main` into the session branch (and retest) before going
+on, or the step below silently undoes that work on the live site (it happened on 29 November 2026: versions 100 and
+101 vanished for a few minutes).
+
 ```bash
 git fetch origin main
 git checkout -B main origin/main
