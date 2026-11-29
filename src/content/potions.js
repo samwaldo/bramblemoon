@@ -22,6 +22,18 @@ const POTIONS = [
   { id: 'glow', name: 'Sparkle Potion', needs: ['mushroom', 'frost'], color: 0xc8a8ff, effect: 'glow' },
   { id: 'dragon', name: 'Dragon Potion', needs: ['apple', 'star'], color: 0xff8a3a, effect: 'dragon' },
 ];
+// Wishes (version 112): Sam's own cast wish for something a potion can do. One friend at a time has a wish (a thought
+// bubble over their head); tap them to hear it, brew that potion and the wish comes true. Their lines are in
+// POTION_LINES.wish (src/content/lines.js), in their own voices.
+const WISHES = [
+  { who: 'clementine', potion: 'snow', icon: '❄️' },
+  { who: 'julia', potion: 'rainbow', icon: '🌈' },
+  { who: 'mochi', potion: 'dragon', icon: '🐉' },
+  { who: 'moth', potion: 'starfall', icon: '🌠' },
+  { who: 'mum', potion: 'bloom', icon: '🌸' },
+  { who: 'girl', potion: 'bubbles', icon: '🫧' },
+  { who: 'stableboy', potion: 'glow', icon: '✨' },
+];
 const recipeFor = (a, b) => POTIONS.find((p) => (p.needs[0] === a && p.needs[1] === b) || (p.needs[0] === b && p.needs[1] === a)) || null;
 
-export { INGREDIENTS, POTIONS, recipeFor };
+export { INGREDIENTS, POTIONS, WISHES, recipeFor };

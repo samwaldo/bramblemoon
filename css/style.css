@@ -668,3 +668,5 @@ body.story-on .bubble { visibility: hidden !important; }   /* (the page is on th
 #cauldron .cd-rec { padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.12); display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 #cauldron .cd-rec.known { border-color: var(--c); background: color-mix(in srgb, var(--c) 22%, transparent); }
 #cauldron .cd-rec b { font-size: 13px; }
+/* wishes (version 112): a thought bubble with the potion's picture over whoever is wishing */
+.quest-badge.wish-badge { background: radial-gradient(circle at 35% 30%, #fff, #e8dcff 60%, #b59bff); border-color: #fff; border-radius: 50% 50% 50% 8px; font-size: 17px; }
