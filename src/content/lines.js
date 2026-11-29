@@ -698,7 +698,7 @@ const ISLAND_LINES = {
   },
 };
 // Bramblemoon Forest (version 65, src/places/forest.js)
-// Nocturna's potions (version 109, src/features/potions.js): finding ingredients and brewing them in the Witch's Tower
+// Moth's potions (version 109, Moth's since version 111; src/features/potions.js): finding ingredients and brewing them in the Witch's Tower
 const POTION_LINES = {
   found: {   // the storyteller, when an ingredient is picked up (by id)
     mushroom: 'A glowing mushroom! Into the satchel it goes.',
@@ -730,8 +730,28 @@ const POTION_LINES = {
     dragon: 'A Dragon Potion! Oh my, Mochi is a dragon!',
   },
   fizzle: ['Fizz, pop, bang! Oh dear, that one just made funny smoke. Try another mix!', 'Phew, what a smell! That mix made a silly puff. Try two different things.'],
-  nocturna: ['Ooh, a fine brew, darling!', 'Hee hee! Magnificent!', 'That is my favourite potion.'],
-  book: ['Every new potion goes in Nocturna\'s recipe book.'],
+  moth: ['Obviously. I knew that would work.', 'Page forty-two. Told you.', 'You did not see me grin. You did not.'],   // (Moth, in her own voice, when a brew works)
+  mothFizzle: ['That was on purpose. Mostly.', 'Hm. The book was wrong. Not me.'],
+  book: ['Every new potion goes in Moth\'s spell book.'],
+  wish: {   // (version 112) each of Sam's cast wishes for something a potion can do, in their own voice
+    clementine: { ask: ['I want it to snow. I am the boss, so make it snow. Please!', 'Snow! I need snow for my snow castle. Boss orders!'], thanks: ['Snow! I told you I was the boss!', 'Hooray! Snow castle time, silly!'] },
+    julia: { ask: ['Darling, a rainbow would make my day absolutely fabulous.', 'Sweetie, what this castle needs is a rainbow. Trust me.'], thanks: ['A rainbow, darling! Fabulous. Simply fabulous.', 'Now that is how you decorate a castle, sweetie!'] },
+    mochi: { ask: ['Mmm. Want to be a dragon.', 'Mochi wishes. Dragon. Please.'], thanks: ['Mmm. Dragon. Good.', 'Rawr. Mmm.'] },
+    moth: { ask: ['I need falling stars for page ninety. Do not ask why.', 'Falling stars. For a spell. It is not for wishing on. Obviously.'], thanks: ['Falling stars. Fine. You did not see me smile.', 'Page ninety, done. Thanks. I suppose.'] },
+    mum: { ask: ['Some flowers would brighten up the inn, love.', 'Wouldn\'t it be lovely if everything burst into bloom?'], thanks: ['Oh, how lovely! Flowers everywhere!', 'Look at all the blossom! Thank you, love.'] },
+    girl: { ask: ['Can we have bubbles? Loads and loads of bubbles?', 'I wish for bubbles! The biggest bubbles ever!'], thanks: ['Bubbles! Look, look, they are everywhere!', 'Best day ever! Bubbles!'] },
+    stableboy: { ask: ['I wish the ponies could see everyone sparkle.', 'Could we make everyone sparkle? The ponies would love it.'], thanks: ['Look at everyone sparkle! The ponies love it.', 'Sparkly! Even the ponies are staring.'] },
+  },
+  recipe: {   // the storyteller's help with a wish: what the potion needs (by potion id)
+    snow: 'A Snow Potion needs a frost crystal and a pearl. Brew them in the cauldron in the Witch\'s Tower!',
+    rainbow: 'A Rainbow Potion needs a rainbow drop and a pot of honey. Brew them in the cauldron in the Witch\'s Tower!',
+    dragon: 'A Dragon Potion needs a golden apple and some star dust. Brew them in the cauldron in the Witch\'s Tower!',
+    starfall: 'A Starfall Potion needs star dust and a glowing mushroom. Brew them in the cauldron in the Witch\'s Tower!',
+    bloom: 'A Blossom Potion needs a golden apple and a pot of honey. Brew them in the cauldron in the Witch\'s Tower!',
+    bubbles: 'A Bubble Potion needs a pearl and a rainbow drop. Brew them in the cauldron in the Witch\'s Tower!',
+    glow: 'A Sparkle Potion needs a glowing mushroom and a frost crystal. Brew them in the cauldron in the Witch\'s Tower!',
+  },
+  granted: ['A wish came true!'],
 };
 
 // the Witch's Tower on the crag (version 101, src/places/witchtower.js): Nocturna's room at the top

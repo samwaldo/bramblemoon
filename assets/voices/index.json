@@ -354,7 +354,6 @@
   "A Sparkle Potion! All the friends are sparkling!": "narrator/6ffabbf19ef1.mp3",
   "A Dragon Potion! Oh my, Mochi is a dragon!": "narrator/9697f283ef20.mp3",
   "Fizz, pop, bang! Oh dear, that one just made funny smoke. Try another mix!": "narrator/2e7aa0c72735.mp3",
-  "Every new potion goes in Nocturna's recipe book.": "narrator/5477f835c336.mp3",
   "Phew, what a smell! That mix made a silly puff. Try two different things.": "narrator/9af5165664d6.mp3",
   "Pearls hide in Mermaid Lagoon. Bring one to the cauldron in the Witch's Tower!": "narrator/673302d7caf7.mp3",
   "Frost crystals sparkle in the Ice Kingdom. Bring one to the cauldron in the Witch's Tower!": "narrator/3e9dab97fb3d.mp3",
@@ -362,7 +361,16 @@
   "Rainbow drops fall on Unicorn Island. Bring one to the cauldron in the Witch's Tower!": "narrator/fcd453ebeb96.mp3",
   "The bees make honey in the kitchen garden. Bring some to the cauldron in the Witch's Tower!": "narrator/b7a229c9ab09.mp3",
   "Golden apples grow in the orchard behind the castle. Bring one to the cauldron in the Witch's Tower!": "narrator/b02dd51a3dbf.mp3",
-  "Star dust twinkles in Clementine's Dream Room. Bring some to the cauldron in the Witch's Tower!": "narrator/aa9e56625891.mp3"
+  "Star dust twinkles in Clementine's Dream Room. Bring some to the cauldron in the Witch's Tower!": "narrator/aa9e56625891.mp3",
+  "Every new potion goes in Moth's spell book.": "narrator/4c059335fc94.mp3",
+  "A Snow Potion needs a frost crystal and a pearl. Brew them in the cauldron in the Witch's Tower!": "narrator/11011bbeb747.mp3",
+  "A Rainbow Potion needs a rainbow drop and a pot of honey. Brew them in the cauldron in the Witch's Tower!": "narrator/5763bb32f0d9.mp3",
+  "A Dragon Potion needs a golden apple and some star dust. Brew them in the cauldron in the Witch's Tower!": "narrator/b5591a3d9046.mp3",
+  "A Starfall Potion needs star dust and a glowing mushroom. Brew them in the cauldron in the Witch's Tower!": "narrator/c673d066bb49.mp3",
+  "A Blossom Potion needs a golden apple and a pot of honey. Brew them in the cauldron in the Witch's Tower!": "narrator/e7aa98a4ecec.mp3",
+  "A Bubble Potion needs a pearl and a rainbow drop. Brew them in the cauldron in the Witch's Tower!": "narrator/3beb0f915965.mp3",
+  "A wish came true!": "narrator/1d04d040e4f0.mp3",
+  "A Sparkle Potion needs a glowing mushroom and a frost crystal. Brew them in the cauldron in the Witch's Tower!": "narrator/c884975d9014.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -1051,10 +1059,7 @@
   "Home sweet tower. The cauldron missed me.": "nocturna/118a745fb538.mp3",
   "Ah, my armchair, my books, my bubbling pot. Perfect.": "nocturna/690a79bb3555.mp3",
   "To the library! Away!": "nocturna/b780406c21d4.mp3",
-  "The library? How delightfully dramatic.": "nocturna/67ba80a900c7.mp3",
-  "Hee hee! Magnificent!": "nocturna/6db0cc77d16a.mp3",
-  "Ooh, a fine brew, darling!": "nocturna/2a3adbc7e4d1.mp3",
-  "That is my favourite potion.": "nocturna/c2d574ee2712.mp3"
+  "The library? How delightfully dramatic.": "nocturna/67ba80a900c7.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -1333,7 +1338,11 @@
   "Mmm. Did somebody say cake?": "mochi/5aa55ca79167.mp3",
   "Mochi climbed all the way up. Mochi needs a snack.": "mochi/a43ed2c982c0.mp3",
   "The pot smells funny. Mochi will sniff it anyway.": "mochi/5566f1b8728b.mp3",
-  "The library. Okay.": "mochi/d8acf30edb68.mp3"
+  "The library. Okay.": "mochi/d8acf30edb68.mp3",
+  "Mmm. Want to be a dragon.": "mochi/82c837df840f.mp3",
+  "Mmm. Dragon. Good.": "mochi/d1c3bc8f1446.mp3",
+  "Mochi wishes. Dragon. Please.": "mochi/3ea1795e2f98.mp3",
+  "Rawr. Mmm.": "mochi/bdaf9c40517d.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -2150,7 +2159,11 @@
   "What a view, darling. The whole kingdom!": "julia/be80facf1715.mp3",
   "Nocturna, your tower is wonderfully mysterious.": "julia/b096631ee738.mp3",
   "The library? Make way!": "julia/e64fc85ff6df.mp3",
-  "The library. Time for an entrance.": "julia/07f14930d6ec.mp3"
+  "The library. Time for an entrance.": "julia/07f14930d6ec.mp3",
+  "Darling, a rainbow would make my day absolutely fabulous.": "julia/a7b07bda2b85.mp3",
+  "Sweetie, what this castle needs is a rainbow. Trust me.": "julia/b2a4d1dbbe75.mp3",
+  "A rainbow, darling! Fabulous. Simply fabulous.": "julia/454db092ab66.mp3",
+  "Now that is how you decorate a castle, sweetie!": "julia/eeb4e9d71c5d.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -2474,7 +2487,11 @@
   "I can see my bedroom window from up here!": "clementine/a47e079d2af8.mp3",
   "A real witch tower! Can I stir the cauldron?": "clementine/11e2a4d98d33.mp3",
   "To the library! Follow me!": "clementine/7df6cb986729.mp3",
-  "Race you to the library!": "clementine/a52ee6cd4bcc.mp3"
+  "Race you to the library!": "clementine/a52ee6cd4bcc.mp3",
+  "I want it to snow. I am the boss, so make it snow. Please!": "clementine/935807019baf.mp3",
+  "Snow! I told you I was the boss!": "clementine/8c5a3a126655.mp3",
+  "Snow! I need snow for my snow castle. Boss orders!": "clementine/858bca77e2ea.mp3",
+  "Hooray! Snow castle time, silly!": "clementine/308ffd5ca277.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2808,7 +2825,11 @@
   "Goodness, what a lot of steps. Lovely books, though.": "mum/b8628326a73c.mp3",
   "Is that potion safe to sniff? Better not.": "mum/cbaf8e3003db.mp3",
   "Off to the library, then.": "mum/01eef79379be.mp3",
-  "The library? Right you are.": "mum/6773921b7511.mp3"
+  "The library? Right you are.": "mum/6773921b7511.mp3",
+  "Some flowers would brighten up the inn, love.": "mum/54dc99bfa0ad.mp3",
+  "Wouldn't it be lovely if everything burst into bloom?": "mum/5e7bb376ff24.mp3",
+  "Oh, how lovely! Flowers everywhere!": "mum/3a3b1b0d5122.mp3",
+  "Look at all the blossom! Thank you, love.": "mum/7c98314a6cc9.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -3040,7 +3061,11 @@
   "This is the best tower in the whole world!": "girl/9bb8d57718e2.mp3",
   "A crystal ball! Can it show me the future?": "girl/0ae8321d5a8d.mp3",
   "To the library! Race you!": "girl/bde058e7df72.mp3",
-  "Ooh, the library! Coming!": "girl/14e01611a77b.mp3"
+  "Ooh, the library! Coming!": "girl/14e01611a77b.mp3",
+  "Can we have bubbles? Loads and loads of bubbles?": "girl/f9afe1f7691a.mp3",
+  "I wish for bubbles! The biggest bubbles ever!": "girl/ee97bf44a9c2.mp3",
+  "Bubbles! Look, look, they are everywhere!": "girl/00798546ec3b.mp3",
+  "Best day ever! Bubbles!": "girl/d7217811c26f.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -3269,7 +3294,11 @@
   "The ponies look tiny from up here!": "stableboy/94b1e3ef54e4.mp3",
   "I hope the owl does not mind visitors.": "stableboy/2d88fcdc32e8.mp3",
   "To the library, then.": "stableboy/38887801db85.mp3",
-  "The library? Okay.": "stableboy/4cca2ffc8eaf.mp3"
+  "The library? Okay.": "stableboy/4cca2ffc8eaf.mp3",
+  "I wish the ponies could see everyone sparkle.": "stableboy/6aa432ae5dae.mp3",
+  "Could we make everyone sparkle? The ponies would love it.": "stableboy/312db2e1b3fa.mp3",
+  "Look at everyone sparkle! The ponies love it.": "stableboy/8ac1774f8254.mp3",
+  "Sparkly! Even the ponies are staring.": "stableboy/f71046a3d362.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -3527,6 +3556,15 @@
   "Nocturna's tower! I love it up here.": "moth/b120d3f80c8b.mp3",
   "One day I will have a tower just like this.": "moth/301b1cd37ddc.mp3",
   "The library. Fine.": "moth/b6e058307b40.mp3",
-  "If I must. The library.": "moth/081cf2624183.mp3"
+  "If I must. The library.": "moth/081cf2624183.mp3",
+  "Page forty-two. Told you.": "moth/70c0c3d20a95.mp3",
+  "Obviously. I knew that would work.": "moth/3ab555a82da0.mp3",
+  "That was on purpose. Mostly.": "moth/e7b0a803247f.mp3",
+  "You did not see me grin. You did not.": "moth/53c899280169.mp3",
+  "Hm. The book was wrong. Not me.": "moth/ddac65472996.mp3",
+  "I need falling stars for page ninety. Do not ask why.": "moth/f44e54196cdb.mp3",
+  "Falling stars. For a spell. It is not for wishing on. Obviously.": "moth/08228d94a94a.mp3",
+  "Falling stars. Fine. You did not see me smile.": "moth/4afe20235ab8.mp3",
+  "Page ninety, done. Thanks. I suppose.": "moth/50f2d2c11f9d.mp3"
  }
 }

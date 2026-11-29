@@ -26,9 +26,11 @@ for (const L of Object.values(PLACE_LINES)) {
 [...Object.values(WISH_LINES.ask), ...WISH_LINES.met, ...WISH_LINES.tiara].forEach((t) => add('mirror', t));
 // the weather
 Object.values(WEATHER_LINES).flat().forEach((t) => add('narrator', t));
-// Nocturna's potions (version 109): the storyteller finds and names them, Nocturna cheers
+// Moth's potions (version 109): the storyteller finds and names them, Moth has her say
 [...Object.values(POTION_LINES.found), ...Object.values(POTION_LINES.where), ...POTION_LINES.first, ...POTION_LINES.empty, ...Object.values(POTION_LINES.made), ...POTION_LINES.fizzle, ...POTION_LINES.book].forEach((t) => add('narrator', t));
-POTION_LINES.nocturna.forEach((t) => add('nocturna', t));
+[...POTION_LINES.moth, ...POTION_LINES.mothFizzle].forEach((t) => add('moth', t));
+for (const [who, w] of Object.entries(POTION_LINES.wish)) [...w.ask, ...w.thanks].forEach((t) => add(who, t));   // (wishes, version 112)
+[...Object.values(POTION_LINES.recipe), ...POTION_LINES.granted].forEach((t) => add('narrator', t));
 // the treasure hunt
 [...TREASURE_LINES.found, ...TREASURE_LINES.all, ...TREASURE_LINES.all2, ...Object.values(TREASURE_LINES.hint)].forEach((t) => add('narrator', t));
 // the little errands: each friend asks, reminds and thanks; the storyteller gives the hints

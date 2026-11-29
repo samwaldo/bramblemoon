@@ -11,11 +11,12 @@ import { TAU, V3, mulberry32, smoothstep } from '../engine/util.js';
 import { mergeGeos } from '../engine/geometry.js';
 import { MAT, std } from '../engine/materials.js';
 import { TEX } from '../engine/textures.js';
-import { NATURE_MAT, bushGeo, treeKinds } from '../engine/nature.js';
+import { FLOWER_COLS, NATURE_MAT, bushGeo, scatterFlowers, treeKinds } from '../engine/nature.js';
+import { G } from '../engine/geometry.js';
 import { sourcedProp } from '../engine/assets.js';
 
-let hazeMat, onTick, ribbon, world, Day;
-function useKit(k) { ({ hazeMat, onTick, ribbon, world, Day } = k); }
+let hazeMat, onTick, ribbon, world, Day, addProp, FX;
+function useKit(k) { ({ hazeMat, onTick, ribbon, world, Day, addProp, FX } = k); }
 
 // ---------- the ways north ----------
 // a step through the ballroom's balcony doors is a hop (src/engine/places.js), not a walk through the wall
@@ -53,7 +54,8 @@ const PEAKS = [
   [-66, -70, 11, 10], [-80, -64, 12, 12], [-96, -46, 13, 12], [-54, -80, 9, 8],
 ];
 // the far woods (main.js, buildBeyond) keep out of everything here
-const inWilds = (x, z) => inForest(x, z) || snowAt(x, z) > 0.3 || nearPath(x, z) < 3.5 || PEAKS.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r + 2);
+const HILL = { x: -27, z: 47, r: 8 };   // the picnic hill in the old meadow (version 110)
+const inWilds = (x, z) => Math.hypot(x - HILL.x, z - HILL.z) < HILL.r + 1.5 || inForest(x, z) || snowAt(x, z) > 0.3 || nearPath(x, z) < 3.5 || PEAKS.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r + 2);
 
 const C = { rock: 0x6f8199, rock2: 0x857fa8, snow: 0xf4f8ff, moss: 0x5f8f5a, frost: 0xcfe6e4 };
 
@@ -162,4 +164,63 @@ function buildWilds() {
   void Day; void onTick;
 }
 
-export { NORTH, buildWilds, inWilds, useKit };
+// ---------- the countryside (version 110): texture on the land, and a picnic hill in the old meadow ----------
+// `clear(x, z)` (from main.js) says a point is open land: not in the castle, a place, the village, a path or the stream.
+function buildCountryside(clear) {
+  const r = mulberry32(110110), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = V3(0, 1, 0);
+  const g = new THREE.Group(); g.userData.keep = true; world.add(g);
+  // drifts of wildflowers out across the meadows, each patch all one colour
+  scatterFlowers(g, (add) => {
+    for (let p = 0, n = 0; p < 400 && n < 20; p++) {   // (twenty patches: flowers cost triangles, version 111)
+      const a = r() * TAU, d = 30 + r() * 45, cx = Math.cos(a) * d * 1.1, cz = 8 + Math.sin(a) * d;
+      if (!clear(cx, cz) || Math.hypot(cx - HILL.x, cz - HILL.z) < HILL.r + 1) continue;
+      const col = FLOWER_COLS[(r() * FLOWER_COLS.length) | 0], tul = r() < 0.3; n++;
+      for (let i = 0; i < 16; i++) { const x = cx + (r() - 0.5) * 4.5, z = cz + (r() - 0.5) * 4; if (clear(x, z)) add(x, z, r() < 0.85 ? col : FLOWER_COLS[(r() * FLOWER_COLS.length) | 0], tul); }
+    }
+    for (let i = 0; i < 40; i++) { const a = r() * TAU, d = HILL.r + 0.4 + r() * 1.6, x = HILL.x + Math.cos(a) * d, z = HILL.z + Math.sin(a) * d * 0.8; add(x, z, FLOWER_COLS[i % FLOWER_COLS.length], r() < 0.3); }   // (a ring of flowers round the hill's foot)
+  });
+  // fallen leaves in autumn colours along the forest's edge
+  { const leaf = new THREE.CircleGeometry(0.16, 5); leaf.rotateX(-Math.PI / 2); leaf.scale(1, 1, 0.6);
+    const list = []; for (let i = 0; i < 320; i++) { const x = -34 + r() * 80, z = edgeZ(x) + 0.5 + r() * 4.5 - r() * 3; if (nearPath(x, z) < 1.2) continue; list.push([x, z]); }
+    const im = new THREE.InstancedMesh(leaf, hazeMat(MAT.plain(0xffffff, { roughness: 1, side: THREE.DoubleSide })), list.length); const cols = [0xe8703c, 0xf2c14e, 0xd8473a, 0xc8843a, 0xa8c060];
+    list.forEach(([x, z], i) => { im.setMatrixAt(i, M.compose(V3(x, 0.03, z), Q.setFromAxisAngle(UP, r() * TAU), V3(1, 1, 1))); im.setColorAt(i, new THREE.Color(cols[i % cols.length])); });
+    im.castShadow = false; im.userData.noAO = true; g.add(im); }
+  // the picnic hill: a gentle grassy mound with a big old tree, a rope swing and a kite on the breeze
+  { const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 12, 0, TAU, 0, Math.PI / 2), hazeMat(MAT.grass)); hill.scale.set(HILL.r, 1.6, HILL.r * 0.8); hill.position.set(HILL.x, -0.05, HILL.z); hill.receiveShadow = true; g.add(hill);
+    const top = V3(HILL.x - 1.5, 1.5, HILL.z - 1.2), TK = treeKinds('near')[0], s = 2.3;
+    const tg = new THREE.Group(); tg.position.copy(top); g.add(tg);
+    for (const [geo, key, y] of TK) { const m = new THREE.Mesh(geo, NATURE_MAT[key]); m.position.y = y * s; m.scale.setScalar(s); m.castShadow = true; tg.add(m); }
+    // the swing, from a branch on the tree's sunny side
+    const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 2.2, 6), NATURE_MAT.trunk); branch.rotation.z = Math.PI / 2 - 0.15; branch.position.set(1.3, 3.1, 0.5); tg.add(branch);
+    const swing = new THREE.Group(); swing.position.set(1.8, 3.15, 0.5); tg.add(swing);
+    const rope = MAT.plain(0xc8a06a, { roughness: 1 });
+    for (const sd of [-1, 1]) { const rp = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.2, 4), rope); rp.position.set(0, -1.1, sd * 0.32); swing.add(rp); }
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.06, 0.8), MAT.plain(0xe2557a, { roughness: 0.7 })); seat.position.y = -2.2; swing.add(seat);
+    let push = 0;
+    const swingHit = new THREE.Mesh(new THREE.BoxGeometry(1, 2.4, 1.2), new THREE.MeshBasicMaterial({ visible: false })); swingHit.position.y = -1.2; swing.add(swingHit);
+    addProp(swingHit, 'swing', () => { push = 1; FX.burst('heart', top.clone().add(V3(1.8, 1.2, 0.5)), 4); });
+    // the picnic blanket with a basket
+    const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.04, 1.4), MAT.plain(0xf2b8a2, { roughness: 1 })); blanket.position.set(HILL.x + 1.6, 1.56, HILL.z + 1.4); blanket.rotation.set(-0.12, 0.4, 0.08); g.add(blanket);
+    const basket = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, 0.36), MAT.plain(0xc8843a, { roughness: 0.9 })); basket.position.set(HILL.x + 2.0, 1.72, HILL.z + 1.2); basket.rotation.y = 0.4; g.add(basket);
+    // the kite: a diamond in the palette with a bow-tied tail, on a long string from a peg on the hilltop
+    const kite = new THREE.Group(); g.add(kite);
+    const ks = new THREE.Shape(); ks.moveTo(0, 0.7); ks.lineTo(0.45, 0); ks.lineTo(0, -0.95); ks.lineTo(-0.45, 0); ks.closePath();
+    const kmat = MAT.plain(0xe2557a, { roughness: 0.7, side: THREE.DoubleSide }), kmat2 = MAT.plain(0xf2c14e, { roughness: 0.7, side: THREE.DoubleSide });
+    kite.add(new THREE.Mesh(new THREE.ShapeGeometry(ks), kmat)); { const half = new THREE.Shape(); half.moveTo(0, 0.7); half.lineTo(0.45, 0); half.lineTo(0, -0.95); half.closePath(); const h = new THREE.Mesh(new THREE.ShapeGeometry(half), kmat2); h.position.z = 0.005; kite.add(h); }
+    const bows = []; for (let i = 0; i < 6; i++) { const bw = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.02), i % 2 ? kmat : MAT.plain(0x2f8f8a, { roughness: 0.7 })); kite.add(bw); bows.push(bw); }
+    const peg = V3(HILL.x + 2.6, 1.0, HILL.z - 0.6), sgeo = new THREE.BufferGeometry().setFromPoints([peg, peg]), string = new THREE.Line(sgeo, new THREE.LineBasicMaterial({ color: 0xfff3dc })); g.add(string);
+    let loop = 0;
+    const kHit = new THREE.Mesh(new THREE.SphereGeometry(1.2, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); kite.add(kHit);
+    addProp(kHit, 'kite', () => { loop = 1; FX.burst('sparkle', kite.position.clone(), 14, { color: 0xffe39a }); });
+    onTick((t, dt) => {
+      push = Math.max(0, push - dt * 0.25); swing.rotation.z = Math.sin(t * 2.2) * (0.12 + push * 0.6);
+      loop = Math.max(0, loop - dt * 0.5);
+      const kx = HILL.x + 9 + Math.sin(t * 0.4) * 2.2, ky = 11 + Math.sin(t * 0.7) * 1.2, kz = HILL.z - 9 + Math.cos(t * 0.33) * 1.6;
+      kite.position.set(kx, ky, kz); kite.rotation.set(0.2, -0.6, Math.sin(t * 1.3) * 0.25 + (1 - loop) * 0 + loop * TAU * 2 * (1 - loop));
+      bows.forEach((bw, i) => { bw.position.set(Math.sin(t * 3 + i) * 0.15 * i * 0.3, -1.1 - i * 0.32, 0); bw.rotation.z = Math.sin(t * 4 + i) * 0.5; });
+      const a = sgeo.attributes.position; a.setXYZ(1, kx, ky - 0.9, kz); a.needsUpdate = true;
+    });
+  }
+}
+
+export { NORTH, buildCountryside, buildWilds, inWilds, useKit };
