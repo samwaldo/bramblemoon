@@ -42,8 +42,8 @@ SEASON_LINES.winter.forEach((t) => add('narrator', t));
 STYLE_LINES.home.forEach((t) => add('narrator', t));
 // hide and seek: {name} and {room} are expanded below like every other templated line
 Object.values(HIDE_LINES).flat().forEach((t) => add('narrator', t));
-// the bedtime stories: every page, read by the storyteller
-for (const st of STORIES) st.pages.forEach((t) => add('narrator', t));
+// the bedtime stories: every line of every page, the storyteller's and (version 99) the friends' own
+for (const st of STORIES) for (const pg of st.pages) for (const s of pg.say) (typeof s === 'string' ? add('narrator', s) : add(s[0], s[1]));
 // kindness Moments: every line is [who, text]
 for (const m of Object.values(MOMENT_LINES)) for (const [who, t] of Object.values(m)) add(who, t);
 // the tea party: the storyteller, each host's welcome and toast

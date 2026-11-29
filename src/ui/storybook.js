@@ -4,10 +4,14 @@
 // comes back. Stories read are remembered in the one save ('stories'), and get a little star on the shelf.
 // Its second tab (version 77) is the sticker book: every place explored, animal met, errand done, gem found, wish
 // granted and story read, as stickers.
+// Since version 99 every page has its own picture (assets/stories/<id>-<page>.webp; the shelf shows the small cover
+// <id>.webp), and the friends in a story say their own words in their own recorded voices: a page is read as a run of
+// lines, the storyteller's and the friends', one after another.
 // This module never imports main.js; what it needs comes through init(kit):
-//   { read(text, onEnd) (the storyteller reads a line, calling onEnd when done), hush() (stop reading), sound(name),
-//     started() }
+//   { read(who, text, onEnd) (the storyteller, or the friend with that id, says a line, calling onEnd when done),
+//     hush() (stop reading), sound(name), started() }
 import { STORIES } from '../content/stories.js';
+import { DEFS } from '../content/cast.js';
 import { WORLD_MAP } from '../content/worldmap.js';
 import { TREASURES } from '../content/treasures.js';
 import { QUESTS } from '../content/quests.js';
@@ -17,11 +21,23 @@ import { Progress } from '../engine/progress.js';
 import { Photos } from './photos.js';
 
 let K = null;
+const INK = Object.fromEntries(DEFS.map((d) => [d.id, d.c2]));   // a friend's words are printed in their deeper colour
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// the painting for page i (from 0): its own, or while a page is still unpainted the nearest painted page of the book
+// (earlier first), from assets/stories/index.json; the cover if that list is missing
+let PAINTED = {};
+const pagePic = (st, i) => {
+  const got = PAINTED[st.id] || [];
+  if (!got.length) return `assets/stories/${st.id}.webp`;
+  const n = got.reduce((best, p) => { const d = Math.abs(p - (i + 1)) + (p > i + 1 ? 0.5 : 0); return d < best[0] ? [d, p] : best; }, [1e9, got[0]])[1];
+  return `assets/stories/${st.id}-${n}.webp`;
+};
 const PLACE_EMOJI = { castle: '🏰', orchard: '🍎', garden: '🥕', paddock: '🐴', crag: '🧙', village: '🏘️', lake: '🦢', forest: '🌲', ice: '❄️', caves: '💎', unicorn: '🌈' };
 const Storybook = {
   el: null, open: false, story: null, page: 0, reading: false, token: 0,
   init(kit) {
     K = kit;
+    fetch('assets/stories/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => { PAINTED = m || {}; }).catch(() => { /* opened from disk: covers only */ });
     const el = this.el = document.createElement('div'); el.id = 'storybook'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bedtime stories');
     el.innerHTML = `<div class="sb-book"><button type="button" class="sb-x" aria-label="Close the book">✕</button>
       <div class="sb-tabs" role="tablist"><button type="button" data-tab="stories" class="on">📖 Bedtime stories</button><button type="button" data-tab="stickers">⭐ My sticker book</button><button type="button" data-tab="photos">📷 My photos</button></div>
@@ -99,22 +115,33 @@ const Storybook = {
   start(st) {
     this.story = st; this.page = 0; this.reading = true; this.el.classList.remove('paused');
     this.el.querySelector('.sb-shelf').hidden = true; this.el.querySelector('.sb-read').hidden = false;
-    this.el.querySelector('.sb-pic img').src = `assets/stories/${st.id}.webp`;
     this.el.querySelector('.sb-title').textContent = st.title;
     this.el.querySelector('.sb-dots').innerHTML = st.pages.map(() => '<i></i>').join('');
     K.sound('whoosh'); this.render(); this.say();
   },
   render() {
     const st = this.story; if (!st) return;
-    const t = this.el.querySelector('.sb-text'); t.classList.remove('in'); void t.offsetWidth; t.textContent = st.pages[this.page]; t.classList.add('in');
+    const page = st.pages[this.page];
+    const t = this.el.querySelector('.sb-text'); t.classList.remove('in'); void t.offsetWidth;
+    t.innerHTML = page.say.map((s) => (typeof s === 'string' ? esc(s) : `<q style="--q:${INK[s[0]] || '#2f6e66'}">${esc(s[1])}</q>`)).join(' ');
+    t.classList.add('in');
+    const img = this.el.querySelector('.sb-pic img'), src = pagePic(st, this.page);
+    if (!img.src.endsWith(src)) { img.classList.remove('in'); void img.offsetWidth; img.src = src; img.classList.add('in'); }
+    if (this.page + 1 < st.pages.length) new Image().src = pagePic(st, this.page + 1);   // the next picture, ready for the turn
     this.el.querySelectorAll('.sb-dots i').forEach((d, i) => d.classList.toggle('on', i === this.page));
     this.el.querySelector('.sb-prev').disabled = this.page === 0;
   },
-  // read the page aloud; when it is done, turn to the next by itself
+  // read the page aloud, line by line (the storyteller's and the friends'); when it is done, turn to the next by itself
   say() {
     const st = this.story; if (!st || !this.reading) return;
-    const my = ++this.token, page = this.page;
-    K.read(st.pages[page], () => { if (my !== this.token || !this.open) return; setTimeout(() => { if (my === this.token && this.reading) this.turn(1, true); }, 900); });
+    const my = ++this.token, lines = st.pages[this.page].say;
+    const line = (i) => {
+      if (my !== this.token || !this.open) return;
+      if (i >= lines.length) { setTimeout(() => { if (my === this.token && this.reading) this.turn(1, true); }, 900); return; }
+      const [who, text] = typeof lines[i] === 'string' ? ['narrator', lines[i]] : lines[i];
+      K.read(who, text, () => setTimeout(() => line(i + 1), 120));
+    };
+    line(0);
   },
   turn(d, auto = false) {
     const st = this.story; if (!st) return;

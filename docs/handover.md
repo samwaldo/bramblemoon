@@ -10,6 +10,7 @@ Written 17 November 2026 for whoever picks this up next (another agent, or a lat
 - **Going live needs no asking (Sam, 25 November 2026):** every change that passes its tests is put live on `main` straight away, and Sam is told what went live.
 - **Needs Sam's yes every time:** buying anything, spending Meshy credits beyond the standing budget, deleting files, making a new character playable, redesigning a character.
 - **Meshy credits:** Sam's standing word (16 November) is that credits may be spent on the characters as needed, as long as 200 stay in hand. 520 were left on 17 November by the handover's count; Meshy showed 1,885 later that day, and 1,780 after the three gowns; 1,535 on 19 November after Julia's six looks. Do not waste them: look at the reference picture before building, and never pay for a second try of the same file.
+- **Sam's own cast (29 November 2026):** Clementine, Julia, Mochi, Moth, Mum, the village girl, the stable boy (and Biscuit) are the characters Sam cares about and wants developed; Tindra, Nocturna, Stardust and Iris came from the first AI brainstorm and may be worked out of the game in time. Write new things for Sam's cast, in their own voices, and give the other four no new starring roles; remove nothing without Sam's yes. See "Sam's own cast, and the first brainstorm" in `docs/design-notes.md`.
 - The skills in `.claude/skills/` (copies in Drive, `Bramblemoon/Skills`) hold the step-by-step routines. Use them and keep them true.
 
 ## Where things stand
