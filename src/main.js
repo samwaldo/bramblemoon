@@ -3695,6 +3695,7 @@ function greet(a, b, chat = false) {
   if (ok === false) endChat(3);
 }
 function agentHello(a) {
+  if (Potions.hello(a)) return;   // a wish: they say what they wish for (version 112)
   if (Quests.hello(a)) return;   // an errand: one friend wants to talk to another (version 97: even if asleep, they get up for it)
   const asleep = a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap');
   if (asleep) { sayLine(a, pickLine(a.id, LINES[a.id].sleepy), 3); if (a.id === 'mochi') AudioSys.snore(); return; }
@@ -4827,7 +4828,7 @@ function start() {
     buildWorld();
     Weather.init({ Cam, Day, AGENTS, FX, outdoor: () => !PLACES[View.place].light, setRainbow, narrate: (t) => Speech.narrate(t, 1) }); onTick((t, dt) => Weather.update(dt, t));   // (rain, snow, fireflies and shooting stars, version 56)
     Treasure.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });
-    Potions.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); }, AGENTS, setRainbow, Weather, View, Cam });   // (Moth's potions, version 109)
+    Potions.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); }, AGENTS, setRainbow, Weather, View, Cam, toScreen, viewOf, kind: (a) => Kind.add(a) });   // (Moth's potions, version 109; wishes, version 112)
     Critters.init({ PLACES, Day, addProp, onTick, FX, AGENTS, viewOf, View });   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
     Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, scene, walkTo: walkToPoint, play: (a) => { if (UI.selected !== a || UI.group.length !== 1) UI.select(a); Cam.focusOn(a); Cam.follow = a; },
       wear: (a, key) => { const R = a.rig; if (R.setAccessory) { R.setAccessory(key, true); a.outfitHold = true; FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.4, 0)), 20); AudioSys.sparkle(); Portrait.trayFace(a); } }, playing: () => Game.started,
