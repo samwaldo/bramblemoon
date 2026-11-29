@@ -33,6 +33,7 @@ import { ROOM_HOOKS, WING, buildWing, useKit as useWingKit } from './places/wing
 import { useKit as useVillageKit } from './places/village.js';
 import { useKit as useInnKit } from './places/inn.js';
 import { useKit as useHideoutKit } from './places/hideout.js';
+import { buildWilds, inWilds, useKit as useWildsKit } from './places/wilds.js';
 import { buildHills, buildMeadowToys, inClearing, buildOrchard, buildOuterWall, buildStream, insideOuter, nearStream, useKit as useGroundsKit } from './places/grounds.js';
 import { useKit as useGardenKit } from './places/garden.js';
 import { useKit as usePaddockKit } from './places/paddock.js';
@@ -1597,12 +1598,12 @@ function buildBeyond() {
   const roadM = hazeMat(TEX.road ? std({ map: TEX.road, roughness: 1 }) : MAT.plain(0xd8b47a, { roughness: 1 }));
   const C = (pts) => new THREE.CatmullRomCurve3(pts.map(([x, z]) => V3(x, 0, z)));
   ROAD.main = C([[0, 20.2], [0.2, 27], [1.6, 36], [-1.2, 47], [2.8, 61], [-0.5, 80], [-4.5, 101], [0, 132], [3, 165]]);
-  ROAD.paths = [C([[-0.6, 44], [-9, 47.5], [-19, 49], [-30, 46], [-41, 51]]), C([[1.2, 39], [8, 37], [16, 38.5], [26, 42.5], [38, 44.5], [50, 42.5], [60.2, 43.5], [60.2, 52]])];   // (the east one on down to the village, version 45)
+  ROAD.paths = [C([[1.2, 39], [8, 37], [16, 38.5], [26, 42.5], [38, 44.5], [50, 42.5], [60.2, 43.5], [60.2, 52]])];   // (the east one on down to the village, version 45)
   ribbon(ROAD.main, 3.4, 0.022, roadM, 160);
   for (const p of ROAD.paths) ribbon(p, 2.0, 0.018, roadM, 70);
   const b = SB;
   b.add(boxGeo(0.16, 2.0, 0.16), MAT.woodDark, 2.9, 1.0, 42.5);
-  const signs = [['Bramblemoon Forest', 0.25, -1], ['Village', -0.15, 1]];
+  const signs = [['Castle', 0.25, -1], ['Village', -0.15, 1]];   // (the forest's path went north in version 100)
   signs.forEach(([txt, rot, dir], i) => {
     const sg = mesh(new THREE.BoxGeometry(1.7, 0.36, 0.07), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex(txt, { w: 512, h: 112, size: txt.length > 10 ? 44 : 60 }), roughness: 0.8 }), MAT.wood], 2.9 + dir * 0.55, 1.55 - i * 0.45, 42.5, world);
     sg.rotation.y = rot + (dir < 0 ? 0 : 0); sg.userData.keep = false;
@@ -1615,7 +1616,8 @@ function buildBeyond() {
     if (Math.abs(x) < 30 && z > -50 && z < 31) continue;
     if (r() > 1.15 - d / 110) { /* thinner far out */ } else if (d > 70) continue;
     if (nearRoad(x, z) < (d < 60 ? 3.2 : 2.6)) continue;
-    if (Math.hypot(x + 41, z - 51) < 6 || Math.hypot(x - 36, z - 39) < 5) continue;   // clearings where the paths end
+    if (Math.hypot(x - 36, z - 39) < 5) continue;   // a clearing where a path ends
+    if (inWilds(x, z)) continue;   // the forest's edge, the snowfield and the mountains, and the paths north (version 100)
     if (Math.hypot(x - 52, z - 70) < 36) continue;   // the village (version 45)
     if (insideOuter(x, z, 4.5) || nearStream(x, z) < 4) continue;   // the outer wall and the stream (version 46)
     if (placeOf(x, z) !== 'castle' || nearWay(x, z) < 3) continue;   // the places joined to the castle and the ways to them (version 50)
@@ -1866,7 +1868,7 @@ function buildWorld() {
   buildCurtain(); decorateCurtain(); buildWingWalls(); buildWing();   // (the Royal Wing, version 95)
   cornerTower(17.8, -12.3, TEX.shinglePink ? std({ map: TEX.shinglePink, roughness: 0.7 }) : MAT.roofBlue, 0x9a4ae0);   // the Secret Tower is up in this one cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
   buildGatehouse(); buildWitchTower();
-  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOuterWall(); buildOutdoors(); buildBeyond(); buildStream(); buildHills(); buildOrchard(); buildMeadowToys(); buildRoofs();
+  buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOuterWall(); buildOutdoors(); buildBeyond(); buildStream(); buildHills(); buildWilds(); buildOrchard(); buildMeadowToys(); buildRoofs();
   for (const pl of PLACE_LIST) if (pl.build) pl.build();   // every other place: the dungeon, the Secret Tower, the ballroom...
   for (const pl of PLACE_LIST) if (pl.flatten && pl.group && pl.group !== world) flattenInto(pl.group);   // (a place built of many small plain-coloured pieces asks for them to be merged, version 48)
   SB.build(world);
@@ -3926,6 +3928,7 @@ const Cam = {
     const d = V3(Math.cos(this.elev) * Math.sin(this.az), Math.sin(this.elev), Math.cos(this.elev) * Math.cos(this.az));
     c.position.copy(this.target).addScaledVector(d, 150); c.lookAt(this.target);
     this.pxPerUnit = renderer.domElement.height / h;
+    HAZE.uCenter.value.set(this.target.x, this.target.z);   // (the haze sits round wherever the camera looks, so the far north is clear when you go there: version 100)
   },
 };
 // ---------- castle or dungeon: which one the camera shows ----------
@@ -4214,7 +4217,7 @@ const TODO = [
   'Lower the drawbridge and send Stardust to the meadow',
   'Wake the bats on the Witch\'s Tower roof',
   'Get the oven to bake a cookie',
-  'Walk through the leafy arch on the west path into Bramblemoon Forest',
+  'Go out through the ballroom\'s garden doors and into Bramblemoon Forest',
   'Tap the fairy ring in the forest and watch the fairies dance',
   'Visit the forest at midnight to see the glowing mushrooms',
   'Open the map and tap a friend to go and find them',
@@ -4869,6 +4872,7 @@ function lookAt(x, z, view) { const go = () => { Cam.follow = null; Cam.goal.set
 const WING_LOOKS = { ballroom: [0, -31.5, 22], wing: [0, -27.5, 30] };
 function installKits() {
   useGroundsKit({ FX, SB, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world });
+  useWildsKit({ Day, hazeMat, onTick, ribbon, world });
   useGardenKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   useDreamKit({ AGENTS, FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot });

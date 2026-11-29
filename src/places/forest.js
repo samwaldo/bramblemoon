@@ -3,8 +3,10 @@
 // a big hollow oak with a little door, a fairy's toadstool cottage, a fairy ring of red-spotted mushrooms (tap it and the
 // fairies dance), a brook with a footbridge, a picnic blanket and a fallen log to sit on. Sunbeams slant through the
 // leaves by day; at night the little mushrooms glow blue and lilac and fireflies drift about. A fawn peeks out of the
-// trees and a squirrel scampers round the oak (src/content/critters.js). The way in is a leafy arch over the west path
-// past the castle's "Bramblemoon Forest" signpost; the curtain falls there and friends come out on the glade's path.
+// trees and a squirrel scampers round the oak (src/content/critters.js). The way in (version 100, where the world map has
+// it): out through the ballroom's balcony doors and the postern in the north wall, up the path to the edge of the deep
+// wood that fills the north, under two giant old trees whose boughs meet over the path (src/places/wilds.js); the
+// curtain falls there and friends come out on the glade's path.
 import * as THREE from 'three';
 import { definePlace, PLACES } from '../engine/places.js';
 import { FOREST_LINES } from '../content/lines.js';
@@ -16,11 +18,12 @@ import { TEX, textTex } from '../engine/textures.js';
 import { AudioSys } from '../engine/audio.js';
 import { NATURE_MAT, bushGeo, scatterFlowers, scatterGrass, treeKinds } from '../engine/nature.js';
 import { sourcedProp } from '../engine/assets.js';
+import { NORTH } from './wilds.js';
 
 let Day, FX, HIT_MAT, View, addProp, onTick, pickLine, ribbon, sayLine, spot;
 function useKit(k) { ({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, ribbon, sayLine, spot } = k); }
 
-const GATE = { x: -23.6, z: 48.4 };   // the leafy arch over the west path, on the castle's ground
+const GATE = NORTH.forestGate;   // the giant trees over the forest path, on the castle's ground (version 100)
 const FOREST = definePlace({
   id: 'forest', name: 'Bramblemoon Forest', floor: 0, key: 'f',
   models: ['props/hollowtree', 'props/toadstool'],
@@ -39,12 +42,12 @@ const FOREST = definePlace({
 });
 FOREST.camera = { home: [FOREST.x, 0, 1.5], zoom: 0.8, min: 16, max: 44, bounds: [FOREST.x - 13, FOREST.x + 13, -12, 14] };
 FOREST.labelAt = [FOREST.x, 4.5, -10];
-FOREST.doorLabel = [GATE.x, 4.2, GATE.z];
+FOREST.doorLabel = [GATE.x, 9.5, GATE.z];
 const FP = (lx, y, lz) => V3(FOREST.x + lx, y, lz);
-// the way in: out of the castle's gate, down the road to the signpost and west along the path to the arch; out of the
-// trees on the glade's path, at its south-east edge
+// the way in: through the ballroom's balcony doors, out of the postern and up the path north to the giant trees; out
+// of the trees on the glade's path, at its south-east edge
 FOREST.portal = {
-  outside: V3(0, 0, 22), castleSide: [V3(0.2, 0, 27), V3(1.3, 0, 35), V3(-0.6, 0, 44), V3(-9, 0, 47.5), V3(-19, 0, 49), V3(GATE.x, 0, GATE.z)],
+  outside: NORTH.door.clone(), castleSide: NORTH.forestWay(),
   arrive: FP(3.2, 0, 15), placeSide: [FP(2.2, 0, 9.6)], foot: FP(2.2, 0, 9.6),
 };
 
@@ -215,24 +218,37 @@ function buildForest() {
 }
 const pick = (a) => a[(Math.random() * a.length) | 0];
 
-// the leafy arch over the west path, on the castle's ground: two posts twined with leaves, a curved top and a sign
+// the way in on the castle's side (version 100): two giant old trees either side of the path at the forest's edge, their
+// boughs meeting overhead in a leafy arch hung with lanterns, glowing toadstools at their roots and a signboard on a post
 function buildGate() {
-  const g = new THREE.Group(); g.position.set(GATE.x, 0, GATE.z); g.rotation.y = 1.35; PLACES.castle.group.add(g);
-  // (the arch itself is one batch, a few meshes rather than thirty: version 79)
-  const b = new Batch(), wood = paint(C.woodDark), leaf = NATURE_MAT.leaf;
-  b.push(GATE.x, 0, GATE.z, 1.35);
-  for (const s of [-1, 1]) {
-    b.add(cylGeo(0.13, 0.16, 3.0, 7), wood, s * 1.4, 1.5, 0);
-    for (let i = 0; i < 5; i++) b.add(bushGeo(), leaf, s * 1.4 + (i % 2 ? 0.12 : -0.12), 0.5 + i * 0.6, 0.05, 0, 0, 0, 0.55, 0.55, 0.55);
+  const g = PLACES.castle.group, b = new Batch(), TK = treeKinds('near');
+  b.push(GATE.x, 0, GATE.z, 0);
+  const crown = paint(0x7fb069, { roughness: 0.85 }), crown2 = paint(0x65a05e, { roughness: 0.85 }), bark = paint(0x7a5232);   // (a warmer green than the woods behind, so the gate stands out)
+  for (const [sx, s, ry] of [[-3.6, 3.4, 0.4], [3.8, 3.1, 2.2]]) for (const [geo, key, y] of TK[0]) b.add(geo, key === 'trunk' ? bark : crown, sx, y * s, 0.4, 0, ry, 0, s, s * 1.12, s);
+  // the boughs: thick branches reaching in from each trunk, and leafy clumps all along the arch
+  for (const s of [-1, 1]) b.add(cylGeo(0.22, 0.42, 3.6, 7), bark, s * 2.0, 5.0, 0.4, 0, 0, s * 1.05);
+  for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI, x = Math.cos(a) * 3.5, y = 4.4 + Math.sin(a) * 2.4; b.add(bushGeo(), i % 2 ? crown2 : crown, x, y, 0.4 + (i % 3 - 1) * 0.4, 0, i, 0, 2.3, 1.9, 2.3); }
+  // blossoms all along the arch, pink, cream and gold
+  for (let i = 0; i < 14; i++) { const a = 0.15 + i / 13 * (Math.PI - 0.3), x = Math.cos(a) * 3.5, y = 4.4 + Math.sin(a) * 2.4 - 0.9; b.add(G.sphLo, paint([0xff9fc4, 0xfff6ea, 0xf6d24a][i % 3]), x, y, 1.45 + (i % 2) * 0.2, 0, 0, 0, 0.2, 0.2, 0.2); }
+  // ivy down the trunks' inner sides, toadstools at their roots
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) b.add(bushGeo(), NATURE_MAT.leafDark, s * (2.75 - i * 0.05), 0.5 + i * 0.85, 0.9, 0, i, 0, 0.6, 0.7, 0.6);
+  const capM = paint(C.red), stemM = paint(C.cream);
+  for (const [x, z, s] of [[-2.4, 1.6, 0.55], [-2.9, 1.9, 0.38], [2.6, 1.7, 0.6], [3.1, 1.2, 0.4], [-1.8, 2.3, 0.3], [5.2, 1.8, 0.45], [-5.4, 1.4, 0.5]]) { b.add(STALK, stemM, x, s * 0.5, z, 0, 0, 0, s * 0.6, s, s * 0.6); b.add(CAP, capM, x, s * 0.95, z, 0, 0, 0, s * 0.95, s * 0.75, s * 0.95); }
+  // the signpost
+  b.add(cylGeo(0.09, 0.11, 2.6, 6), paint(C.woodDark), -2.0, 1.3, 2.9);
+  b.build(g);
+  const sign = mesh(new THREE.BoxGeometry(2.2, 0.48, 0.07), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('Bramblemoon Forest', { w: 512, h: 112, size: 44 }), roughness: 0.8 }), MAT.wood], GATE.x - 2.0, 2.35, GATE.z + 2.95, g);
+  sign.rotation.y = 0.35; sign.castShadow = false;
+  // lanterns hanging from the arch, lit at dusk
+  const lampM = MAT.plain(0xffd27a, { emissive: 0xffb84d, emissiveIntensity: 0.3, roughness: 0.4 });
+  for (const x of [-1.7, 0, 1.7]) {
+    const y = 4.4 + Math.sin(Math.acos(x / 3.5)) * 2.4 - 1.5;
+    mesh(cylGeo(0.012, 0.012, 1.0, 3), MAT.woodDark, GATE.x + x, y + 0.6, GATE.z + 0.4, g, { cast: false });
+    mesh(G.sphLo, lampM, GATE.x + x, y, GATE.z + 0.4, g, { cast: false }).scale.set(0.3, 0.4, 0.3);
   }
-  b.add(new THREE.TorusGeometry(1.4, 0.13, 6, 16, Math.PI), wood, 0, 3.0, 0);
-  for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI; b.add(bushGeo(), leaf, Math.cos(a) * 1.4, 3.0 + Math.sin(a) * 1.4, 0, 0, 0, 0, 0.6, 0.6, 0.6); }
-  for (let i = 0; i < 5; i++) { const a = 0.4 + i * 0.6; b.add(G.sphLo, paint([0xff9fc4, 0xfff6ea, 0xf6d24a][i % 3]), Math.cos(a) * 1.42, 3.0 + Math.sin(a) * 1.42, 0.3, 0, 0, 0, 0.12, 0.12, 0.12); }
-  b.build(PLACES.castle.group);
-  const sign = mesh(new THREE.BoxGeometry(2.0, 0.42, 0.06), [MAT.wood, MAT.wood, MAT.wood, MAT.wood, std({ map: textTex('Bramblemoon Forest', { w: 512, h: 112, size: 44 }), roughness: 0.8 }), MAT.wood], 0, 3.05, 0.12, g);
-  sign.castShadow = false;
-  // (tapping the arch goes into the forest)
-  const hit = mesh(boxGeo(3.4, 4.4, 1.2), HIT_MAT, 0, 2.2, 0, g, { cast: false, receive: false });
+  onTick(() => { lampM.emissiveIntensity = 0.3 + (Day.night || 0) * 2.2; });
+  // (tapping the giant trees goes into the forest)
+  const hit = mesh(boxGeo(10, 8, 3), HIT_MAT, GATE.x, 4, GATE.z + 0.4, g, { cast: false, receive: false });
   addProp(hit, 'forestGate', () => View.go('forest'));
 }
 
