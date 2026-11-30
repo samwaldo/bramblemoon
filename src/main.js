@@ -51,6 +51,8 @@ import { Atelier } from './ui/atelier.js';
 import { Weather } from './engine/weather.js';
 import { Treasure } from './features/treasure.js';
 import { Potions } from './features/potions.js';
+import { SavePanel } from './ui/savepanel.js';
+import { Progress } from './engine/progress.js';
 import { Birthday } from './features/birthday.js';
 import { Critters } from './features/critters.js';
 import { Quests } from './features/quests.js';
@@ -2534,6 +2536,17 @@ function tidyLook(a, { quiet = false } = {}) {
   Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a);
   if (!quiet) { FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.0, 0)), 24); AudioSys.sparkle(); a.doGreet(); }
 }
+// the world as you left it (version 116): the time, whether it is running, and what everyone is wearing
+function saveWorld() {
+  if (!Game.started) return;
+  const looks = {}; for (const a of AGENTS) { const R = a.rig; if (R.wearGown && R.outfit != null) looks[a.id] = { gown: R.outfit, hair: R.hair, wear: [...(R.wear || [])] }; }
+  Progress.set('world', { t: Day.t, playing: Day.playing, looks }, { quiet: true });
+}
+function restoreLook(a, l) {
+  const R = a.rig;
+  try { if (l.gown != null) R.wearGown(l.gown); if (l.hair && R.setHair) R.setHair(l.hair); if (R.setAccessory) for (const key of Object.keys(SPARKLE_MAKERS)) R.setAccessory(key, (l.wear || []).includes(key)); } catch (e) { tidyLook(a, { quiet: true }); return; }
+  a.outfitHold = true; Portrait.trayFace(a);
+}
 function everyoneHome() { AGENTS.forEach((a, i) => setTimeout(() => { tidyLook(a, { quiet: i > 0 }); sendHome(a, { quiet: true }); }, i * 250)); AudioSys.go(); Speech.narrate(pick(STYLE_LINES.home), 2); }
 // What "Wear it!" in the wardrobe does: the gown, hair and sparkly things go on at once, wherever she is, with a
 // burst of sparkles; it all stays on until the next morning (onSlotChange)
@@ -2823,6 +2836,10 @@ const Speech = {
     // (version 96) the same line never waits twice, and a friend tapped again and again has only their newest line
     // waiting: the rest are dropped, instead of piling up and being said fifty times in a row
     const same = (q) => q.who === who && q.text === text;
+    // (version 116, Sam: "can we not hear other people's comments even when we're far away from them?") a friend who is
+    // somewhere else, or far from where the camera looks, isn't heard: their idle chatter is dropped, and what they do say
+    // gets quieter with distance (see hearing)
+    if (who !== 'narrator' && pri < 3 && hearing(who) < 0.15) { onEnd && onEnd(); return false; }
     if ((this.cur && same(this.cur)) || this.queue.some(same)) { onEnd && onEnd(); return false; }
     if (who !== 'narrator') { const mine = this.queue.findIndex((q) => q.who === who && !q.onEnd); if (mine >= 0) this.queue.splice(mine, 1); }
     if (pri >= 3) {
@@ -2861,7 +2878,8 @@ const Speech = {
       AudioSys.loadClip(clip).then((buf) => {
         if (this.cur !== it) return;
         clearTimeout(it.timer); it.timer = setTimeout(done, (buf.duration + 3) * 1000);
-        it.src = AudioSys.playClip(buf, done, VOICE_TONE[key]);
+        const tone = VOICE_TONE[key] || {}, h = it.who === 'narrator' ? 1 : Math.max(0.25, hearing(it.who));
+        it.src = AudioSys.playClip(buf, done, { ...tone, gain: (tone.gain ?? 1) * h });
       }).catch(() => { if (this.cur === it) this.speakTTS(it, speakText, key, done, est); });
       return;
     }
@@ -2888,6 +2906,14 @@ const FRIENDS = () => AGENTS.filter((a) => !a.def.tier);
 // their own; Clementine first, as the one you play most)
 const BAR = () => [...AGENTS.filter((a) => a.id === 'clementine'), ...AGENTS.filter((a) => a.id !== 'clementine')];
 const fillLine = (s, other, room) => s.replace('{name}', other ? other.def.short : '').replace('{tod}', SLOT_WORD[Day.slot]).replace('{room}', room ? roomWord(room) : 'castle');
+// how well a friend is heard from where the camera looks: 0 in another place, 1 close by, fading out beyond the middle
+// of the picture (version 116)
+function hearing(who) {
+  const p = who.anchor || (who.root && who.root.position); if (!p) return 1;
+  if (viewOf(p.x, p.z) !== View.place) return 0;
+  const d = Math.hypot(p.x - Cam.target.x, p.z - Cam.target.z), R = Math.max(8, Cam.view * 0.55);
+  return d < R ? 1 : clamp(1 - (d - R) / R, 0, 1);
+}
 function sayLine(a, text, pri = 1, opts = {}) {
   const who = opts.at ? { id: a.id, def: a.def, anchor: opts.at } : a;
   return Speech.say(who, text, pri, opts.onEnd);
@@ -4174,7 +4200,11 @@ function updateWalls(dt) {
   }
   for (const f of FADERS) {
     const low = !out && (f.kind === 'corner' ? f.dir.dot(d) > 0.9 : f.dir.dot(d) > 0.1);
-    f.cur = damp(f.cur, low ? 0.18 : 1, 4, dt); f.root.scale.y = f.cur; f.texK.value = f.cur;
+    f.cur = damp(f.cur, low ? 0.18 : 1, 4, dt);
+    if (f.kind === 'gate') {   // (version 116: the gatehouse is trimmed off low rather than squashed, so the stone over its passage never comes down to the height of friends' legs as they walk through)
+      if (!f.clip) { f.clip = new THREE.Plane(V3(0, -1, 0), 99); const mats = new Set(); f.root.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material)) mats.add(o.material); }); for (const m of mats) m.clippingPlanes = [...(m.clippingPlanes || []), f.clip]; }
+      f.root.scale.y = 1; f.texK.value = 1; f.clip.constant = f.cur > 0.97 ? 99 : Math.max(0.95, 6.5 * f.cur);
+    } else { f.root.scale.y = f.cur; f.texK.value = f.cur; }
     if (f.roofMats) { const vis = f.cur > 0.6 && ROOFS.k < 0.5; f.root.traverse((o) => { if ((o.isMesh || o.isSprite) && f.roofMats.includes(o.material)) o.visible = vis; }); }
   }
   if (BRIDGE.gateFader) for (const tp of BRIDGE.tops) tp.y = 3.9 * BRIDGE.gateFader.cur;
@@ -4711,8 +4741,13 @@ const Game = {
     if (Potions.el) Potions.el.hidden = false;
     if (Quests.chip) Quests.chip.hidden = false;
     Present.announce(); Seasons.announce(); Birthday.announce();
-    setTimeout(() => { for (const a of AGENTS) if (DRESSERS[a.id] && a.rig.wearGown) tidyLook(a, { quiet: true }); }, 1500);   // (everyone in their own look: version 92)   // the treasure counter (version 57)
-    Day.t = 0.0; // crossing into morning fires the morning schedule, narration and drawbridge
+    // (version 116) back where you left off: the time of day and everyone's looks come back from the save; a first visit
+    // starts in the morning with everyone in their own look
+    const w = Progress.get('world', null);
+    setTimeout(() => { for (const a of AGENTS) if (DRESSERS[a.id] && a.rig.wearGown) { const l = w && w.looks && w.looks[a.id]; if (l) restoreLook(a, l); else tidyLook(a, { quiet: true }); } }, 1500);
+    setInterval(saveWorld, 20000); addEventListener('pagehide', saveWorld); document.addEventListener('visibilitychange', () => { if (document.hidden) saveWorld(); });
+    if (w && typeof w.t === 'number') { Day.t = w.t % 4; Day.slot = (Math.floor(Day.t) + 3) % 4; if (w.playing === false) setTimeout(() => UI.setPlaying(false), 200); }   // (the slot just before, so arriving in this one fires its schedule)
+    else Day.t = 0.0; // crossing into morning fires the morning schedule, narration and drawbridge
     setTimeout(() => { UI.setOutside(false); AudioSys.chime(0); }, 1400);   // the castle top lifts off to show the rooms inside
   },
 };
@@ -4838,6 +4873,7 @@ function start() {
     HideSeek.init({ FRIENDS, send: (a, room) => commandTo(a, room, { quiet: true }), narrate: (t) => Speech.narrate(t, 3), FX, face: (a) => Portrait.face(a), greet: (a) => { a.greetT = 1.2; greetFX(a); }, started: () => Game.started });   // (hide and seek, version 91)
     document.getElementById('hideBtn').innerHTML = '<span class="emo" aria-hidden="true">🙈</span>'; document.getElementById('hideBtn').onclick = () => HideSeek.start();
     Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the winter festival, version 90)
+    SavePanel.init({});   // (the save tick and the "Your save" section of the help panel, version 116)
     Birthday.init({ PLACES, AGENTS, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); } });   // (birthdays, version 115)
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
     WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
@@ -4856,7 +4892,7 @@ function start() {
     Photos.init({ snap: () => { Post.render(1 / 60); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       where: () => (WorldMap.spotHere() || {}).name || 'Bramblemoon', pose: () => { for (const a of AGENTS) if (viewOf(a.pos.x, a.pos.z) === View.place && a.verb !== 'sleep') a.doGreet(); } });   // (the snapshot camera, version 80; say cheese, 81)
     document.getElementById('photoBtn').innerHTML = ICON.camera; document.getElementById('photoBtn').onclick = () => Photos.cheese();
-    Storybook.init({ read: (who, t, onEnd) => Speech.say(who === 'narrator' ? 'narrator' : (AGENTS.find((a) => a.id === who) || 'narrator'), t, 3, onEnd), hush: () => Speech.stopCurrent(), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started });   // (bedtime stories, version 71)
+    Storybook.init({ quiet: (on) => AudioSys.setQuiet(on), read: (who, t, onEnd) => Speech.say(who === 'narrator' ? 'narrator' : (AGENTS.find((a) => a.id === who) || 'narrator'), t, 3, onEnd), hush: () => Speech.stopCurrent(), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started });   // (bedtime stories, version 71)
     document.getElementById('storyBtn').innerHTML = ICON.book; document.getElementById('storyBtn').onclick = () => Storybook.toggle();
     document.getElementById('mapBtn').innerHTML = ICON.map; document.getElementById('mapBtn').onclick = () => { if (Game.started) WorldMap.toggle(); };
     TexPack.applyNormals([scene]);

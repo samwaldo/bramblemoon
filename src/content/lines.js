@@ -921,6 +921,7 @@ const QUEST_LINES = {
   // version 97: a friend who has lost something asks for someone in particular, who comes over, does the errand and
   // brings it back (each errand's `bring` and `gift` above). `call` is the owner asking for them ({name}: who they want);
   // `helper` is each friend's own way of answering, by id, with `any` for anyone without their own
+  you: ['Somebody wants to talk to you! Look for the little speech bubble.', 'Psst! A friend is calling you over. Can you see who?'],   // (version 116: errands are asked of you)
   wants: ['Somebody wants to talk to somebody! Look at the little faces.', 'Ooh, somebody is looking for a friend. Who could it be?'],
   call: { any: ['Has anyone seen {name}? I need to talk to them!'], mochi: ['Mochi needs {name}. Please.'] },
   go: ['Tap the lost thing when you find it, and off they go to get it.', 'Now, where could it be? Tap it when you spot it.'],

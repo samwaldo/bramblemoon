@@ -670,3 +670,13 @@ body.story-on .bubble { visibility: hidden !important; }   /* (the page is on th
 #cauldron .cd-rec b { font-size: 13px; }
 /* wishes (version 112): a thought bubble with the potion's picture over whoever is wishing */
 .quest-badge.wish-badge { background: radial-gradient(circle at 35% 30%, #fff, #e8dcff 60%, #b59bff); border-color: #fff; border-radius: 50% 50% 50% 8px; font-size: 17px; }
+/* saving (version 116): the little tick, and the "Your save" section in the help panel */
+#saved { position: fixed; left: 50%; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30; padding: 5px 12px; border-radius: 999px; background: rgba(47,143,138,.92); color: #fff; font-weight: 700; font-size: 13px; opacity: 0; pointer-events: none; }
+#saved.on { animation: savedTick 1.8s ease-out; }
+@keyframes savedTick { 0% { opacity: 0; transform: translate(-50%, 6px); } 15%, 70% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+#help .sv { margin: 6px 0 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.08); }
+#help .sv h2 { font-size: 18px; margin: 0 0 4px; }
+#help .sv p { margin: 4px 0; font-size: 13.5px; }
+#help .sv-sum { color: var(--muted); font-size: 12.5px !important; }
+#help .sv-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+#help .sv-row button { padding: 7px 12px; border-radius: 999px; border: 2px solid #2f8f8a; background: #fff; color: #2f6e66; font-weight: 700; cursor: pointer; }

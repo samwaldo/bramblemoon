@@ -47,7 +47,7 @@ const Potions = {
     Progress.set('wish', null); this.wishWait = 75;
     Progress.update('wishGranted', (o) => [...new Set([...(o || []), w.who])], []);   // (for the sticker book: version 113)
     const a = K.AGENTS.find((x) => x.id === w.who);
-    setTimeout(() => { K.say(w.who, pick(POTION_LINES.wish[w.who].thanks)); if (a) { K.FX.burst('heart', a.root.position.clone().add(V3(0, 1.6, 0)), 8); if (K.kind) K.kind(a); } }, 4200);
+    setTimeout(() => { K.narrate(POTION_LINES.granted[0]); K.say(w.who, pick(POTION_LINES.wish[w.who].thanks)); if (a) { K.FX.burst('heart', a.root.position.clone().add(V3(0, 1.6, 0)), 8); if (K.kind) K.kind(a); } }, 4200);
   },
   init(kit) {
     K = kit;
