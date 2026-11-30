@@ -31,7 +31,7 @@ const HALL = definePlace({
   entrance: (x, z) => Math.hypot(x - (ICE.x + DOOR[0]), z - DOOR[1]) < 0.8,
   overlay(mat) {
     const c = new THREE.CircleGeometry(0.9, 20); c.rotateX(-Math.PI / 2);
-    mesh(c, mat, ICE.x + DOOR[0], 0.06, DOOR[1], ICE.group, { cast: false, receive: false }).renderOrder = 3;
+    mesh(c, mat, ICE.x + DOOR[0], ICE.ground(ICE.x + DOOR[0], DOOR[1]) + 0.06, DOOR[1], ICE.group, { cast: false, receive: false }).renderOrder = 3;
     const f = new THREE.CircleGeometry(8.5, 40); f.rotateX(-Math.PI / 2);
     mesh(f, mat, this.x, 0.06, 0, this.group, { cast: false, receive: false }).renderOrder = 3;
   },
@@ -40,7 +40,7 @@ const HALL = definePlace({
 });
 HALL.camera = { home: [HALL.x, 0.5, 0.5], zoom: 0.6, min: 14, max: 32, bounds: [HALL.x - 9, HALL.x + 9, -9, 9] };
 HALL.labelAt = [HALL.x, 6.5, -8.5];
-HALL.doorLabel = [ICE.x + DOOR[0], 4.6, DOOR[1]];
+HALL.doorLabel = [ICE.x + DOOR[0], 6.4, DOOR[1]];   // (the palace is up on a rise since version 119)
 const HP = (lx, y, lz) => V3(HALL.x + lx, y, lz);
 // the way in: from the courtyard to the palace door; in at the front of the hall
 HALL.portal = { outside: V3(ICE.x - 1.6, 0, -2.4), castleSide: [V3(ICE.x + DOOR[0], 0, DOOR[1])], arrive: HP(5.6, 0, 6.4), placeSide: [HP(4.0, 0, 4.6)], foot: HP(4.0, 0, 4.6) };
@@ -156,7 +156,7 @@ function buildHall() {
   // ---- the way out at the front, and the palace door in the Ice Kingdom ----
   const out = mesh(boxGeo(3, 3, 2), HIT_MAT, X + 5.6, 1.5, 6.4, g, { cast: false, receive: false });
   addProp(out, 'iceHallOut', () => View.go('ice'));
-  const door = mesh(boxGeo(2.2, 3.4, 1.2), HIT_MAT, ICE.x + DOOR[0] - 0.5, 1.7, DOOR[1] - 0.5, ICE.group, { cast: false, receive: false }); door.rotation.y = Math.PI / 4;
+  const door = mesh(boxGeo(2.2, 3.4, 1.2), HIT_MAT, ICE.x + DOOR[0] - 0.5, 3.5, DOOR[1] - 0.5, ICE.group, { cast: false, receive: false }); door.rotation.y = Math.PI / 4;
   addProp(door, 'icePalaceDoor', () => View.go('icehall'));
 
   // ---- where friends can go ----
