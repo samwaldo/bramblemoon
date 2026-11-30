@@ -380,7 +380,10 @@
   "It is the stable boy's birthday today! There is a cake in the Great Hall.": "narrator/f117d321bcaa.mp3",
   "Make a wish and blow out the candles! Hip hip hooray!": "narrator/74b74daf7f9b.mp3",
   "Somebody wants to talk to you! Look for the little speech bubble.": "narrator/80db5cc08105.mp3",
-  "Psst! A friend is calling you over. Can you see who?": "narrator/32293a40fcc0.mp3"
+  "Psst! A friend is calling you over. Can you see who?": "narrator/32293a40fcc0.mp3",
+  "Here is the witch's crag. Round and round the path goes, all the way up to the tower.": "narrator/93ed321c447f.mp3",
+  "The witch's crag! Up the winding path, past the rocks and the pine trees, to the tower at the top.": "narrator/b94c5a05bcbf.mp3",
+  "Try looking in the witch's crag!": "narrator/a0f4571b738d.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -733,7 +736,12 @@
   "So many stairs! My crown nearly fell off.": "isla/5d325be79417.mp3",
   "To the library I go!": "isla/877bf3aaf893.mp3",
   "Off to the library!": "isla/347e8ed2df71.mp3",
-  "The library? Lovely!": "isla/0df5cb207cdd.mp3"
+  "The library? Lovely!": "isla/0df5cb207cdd.mp3",
+  "What a climb! I can see the snowy mountains.": "isla/c7927d0af7b5.mp3",
+  "The rocks are all sparkly with frost.": "isla/7eecb91c8c7d.mp3",
+  "Off to the witch's crag!": "isla/fe9e507836b4.mp3",
+  "To the witch's crag I go!": "isla/a1884338d47a.mp3",
+  "The witch's crag? Lovely!": "isla/bb2d36a94bd9.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -1069,7 +1077,11 @@
   "Home sweet tower. The cauldron missed me.": "nocturna/118a745fb538.mp3",
   "Ah, my armchair, my books, my bubbling pot. Perfect.": "nocturna/690a79bb3555.mp3",
   "To the library! Away!": "nocturna/b780406c21d4.mp3",
-  "The library? How delightfully dramatic.": "nocturna/67ba80a900c7.mp3"
+  "The library? How delightfully dramatic.": "nocturna/67ba80a900c7.mp3",
+  "My crag. My lovely craggy crag.": "nocturna/c31505516872.mp3",
+  "The bats will be awake soon. Mwa-ha-ha.": "nocturna/3f6c8b261625.mp3",
+  "To the witch's crag! Away!": "nocturna/4a3bbfbbf8d8.mp3",
+  "The witch's crag? How delightfully dramatic.": "nocturna/be554479505c.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -1354,7 +1366,10 @@
   "Mochi wishes. Dragon. Please.": "mochi/3ea1795e2f98.mp3",
   "Rawr. Mmm.": "mochi/bdaf9c40517d.mp3",
   "Mmm. Birthday. Cake.": "mochi/5100dfeb6472.mp3",
-  "Mochi is one year older. Mmm.": "mochi/320a1d127ba2.mp3"
+  "Mochi is one year older. Mmm.": "mochi/320a1d127ba2.mp3",
+  "So high. Mochi will have a little sit down.": "mochi/832454561cdd.mp3",
+  "Mochi climbed a mountain. Mochi is very brave.": "mochi/4f28ace7bd80.mp3",
+  "The witch's crag. Okay.": "mochi/29245d62efcf.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1608,7 +1623,11 @@
   "Ooh, the potions are glowing like rainbows!": "stardust/236d88134a95.mp3",
   "Is that an owl? Hello, sleepy owl!": "stardust/d7b92eabc2fd.mp3",
   "Giddy-up! To the library!": "stardust/7f174e9ef003.mp3",
-  "Race you to the library!": "stardust/a52ee6cd4bcc.mp3"
+  "Race you to the library!": "stardust/a52ee6cd4bcc.mp3",
+  "Look how tiny the castle is!": "stardust/c591e9b8cf75.mp3",
+  "Clip clop, all the way up! Wheee!": "stardust/cde00fa66419.mp3",
+  "Giddy-up! To the witch's crag!": "stardust/fc1416b05bbd.mp3",
+  "Race you to the witch's crag!": "stardust/0ecf1e826a1e.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1821,7 +1840,10 @@
   "Has anyone seen Moth? I need to talk to them!": "iris/3e4cc8070523.mp3",
   "The telescope! Can I look at the stars?": "iris/a700ccc1ed93.mp3",
   "Floating candles! How do they do that?": "iris/254c7792f219.mp3",
-  "Whee! To the library!": "iris/5b2aa10618d0.mp3"
+  "Whee! To the library!": "iris/5b2aa10618d0.mp3",
+  "I could fly up, but walking is fun too!": "iris/729393605f89.mp3",
+  "The wind up here is lovely for wings.": "iris/50d44d4ee39a.mp3",
+  "Whee! To the witch's crag!": "iris/7fa9751667b6.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -2177,7 +2199,10 @@
   "A rainbow, darling! Fabulous. Simply fabulous.": "julia/454db092ab66.mp3",
   "Now that is how you decorate a castle, sweetie!": "julia/eeb4e9d71c5d.mp3",
   "My birthday, darling! Everyone, sing!": "julia/18e80d85f364.mp3",
-  "Another year more fabulous, sweetie.": "julia/ecb1e87344b2.mp3"
+  "Another year more fabulous, sweetie.": "julia/ecb1e87344b2.mp3",
+  "A little puff, but worth every step.": "julia/f13921b8d8b8.mp3",
+  "The witch's crag? Make way!": "julia/497fdd2abb12.mp3",
+  "The witch's crag. Time for an entrance.": "julia/3c17e83c429e.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -2507,7 +2532,11 @@
   "Snow! I need snow for my snow castle. Boss orders!": "clementine/858bca77e2ea.mp3",
   "Hooray! Snow castle time, silly!": "clementine/308ffd5ca277.mp3",
   "Cake! It is my cake, silly!": "clementine/a96d721e6f8f.mp3",
-  "It is MY birthday! I am the birthday boss!": "clementine/4142cb38d24d.mp3"
+  "It is MY birthday! I am the birthday boss!": "clementine/4142cb38d24d.mp3",
+  "I climbed the whole crag! All by myself!": "clementine/8527a0d32858.mp3",
+  "I can see my castle! Hello, castle!": "clementine/03d80b9f9cb9.mp3",
+  "To the witch's crag! Follow me!": "clementine/c9cb2ccdb40d.mp3",
+  "Race you to the witch's crag!": "clementine/0ecf1e826a1e.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2847,7 +2876,11 @@
   "Oh, how lovely! Flowers everywhere!": "mum/3a3b1b0d5122.mp3",
   "Look at all the blossom! Thank you, love.": "mum/7c98314a6cc9.mp3",
   "Oh, you remembered! Thank you, love.": "mum/29c688961f0d.mp3",
-  "Cake for everyone, my treat!": "mum/7d51a1b1548b.mp3"
+  "Cake for everyone, my treat!": "mum/7d51a1b1548b.mp3",
+  "Goodness, my legs! What a lovely view, though.": "mum/17274249f0e7.mp3",
+  "Mind the edge, everyone. Hold hands.": "mum/1aefa2159b1e.mp3",
+  "Off to the witch's crag, then.": "mum/c6d1051447d0.mp3",
+  "The witch's crag? Right you are.": "mum/0662ff6af654.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -3085,7 +3118,11 @@
   "Bubbles! Look, look, they are everywhere!": "girl/00798546ec3b.mp3",
   "Best day ever! Bubbles!": "girl/d7217811c26f.mp3",
   "It is my birthday! I am so big now!": "girl/440f05a07fab.mp3",
-  "Can I have the first slice? Please please?": "girl/68b37155dbe3.mp3"
+  "Can I have the first slice? Please please?": "girl/68b37155dbe3.mp3",
+  "Race you to the top!": "girl/5b5f846c7783.mp3",
+  "I am the queen of the mountain!": "girl/1b883d48e66f.mp3",
+  "To the witch's crag! Race you!": "girl/0f4fec3aa990.mp3",
+  "Ooh, the witch's crag! Coming!": "girl/a1c2ab1e78c8.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -3320,7 +3357,11 @@
   "Look at everyone sparkle! The ponies love it.": "stableboy/8ac1774f8254.mp3",
   "Sparkly! Even the ponies are staring.": "stableboy/f71046a3d362.mp3",
   "Cake! Even better than carrots.": "stableboy/3844be5d35f6.mp3",
-  "It is my birthday! The ponies gave me a carrot.": "stableboy/719860812f3d.mp3"
+  "It is my birthday! The ponies gave me a carrot.": "stableboy/719860812f3d.mp3",
+  "The ponies would never get up here.": "stableboy/15b6efb40da7.mp3",
+  "Um. It is quite high. I will not look down.": "stableboy/92b44d6f42f9.mp3",
+  "The witch's crag? Okay.": "stableboy/e6c35c67845f.mp3",
+  "To the witch's crag, then.": "stableboy/7c933b8df335.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -3589,6 +3630,10 @@
   "Falling stars. Fine. You did not see me smile.": "moth/4afe20235ab8.mp3",
   "Page ninety, done. Thanks. I suppose.": "moth/50f2d2c11f9d.mp3",
   "It is my birthday. Do not sing. Fine. Sing a little.": "moth/a14522654e6c.mp3",
-  "I am not excited. You did not see me jump.": "moth/356a02b003f0.mp3"
+  "I am not excited. You did not see me jump.": "moth/356a02b003f0.mp3",
+  "Up here, nobody bothers you. Except bats.": "moth/2c0472d15311.mp3",
+  "My favourite place. You can see everything from up here.": "moth/12f2bc664102.mp3",
+  "The witch's crag. Fine.": "moth/ff97030caa9f.mp3",
+  "If I must. The witch's crag.": "moth/e97b78d73162.mp3"
  }
 }
