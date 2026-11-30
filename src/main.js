@@ -20,7 +20,7 @@ import { Batch, G, lighter, arcPts, archWindowShape, bakeKey, bakedMat, boxGeo, 
 import { AudioSys } from './engine/audio.js';
 import { meshyOutfits, meshyRig } from './engine/meshy.js';
 import { ROOMS, ROOM_IDS, roomWord } from './content/rooms.js';
-import { FAVOURITE_LINES } from './content/lines.js';
+import { FAVOURITE_LINES, MISSION_LINES } from './content/lines.js';
 import { DEFS } from './content/cast.js';
 import { LINES, MOMENT_LINES, NARRATION, WISH_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, STYLE_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
@@ -4950,6 +4950,11 @@ function start() {
 // uses it for the rooms of the Royal Wing (version 95), the ballroom's grand ball too
 function lookAt(x, z, view) { const go = () => { Cam.follow = null; Cam.goal.set(x, 0, z); Cam.viewGoal = view; Cam.clampGoal(); }; if (View.place !== 'castle') { View.go('castle'); setTimeout(go, 450); } else go(); }
 const WING_LOOKS = { ballroom: [0, -31.5, 22], wing: [0, -27.5, 30] };
+// (version 132) the mission board in Clementine's tower: what is waiting (an outing, then an errand), and what tapping it does
+const MISSIONS = {
+  icon() { const o = Outings.cur(); if (o) return Progress.get('outing', {}).asked ? o.icon : '🗺️'; const q = Quests.state(); return q.offer ? '💬' : q.active ? (Quests.quest(q.active) || {}).emoji || '❓' : null; },
+  tap() { if (Outings.cur() && Outings.chip) Outings.chip.onclick(); else if ((Quests.state().offer || Quests.state().active) && Quests.chip) Quests.chip.onclick(); else Speech.narrate(MISSION_LINES.none[Math.floor(Math.random() * MISSION_LINES.none.length)], 2); },
+};
 function installKits() {
   useGroundsKit({ Cam, FX, HIT_MAT, SB, View, addFlag, addProp, alight, blockCircle, board, hazeMat, narrate: (t) => Speech.narrate(t, 2), onTick, ribbon, roofGeo, world });
   useWildsKit({ Day, FX, addProp, hazeMat, onTick, ribbon, world });
@@ -4973,5 +4978,5 @@ function installKits() {
   useHideoutKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, onTick, pickLine, sayLine, spot });
   useCragKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, addWindow, onTick, pickLine, roomProxy, sayLine, spot });
   useTowerKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
-  useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
+  useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, missions: MISSIONS, pickLine, residentSay, residentTalking, sayLine, spot, world });
 }

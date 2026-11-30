@@ -13,8 +13,8 @@ import { AudioSys } from '../engine/audio.js';
 
 // What this file takes from the rest of the game until those parts are modules of their own. main.js fills these in
 // (installKits) before the world is built; they are only used inside functions.
-let FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world;
-function useKit(k) { ({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world } = k); }
+let FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, missions, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world;
+function useKit(k) { ({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, missions, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world } = k); }
 
 // The room's floor is at y = 0, centred on (NT.x, 0), on its own plot (see src/engine/places.js).
 const NT = { x: 300, R: 4.6, H: 3.6 };
@@ -89,6 +89,29 @@ function buildNest() {
     const m = mesh(new THREE.CircleGeometry(0.5, 24), MAT.plain(0xfff2b0, { emissive: 0xffe08a, emissiveIntensity: 0.5 }), 0, 2.75, -0.26, p, { cast: false }); m.rotation.y = Math.PI;
     const bat = new THREE.Shape(); bat.moveTo(-0.3, 0); bat.quadraticCurveTo(-0.15, 0.12, 0, 0.04); bat.quadraticCurveTo(0.15, 0.12, 0.3, 0); bat.quadraticCurveTo(0.15, -0.02, 0.1, -0.1); bat.lineTo(0, -0.05); bat.lineTo(-0.1, -0.1); bat.quadraticCurveTo(-0.15, -0.02, -0.3, 0);
     const bm = mesh(new THREE.ShapeGeometry(bat), black, 0.15, 2.7, -0.27, p, { cast: false }); bm.rotation.y = Math.PI;
+  });
+  // (version 132) the mission board, beside the window on the north-west wall: the map of the kingdom pinned on cork.
+  // When a friend wants an outing or needs help, a big gold star pin glows on it with what they want; tap it and the
+  // storyteller says who and where, and the camera goes to them. (Everyone ends up in Clementine's tower: so the
+  // missions are pinned up where she is.)
+  if (missions) onWall(5, (p) => {
+    const bx = -1.15, by = 1.75, z = -0.27;
+    const frame = mesh(boxGeo(1.25, 0.95, 0.06), MAT.wood, bx, by, z + 0.02, p, { cast: false });
+    const cork = mesh(new THREE.PlaneGeometry(1.1, 0.8), MAT.plain(0xc8975a, { roughness: 1 }), bx, by, z - 0.015, p, { cast: false }); cork.rotation.y = Math.PI;
+    const mapT = new THREE.TextureLoader().load('assets/map/world.webp'); mapT.colorSpace = THREE.SRGBColorSpace;
+    const map = mesh(new THREE.PlaneGeometry(0.78, 0.52), MAT.plain(0xffffff, { map: mapT, roughness: 0.9 }), bx - 0.08, by + 0.03, z - 0.022, p, { cast: false }); map.rotation.set(0, Math.PI, 0.04);
+    const note = canvasTex(256, 256, () => {}, { repeat: false }), draw = (txt) => { const c = note.image.getContext('2d'); c.clearRect(0, 0, 256, 256); if (!txt) { note.needsUpdate = true; return; } c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(128, 128, 118, 0, TAU); c.fill(); c.strokeStyle = '#e2a93a'; c.lineWidth = 12; c.stroke(); c.font = '130px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 128, 136); note.needsUpdate = true; };
+    const pin = mesh(new THREE.CircleGeometry(0.3, 24), new THREE.MeshBasicMaterial({ map: note, transparent: true, toneMapped: false }), bx + 0.36, by + 0.18, z - 0.03, p, { cast: false }); pin.rotation.y = Math.PI;
+    const ssh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 0.09 : 0.22; ssh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+    const star = mesh(new THREE.ExtrudeGeometry(ssh, { depth: 0.03, bevelEnabled: false }), MAT.plain(0xffd24a, { emissive: 0xffb020, emissiveIntensity: 0.8 }), bx + 0.42, by + 0.5, z - 0.04, p, { cast: false }); star.rotation.y = Math.PI;
+    const hit = mesh(boxGeo(1.3, 1.0, 0.3), HIT_MAT, bx, by, z - 0.1, p, { cast: false, receive: false });
+    addProp(hit, 'missionBoard', () => { AudioSys.select && AudioSys.select(); missions.tap(); });
+    let shown = '', t0 = 0;
+    onTick((t) => {
+      if (!g.visible) return;
+      const now = missions.icon() || ''; if (now !== shown) { shown = now; draw(now); }
+      pin.visible = star.visible = !!now; if (now) { const k = 1 + Math.sin(t * 4) * 0.12; star.scale.set(k, k, 1); if (t - t0 > 1.2) { t0 = t; FX.burst('sparkle', star.getWorldPosition(V3(0, 0, 0)), 2, { color: 0xffe39a }); } }
+    });
   });
   // fairy lights strung along the back walls
   for (let i = 0; i <= 24; i++) {
