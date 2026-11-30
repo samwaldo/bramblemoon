@@ -37,7 +37,7 @@ const TOWER = definePlace({
   // a slow, mysterious waltz in a minor key: a celesta over a soft pad
   music: { bpm: 72, per: 6, root: 57, prog: [[0, 3, 7], [5, 8, 12], [8, 12, 15], [7, 11, 14]], lead: 'harp', arp: 'box', dens: 0.36 },
   narration: TOWER_LINES.narrator,
-  entrance: (x, z) => Math.hypot(x - TWO.x, z - TWO.z) < TWO.R + 0.5 || Math.hypot(x - DOOR.x, z - DOOR.z) < 1.2,
+  entrance: (x, z) => Math.hypot(x - TWO.x, z - TWO.z) < TWO.R + 0.3,   // (the tower itself; the terrace before its door is the crag's)
   overlay(mat, castleGrp) {
     flatCircle(1.3, CRAG.HT + 0.06, mat, DOOR.x, DOOR.z, castleGrp).renderOrder = 3;
     flatCircle(WT.R, 0.03, mat, this.x, 0, this.group).renderOrder = 3;

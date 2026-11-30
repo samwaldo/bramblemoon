@@ -106,7 +106,7 @@ function buildCrag() {
 
   // ---- the ground: a fan of rings round the middle, faceted, coloured grass, path and rock ----
   {
-    const NA = 104, NR = 46, rhoAt = (j) => RB * Math.pow(j / NR, 0.8), verts = [], cols = [];
+    const NA = 80, NR = 36, rhoAt = (j) => RB * Math.pow(j / NR, 0.8), verts = [], cols = [];
     const grid = [];
     for (let j = 0; j <= NR; j++) {
       const row = [];
@@ -155,22 +155,22 @@ function buildCrag() {
   const bankRho = (a) => { const t = (a - A0) / (TURNS * TAU); return lerp(RHO0, RHO1, t) - (RHO0 - RHO1) / TURNS / 2; };   // halfway between this turn and the next one in
   for (let a = A0 + 0.35; a < A1 - 0.6; a += 0.34 + r() * 0.2) {
     const rho = bankRho(a) + (r() - 0.5) * 1.2; if (rho < RP + 1.2) continue;
-    const p = at(a, rho), y = groundAt(p.x, p.z), big = r() < 0.55;
+    const p = at(a, rho), y = groundAt(p.x, p.z), big = r() < 0.3;
     add(rock(big ? 'rocks/namaqualand_cliff_01' : 'rocks/namaqualand_boulder_03', p.x, y - (big ? 2.2 : 0.9), p.z, big ? 0.55 + r() * 0.2 : 1.2 + r() * 0.7, -a + Math.PI / 2 + (r() - 0.5) * 0.5, 0.25, 900 + rocks.length));
   }
-  for (let a = A1 + 0.55; a < A1 + TAU - 0.55; a += 0.5 + r() * 0.3) {   // the crown: rocks round the rim of the top, leaving the way in open
+  for (let a = A1 + 0.55; a < A1 + TAU - 0.55; a += 0.7 + r() * 0.3) {   // the crown: rocks round the rim of the top, leaving the way in open
     const p = at(a, RP + 0.6); add(rock('rocks/namaqualand_boulder_03', p.x, HT - 1.5, p.z, 1.1 + r() * 0.7, -a + Math.PI / 2 + r(), 0.3, 950 + rocks.length));
   }
-  for (let i = 0; i < 14; i++) {   // boulders and stones round the foot
+  for (let i = 0; i < 6; i++) {   // boulders and stones round the foot
     const a = r() * TAU, rho = RB - 0.6 + r() * 1.6, p = at(a, rho); if (nearPath(p.x, p.z).d < 2.5 || Math.abs(((a - A0) % TAU + TAU) % TAU) < 0.25) continue;
     add(rock(r() < 0.5 ? 'rocks/moon_rock_02' : 'rocks/moon_rock_06', p.x, -0.15, p.z, 6 + r() * 7, r() * TAU, 0.4, 1000 + i));
   }
-  if (rocks.length) { const m = new THREE.Mesh(mergeGeos(rocks), rockMat()); m.castShadow = true; m.receiveShadow = true; m.userData.keep = true; g.add(m); }
+  if (rocks.length) { const m = new THREE.Mesh(mergeGeos(rocks), rockMat()); m.castShadow = false;   /* (the hill's own shadow is enough: a frame's budget, version 117) */ m.receiveShadow = true; m.userData.keep = true; g.add(m); }
 
   // ---- pines on the ledges and round the foot, leaning out a little ----
   const TK = treeKinds('near')[1];
-  for (let i = 0, n = 0; i < 160 && n < 11; i++) {
-    const a = r() * TAU, rho = n < 7 ? RB - 1.5 + r() * 3 : RP + 1 + r() * (RB - RP), p = at(a, rho), dp = nearPath(p.x, p.z).d;
+  for (let i = 0, n = 0; i < 160 && n < 8; i++) {
+    const a = r() * TAU, rho = n < 5 ? RB - 1.5 + r() * 3 : RP + 1 + r() * (RB - RP), p = at(a, rho), dp = nearPath(p.x, p.z).d;
     if (dp < 2.0 || dp > 3.6 && rho < RB - 1) continue;   // (beside the path, on the outer edge of a ledge, or round the foot)
     const y = groundAt(p.x, p.z), s = 1.0 + r() * 0.7;
     for (const [geo, key, gy] of TK) b.add(geo, NATURE_MAT[key], p.x, y - 0.1 + gy * s, p.z, (r() - 0.5) * 0.15, r() * TAU, (r() - 0.5) * 0.15, s, s, s);
@@ -224,7 +224,7 @@ function buildCrag() {
   { const p = tp(0.2, 1.4); sp(p, p.x - Math.cos(toTower) * 4, p.z - Math.sin(toTower) * 4, ['sit', 'look', 'idle']); }
   { const p = PATH[6].clone(); const o = V3(p.x - C.x, 0, p.z - C.z).normalize(); sp(V3(p.x - o.x * 0.5, 0, p.z - o.z * 0.5), p.x + o.x * 4, p.z + o.z * 4, ['look', 'idle']); }   // at the foot of the path, by the signpost (inside the crag's edge: version 117)
   CRAG.hub = TOP.clone().setY(0);
-  CRAG.wander = [tp(-0.4, -0.9), tp(-0.4, 0.9), look(120, 0.3), look(60, 0.3), tp(0.6, 0)];
+  CRAG.wander = [tp(-0.4, -0.9), tp(-0.4, 0.9), look(120, 0.3), look(60, 0.3), tp(-1.0, 0)];
 }
 
 // the round tower on the top: stone, windows warm at night, a ring of corbels, a tall pointed blue roof with a little
