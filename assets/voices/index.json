@@ -403,7 +403,37 @@
   "Slide the sky along to midday!": "narrator/9d27e9eec131.mp3",
   "Slide the sky along to morning!": "narrator/e53bcf52e1e6.mp3",
   "Slide the sky along to evening!": "narrator/d89e28f75185.mp3",
-  "Slide the sky along to midnight!": "narrator/5e06b397fbf3.mp3"
+  "Slide the sky along to midnight!": "narrator/5e06b397fbf3.mp3",
+  "Clementine loves dancing! That goes in the journal.": "narrator/86a26a247799.mp3",
+  "Clementine loves spooky magic! That goes in the journal.": "narrator/e8f194a15301.mp3",
+  "Clementine loves pancakes! That goes in the journal.": "narrator/953feadf1259.mp3",
+  "Julia loves singing! That goes in the journal.": "narrator/825906c7faea.mp3",
+  "Julia loves dancing at the ball! That goes in the journal.": "narrator/ac8ea64de1f1.mp3",
+  "Julia loves her coffee! That goes in the journal.": "narrator/5640f8fdb6a4.mp3",
+  "Mochi loves naps! That goes in the journal.": "narrator/aa2a1e7dd0ae.mp3",
+  "Mochi loves warm baths! That goes in the journal.": "narrator/b0ed6878cf91.mp3",
+  "Mochi loves snacks! That goes in the journal.": "narrator/e11774876202.mp3",
+  "Moth loves reading! That goes in the journal. Do not tell her.": "narrator/34779a8f2a3c.mp3",
+  "Moth loves the stars! That goes in the journal.": "narrator/9ae8367f9f82.mp3",
+  "Moth loves making potions! That goes in the journal.": "narrator/171497a16097.mp3",
+  "Mum loves baking! That goes in the journal.": "narrator/114893dfb2bf.mp3",
+  "Mum loves cooking soup! That goes in the journal.": "narrator/479c801f71ac.mp3",
+  "Mum loves a nice cup of tea! That goes in the journal.": "narrator/8981bc160c39.mp3",
+  "The village girl loves playing! That goes in the journal.": "narrator/c4bcf8812b4a.mp3",
+  "The village girl loves dancing! That goes in the journal.": "narrator/ac8b23ada02e.mp3",
+  "The village girl loves exploring! That goes in the journal.": "narrator/ef4f6757253d.mp3",
+  "The stable boy loves apples! That goes in the journal.": "narrator/f61f90191954.mp3",
+  "The stable boy loves brushing the ponies! That goes in the journal.": "narrator/ee81562d1b18.mp3",
+  "The stable boy loves quiet places! That goes in the journal.": "narrator/2b57ae64baeb.mp3",
+  "It is market day in the village! There are stalls full of treats in the square.": "narrator/9cebdc238d15.mp3",
+  "Tonight there is a ball! In the evening everyone will dance in the ballroom.": "narrator/78e206e9a256.mp3",
+  "A warm sticky bun from the market! Yum.": "narrator/f889a268f866.mp3",
+  "It is a rainy day! Puddles everywhere, and the frogs are very happy about it.": "narrator/d194ce78c093.mp3",
+  "Tonight is a full moon! At night the Witch's Tower glows, and the bats come out to play.": "narrator/fbe7b62d7b9f.mp3",
+  "A shiny red apple from the fruit stall! Crunch.": "narrator/c744cfeea1f3.mp3",
+  "Ribbit! Hop, hop, hop!": "narrator/f27b36960261.mp3",
+  "A little posy of flowers from the flower stall. How pretty!": "narrator/44027ec8f2dc.mp3",
+  "A happy frog! Ribbit, ribbit!": "narrator/0a62569f2a2e.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -2239,7 +2269,9 @@
   "Evening, the ballroom, me. Fabulous, sweetie.": "julia/d879cd057001.mp3",
   "Not yet, darling. Balls are in the evening.": "julia/0cc763193f41.mp3",
   "The queen of the ball. Naturally.": "julia/81a1f0b2ff08.mp3",
-  "Twirl, twirl, darling! Is everyone looking? Good.": "julia/a0da3632518c.mp3"
+  "Twirl, twirl, darling! Is everyone looking? Good.": "julia/a0da3632518c.mp3",
+  "Tonight, darling, we dance. I have the perfect gown. Of course I do.": "julia/c71c34ef5176.mp3",
+  "A ball! Brilliant. Everyone will be looking at me, sweetie.": "julia/5701f46d0c4f.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -2582,7 +2614,9 @@
   "Mommy! I want to swim with the mermaids. Bring Mommy too! Boss orders!": "clementine/d15a3f3eac53.mp3",
   "Where is Mommy? Mommy has to come too, silly!": "clementine/f6d7df353dcf.mp3",
   "Mommy, look! Mermaids! I am a mermaid princess!": "clementine/be163923b8ea.mp3",
-  "Swimming with Mommy is the best. I am the boss of the sea!": "clementine/03448a22d367.mp3"
+  "Swimming with Mommy is the best. I am the boss of the sea!": "clementine/03448a22d367.mp3",
+  "Puddles! I am the boss of splashing!": "clementine/3e88306cfa77.mp3",
+  "Rain, rain, I am the boss of you! Splash!": "clementine/e9866e58a7b1.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2930,7 +2964,9 @@
   "I need mushrooms for my soup, love. The forest has the best ones. Will you take me?": "mum/5b94b6434299.mp3",
   "Soup needs mushrooms, my lamb. Off to the forest?": "mum/ab3dd4bccf70.mp3",
   "Lovely mushrooms! Soup for everyone tonight, my lambs.": "mum/9a7edf17c1f9.mp3",
-  "Look at these beauties, love. Mind your fingers.": "mum/4c9bb739fd9b.mp3"
+  "Look at these beauties, love. Mind your fingers.": "mum/4c9bb739fd9b.mp3",
+  "Market day, my lambs! Fresh buns, and mind your pennies.": "mum/eed016e9d7cd.mp3",
+  "Off to the market, love. I want the best apples before they go.": "mum/5628c8beea30.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -3707,6 +3743,8 @@
   "Take me up the witch's crag at midnight. The stars are better there. Not that I care.": "moth/f66ffeebfc06.mp3",
   "Not yet. Stars come out at midnight. Obviously.": "moth/03e87be29f0e.mp3",
   "Look up. That one is mine. Do not tell anyone.": "moth/b86e7a842639.mp3",
-  "There. Every star on page ninety. You did not see me smile.": "moth/569093b775e9.mp3"
+  "There. Every star on page ninety. You did not see me smile.": "moth/569093b775e9.mp3",
+  "Full moon. The tower likes it. So do I. Shh.": "moth/acf7857af507.mp3",
+  "The bats are out tonight. They are my friends. Do not make it weird.": "moth/c84e3922334e.mp3"
  }
 }
