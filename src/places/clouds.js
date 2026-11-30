@@ -107,7 +107,7 @@ function buildClouds() {
     posts.push([X + cx, cz, 2.6]);
     // the stair of cloud
     for (let i = 0; i < UP.length - 1; i++) { const [x0, z0, ya] = UP[i], [x1, z1, yb] = UP[i + 1], n = Math.max(1, Math.round((yb - ya) / 0.22)), len = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(x1 - x0, z1 - z0);
-      for (let s = 0; s < n; s++) { const t = (s + 1) / n, y = ya + (yb - ya) * t, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; b.add(boxGeo(1.4, 0.12, len / n + 0.05), paint(s % 2 ? C.pink : C.white, { roughness: 0.5 }), x, y - 0.06, z, 0, ry, 0); b.add(G.sphLo, cloud2, x, y - 0.4, z, 0, ry, 0, 0.8, 0.35, 0.5); } } }
+      for (let s = 0; s < n; s++) { const t = (s + 1) / n, y = ya + (yb - ya) * t, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; b.add(boxGeo(1.4 + (s % 2) * 0.03, 0.12, len / n + 0.05), paint(s % 2 ? C.pink : C.white, { roughness: 0.5 }), x, y - 0.06, z, 0, ry, 0); b.add(G.sphLo, cloud2, x, y - 0.4, z, 0, ry, 0, 0.8, 0.35, 0.5); } } }
 
   // ---- rainbow bridges to two little islets: a bench on one, a swing on the other ----
   const RB = [0xff8fa3, 0xffb86b, 0xffe27a, 0x9fe0a0, 0x8fd0ff, 0xc8a8ff];

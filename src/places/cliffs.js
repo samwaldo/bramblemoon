@@ -141,7 +141,7 @@ function buildCliffs() {
   { const hill = new THREE.CylinderGeometry(WM.r + 0.1, WM.r + 1.6, WM.y, 22, 2); b.add(hill, paint(C.grass, { roughness: 0.95 }), WM.x, WM.y / 2 - 0.02, WM.z);
     const cap = new THREE.CircleGeometry(WM.r + 0.08, 22); cap.rotateX(-Math.PI / 2); b.add(cap, MAT.grass, WM.x, WM.y + 0.004, WM.z);
     for (let i = 0; i < WMUP.length - 1; i++) { const [x0, z0, y0] = WMUP[i], [x1, z1, y1] = WMUP[i + 1], n = Math.max(1, Math.round((y1 - y0) / 0.22)), len = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(x1 - x0, z1 - z0);
-      for (let s = 0; s < n; s++) { const t = (s + 1) / n, y = y0 + (y1 - y0) * t; b.add(boxGeo(1.3, y, len / n + 0.03), paint(s % 2 ? 0xd8c8a8 : 0xe8dcc0), x0 + (x1 - x0) * t, y / 2, z0 + (z1 - z0) * t, 0, ry, 0); } }
+      for (let s = 0; s < n; s++) { const t = (s + 1) / n, y = y0 + (y1 - y0) * t; b.add(boxGeo(1.3 + (s % 2) * 0.03, y, len / n + 0.03), paint(s % 2 ? 0xd8c8a8 : 0xe8dcc0), x0 + (x1 - x0) * t, y / 2, z0 + (z1 - z0) * t, 0, ry, 0); } }
     b.add(cylGeo(0.9, 1.25, 3.0, 14), paint(C.white, { roughness: 0.7 }), WM.x - 0.4, WM.y + 1.5, WM.z - 0.5);
     b.add(new THREE.ConeGeometry(1.15, 1.1, 14), paint(C.teal), WM.x - 0.4, WM.y + 3.55, WM.z - 0.5);
     b.add(boxGeo(0.55, 0.95, 0.08), paint(C.wood), WM.x - 0.4 + 0.75, WM.y + 0.48, WM.z - 0.5 + 0.9, 0, 0.7, 0);

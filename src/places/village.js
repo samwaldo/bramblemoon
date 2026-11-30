@@ -156,7 +156,7 @@ function buildVillage() {
     const top = new THREE.CircleGeometry(BELL.r, 28); top.rotateX(-Math.PI / 2); kb.add(top, grassTop, X + BELL.x, BELL.y + 0.065, Z + BELL.z);
     for (let i = 0; i < BELLUP.length - 1; i++) {
       const [x0, z0, y0] = BELLUP[i], [x1, z1, y1] = BELLUP[i + 1], n = Math.max(1, Math.round((y1 - y0) / 0.25)), len = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(x1 - x0, z1 - z0);
-      for (let s = 0; s < n; s++) { const t = (s + 1) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = y0 + (y1 - y0) * t; kb.add(boxGeo(1.6, y, len / n + 0.04), s % 2 ? stoneM : stepM, X + x, y / 2, Z + z, 0, ry, 0); }
+      for (let s = 0; s < n; s++) { const t = (s + 1) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = y0 + (y1 - y0) * t; kb.add(boxGeo(1.6 + (s % 2) * 0.03, y, len / n + 0.04), s % 2 ? stoneM : stepM, X + x, y / 2, Z + z, 0, ry, 0); }
     }
     for (let k = 0; k < 14; k++) { const a = k / 14 * TAU, d = BELL.r - 0.35; if (Math.abs(((a - Math.atan2(-9.7 - BELL.z, -9.0 - BELL.x)) + 9 * Math.PI) % TAU - Math.PI) < 0.35) continue; kb.add(G.sphLo, paint([0xff8fb8, 0xffd27a, 0xffffff, 0xc8a8ff][k % 4]), X + BELL.x + Math.cos(a) * d, BELL.y + 0.16, Z + BELL.z + Math.sin(a) * d, 0, 0, 0, 0.16, 0.1, 0.16); }
     kb.build(g);

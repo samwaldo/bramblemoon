@@ -142,7 +142,7 @@ function buildHall() {
   // midnight blue edged in silver from the door to the throne, snowflake banners on the buttresses, ice statues in
   // niches, the palace's spires rising beyond the back wall, and an archway of ice over the way in ----
   { const silver = paint(C.silver, { metalness: 0.4 }), blue = paint(0x2f4f8f, { roughness: 0.8 });
-    for (let k = 0; k < 3; k++) b.add(cylGeo(2.6 - k * 0.45, 2.7 - k * 0.45, 0.14, 24), paint(k % 2 ? C.ice : C.ice2, { roughness: 0.12 }), th[0], 0.07 + k * 0.14 - 0.14, th[1] - 0.4);
+    for (let k = 0; k < 3; k++) b.add(cylGeo(2.6 - k * 0.45, 2.7 - k * 0.45, 0.14, 24), paint(k % 2 ? C.ice : C.ice2, { roughness: 0.12 }), th[0], 0.08 + k * 0.14 - 0.14, th[1] - 0.4);   // (its lowest tier a hair above the floor: version 130)
     const arch = new THREE.TorusGeometry(2.0, 0.22, 6, 20, Math.PI); b.add(arch, glass(C.ice2, 0.3), th[0], 3.6, th[1] - 1.4);
     for (const sd of [-1, 1]) { b.add(cylGeo(0.22, 0.26, 3.6, 8), glass(C.ice2, 0.25), th[0] + sd * 2.0, 1.8, th[1] - 1.4); b.add(new THREE.ConeGeometry(0.3, 0.8, 6), paint(C.ice, { roughness: 0.2 }), th[0] + sd * 2.0, 3.9, th[1] - 1.4); }
     b.add(new THREE.OctahedronGeometry(0.45, 0), glass(0xffffff, 0.9), th[0], 5.9, th[1] - 1.4);
@@ -165,7 +165,7 @@ function buildHall() {
   // crystal posts, and a crystal tree on the gallery ----
   { const slab = glass(0xe8f8ff, 0.35), block = paint(C.ice2, { roughness: 0.15 }), post = glass(0xffffff, 0.6), n = 14;
     for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, [x, z, y] = STAIR(t), [x2, z2] = STAIR(Math.min(1, t + 0.02)), ry = Math.atan2(x2 - x, z2 - z);
-      b.add(boxGeo(1.3, 0.12, 0.55), slab, x, y + 0.06 - 0.02, z, 0, ry, 0); b.add(boxGeo(1.2, Math.max(0.05, y), 0.5), block, x, y / 2, z, 0, ry, 0);
+      b.add(boxGeo(1.3 + (i % 2) * 0.03, 0.12, 0.55), slab, x, y + 0.06 - 0.02, z, 0, ry, 0); b.add(boxGeo(1.2 + (i % 2) * 0.03, Math.max(0.05, y), 0.5), block, x, y / 2, z, 0, ry, 0);
       if (i % 2) b.add(cylGeo(0.05, 0.05, 0.85, 6), post, x + Math.cos(ry) * 0.7, y + 0.45, z - Math.sin(ry) * 0.7); }
     b.add(cylGeo(GAL.r, GAL.r - 0.15, 0.25, 24), slab, GAL.x, GAL.y - 0.12, GAL.z); b.add(cylGeo(0.9, 1.2, GAL.y - 0.25, 10), block, GAL.x, (GAL.y - 0.25) / 2, GAL.z);
     const toStair = Math.atan2(STAIR(1)[1] - GAL.z, STAIR(1)[0] - GAL.x);

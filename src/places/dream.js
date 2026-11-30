@@ -291,7 +291,7 @@ function buildDreamscape(g) {
   { const n = 26; for (let i = 1; i <= n; i++) {   // (version 122: a step every little rise, so friends walk up it)
     const t = 0.08 + (i - 0.5) / n * 0.92, [x, z, y] = STAIR(t), [x2, z2] = STAIR(Math.min(1, t + 0.02)), ry = Math.atan2(x2 - x, z2 - z);
     if (i % 2) b.add(G.sph, i % 4 === 1 ? cloud : cloud2, x, y - 0.42, z, 0, ry, 0, 1.15, 0.42, 0.75);
-    b.add(boxGeo(1.45, 0.08, 0.62), paint(i % 2 ? C.cream : C.pink, { roughness: 0.4 }), x, y - 0.04, z, 0, ry, 0);
+    b.add(boxGeo(1.45 + (i % 2) * 0.03, 0.08, 0.62), paint(i % 2 ? C.cream : C.pink, { roughness: 0.4 }), x, y - 0.04, z, 0, ry, 0);
     if (i % 3 === 0) for (const s of [-1, 1]) b.add(G.sphLo, gold, x + Math.cos(ry) * 0.74 * s, y + 0.05, z - Math.sin(ry) * 0.74 * s, 0, 0, 0, 0.07, 0.07, 0.07);
   } }
   { const tx = TERR.x, tz = TERR.z, ty = 7.2;
