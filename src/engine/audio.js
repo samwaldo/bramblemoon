@@ -39,7 +39,13 @@ const AudioSys = {
   mood: null,   // a place's own music while the camera is there (set in View.set)
   daySlot: () => 0,   // set by the game (see Day) so the music follows the time of day
   musicLevel() { return this.daySlot() === 3 ? 0.13 : 0.17; },
-  duck(on) { if (!this.ok) return; this.music.gain.setTargetAtTime(on ? 0.06 : this.musicLevel(), this.ctx.currentTime, on ? 0.12 : 0.6); },
+  duck(on) { if (!this.ok || this.quiet) return; this.music.gain.setTargetAtTime(on ? 0.06 : this.musicLevel(), this.ctx.currentTime, on ? 0.12 : 0.6); },
+  // (version 116) everything but the voices hushed, while a bedtime story is read
+  quiet: false,
+  setQuiet(on) {
+    this.quiet = on; if (!this.ok) return;
+    const t = this.ctx.currentTime; this.music.gain.setTargetAtTime(on ? 0 : this.musicLevel(), t, 0.25); this.sfx.gain.setTargetAtTime(on ? 0 : 0.6, t, 0.25);
+  },
   // ---- primitives ----
   tone({ f, type = 'sine', at = 0, dur = 0.3, gain = 0.2, attack = 0.005, f2 = null, bus = 'sfx', rev = 0.2, lp = 0, vib = 0 }) {
     if (!this.ok) return; const ctx = this.ctx, t0 = ctx.currentTime + at;

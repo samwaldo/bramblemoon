@@ -56,6 +56,16 @@ First-generation, in order of how much it shows:
   autumn colours under the forest's edge, footprints in the snow.
 - [x] **The old meadow** (version 110: the picnic hill): a picnic hill with a kite, or the start of the **Bramble Road** (see below).
 
+## Sam's list of 30 November (versions 116 to 119)
+
+- [x] Legs vanishing under the castle gate; stories hush the music; far-off chatter not heard (116)
+- [x] Errands asked of you: a friend calls you over, you find it, you give it back (116; Mochi's duck works)
+- [x] Saving: the time and looks too, a "Saved" tick, and a Your save panel to download, load or start again (116)
+- [x] The witch's crag as a big hill you climb, with the castle's old round tower on top; the corner of the castle a square Library (117)
+- [x] The caves walled with real scanned rock, the floor rising to a terrace (118)
+- [x] More height: the crag, the cave terrace, the Ice Palace on its rise; places can have `ground` now (117 to 119)
+- [ ] More of it: the island's waterfall cliff to climb, the Dream Room's cloud terraces walked on rather than hopped to, the village on a slope
+
 ## Next: the soul of the world (game systems, each small and self-contained)
 
 1. **[Done, versions 109 and 111] Moth's potions (the loop that ties the map together).** Ingredients grow or hide in each place: glowing

@@ -24,7 +24,7 @@ import { DEFS } from './content/cast.js';
 import { LINES, MOMENT_LINES, NARRATION, WISH_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, STYLE_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
-import { PLACES, PLACE_LIST, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut, viewOf, viewOfPlace } from './engine/places.js';
+import { PLACES, PLACE_LIST, groundAt, openFloorWander, placeWalk, placeAt, placeChain, placeOf, portalIn, portalOut, viewOf, viewOfPlace } from './engine/places.js';
 import { CASTLE } from './places/castle.js';
 import { DUNGEON, SW, inStairwell, useKit as useDungeonKit } from './places/dungeon.js';
 import { NEST, useKit as useNestKit } from './places/nest.js';
@@ -46,11 +46,14 @@ import { useKit as useCavesKit } from './places/caves.js';
 import { useKit as useIceHallKit } from './places/icehall.js';
 import { useKit as useLagoonKit } from './places/lagoon.js';
 import { useKit as useDreamKit } from './places/dream.js';
+import { useKit as useCragKit } from './places/crag.js';   // (version 117: joined to the castle's ground, so it takes no plot)
 import { useKit as useTowerKit } from './places/witchtower.js';   // (last, so the places before it keep their plots: version 101)
 import { Atelier } from './ui/atelier.js';
 import { Weather } from './engine/weather.js';
 import { Treasure } from './features/treasure.js';
 import { Potions } from './features/potions.js';
+import { SavePanel } from './ui/savepanel.js';
+import { Progress } from './engine/progress.js';
 import { Birthday } from './features/birthday.js';
 import { Critters } from './features/critters.js';
 import { Quests } from './features/quests.js';
@@ -77,7 +80,7 @@ const NR = 27, GW = 34, GH = 34 + NR, GX0 = -17, GZ0 = -11.5 - NR;
 const cellX = (c) => GX0 + c + 0.5, cellZ = (r) => GZ0 + r + 0.5;
 const toCol = (x) => Math.floor(x - GX0), toRow = (z) => Math.floor(z - GZ0);
 const inGrid = (r, c) => r >= 0 && c >= 0 && r < GH && c < GW;
-const TW = { x: -12.5, z: -6.9, R: 3.9, rin: 3.95, rout: 4.4, top: 3.2, H: 6.3 };   // the round tower in the castle's north-west corner: the Library (the Witch's Tower until version 101)
+const TW = { x: -12.5, z: -7.0 };   // the middle of the castle's north-west corner: the Library (version 117: a square room; its round tower, the Witch's Tower until version 101, is up on the witch's crag now)
 
 const REGIONS = ['void', 'library', 'throne', 'kitchen', 'gallery', 'bedroom', 'wclo', 'court', 'eclo', 'stable', 'gate', 'bridge', 'meadow', ...WING.regions.map((r) => r[0])];
 const RID = {}; REGIONS.forEach((n, i) => { RID[n] = i; });
@@ -86,11 +89,7 @@ const cid = (r, c) => r * GW + c;
 function fillRect(name, c0, c1, r0, r1) { for (let r = r0 + NR; r <= r1 + NR; r++) for (let c = c0; c <= c1; c++) grid[cid(r, c)] = RID[name]; }
 fillRect('throne', 9, 24, 0, 8);
 fillRect('kitchen', 25, 33, 0, 8);
-for (let r = NR; r <= NR + 8; r++) for (let c = 0; c <= 8; c++) {
-  const dx = cellX(c) - TW.x, dz = cellZ(r) - TW.z;
-  grid[cid(r, c)] = (dx * dx + dz * dz <= TW.R * TW.R + 0.01) ? RID.library : RID.void;
-}
-grid[cid(NR + 8, 3)] = grid[cid(NR + 8, 4)] = grid[cid(NR + 8, 5)] = RID.library;   // doorway alcove
+fillRect('library', 0, 8, 0, 8);   // (version 117: the whole corner, square; a round tower stood in it until then)
 fillRect('gallery', 0, 33, 9, 11);
 fillRect('bedroom', 0, 9, 12, 22);
 fillRect('wclo', 10, 11, 12, 22);
@@ -117,7 +116,7 @@ function rawDoorV(c, r0, r1, o = {}) {   // opening in the edge between col c an
   DOORS.push({ axis: 'v', a: GZ0 + r0, b: GZ0 + r1 + 1, at: GX0 + c + 1, ...o });
 }
 function wallH(r, c0, c1) { r += NR; for (let c = c0; c <= c1; c++) wallEdges.add(ekey(cid(r, c), cid(r + 1, c))); }
-doorH(8, 3, 5, { style: 'tower' });
+doorH(8, 3, 5, { style: 'arch', torches: true, side: 1 });
 doorH(8, 15, 18, { style: 'grand', torches: true, side: 1 });
 doorH(8, 28, 30, { style: 'arch', torches: true, side: 1 });
 doorV(24, 3, 4, { style: 'arch' });
@@ -251,28 +250,11 @@ function groundPath(fx, fz, tx, tz) {
   return smoothPath(pts);
 }
 
-// ---------- the tower's spiral stair ----------
-const polarT = (a, r, y = 0) => V3(TW.x + Math.cos(a) * r, y, TW.z + Math.sin(a) * r);
-const STAIR = (() => {
-  const N = 18, a0 = 55 * DEG, a1 = -235 * DEG, rPath = 3.15, pts = [];
-  for (let i = 0; i < N; i++) { const a = lerp(a0, a1, (i + 0.5) / N); pts.push(polarT(a, rPath, TW.top * (i + 1) / N)); }
-  return { N, a0, a1, rPath, pts, foot: polarT(66 * DEG, 2.45, 0), exit: polarT(-250 * DEG, 2.85, TW.top) };
-})();
-const TOWER_GAP = [125 * DEG, 280 * DEG];   // angles (mod 2pi) where the upper floor has the stairwell opening
-function topArc(from, to) {   // walk around the cauldron on the upper floor
-  const a0 = Math.atan2(from.z - TW.z, from.x - TW.x), a1 = Math.atan2(to.z - TW.z, to.x - TW.x);
-  const d = wrapAngle(a1 - a0), pts = [];
-  const n = Math.max(1, Math.ceil(Math.abs(d) / (35 * DEG)));
-  for (let i = 1; i <= n; i++) pts.push({ p: polarT(a0 + d * i / n, 1.9, TW.top) });
-  pts.push({ p: to.clone() });
-  return pts;
-}
 const REGION_ROOM = { library: 'library', throne: 'throne', kitchen: 'kitchen', gallery: 'gallery', bedroom: 'bedroom', wclo: 'court', court: 'court', eclo: 'court', gate: 'court', stable: 'stable', bridge: 'meadow', meadow: 'meadow', ...WING.regionRoom };
 function roomAt(x, z, y = 0) {
   const here = placeOf(x, z);
   for (const pl of PLACE_LIST) if (pl.parent === here && pl.id !== here && pl.entrance && pl.entrance(x, z)) return pl.id;   // its stairwell or door in the castle (or the inn's door in the village)
   if (here !== 'castle') return here;
-  if (y > 2.2 && Math.hypot(x - TW.x, z - TW.z) < TW.rout + 0.2) return 'library';
   return REGION_ROOM[regionAt(x, z)] || null;
 }
 
@@ -287,7 +269,6 @@ function spot(room, x, z, o = {}) {
 }
 function finalizeSpots() {
   for (const s of SPOTS) {
-    if (s.level === 1) { s.approach = s._ap ? V3(s._ap[0], TW.top, s._ap[1]) : V3(s.pos.x, TW.top, s.pos.z); continue; }
     if (placeOf(s.pos.x, s.pos.z) !== 'castle') { s.approach = s._ap ? V3(s._ap[0], 0, s._ap[1]) : V3(s.pos.x, 0, s.pos.z); continue; }
     if (s._ap) { s.approach = V3(s._ap[0], 0, s._ap[1]); continue; }
     if (s.pos.y < 0.05 && pointClear(s.pos.x, s.pos.z)) { s.approach = V3(s.pos.x, 0, s.pos.z); continue; }
@@ -300,7 +281,6 @@ function finalizeSpots() {
 function wanderSpot(room) {
   const regs = Object.keys(REGION_ROOM).filter((k) => REGION_ROOM[k] === room);
   if (PLACES[room] && PLACES[room] !== CASTLE) return openFloorWander(PLACES[room], room, (p) => AGENTS.some((a) => a.spot && a.spot.pos.distanceTo(p) < 1.1));
-  if (room === 'library') { const a = rand(-70, 115) * DEG; const p = polarT(a, rand(1.3, 2.2), TW.top); return { room, pos: p, face: a + Math.PI, verbs: ['idle'], sp: 'hqf', level: 1, hop: 0, approach: p.clone(), temp: true }; }
   // every cell of the room a friend can stand on and walk to (worked out once per room, after the world is built).
   // Picking from this list, rather than trying cells at random, means an order to a crowded room is never dropped
   // because the cell chosen happened to be walled in (a stable stall) or eighty random tries all missed the room.
@@ -589,7 +569,7 @@ function buildGround() {
 }
 
 function buildFloors() {
-  const matFor = { throne: MAT.marble, kitchen: MAT.tiles, gallery: MAT.flagWarm, bedroom: MAT.icetile, wclo: MAT.flag, eclo: MAT.flag, court: MAT.cobble, stable: MAT.planks, gate: MAT.flag };
+  const matFor = { library: MAT.planks, throne: MAT.marble, kitchen: MAT.tiles, gallery: MAT.flagWarm, bedroom: MAT.icetile, wclo: MAT.flag, eclo: MAT.flag, court: MAT.cobble, stable: MAT.planks, gate: MAT.flag };
   for (const [reg, m] of Object.entries(WING.floors)) matFor[reg] = MAT[m];
   const buckets = new Map();
   for (let r = 0; r <= NR + 24; r++) for (let c = 0; c < GW; c++) {
@@ -598,7 +578,6 @@ function buildFloors() {
     buckets.get(m).push([GX0 + c, GZ0 + r]);
   }
   for (const [m, cells] of buckets) { const f = mesh(cellFloorGeo(cells, 0.02), m, 0, 0, 0, world, { cast: false }); f.receiveShadow = true; }
-  flatCircle(TW.rin, 0.02, MAT.planksDark, TW.x, TW.z, world, 4);
   // grass tufts in the courtyard corners
   for (const [x, z, rr] of [[-4.2, 1.3, 0.9], [4.2, 1.2, 0.8], [-4.1, 10.8, 0.9], [4.3, 10.6, 0.8], [1.6, 1.3, 0.6]]) flatCircle(rr, 0.03, MAT.grass, x, z, world, 0.5);
 }
@@ -609,7 +588,7 @@ function buildInnerWalls() {
     if (!isCastleCell(r1, c1) || !isCastleCell(r2, c2)) return null;
     const a = cid(r1, c1), b = cid(r2, c2), A = REGIONS[grid[a]], B = REGIONS[grid[b]];
     if (A === B || doorEdges.has(ekey(a, b))) return null;
-    if (A === 'library' || B === 'library' || (A === 'void' && B === 'void')) return null;
+    if (A === 'void' && B === 'void') return null;
     if ((A === 'court' && (B === 'wclo' || B === 'eclo')) || (B === 'court' && (A === 'wclo' || A === 'eclo'))) return null;
     return 'wall';
   };
@@ -672,10 +651,10 @@ function sideSpot(key, t, y) {   // a point on the inner face of a curtain side 
 }
 function buildCurtain() {
   const defs = {
-    N: { n: V3(0, 0, -1), axis: 'x', line: -11.5, segs: [[-5.0, 17.35]] },   // (from x -8 to -5: the way to the Royal Wing's bridge, version 95)
+    N: { n: V3(0, 0, -1), axis: 'x', line: -11.5, segs: [[-17.35, -8.0], [-5.0, 17.35]] },   // (from x -8 to -5: the way to the Royal Wing's bridge, version 95; the Library's corner walled since version 117)
     S: { n: V3(0, 0, 1), axis: 'x', line: 11.5, segs: [[-17.35, -2.6], [2.6, 17.35]] },
     E: { n: V3(1, 0, 0), axis: 'z', line: 17, segs: [[-11.85, 11.85]] },
-    W: { n: V3(-1, 0, 0), axis: 'z', line: -17, segs: [[-2.75, 11.85]] },
+    W: { n: V3(-1, 0, 0), axis: 'z', line: -17, segs: [[-11.85, 11.85]] },
   };
   for (const [key, d] of Object.entries(defs)) {
     const g = new THREE.Group(), deco = new THREE.Group(); world.add(g); world.add(deco);
@@ -906,100 +885,49 @@ onTick((t, dt) => {
   }
 });
 
-// ---------- the Library (version 101; the witch's tower until then, which is up on the crag now) ----------
-// a round tower of two floors: shelves of books below, and up the spiral stair a reading room with a telescope
-const WT = { panels: [], roofFader: null, focus: 0 };
-function buildWitchTower() {
-  const grp = new THREE.Group(); grp.position.set(TW.x, 0, TW.z); world.add(grp); grp.userData.keep = true; WT.group = grp;
-  const winV = new THREE.Color(0xffc46b);   // (warm lamplight in the windows at night)
-  const makePanel = (a0, a1, y0, y1) => {
-    const pts = [...arcPts(0, 0, TW.rout, a0, a1, 6), ...arcPts(0, 0, TW.rin, a1, a0, 6)];
-    const g = extrudeXZ(shapeFromXZ(pts), y1 - y0, 0.5); g.translate(0, y0, 0);
-    const mat = fadeClone(MAT.stone);
-    const pg = new THREE.Group(); grp.add(pg);
-    const m = mesh(g, mat, 0, 0, 0, pg);
-    const mid = (a0 + a1) / 2;
-    const rec = { group: pg, mat, a0, a1, n: V3(Math.cos(mid), 0, Math.sin(mid)), cur: 1, extra: [] };
-    WT.panels.push(rec); return rec;
+// ---------- the Library (version 117: a square room in the castle's north-west corner) ----------
+// The round tower that stood here (the Witch's Tower until version 101, then the Library) is up on the witch's crag
+// now (src/places/crag.js). The corner is one room: shelves of books along the outer walls, a reading table with a
+// globe in the middle on a moon rug, a teal armchair with a lamp, a ladder, and a telescope at the window.
+const ROOM_PROXIES = [];   // things standing up off the ground that count as a room when clicked (the crag, its tower)
+function roomProxy(m, room) { m.userData.room = room; ROOM_PROXIES.push(m); return m; }
+function buildLibrary() {
+  const X = TW.x, Z = TW.z, b = new Batch(), rb = mulberry32(55), BOOK = [0x7b3fa0, 0x3f7ba0, 0xa03f5a, 0x4fa06a, 0xc9a24a, 0x2f8f8a, 0xe8703c];
+  const shelf = (x, z, ry, rows = 4, w = 1.6) => {
+    b.push(x, 0, z, ry);
+    const H = rows * 0.48 + 0.2;   // (open-fronted: a back, two sides and a top, so the books show)
+    b.add(boxGeo(w, H, 0.06), MAT.woodDark, 0, H / 2, -0.18); b.add(boxGeo(w + 0.08, 0.08, 0.44), MAT.woodDark, 0, H, 0);
+    for (const sx of [-1, 1]) b.add(boxGeo(0.07, H, 0.42), MAT.woodDark, sx * (w / 2), H / 2, 0);
+    for (let s = 0; s < rows; s++) { b.add(boxGeo(w - 0.04, 0.05, 0.38), MAT.wood, 0, 0.2 + s * 0.48, 0.02); let x = -(w - 0.2) / 2; while (x < (w - 0.25) / 2) { const bw = 0.07 + rb() * 0.06, h = 0.26 + rb() * 0.12; b.add(boxGeo(bw, h, 0.26), MAT.plain(BOOK[(rb() * BOOK.length) | 0]), x + bw / 2, 0.23 + s * 0.48 + h / 2, 0.0); x += bw + 0.01; } }
+    b.pop(); blockCircle(x, z, 0.6);
   };
-  const d0 = 69 * DEG, d1 = 111 * DEG, nP = 14, span = (TAU - (d1 - d0)) / nP;
-  for (let i = 0; i < nP; i++) makePanel(d1 + i * span, d1 + (i + 1) * span, 0, TW.H);
-  const lintel = makePanel(d0, d1, 2.5, TW.H);
-  const panelFor = (a) => { a = ((a % TAU) + TAU) % TAU; return WT.panels.find((p) => { let lo = ((p.a0 % TAU) + TAU) % TAU, hi = lo + (p.a1 - p.a0); return (a >= lo && a <= hi) || (a + TAU >= lo && a + TAU <= hi); }) || WT.panels[0]; };
-  // windows on the outer and inner faces
-  for (const [deg, y, w, h] of [[20, 4.0, 0.62, 1.35], [-40, 4.0, 0.62, 1.35], [60, 4.0, 0.62, 1.35], [-110, 4.0, 0.62, 1.35], [165, 4.0, 0.62, 1.35], [30, 1.0, 0.34, 0.9], [-60, 1.0, 0.34, 0.9], [175, 1.0, 0.34, 0.9]]) {
-    const a = deg * DEG, p = panelFor(a);
-    if (!p.pane) { p.pane = fadeClone(MAT.window); WINDOW_MATS.push({ mat: p.pane, glow: winV }); p.extra.push(p.pane); }
-    const wmat = p.pane;
-    const out = Math.atan2(Math.cos(a), Math.sin(a));
-    addWindow(p.group, Math.cos(a) * (TW.rout + 0.01), y, Math.sin(a) * (TW.rout + 0.01), out, w, h, { mat: wmat, frame: p.mat, sill: false, mull: false });
-    addWindow(p.group, Math.cos(a) * (TW.rin - 0.01), y, Math.sin(a) * (TW.rin - 0.01), out + Math.PI, w, h, { mat: wmat, frame: p.mat, sill: false, mull: false });
-  }
-  // doorway portal on the lintel panel
-  mesh(portalGeo(2.5, 1.85, 0.5, 0.3, 0.75), lintel.mat, 0, 0, TW.rin + 0.25, lintel.group);
-  // corbel ring + a tall pointed roof
-  const roofGrp = new THREE.Group(); grp.add(roofGrp);
-  const cap = fadeClone(MAT.stoneCap), roofM = fadeClone(MAT.roofBlue), gold = fadeClone(MAT.gold);
-  mesh(cylGeo(TW.rout + 0.28, TW.rout + 0.05, 0.42, 28), cap, 0, TW.H - 0.1, 0, roofGrp);
-  const prof = []; const Rr = 5.1, Hh = 5.4;
-  for (let i = 0; i <= 14; i++) { const t = i / 14; prof.push(new THREE.Vector2(Math.max(0.02, Rr * Math.pow(1 - t, 1.3)), t * Hh)); }
-  const rg = new THREE.LatheGeometry(prof, 30); const rp = rg.attributes.position;
-  for (let i = 0; i < rp.count; i++) { const y = rp.getY(i); if (y > 2.4) { const k = (y - 2.4); rp.setX(i, rp.getX(i) + k * k * 0.03); } }   // (a little lean, not the witch's crooked hat)
-  rg.computeVertexNormals();
-  const ruv = rg.attributes.uv; for (let i = 0; i < ruv.count; i++) ruv.setXY(i, ruv.getX(i) * 12, ruv.getY(i) * 3);
-  const roof = mesh(rg, roofM, 0, TW.H + 0.1, 0, roofGrp);
-  const tipX = 3.0 * 3.0 * 0.03, tipY = TW.H + 0.1 + Hh;
-  const starShape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.16 : 0.38; const px = Math.cos(a) * r, py = Math.sin(a) * r; if (i) starShape.lineTo(px, py); else starShape.moveTo(px, py); }
-  const star = mesh(new THREE.ExtrudeGeometry(starShape, { depth: 0.1, bevelEnabled: false }), gold, tipX, tipY + 0.35, 0, roofGrp); star.userData.keep = true;
-  const starGlow = new THREE.Sprite(glowMat(0xffd76a, 0.6)); starGlow.position.set(tipX, tipY + 0.45, 0); starGlow.scale.setScalar(1.6); roofGrp.add(starGlow);
-  onTick((t) => { star.rotation.y = t * 0.8; starGlow.material.opacity = 0.35 + 0.25 * Math.sin(t * 2); });
-  WT.roof = { group: roofGrp, mats: [cap, roofM, gold], cur: 1 };
-  // floors & stair
-  const up = [...arcPts(0, 0, TW.rin, -80 * DEG, 125 * DEG, 30), ...arcPts(0, 0, 2.5, 125 * DEG, 280 * DEG, 20)];
-  const plat = extrudeXZ(shapeFromXZ(up), 0.24, 0.5); plat.translate(0, TW.top - 0.24, 0);
-  mesh(plat, MAT.planksDark, 0, 0, 0, grp);
-  const b = new Batch();
-  for (let i = 0; i < STAIR.N; i++) {
-    const a = lerp(STAIR.a0, STAIR.a1, (i + 0.5) / STAIR.N), y = TW.top * (i + 1) / STAIR.N;
-    b.add(boxGeo(1.4, 0.2, 0.98), MAT.stoneCap, Math.cos(a) * 3.2, y - 0.1, Math.sin(a) * 3.2, 0, -a, 0);
-    b.add(boxGeo(0.25, y, 0.5), MAT.stoneDark, Math.cos(a) * 3.8, y / 2, Math.sin(a) * 3.8, 0, -a, 0);
-  }
-  // shelves of books round the walls, on both floors (version 101)
-  const rb = mulberry32(55), BOOK = [0x7b3fa0, 0x3f7ba0, 0xa03f5a, 0x4fa06a, 0xc9a24a, 0x2f8f8a, 0xe8703c];
-  const shelf = (deg, y0, rr = 3.45, rows = 4, w = 1.4) => {
-    b.push(Math.cos(deg * DEG) * rr, y0, Math.sin(deg * DEG) * rr, Math.atan2(-Math.cos(deg * DEG), -Math.sin(deg * DEG)));
-    b.add(boxGeo(w, rows * 0.48 + 0.2, 0.42), MAT.woodDark, 0, (rows * 0.48 + 0.2) / 2, 0);
-    for (let s = 0; s < rows; s++) { b.add(boxGeo(w - 0.1, 0.05, 0.36), MAT.wood, 0, 0.2 + s * 0.48, 0.03); let x = -(w - 0.2) / 2; while (x < (w - 0.25) / 2) { const bw = 0.07 + rb() * 0.06, h = 0.26 + rb() * 0.12; b.add(boxGeo(bw, h, 0.26), MAT.plain(BOOK[(rb() * BOOK.length) | 0]), x + bw / 2, 0.23 + s * 0.48 + h / 2, 0.06); x += bw + 0.01; } }
-    b.pop();
-  };
-  for (const deg of [150, 175]) shelf(deg, 0, 3.35, 4);   // (under the top of the stair)
-  // ---- upper room ----
-  const T = TW.top;
-  flatCircle(1.75, T + 0.012, std({ map: TEX.rugMoon, roughness: 1 }), 0, 0, grp);
-  // shelves along the upper room's back wall
-  for (const deg of [-60, 105]) shelf(deg, T, 3.45, 4);   // (the upper floor runs from -80 to 125 degrees: the stairwell is the rest)
-  // armchair, in teal velvet
-  b.push(Math.cos(20 * DEG) * 3.0, T, Math.sin(20 * DEG) * 3.0, Math.atan2(-Math.cos(20 * DEG), -Math.sin(20 * DEG)));
-  const velvet = MAT.cloth(0x2f8f8a);
+  // shelves along the north wall and the west wall (the room is x -17..-8, z -11.5..-2.5)
+  for (const x of [-15.6, -13.8, -11.2, -9.4]) shelf(x, -11.0, 0);
+  for (const z of [-9.4, -7.6]) shelf(-16.5, z, Math.PI / 2);
+  flatCircle(1.9, 0.03, std({ map: TEX.rugMoon, roughness: 1 }), X, Z);
+  // armchair, in teal velvet, by the west wall, and a reading lamp
+  const velvet = MAT.cloth(0x2f8f8a), cx = -15.4, cz = -4.4, ca = Math.atan2(X - cx, Z - cz);
+  b.push(cx, 0, cz, ca);
   b.add(boxGeo(1.05, 0.42, 0.95), velvet, 0, 0.21, 0); b.add(boxGeo(1.05, 1.2, 0.25), velvet, 0, 0.6, -0.4);
   b.add(boxGeo(0.2, 0.62, 0.9), velvet, -0.5, 0.42, 0); b.add(boxGeo(0.2, 0.62, 0.9), velvet, 0.5, 0.42, 0);
   b.add(G.sph, velvet, -0.5, 1.2, -0.4, 0, 0, 0, 0.14, 0.14, 0.14); b.add(G.sph, velvet, 0.5, 1.2, -0.4, 0, 0, 0, 0.14, 0.14, 0.14);
-  b.pop();
-  // the library ladder against the shelves
-  b.push(Math.cos(-78 * DEG) * 3.15, T, Math.sin(-78 * DEG) * 3.15, Math.atan2(-Math.cos(-78 * DEG), -Math.sin(-78 * DEG)));
+  b.pop(); blockCircle(cx, cz, 0.55);
+  const lx = -16.3, lz = -3.3;
+  b.add(cylGeo(0.04, 0.12, 1.5, 8), MAT.gold, lx, 0.75, lz); b.add(cylGeo(0.12, 0.32, 0.3, 12, 0.5, true), MAT.plain(0x2f8f8a, { side: THREE.DoubleSide }), lx, 1.55, lz);
+  mesh(G.sphLo, MAT.plain(0xfff1c8, { emissive: 0xffc46b, emissiveIntensity: 1.2 }), lx, 1.45, lz, world, { cast: false }).scale.setScalar(0.1);
+  // the library ladder against the north shelves
+  b.push(-12.5, 0, -10.55, 0);
   for (const sx of [-0.22, 0.22]) b.add(boxGeo(0.05, 2.2, 0.05), MAT.wood, sx, 1.05, 0.1, -0.12, 0, 0);
   for (let k = 0; k < 6; k++) b.add(boxGeo(0.44, 0.04, 0.05), MAT.wood, 0, 0.25 + k * 0.34, 0.2 - k * 0.04);
   b.pop();
-  // the reading table in the middle with open books, and a reading lamp by the armchair
-  b.add(cylGeo(0.75, 0.75, 0.07, 20), MAT.woodDark, 0, T + 0.72, 0); b.add(cylGeo(0.1, 0.16, 0.7, 10), MAT.woodDark, 0, T + 0.35, 0);
-  b.add(boxGeo(0.5, 0.03, 0.34), MAT.plain(0xfff3dc), -0.2, T + 0.77, 0.15, 0, 0.3, 0.06); b.add(boxGeo(0.4, 0.08, 0.3), MAT.plain(0xa03f5a), 0.3, T + 0.79, -0.2, 0, -0.4, 0);
-  const cbx = Math.cos(70 * DEG) * 3.05, cbz = Math.sin(70 * DEG) * 3.05;
-  b.add(cylGeo(0.04, 0.12, 1.5, 8), MAT.gold, cbx, T + 0.75, cbz); b.add(cylGeo(0.12, 0.32, 0.3, 12, 0.5, true), MAT.plain(0x2f8f8a, { side: THREE.DoubleSide }), cbx, T + 1.55, cbz);
-  b.build(grp);
-  const lampMat = MAT.plain(0xfff1c8, { emissive: 0xffc46b, emissiveIntensity: 1.2 });
-  mesh(G.sphLo, lampMat, cbx, T + 1.45, cbz, grp, { cast: false }).scale.setScalar(0.1);
+  // the reading table in the middle with open books
+  b.add(cylGeo(0.75, 0.75, 0.07, 20), MAT.woodDark, X, 0.72, Z); b.add(cylGeo(0.1, 0.16, 0.7, 10), MAT.woodDark, X, 0.35, Z);
+  b.add(boxGeo(0.5, 0.03, 0.34), MAT.plain(0xfff3dc), X - 0.2, 0.77, Z + 0.15, 0, 0.3, 0.06); b.add(boxGeo(0.4, 0.08, 0.3), MAT.plain(0xa03f5a), X + 0.3, 0.79, Z - 0.2, 0, -0.4, 0);
+  for (const [sx, sz] of [[-1.15, 0], [1.15, 0], [0, 1.15]]) { b.add(cylGeo(0.26, 0.26, 0.06, 12), MAT.wood, X + sx, 0.46, Z + sz); b.add(cylGeo(0.04, 0.05, 0.44, 6), MAT.woodDark, X + sx, 0.22, Z + sz); }
+  b.build(world);
+  blockCircle(X, Z, 0.8);
   // the globe on the reading table: tap it and it spins
-  const globe = new THREE.Group(); globe.position.set(0.25, T + 0.78, 0.25); grp.add(globe);
+  const globe = new THREE.Group(); globe.position.set(X + 0.25, 0.78, Z + 0.25); world.add(globe); globe.userData.keep = true;
   mesh(cylGeo(0.03, 0.1, 0.12, 8), MAT.gold, 0, 0.06, 0, globe);
   const ball = mesh(new THREE.SphereGeometry(0.22, 16, 12), MAT.plain(0x4fa3c8, { roughness: 0.5 }), 0, 0.36, 0, globe);
   for (let k = 0; k < 4; k++) { const land = mesh(new THREE.SphereGeometry(0.225, 8, 6, k * 1.6, 0.7, 0.6 + k * 0.2, 0.7), MAT.plain(0x7fb069, { roughness: 0.8 }), 0, 0, 0, ball); land.userData.noAO = true; }
@@ -1007,33 +935,26 @@ function buildWitchTower() {
   let spin = 0;
   addProp(globe, 'globe', () => { spin = 1; FX.burst('sparkle', worldPos(globe).add(V3(0, 0.5, 0)), 14, { color: 0xffe39a }); AudioSys.chime(1); });
   onTick((t, dt) => { spin = Math.max(0, spin - dt * 0.35); ball.rotation.y += dt * (0.2 + spin * 9); });
-  // telescope
-  const tel = new THREE.Group(); const ta = -40 * DEG; tel.position.set(Math.cos(ta) * 3.05, T, Math.sin(ta) * 3.05); tel.rotation.y = Math.atan2(Math.cos(ta), Math.sin(ta)); grp.add(tel);
+  // the telescope, in the north-east corner, pointing up out of the window
+  const tel = new THREE.Group(); tel.position.set(-8.9, 0, -9.6); tel.rotation.y = Math.PI * 0.85; world.add(tel); tel.userData.keep = true;
   for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; const leg = mesh(G.cylLo, MAT.woodDark, Math.cos(a) * 0.22, 0.45, Math.sin(a) * 0.22, tel); leg.scale.set(0.03, 0.95, 0.03); leg.rotation.set(Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25); }
   const tube = mesh(cylGeo(0.1, 0.14, 1.25, 12), MAT.copper, 0, 1.15, 0.05, tel); tube.rotation.x = 0.95;
   mesh(cylGeo(0.05, 0.05, 0.2, 8), MAT.iron, 0, 0.8, -0.45, tel).rotation.x = 0.95;
-  addProp(tel, 'telescope', () => { FX.shootingStar(); AudioSys.chime(2); });
-  addLight(TW.x, T + 1.9, TW.z, 0xffc88a, 9, 8, 0.25);
-  // hit proxies: tower body = room, roof = a shooting star
-  const proxy = mesh(new THREE.CylinderGeometry(TW.rout + 0.2, TW.rout + 0.2, TW.H + 0.4, 16), HIT_MAT, 0, TW.H / 2, 0, grp, { cast: false, receive: false });
-  proxy.userData.room = 'library';
-  const roofProxy = mesh(new THREE.ConeGeometry(Rr, Hh, 12), HIT_MAT, 0.8, TW.H + Hh / 2, 0, grp, { cast: false, receive: false });
-  roofProxy.userData.room = 'library';
-  WT.proxies = [proxy, roofProxy];
-  // spots: the upper room, and the shelves below
-  const P = (deg, r, y = T) => polarT(deg * DEG, r, y);
-  const faceIn = (deg) => Math.atan2(-Math.cos(deg * DEG), -Math.sin(deg * DEG));
-  const faceOut = (deg) => Math.atan2(Math.cos(deg * DEG), Math.sin(deg * DEG));
-  let s;
-  s = P(90, 1.15); spot('library', s.x, s.z, { y: T, level: 1, face: faceIn(90), verbs: ['read', 'look', 'idle'], sp: 'hf' });   // at the reading table
-  s = P(180, 1.15); spot('library', s.x, s.z, { y: T, level: 1, face: faceIn(180), verbs: ['read', 'look', 'magic'], sp: 'hf' });
-  s = P(-40, 2.15); spot('library', s.x, s.z, { y: T, level: 1, face: faceOut(-40), verbs: ['stargaze', 'look'], sp: 'fh' });   // at the telescope
-  s = P(20, 2.9); { const ap = P(20, 1.9); spot('library', s.x, s.z, { y: T + 0.42, level: 1, face: faceIn(20), verbs: ['nap', 'sit', 'read'], sp: 'h', approach: [ap.x, ap.z], hop: 0.35, pose: 'chair' }); }
-  s = P(-60, 2.65); spot('library', s.x, s.z, { y: T, level: 1, face: faceOut(-62), verbs: ['read', 'look'], sp: 'hf' });
-  s = P(105, 2.65); spot('library', s.x, s.z, { y: T, level: 1, face: faceOut(105), verbs: ['read', 'look'], sp: 'hf' });
-  s = P(155, 1.55); spot('library', s.x, s.z, { y: T, level: 1, face: faceIn(155), verbs: ['sleep', 'idle', 'eat'], sp: 'q' });
-  s = P(-5, 1.6); spot('library', s.x, s.z, { y: T, level: 1, face: faceIn(-5), verbs: ['idle', 'sing', 'read'], sp: 'hqf' });
-  s = P(162, 2.2, 0); spot('library', s.x, s.z, { face: faceOut(160), verbs: ['read', 'look'], sp: 'hf' });   // the shelves downstairs
+  addProp(tel, 'telescope', () => { FX.shootingStar(V3(-12.5, 0, -12)); AudioSys.chime(2); });
+  blockCircle(-8.9, -9.6, 0.5);
+  addLight(X, 2.4, Z, 0xffc88a, 7, 8, 0.25);
+  // spots
+  const sp = (x, z, fx, fz, verbs, o = {}) => spot('library', x, z, { face: faceTo(x, z, fx, fz), verbs, sp: 'hqf', ...o });
+  sp(X - 1.15, Z, X, Z, ['read', 'look', 'idle'], { sp: 'hf' });   // at the reading table
+  sp(X + 1.15, Z, X, Z, ['read', 'look', 'magic'], { sp: 'hf' });
+  sp(X, Z + 1.15, X, Z, ['read', 'idle', 'sing'], { sp: 'hf' });
+  sp(-9.4, -8.6, -8.9, -9.6, ['stargaze', 'look'], { sp: 'fh' });   // at the telescope
+  sp(cx, cz, cx + Math.sin(ca), cz + Math.cos(ca), ['nap', 'sit', 'read'], { sp: 'h', y: 0.42, hop: 0.35, pose: 'chair', approach: [cx + Math.sin(ca) * 0.9, cz + Math.cos(ca) * 0.9] });   // in the armchair
+  sp(-13.8, -10.0, -13.8, -11, ['read', 'look'], { sp: 'hf' });   // at the shelves
+  sp(-10.3, -10.0, -10.3, -11, ['read', 'look'], { sp: 'hf' });
+  sp(-15.5, -8.5, -16.5, -8.5, ['read', 'look', 'magic'], { sp: 'hf' });
+  sp(-10.2, -4.6, X, Z, ['sleep', 'idle', 'eat'], { sp: 'q' });
+  sp(-12.5, -4.2, X, Z, ['idle', 'dance', 'read'], { sp: 'hqf' });
 }
 const RESIDENTS = {
   ghost: { def: { name: 'Boo the Ghost', short: 'Boo', color: '#d6ecff', c2: '#5d6fb8' }, anchor: V3() },
@@ -1859,9 +1780,6 @@ function buildOverlays() {
     const grp = new THREE.Group(); world.add(grp); grp.userData.keep = true;
     if (PLACES[room] && PLACES[room].overlay) {
       PLACES[room].overlay(mat, grp);
-    } else if (room === 'library') {
-      flatCircle(3.9, TW.top + 0.03, mat, TW.x, TW.z, grp).renderOrder = 3;
-      flatCircle(3.9, 0.05, mat, TW.x, TW.z, grp).renderOrder = 3;
     } else {
       const cells = [];
       for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) { const reg = REGIONS[grid[cid(r, c)]]; if (REGION_ROOM[reg] === room) cells.push([GX0 + c, GZ0 + r]); }
@@ -1875,7 +1793,7 @@ function buildWorld() {
   buildGround(); buildFloors(); buildInnerWalls(); buildDoors();
   buildCurtain(); decorateCurtain(); buildWingWalls(); buildWing();   // (the Royal Wing, version 95)
   cornerTower(17.8, -12.3, TEX.shinglePink ? std({ map: TEX.shinglePink, roughness: 0.7 }) : MAT.roofBlue, 0x9a4ae0);   // the Secret Tower is up in this one cornerTower(17.8, 12.3, MAT.roofRed, 0x4d6fe0); cornerTower(-17.8, 12.3, MAT.roofBlue, 0xf3c653);
-  buildGatehouse(); buildWitchTower();
+  buildGatehouse(); buildLibrary(); cornerTower(-17.8, -12.3, MAT.roofBlue, 0xf3c653);   // (the Library's corner gets a turret like the Secret Tower's: version 117)
   buildThroneRoom(); buildKitchen(); buildGallery(); buildBedroom(); buildCourtyard(); buildStable(); buildMeadow(); buildTeaTable(); buildOuterWall(); buildOutdoors(); buildBeyond(); buildStream(); buildHills(); buildWilds(); buildCountryside((x, z) => !insideOuter(x, z, 4) && placeOf(x, z) === 'castle' && nearWay(x, z) > 3 && nearStream(x, z) > 4 && !inWilds(x, z) && Math.hypot(x - 52, z - 70) > 36 && Math.abs(x) > 3.5); buildOrchard(); buildMeadowToys(); buildRoofs();
   for (const pl of PLACE_LIST) if (pl.build) pl.build();   // every other place: the dungeon, the Secret Tower, the ballroom...
   for (const pl of PLACE_LIST) if (pl.flatten && pl.group && pl.group !== world) flattenInto(pl.group);   // (a place built of many small plain-coloured pieces asks for them to be merged, version 48)
@@ -1885,9 +1803,6 @@ function buildWorld() {
   // merge static geometry to keep draw calls low
   for (const k in SIDES) flattenInto(SIDES[k].deco);
   for (const f of FADERS) { flattenInto(f.root); const mats = new Set(), meshes = []; f.root.traverse((o) => { if (o.isMesh && o.material && o.material.transparent && !o.material.isShaderMaterial) { mats.add(o.material); meshes.push(o); } }); f.mats = [...mats]; f.meshes = meshes; for (const m of f.mats) { m.transparent = false; m.needsUpdate = true; } }
-  for (const p of WT.panels) flattenInto(p.group);
-  flattenInto(WT.roof.group);
-  flattenInto(WT.group, (c) => WT.panels.some((p) => p.group === c) || c === WT.roof.group);
   for (const pr of PROPS) if (pr.root.isGroup) flattenInto(pr.root);
   for (const c of CLOUDS) flattenInto(c.c);
   flattenInto(world);
@@ -2534,6 +2449,17 @@ function tidyLook(a, { quiet = false } = {}) {
   Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a);
   if (!quiet) { FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.0, 0)), 24); AudioSys.sparkle(); a.doGreet(); }
 }
+// the world as you left it (version 116): the time, whether it is running, and what everyone is wearing
+function saveWorld() {
+  if (!Game.started) return;
+  const looks = {}; for (const a of AGENTS) { const R = a.rig; if (R.wearGown && R.outfit != null) looks[a.id] = { gown: R.outfit, hair: R.hair, wear: [...(R.wear || [])] }; }
+  Progress.set('world', { t: Day.t, playing: Day.playing, looks }, { quiet: true });
+}
+function restoreLook(a, l) {
+  const R = a.rig;
+  try { if (l.gown != null) R.wearGown(l.gown); if (l.hair && R.setHair) R.setHair(l.hair); if (R.setAccessory) for (const key of Object.keys(SPARKLE_MAKERS)) R.setAccessory(key, (l.wear || []).includes(key)); } catch (e) { tidyLook(a, { quiet: true }); return; }
+  a.outfitHold = true; Portrait.trayFace(a);
+}
 function everyoneHome() { AGENTS.forEach((a, i) => setTimeout(() => { tidyLook(a, { quiet: i > 0 }); sendHome(a, { quiet: true }); }, i * 250)); AudioSys.go(); Speech.narrate(pick(STYLE_LINES.home), 2); }
 // What "Wear it!" in the wardrobe does: the gown, hair and sparkly things go on at once, wherever she is, with a
 // burst of sparkles; it all stays on until the next morning (onSlotChange)
@@ -2756,7 +2682,7 @@ const FX = (() => {
       const boost = batBoost > 0 ? 1.8 : 1;
       b.ph += dt * b.sp * boost;
       const r = b.r * (batBoost > 0 ? 1.4 : 1), h = b.h + Math.sin(t * 1.3 + b.ph) * 0.8;
-      b.g.position.set(OUTER.cragTop.x + Math.cos(b.ph) * r * 0.55, h + 6, OUTER.cragTop.z + Math.sin(b.ph) * r * 0.55);   // (round the Witch's Tower on the crag: version 101)
+      b.g.position.set(OUTER.cragTop.x + Math.cos(b.ph) * r * 0.55, h + OUTER.cragTop.y - 8, OUTER.cragTop.z + Math.sin(b.ph) * r * 0.55);   // (round the Witch's Tower on the crag: version 101)
       b.g.rotation.y = -b.ph; const f = Math.sin(t * 22 + b.ph * 5) * 0.9; b.wl.rotation.z = f; b.wr.rotation.z = -f;
     }
     const day = 1 - night;
@@ -2823,6 +2749,10 @@ const Speech = {
     // (version 96) the same line never waits twice, and a friend tapped again and again has only their newest line
     // waiting: the rest are dropped, instead of piling up and being said fifty times in a row
     const same = (q) => q.who === who && q.text === text;
+    // (version 116, Sam: "can we not hear other people's comments even when we're far away from them?") a friend who is
+    // somewhere else, or far from where the camera looks, isn't heard: their idle chatter is dropped, and what they do say
+    // gets quieter with distance (see hearing)
+    if (who !== 'narrator' && pri < 3 && hearing(who) < 0.15) { onEnd && onEnd(); return false; }
     if ((this.cur && same(this.cur)) || this.queue.some(same)) { onEnd && onEnd(); return false; }
     if (who !== 'narrator') { const mine = this.queue.findIndex((q) => q.who === who && !q.onEnd); if (mine >= 0) this.queue.splice(mine, 1); }
     if (pri >= 3) {
@@ -2861,7 +2791,8 @@ const Speech = {
       AudioSys.loadClip(clip).then((buf) => {
         if (this.cur !== it) return;
         clearTimeout(it.timer); it.timer = setTimeout(done, (buf.duration + 3) * 1000);
-        it.src = AudioSys.playClip(buf, done, VOICE_TONE[key]);
+        const tone = VOICE_TONE[key] || {}, h = it.who === 'narrator' ? 1 : Math.max(0.25, hearing(it.who));
+        it.src = AudioSys.playClip(buf, done, { ...tone, gain: (tone.gain ?? 1) * h });
       }).catch(() => { if (this.cur === it) this.speakTTS(it, speakText, key, done, est); });
       return;
     }
@@ -2888,6 +2819,14 @@ const FRIENDS = () => AGENTS.filter((a) => !a.def.tier);
 // their own; Clementine first, as the one you play most)
 const BAR = () => [...AGENTS.filter((a) => a.id === 'clementine'), ...AGENTS.filter((a) => a.id !== 'clementine')];
 const fillLine = (s, other, room) => s.replace('{name}', other ? other.def.short : '').replace('{tod}', SLOT_WORD[Day.slot]).replace('{room}', room ? roomWord(room) : 'castle');
+// how well a friend is heard from where the camera looks: 0 in another place, 1 close by, fading out beyond the middle
+// of the picture (version 116)
+function hearing(who) {
+  const p = who.anchor || (who.root && who.root.position); if (!p) return 1;
+  if (viewOf(p.x, p.z) !== View.place) return 0;
+  const d = Math.hypot(p.x - Cam.target.x, p.z - Cam.target.z), R = Math.max(8, Cam.view * 0.55);
+  return d < R ? 1 : clamp(1 - (d - R) / R, 0, 1);
+}
 function sayLine(a, text, pri = 1, opts = {}) {
   const who = opts.at ? { id: a.id, def: a.def, anchor: opts.at } : a;
   return Speech.say(who, text, pri, opts.onEnd);
@@ -2901,45 +2840,27 @@ function sayLine(a, text, pri = 1, opts = {}) {
 function planRoute(start, level, spot) {
   const out = [], ap = spot.approach, from = placeAt(start.x, start.z), to = placeAt(spot.pos.x, spot.pos.z);
   if (from !== CASTLE || to !== CASTLE) {
-    if (from === to) out.push(...openFloorWalk(start, ap, to));
+    if (from === to) out.push(...placeWalk(start, ap, to));
     else {
       // Places sit inside places (the inn in the village, the village off the castle): climb out through each door to
       // the nearest place both ends share, then walk in through each door down to the one wanted (version 37).
       const up = placeChain(from), down = placeChain(to), shared = up.find((p) => down.includes(p));
       let cur = start, lv = level;
-      for (const p of up) { if (p === shared) break; out.push(...openFloorWalk(cur, p.portal.foot, p), ...portalOut(p)); cur = p.portal.outside; lv = 0; }
+      for (const p of up) { if (p === shared) break; out.push(...placeWalk(cur, p.portal.foot, p), ...portalOut(p)); cur = p.portal.outside; lv = 0; }
       for (const p of down.slice(0, down.indexOf(shared)).reverse()) {
         const outer = PLACES[p.parent || 'castle'];
         if (outer === CASTLE) { const r = planRoute(cur, lv, { level: 0, approach: p.portal.outside, pos: p.portal.outside }); if (!r) return null; out.push(...r); }
-        else out.push(...openFloorWalk(cur, p.portal.outside, outer));
+        else out.push(...placeWalk(cur, p.portal.outside, outer));
         out.push(...portalIn(p)); cur = p.portal.foot; lv = 0;
       }
       if (to === CASTLE) { const r = planRoute(cur, lv, spot); if (!r) return null; out.push(...r); return out; }   // the castle's own walking adds the last step
-      out.push(...openFloorWalk(cur, ap, to));
+      out.push(...placeWalk(cur, ap, to));
     }
     if (spot.pos.distanceTo(ap) > 0.02) out.push({ p: spot.pos.clone(), hop: spot.hop || 0.001 });
     return out;
   }
-  if (spot.level === 1) {
-    if (level === 1) out.push(...topArc(start, ap));
-    else {
-      const g = groundPath(start.x, start.z, STAIR.foot.x, STAIR.foot.z); if (!g) return null;
-      for (let i = 1; i < g.length; i++) out.push({ p: V3(g[i][0], 0, g[i][1]) });
-      for (const s of STAIR.pts) out.push({ p: s.clone(), stair: true });
-      out.push({ p: STAIR.exit.clone() });
-      out.push(...topArc(STAIR.exit, ap));
-    }
-  } else {
-    let sx = start.x, sz = start.z;
-    if (level === 1) {
-      out.push(...topArc(start, STAIR.exit));
-      for (let i = STAIR.pts.length - 1; i >= 0; i--) out.push({ p: STAIR.pts[i].clone(), stair: true });
-      out.push({ p: STAIR.foot.clone() });
-      sx = STAIR.foot.x; sz = STAIR.foot.z;
-    }
-    const g = groundPath(sx, sz, ap.x, ap.z); if (!g) return null;
-    for (let i = 1; i < g.length; i++) out.push({ p: V3(g[i][0], 0, g[i][1]) });
-  }
+  const g = groundPath(start.x, start.z, ap.x, ap.z); if (!g) return null;
+  for (let i = 1; i < g.length; i++) out.push({ p: V3(g[i][0], 0, g[i][1]) });
   if (spot.pos.distanceTo(ap) > 0.02) out.push({ p: spot.pos.clone(), hop: spot.hop || 0.001 });
   return out;
 }
@@ -3016,13 +2937,7 @@ class Agent {
   startRoute(spot) {
     const pts = []; let start = this.pos.clone();
     const leaving = this.spot;
-    // if caught halfway up or down the tower stair, finish that flight first
     const cur = this.mode === 'walk' && this.path[this.pi];
-    if (cur && cur.stair) {
-      let idx = 0; STAIR.pts.forEach((p, i) => { if (p.distanceTo(this.pos) < STAIR.pts[idx].distanceTo(this.pos)) idx = i; });
-      if (spot.level === 1) { for (let i = idx; i < STAIR.N; i++) if (STAIR.pts[i].y >= this.pos.y - 0.01) pts.push({ p: STAIR.pts[i].clone(), stair: true }); pts.push({ p: STAIR.exit.clone() }); start = STAIR.exit.clone(); }
-      else { for (let i = idx; i >= 0; i--) if (STAIR.pts[i].y <= this.pos.y + 0.01) pts.push({ p: STAIR.pts[i].clone(), stair: true }); pts.push({ p: STAIR.foot.clone() }); start = STAIR.foot.clone(); }
-    }
     // partway between the castle and the dungeon: finish going down (or up) first
     if (cur && cur.transit) { let j = this.pi; while (j < this.path.length && this.path[j].transit) pts.push(this.path[j++]); start = pts[pts.length - 1].p.clone(); }
     if (leaving && this.mode === 'act' && leaving.approach && leaving.approach.distanceTo(this.pos) > 0.05) { pts.push({ p: leaving.approach.clone(), hop: leaving.hop || 0.001 }); start = leaving.approach.clone(); }
@@ -3109,13 +3024,14 @@ class Agent {
     }
     this.offset.x = damp(this.offset.x, this.offTarget.x, 3, dt); this.offset.z = damp(this.offset.z, this.offTarget.z, 3, dt);
     this.root.position.copy(this.pos).add(this.offset).add(this.nudge);
+    const gy = groundAt(this.root.position.x, this.root.position.z); this.root.position.y += gy;   // (up a hill: the witch's crag, version 117)
     this.root.rotation.y = this.faceCur;
     if (this.species === 'q') this.animQuad(dt, t); else this.animHuman(dt, t);
     this.activityFX(dt, t);
     // selection ring & hover
     const rk = this.selected ? 0.9 : this.hover ? 0.45 : 0;
     this.ring.material.opacity = damp(this.ring.material.opacity, rk * (0.75 + 0.25 * Math.sin(t * 5)), 10, dt);
-    this.ring.position.set(this.root.position.x, this.pos.y + 0.04, this.root.position.z);
+    this.ring.position.set(this.root.position.x, this.pos.y + gy + 0.04, this.root.position.z);
     this.ring.scale.setScalar(this.species === 'f' ? 0.7 : this.species === 'q' ? 1.15 : 1);
     this.ring.visible = this.ring.material.opacity > 0.01;
     const s = damp(this.root.scale.x, this.hover || this.selected ? 1.06 : 1, 10, dt); this.root.scale.setScalar(s);
@@ -4160,10 +4076,6 @@ const Post = {
     return false;
   },
 };
-function towerFocus() {
-  if (UI.hoverRoom === 'library') return true;
-  return AGENTS.some((a) => a.level === 1 || a.room === 'library' || (a.mode === 'walk' && a.dest && a.dest.room === 'library' && a.pos.distanceTo(V3(TW.x, 0, TW.z)) < 9));
-}
 function updateWalls(dt) {
   const d = V3(Math.sin(Cam.azT), 0, Math.cos(Cam.azT)), out = View.outside;
   // the outside view: roofs drop on and every wall stays standing
@@ -4174,19 +4086,14 @@ function updateWalls(dt) {
   }
   for (const f of FADERS) {
     const low = !out && (f.kind === 'corner' ? f.dir.dot(d) > 0.9 : f.dir.dot(d) > 0.1);
-    f.cur = damp(f.cur, low ? 0.18 : 1, 4, dt); f.root.scale.y = f.cur; f.texK.value = f.cur;
+    f.cur = damp(f.cur, low ? 0.18 : 1, 4, dt);
+    if (f.kind === 'gate') {   // (version 116: the gatehouse is trimmed off low rather than squashed, so the stone over its passage never comes down to the height of friends' legs as they walk through)
+      if (!f.clip) { f.clip = new THREE.Plane(V3(0, -1, 0), 99); const mats = new Set(); f.root.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material)) mats.add(o.material); }); for (const m of mats) m.clippingPlanes = [...(m.clippingPlanes || []), f.clip]; }
+      f.root.scale.y = 1; f.texK.value = 1; f.clip.constant = f.cur > 0.97 ? 99 : Math.max(0.95, 6.5 * f.cur);
+    } else { f.root.scale.y = f.cur; f.texK.value = f.cur; }
     if (f.roofMats) { const vis = f.cur > 0.6 && ROOFS.k < 0.5; f.root.traverse((o) => { if ((o.isMesh || o.isSprite) && f.roofMats.includes(o.material)) o.visible = vis; }); }
   }
   if (BRIDGE.gateFader) for (const tp of BRIDGE.tops) tp.y = 3.9 * BRIDGE.gateFader.cur;
-  const focus = !out && towerFocus(), nearest = !out && V3(-1, 0, -1).normalize().dot(d) > 0.9;
-  WT.focus = focus;
-  for (const p of WT.panels) {
-    const front = p.n.dot(d) > 0.12;
-    const tgt = front ? (focus ? 0.1 : nearest ? 0.3 : 1) : 1;
-    p.cur = damp(p.cur, tgt, 4, dt); fadeMats([p.mat, ...p.extra], p.cur);
-  }
-  const rt = focus ? 0.08 : nearest ? 0.35 : 1;
-  WT.roof.cur = damp(WT.roof.cur, rt, 4, dt); fadeMats(WT.roof.mats, WT.roof.cur); WT.roof.group.visible = ROOFS.k < 0.5;
   for (const pl of PLACE_LIST) for (const w of pl.walls) {   // other places' walls nearest the camera sink the same way
     w.k = damp(w.k, w.n.dot(d) > 0.1 && (!w.near || (!out && w.near(Cam.goal, Cam.view))) ? 0.2 : 1, 4, dt); w.group.scale.y = w.k; w.texK.value = w.k;   // (`near`: only when the camera is close, version 48)
     for (const o of w.deco) o.visible = w.k > 0.6;
@@ -4544,7 +4451,7 @@ const UI = {
       const el = this.labels[r], away = !inner && (View.place !== 'castle' || !!(PLACES[r] && PLACES[r].parent !== 'castle')) && r !== View.place;
       el.classList.toggle('away', !!away);   // (a force of undefined would flip it every frame: the blinking labels, version 43)
       if (showRooms && !away) {
-        const p = r === View.place ? V3(...PLACES[r].labelAt) : inner ? V3(...PLACES[r].doorLabel) : V3(...ROOMS[r].label); if (r === 'library' && !WT.focus) p.y += 3.5;
+        const p = r === View.place ? V3(...PLACES[r].labelAt) : inner ? V3(...PLACES[r].doorLabel) : V3(...ROOMS[r].label);
         const [x, y] = toScreen(p);
         el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
         el.classList.toggle('hot', hot === r);
@@ -4597,12 +4504,11 @@ function pickProp(x, y) {
 }
 function pickRoom(x, y) {
   setRay(x, y);
-  const tw = ray.intersectObjects(WT.proxies, false);
+  const pr = ray.intersectObjects(ROOM_PROXIES.filter(visibleChain), false);   // (things standing up off the ground that are rooms: the crag and its tower, version 117)
+  if (pr.length) return pr[0].object.userData.room;
   const g = new THREE.Vector3(); const hitG = ray.ray.intersectPlane(groundPlane, g);
-  if (tw.length) { const gr = hitG ? roomAt(g.x, g.z) : null; const tp = tw[0].point; if (!gr || gr === 'library' || tp.y > 1.2) return 'library'; }
   return hitG ? roomAt(g.x, g.z) : null;
 }
-function hitsTowerRoof(x, y) { setRay(x, y); const h = ray.intersectObject(WT.proxies[1], false); return h.length > 0 && !WT.focus; }
 
 // ---------- pointer handling ----------
 const Ptr = {
@@ -4668,7 +4574,6 @@ function initInput() {
     // a thing to play with plays even while someone is picked (and they go to it); open ground lets go of them
     if (Ptr.kind === 'prop' && Ptr.prop) { Ptr.prop.onClick(); if (UI.selected && !Ptr.prop.noSend) { const room = roomUnder(x, y); if (room) UI.send(room); } return; }
     if (UI.selected) { const room = roomUnder(x, y); if (room) UI.send(room); else UI.deselect(); return; }
-    if (Ptr.kind === 'empty' && hitsTowerRoof(x, y)) FX.shootingStar();   // (the Library's roof: a shooting star over it; the bats live on the crag since version 101)
   });
   cv.addEventListener('dblclick', (e) => { const a = pickAgent(e.clientX, e.clientY); Cam.follow = a || null; if (a) UI.select(a); });
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -4711,8 +4616,13 @@ const Game = {
     if (Potions.el) Potions.el.hidden = false;
     if (Quests.chip) Quests.chip.hidden = false;
     Present.announce(); Seasons.announce(); Birthday.announce();
-    setTimeout(() => { for (const a of AGENTS) if (DRESSERS[a.id] && a.rig.wearGown) tidyLook(a, { quiet: true }); }, 1500);   // (everyone in their own look: version 92)   // the treasure counter (version 57)
-    Day.t = 0.0; // crossing into morning fires the morning schedule, narration and drawbridge
+    // (version 116) back where you left off: the time of day and everyone's looks come back from the save; a first visit
+    // starts in the morning with everyone in their own look
+    const w = Progress.get('world', null);
+    setTimeout(() => { for (const a of AGENTS) if (DRESSERS[a.id] && a.rig.wearGown) { const l = w && w.looks && w.looks[a.id]; if (l) restoreLook(a, l); else tidyLook(a, { quiet: true }); } }, 1500);
+    setInterval(saveWorld, 20000); addEventListener('pagehide', saveWorld); document.addEventListener('visibilitychange', () => { if (document.hidden) saveWorld(); });
+    if (w && typeof w.t === 'number') { Day.t = w.t % 4; Day.slot = (Math.floor(Day.t) + 3) % 4; if (w.playing === false) setTimeout(() => UI.setPlaying(false), 200); }   // (the slot just before, so arriving in this one fires its schedule)
+    else Day.t = 0.0; // crossing into morning fires the morning schedule, narration and drawbridge
     setTimeout(() => { UI.setOutside(false); AudioSys.chime(0); }, 1400);   // the castle top lifts off to show the rooms inside
   },
 };
@@ -4838,6 +4748,7 @@ function start() {
     HideSeek.init({ FRIENDS, send: (a, room) => commandTo(a, room, { quiet: true }), narrate: (t) => Speech.narrate(t, 3), FX, face: (a) => Portrait.face(a), greet: (a) => { a.greetT = 1.2; greetFX(a); }, started: () => Game.started });   // (hide and seek, version 91)
     document.getElementById('hideBtn').innerHTML = '<span class="emo" aria-hidden="true">🙈</span>'; document.getElementById('hideBtn').onclick = () => HideSeek.start();
     Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the winter festival, version 90)
+    SavePanel.init({});   // (the save tick and the "Your save" section of the help panel, version 116)
     Birthday.init({ PLACES, AGENTS, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); } });   // (birthdays, version 115)
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
     WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
@@ -4856,7 +4767,7 @@ function start() {
     Photos.init({ snap: () => { Post.render(1 / 60); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       where: () => (WorldMap.spotHere() || {}).name || 'Bramblemoon', pose: () => { for (const a of AGENTS) if (viewOf(a.pos.x, a.pos.z) === View.place && a.verb !== 'sleep') a.doGreet(); } });   // (the snapshot camera, version 80; say cheese, 81)
     document.getElementById('photoBtn').innerHTML = ICON.camera; document.getElementById('photoBtn').onclick = () => Photos.cheese();
-    Storybook.init({ read: (who, t, onEnd) => Speech.say(who === 'narrator' ? 'narrator' : (AGENTS.find((a) => a.id === who) || 'narrator'), t, 3, onEnd), hush: () => Speech.stopCurrent(), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started });   // (bedtime stories, version 71)
+    Storybook.init({ quiet: (on) => AudioSys.setQuiet(on), read: (who, t, onEnd) => Speech.say(who === 'narrator' ? 'narrator' : (AGENTS.find((a) => a.id === who) || 'narrator'), t, 3, onEnd), hush: () => Speech.stopCurrent(), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started });   // (bedtime stories, version 71)
     document.getElementById('storyBtn').innerHTML = ICON.book; document.getElementById('storyBtn').onclick = () => Storybook.toggle();
     document.getElementById('mapBtn').innerHTML = ICON.map; document.getElementById('mapBtn').onclick = () => { if (Game.started) WorldMap.toggle(); };
     TexPack.applyNormals([scene]);
@@ -4870,7 +4781,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, WT, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {
@@ -4910,6 +4821,7 @@ function installKits() {
   useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
   useInnKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
   useHideoutKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, onTick, pickLine, sayLine, spot });
+  useCragKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, addWindow, onTick, pickLine, roomProxy, sayLine, spot });
   useTowerKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });
   useNestKit({ FX, Glow, HIT_MAT, LIGHTS, Moments, RESIDENTS, Speech, View, addProp, addWindow, archFrameGeo, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
 }

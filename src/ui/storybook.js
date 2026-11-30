@@ -69,8 +69,8 @@ const Storybook = {
       else if (this.story && e.key === 'ArrowLeft') { e.stopPropagation(); this.turn(-1); }
     }, true);
   },
-  show() { if (!K.started()) return; this.open = true; this.shelf(); this.el.classList.add('on'); document.body.classList.add('story-on'); K.sound('select'); },
-  close() { if (!this.open) return; this.open = false; this.token++; this.reading = false; K.hush(); this.el.classList.remove('on'); document.body.classList.remove('story-on'); },
+  show() { if (!K.started()) return; this.open = true; this.shelf(); this.el.classList.add('on'); document.body.classList.add('story-on'); K.sound('select'); if (K.quiet) K.quiet(true); /* (the music and the world's sounds hush while the storybook is open: version 116) */ },
+  close() { if (!this.open) return; this.open = false; this.token++; this.reading = false; K.hush(); if (K.quiet) K.quiet(false); this.el.classList.remove('on'); document.body.classList.remove('story-on'); },
   toggle() { if (this.open) this.close(); else this.show(); },
   shelf() {
     this.story = null; this.token++; K.hush();

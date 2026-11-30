@@ -794,6 +794,23 @@ const TOWER_LINES = {
     moth: ['Nocturna\'s tower! I love it up here.', 'One day I will have a tower just like this.'],
   },
 };
+// the witch's crag (version 117): the big rocky hill with the tower on top, which friends climb by its winding path
+const CRAG_LINES = {
+  narrator: ["Here is the witch's crag. Round and round the path goes, all the way up to the tower.", "The witch's crag! Up the winding path, past the rocks and the pine trees, to the tower at the top."],
+  arrive: {
+    isla: ['What a climb! I can see the snowy mountains.', 'The rocks are all sparkly with frost.'],
+    nocturna: ['My crag. My lovely craggy crag.', 'The bats will be awake soon. Mwa-ha-ha.'],
+    mochi: ['Mochi climbed a mountain. Mochi is very brave.', 'So high. Mochi will have a little sit down.'],
+    stardust: ['Clip clop, all the way up! Wheee!', 'Look how tiny the castle is!'],
+    iris: ['I could fly up, but walking is fun too!', 'The wind up here is lovely for wings.'],
+    julia: ['What a view, darling. The whole kingdom!', 'A little puff, but worth every step.'],
+    clementine: ['I climbed the whole crag! All by myself!', 'I can see my castle! Hello, castle!'],
+    mum: ['Goodness, my legs! What a lovely view, though.', 'Mind the edge, everyone. Hold hands.'],
+    girl: ['Race you to the top!', 'I am the queen of the mountain!'],
+    stableboy: ['The ponies would never get up here.', 'Um. It is quite high. I will not look down.'],
+    moth: ['My favourite place. You can see everything from up here.', 'Up here, nobody bothers you. Except bats.'],
+  },
+};
 const FOREST_LINES = {
   narrator: ['Into Bramblemoon Forest, where the sunbeams dance through the leaves.', 'Welcome to the glade in the middle of Bramblemoon Forest.'],
   fairies: ['Shh! The fairies are dancing in their ring!', 'Round and round the fairy ring! Can you see them twinkle?', 'A fairy ring! Make a wish while they dance.'],
@@ -921,6 +938,7 @@ const QUEST_LINES = {
   // version 97: a friend who has lost something asks for someone in particular, who comes over, does the errand and
   // brings it back (each errand's `bring` and `gift` above). `call` is the owner asking for them ({name}: who they want);
   // `helper` is each friend's own way of answering, by id, with `any` for anyone without their own
+  you: ['Somebody wants to talk to you! Look for the little speech bubble.', 'Psst! A friend is calling you over. Can you see who?'],   // (version 116: errands are asked of you)
   wants: ['Somebody wants to talk to somebody! Look at the little faces.', 'Ooh, somebody is looking for a friend. Who could it be?'],
   call: { any: ['Has anyone seen {name}? I need to talk to them!'], mochi: ['Mochi needs {name}. Please.'] },
   go: ['Tap the lost thing when you find it, and off they go to get it.', 'Now, where could it be? Tap it when you spot it.'],
@@ -969,6 +987,6 @@ const TREASURE_LINES = {
 
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
-const PLACE_LINES = { tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
+const PLACE_LINES = { crag: CRAG_LINES, tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
 
-export { BIRTHDAY_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

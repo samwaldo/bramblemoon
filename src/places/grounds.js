@@ -19,12 +19,11 @@ function useKit(k) { ({ FX, HIT_MAT, SB, View, addFlag, addProp, blockCircle, ha
 // where the road leaves. In front of it a stream winds across the land under a stone bridge, and rolling hills rise
 // beyond the woods. Today's rooms are the upper ward inside it, unchanged. Nothing here is walked on but the road.
 const OUTER = { pts: null, gate: V3(0.8, 0, 31), postern: V3(0, 0, -52.6), stream: null,
-  witchDoor: V3(-24.8, 0, -26.0),        // the little door at the foot of the corner tower by the crag: the way up the Witch's Tower (version 101)
-  cragTop: V3(-32.4, 13.8, -30.9) };     // the top of the witch's tower on the crag   // (the postern: a little back gate in the north wall, version 100)
+  cragTop: V3(-43, 20, -33) };           // the top of the witch's tower on the crag (set by src/places/crag.js since version 117)   // (the postern: a little back gate in the north wall, version 100)
 // the witch's crag (version 58) stands outside the north-west corner; the far woods keep clear of it (inClearing)
-const CRAG = [-31.5, -30.3], CRAG_H = 16, CRAG_PIER = [-28.7, -27.7];   // (the pier holds up the bridge's far end, just outside the corner tower)
+const CRAG = [-42, -32.5];   // (version 117: the crag is a big hill you climb now, src/places/crag.js)
 const FAIRY = [24, -36.5];   // Iris's fairy house (version 59; moved north-east in version 95, for the Royal Wing)
-const CLEARINGS = [[CRAG[0], CRAG[1], 8]];
+const CLEARINGS = [[CRAG[0], CRAG[1], 17]];
 const inClearing = (x, z) => CLEARINGS.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
 // (version 100: the stream runs down from the snowy mountains in the north-west, past the witch's crag, as on the world map)
 const STREAM_CTRL = [[-88, -84], [-73, -63], [-61, -42], [-54, -20], [-51, 2], [-43, 22], [-30, 38.5], [-12, 35], [1.3, 34.5], [16, 33.8], [34, 30.5], [52, 34], [78, 31], [120, 38], [170, 33]];
@@ -73,15 +72,6 @@ function buildOuterWall() {
     if (round) {
       const r = 1.5 + (k % 2) * 0.4;
       b.add(cylGeo(r, r + 0.15, h, 18), stone, x, h / 2, z); b.add(cylGeo(r + 0.2, r + 0.05, 0.36, 18), cap, x, h - 0.15, z);
-      if (k === 11) {   // the corner tower whose bridge reaches the crag: a little arched door on its inner side, a step and a lantern (version 101)
-        const d = OUTER.witchDoor, door = MAT.plain(0x4a2a6a, { roughness: 0.7 });
-        b.add(boxGeo(0.12, 1.5, 0.9), door, x + r + 0.06, 0.75, z); b.add(boxGeo(0.12, 0.22, 0.66), door, x + r + 0.06, 1.6, z); b.add(boxGeo(0.12, 0.14, 0.36), door, x + r + 0.06, 1.77, z);
-        b.add(boxGeo(0.14, 0.08, 1.15), cap, x + r + 0.08, 1.98, z); b.add(boxGeo(0.7, 0.12, 1.3), cap, d.x + 0.05, 0.06, d.z);
-        b.add(G.sphLo, MAT.gold, x + r + 0.15, 0.8, z + 0.25, 0, 0, 0, 0.05, 0.05, 0.05);
-        deco(sec, mesh(G.sphLo, MAT.plain(0xd8c0ff, { emissive: 0xb07bff, emissiveIntensity: 1.2 }), x + r + 0.25, 2.25, z - 0.62, sec.group, { cast: false })).scale.set(0.12, 0.16, 0.12);
-        const hit = mesh(boxGeo(0.8, 2.2, 1.4), HIT_MAT, x + r + 0.2, 1.1, z, sec.group, { cast: false, receive: false });
-        addProp(hit, 'witchDoor', () => View && View.go('tower'));
-      }
       deco(sec, mesh(roofGeo(r + 0.45, 2.6 + (k % 3) * 0.6), roofs[k % 2], x, h + 1.3 + (k % 3) * 0.3, z, sec.group));
       deco(sec, addFlag(sec.group, x, h + 2.6 + (k % 3) * 0.6, z, flags[k % flags.length], 1.0));
     } else {
@@ -192,20 +182,7 @@ function buildMeadowToys() {
     addProp(th, 'treehouse', () => { shake = 1.6; AudioSys.rustle && AudioSys.rustle(); FX.burst('sparkle', home.clone().add(V3(0, 4.6, 0)), 16, { color: 0x9fe0c8 }); FX.burst('heart', home.clone().add(V3(0, 3.8, 0)), 3); });
     onTick((t, dt) => { if (shake <= 0) return; shake = Math.max(0, shake - dt); th.rotation.z = Math.sin(t * 22) * 0.025 * shake; th.rotation.x = Math.cos(t * 17) * 0.015 * shake; });
   }
-  // the witch's crag (version 58, castle stage 3, as in the concept picture): outside the north-west corner, a steep
-  // crag with a slender purple-roofed tower on top, its little bridge reaching back to the corner tower of the wall. At
-  // night three bats circle the tower; tapped, it showers purple magic
-  const crag = sourcedProp('props/crag', CRAG_H);
-  if (crag) {
-    const [cx, cz] = CRAG; crag.position.set(cx, 0, cz); crag.rotation.y = -0.76; world.add(crag);
-    const top = V3(cx - 0.9, CRAG_H * 0.86, cz - 0.6);
-    // a round stone pier under the bridge's far end, rising from the ground beside the corner tower
-    const [px, pz] = CRAG_PIER, ph = CRAG_H * 0.53;
-    SB.add(cylGeo(0.85, 1.05, ph, 14), MAT.stone, px, ph / 2, pz); SB.add(cylGeo(1.15, 0.95, 0.35, 14), MAT.stoneCap, px, ph - 0.1, pz);
-    // (tapped: a shower of purple magic, and up into the Witch's Tower: version 101, src/places/witchtower.js)
-    addProp(crag, 'crag', () => { FX.burst('star', top, 26, { color: 0xb59bff }); FX.burst('sparkle', top.clone().add(V3(0, -2, 0)), 24, { color: 0xc8b4ff }); AudioSys.magic && AudioSys.magic(); FX.batBurst && FX.batBurst(); setTimeout(() => View.go('tower'), 500); });
-    // (its bats: the six in src/main.js's FX circle the crag's tower since version 101, and wake when you tap its roof)
-  }
+  // (the witch's crag stood here, a sourced model, from version 58 to 116; since version 117 it is a place you climb: src/places/crag.js)
   // Iris's fairy house (version 59): a red-spotted toadstool with a rainbow flag in the orchard's north-east corner;
   // tapped, rainbow sparkles pour from its chimney and it gives a little hop
   const fh = sourcedProp('props/fairyhouse', 2.7);
