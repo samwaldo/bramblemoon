@@ -450,7 +450,15 @@
   "The golden carriage is off down the road to the village. Clip clop, clip clop!": "narrator/8b6161d90740.mp3",
   "Something new has gone on a memory shelf at home, to remember the day by. Go and have a look!": "narrator/4e08ff020918.mp3",
   "The mission board is empty for now. Somebody will want something soon. Shall we go for a walk?": "narrator/be091238385a.mp3",
-  "Nothing on the mission board just now. Why not go exploring? Tap Places and pick somewhere new!": "narrator/9c9838230214.mp3"
+  "Nothing on the mission board just now. Why not go exploring? Tap Places and pick somewhere new!": "narrator/9c9838230214.mp3",
+  "Up, up the beanstalk, all the way to the Cloud Kingdom! Look, a castle made of sunshine.": "narrator/2726f7b444ed.mp3",
+  "The golden harp plays all by itself. What a lovely tune!": "narrator/56afda24cbb9.mp3",
+  "The Cloud Kingdom! Bouncy clouds, a golden harp and a golden goose. Mind your step!": "narrator/0340497265a1.mp3",
+  "Plink, plonk, plink! The cloud harp sings.": "narrator/c76c160a73c4.mp3",
+  "Honk! The golden goose has laid a golden egg! Look how it sparkles.": "narrator/73ac4a88b900.mp3",
+  "Honk honk! Another golden egg. Off it rolls, into the clouds!": "narrator/d37d30b3b1a5.mp3",
+  "Moth wants to climb the beanstalk to the Cloud Kingdom. Tap her, then tap Places, and choose the Cloud Kingdom!": "narrator/a2a1c83c480b.mp3",
+  "Try looking in the cloud kingdom!": "narrator/1e620ec0c0c4.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -813,7 +821,12 @@
   "Look at the waves sparkle!": "isla/b3791fab35aa.mp3",
   "Off to the sea cliffs!": "isla/7b6dee41caf3.mp3",
   "To the sea cliffs I go!": "isla/b84f42e79e91.mp3",
-  "The sea cliffs? Lovely!": "isla/b212da4f4d12.mp3"
+  "The sea cliffs? Lovely!": "isla/b212da4f4d12.mp3",
+  "Clouds like snow, but warm!": "isla/af73f3816763.mp3",
+  "What a view from up here!": "isla/6b8e1635de22.mp3",
+  "Off to the cloud kingdom!": "isla/42a086324650.mp3",
+  "To the cloud kingdom I go!": "isla/9f978d492601.mp3",
+  "The cloud kingdom? Lovely!": "isla/7bc5b237916d.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -1157,7 +1170,11 @@
   "The lighthouse has a lovely glow. Like a cauldron, but taller.": "nocturna/3a5972407c64.mp3",
   "The wind is whispering spells. Mwa-ha-ha.": "nocturna/f5fb428003e4.mp3",
   "To the sea cliffs! Away!": "nocturna/806f45eb1ac4.mp3",
-  "The sea cliffs? How delightfully dramatic.": "nocturna/274603ad5d7f.mp3"
+  "The sea cliffs? How delightfully dramatic.": "nocturna/274603ad5d7f.mp3",
+  "A castle in the sky. How deliciously dramatic.": "nocturna/be0961c66460.mp3",
+  "The wind up here whispers spells.": "nocturna/cfabf2967ab6.mp3",
+  "To the cloud kingdom! Away!": "nocturna/f3a65901ddaa.mp3",
+  "The cloud kingdom? How delightfully dramatic.": "nocturna/69d2a23e9f51.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -1456,7 +1473,10 @@
   "Mmm. Happy.": "mochi/e75148981eba.mp3",
   "Mmm. Windy.": "mochi/8f8978e3a7d9.mp3",
   "Mmm. Nice view. Nap now.": "mochi/0328e04d5131.mp3",
-  "The sea cliffs. Okay.": "mochi/b3fc6425e28b.mp3"
+  "The sea cliffs. Okay.": "mochi/b3fc6425e28b.mp3",
+  "Mmm. Soft. Nap here.": "mochi/80436d98a896.mp3",
+  "Mmm. Cloud. Like a big pillow.": "mochi/f85695d082cd.mp3",
+  "The cloud kingdom. Okay.": "mochi/1aad5695bd3c.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1718,7 +1738,11 @@
   "The wind in my mane!": "stardust/fdae151cc27b.mp3",
   "Neigh! I can see the whole sea!": "stardust/bebd1932d895.mp3",
   "Giddy-up! To the sea cliffs!": "stardust/b8f12c1b7436.mp3",
-  "Race you to the sea cliffs!": "stardust/47329a99e183.mp3"
+  "Race you to the sea cliffs!": "stardust/47329a99e183.mp3",
+  "Neigh! I am galloping on the clouds!": "stardust/ee0aabcaec54.mp3",
+  "The sky is my meadow!": "stardust/7560bdabafcb.mp3",
+  "Giddy-up! To the cloud kingdom!": "stardust/5d3b627a6579.mp3",
+  "Race you to the cloud kingdom!": "stardust/146d07aed4d5.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1937,7 +1961,10 @@
   "Whee! To the witch's crag!": "iris/7fa9751667b6.mp3",
   "I want to fly with the gulls!": "iris/f67d30973d8c.mp3",
   "Sparkly sea! Sparkly sky! Sparkly everything!": "iris/ec0372d1aae1.mp3",
-  "Whee! To the sea cliffs!": "iris/606b96ddcb99.mp3"
+  "Whee! To the sea cliffs!": "iris/606b96ddcb99.mp3",
+  "Rainbow bridges! My favourite!": "iris/c5ccb503925c.mp3",
+  "I can fly AND bounce here!": "iris/3f4e109e5bdf.mp3",
+  "Whee! To the cloud kingdom!": "iris/8cf92b2b043c.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -2311,7 +2338,11 @@
   "Darling, this sea breeze is doing wonders for my hair.": "julia/0c69ce2d471b.mp3",
   "The sea! Fabulous. Somebody take my picture by the lighthouse.": "julia/34aa686aef9c.mp3",
   "The sea cliffs? Make way!": "julia/d48985a0b5c6.mp3",
-  "The sea cliffs. Time for an entrance.": "julia/839a01734507.mp3"
+  "The sea cliffs. Time for an entrance.": "julia/839a01734507.mp3",
+  "Darling, a sky castle! Finally, somewhere fabulous enough for me.": "julia/314614f0529d.mp3",
+  "The clouds match my hair today, sweetie. Brilliant.": "julia/8d141f544306.mp3",
+  "The cloud kingdom? Make way!": "julia/6e1f736a6288.mp3",
+  "The cloud kingdom. Time for an entrance.": "julia/4efb69687776.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -2660,7 +2691,11 @@
   "Boo! Did I scare the gulls? Ha!": "clementine/61abfa22767c.mp3",
   "The sea! It is mine now, because I am the boss.": "clementine/2ee41faf3af5.mp3",
   "To the sea cliffs! Follow me!": "clementine/c61c413931e8.mp3",
-  "Race you to the sea cliffs!": "clementine/47329a99e183.mp3"
+  "Race you to the sea cliffs!": "clementine/47329a99e183.mp3",
+  "A castle in the clouds! It is mine now. I am the boss of the sky.": "clementine/730551935b57.mp3",
+  "Boo! Did I scare the clouds? They are so bouncy!": "clementine/45f02eb35c32.mp3",
+  "To the cloud kingdom! Follow me!": "clementine/2ed46c9f2929.mp3",
+  "Race you to the cloud kingdom!": "clementine/146d07aed4d5.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -3014,7 +3049,11 @@
   "Lovely sea air, love. Good for the soup.": "mum/34968f6f98b9.mp3",
   "Mind the edge, my lambs. That is what the fence is for.": "mum/165efa2c34dc.mp3",
   "Off to the sea cliffs, then.": "mum/da1f016ee691.mp3",
-  "The sea cliffs? Right you are.": "mum/d4dde089530d.mp3"
+  "The sea cliffs? Right you are.": "mum/d4dde089530d.mp3",
+  "Clouds as soft as my bread rolls, my lambs.": "mum/2d60d1a72929.mp3",
+  "Goodness, love, all those stairs! Mind you wrap up warm up here.": "mum/30355b32bf15.mp3",
+  "Off to the cloud kingdom, then.": "mum/2779ed0cdfda.mp3",
+  "The cloud kingdom? Right you are.": "mum/371660b83e3f.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -3273,7 +3312,11 @@
   "The top of the lighthouse! I am the highest girl in Bramblemoon!": "girl/64e3dad3ce21.mp3",
   "I can see everything! Is that a boat? Where is it going? Hello, boat!": "girl/beef6a380bd0.mp3",
   "To the sea cliffs! Race you!": "girl/9f7667f855f7.mp3",
-  "Ooh, the sea cliffs! Coming!": "girl/ecebad2c853f.mp3"
+  "Ooh, the sea cliffs! Coming!": "girl/ecebad2c853f.mp3",
+  "A golden goose! Does she really lay golden eggs? Can I see?": "girl/2cd135216668.mp3",
+  "We climbed a beanstalk! How tall was it? Is there a giant? Can I bounce?": "girl/54bb053a16ef.mp3",
+  "To the cloud kingdom! Race you!": "girl/4ae84e3aaa11.mp3",
+  "Ooh, the cloud kingdom! Coming!": "girl/5dd6f3c9fa0f.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -3525,7 +3568,11 @@
   "Um. It is very high. I will stay by the fence.": "stableboy/c18cf9925200.mp3",
   "Um. No geese here. Just gulls. Gulls are fine. I think.": "stableboy/80f4b208a0cf.mp3",
   "To the sea cliffs, then.": "stableboy/36c5c54cf64c.mp3",
-  "The sea cliffs? Okay.": "stableboy/66e767bd2d94.mp3"
+  "The sea cliffs? Okay.": "stableboy/66e767bd2d94.mp3",
+  "Um. It is very high. I will not look down. Um. Too late.": "stableboy/8a724233a937.mp3",
+  "Um. No geese. Oh. One golden goose. She seems nice.": "stableboy/9014dd148c1e.mp3",
+  "To the cloud kingdom, then.": "stableboy/d9f46390b534.mp3",
+  "The cloud kingdom? Okay.": "stableboy/9c42af33c9d5.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -3809,6 +3856,14 @@
   "A lighthouse. It is basically a tower with a hobby.": "moth/661044331a76.mp3",
   "The stars will be good from up there. Not that I care.": "moth/659524790d57.mp3",
   "The sea cliffs. Fine.": "moth/fad9cb9dda1d.mp3",
-  "If I must. The sea cliffs.": "moth/65decffc64a2.mp3"
+  "If I must. The sea cliffs.": "moth/65decffc64a2.mp3",
+  "A beanstalk to the sky. Fine. For science.": "moth/505d51a0506a.mp3",
+  "The stars will be closer from up here. Not that I care.": "moth/51ca080cbcc8.mp3",
+  "A golden goose. Write that down. No, I will. Page one hundred and one.": "moth/47bf02005d38.mp3",
+  "I need to see the Cloud Kingdom. Page one hundred. Take me up the beanstalk.": "moth/62f7c2f30ab6.mp3",
+  "There is a beanstalk in the forest that goes right up into the sky. Take me up it. For science. Obviously.": "moth/e47034047eeb.mp3",
+  "Fine. It is wonderful up here. Do not tell anyone I said that.": "moth/fcae73f7ca96.mp3",
+  "The cloud kingdom. Fine.": "moth/6f5b63161e36.mp3",
+  "If I must. The cloud kingdom.": "moth/97ed3e9852f6.mp3"
  }
 }
