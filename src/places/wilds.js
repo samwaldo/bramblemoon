@@ -29,14 +29,13 @@ const NORTH = {
 };
 const toFork = () => [hop(V3(0, 0, -39.8)), V3(0.5, 0, -45), V3(0, 0, -50), V3(0, 0, -55.4), V3(-0.4, 0, -57.6)];
 NORTH.forestWay = () => [...toFork(), V3(1.0, 0, -62), V3(NORTH.forestGate.x, 0, NORTH.forestGate.z)];
-// to the Witch's Tower (version 101): along the north lawn between the orchard rows, then down the inside of the outer
-// wall to the little door at the foot of the corner tower whose bridge reaches the crag (the door itself: grounds.js)
-NORTH.witchWay = () => [hop(V3(0, 0, -39.8)), V3(0.5, 0, -45), V3(-9, 0, -45.2), V3(-16.5, 0, -44.6), V3(-19.8, 0, -40), V3(-22, 0, -33), V3(-23.4, 0, -27.6)];
+// to the witch's crag (version 117; the Witch's Tower's door in the corner tower before): out of the postern and west
+// along the Ice Kingdom's path to the crag's foot, where its own path starts up (src/places/crag.js)
+NORTH.cragWay = () => [...toFork(), V3(-9, 0, -59.4), V3(-19, 0, -57.6), V3(-29, 0, -52), V3(-37.5, 0, -48)];
 NORTH.iceWay = () => [...toFork(), V3(-9, 0, -59.4), V3(-19, 0, -57.6), V3(-29, 0, -52), V3(-37.5, 0, -48), V3(-44.5, 0, -49.6), V3(NORTH.iceGate.x, 0, NORTH.iceGate.z)];
 // the paths drawn on the ground (the forest's goes on into the trees)
 const PATHS = [
   [[0, -38.9], [0.5, -45], [0, -50], [0, -55.4], [-0.4, -57.6], [1.0, -62], [1.6, -67.5], [2.4, -74], [3.4, -82]],
-  [[0.5, -45], [-9, -45.2], [-16.5, -44.6], [-19.8, -40], [-22, -33], [-23.4, -27.6], [-24.6, -26.1]],
   [[-0.4, -57.6], [-9, -59.4], [-19, -57.6], [-29, -52], [-37.5, -48], [-44.5, -49.6], [-50.5, -54], [-54.5, -58.5]],
 ];
 const CURVES = PATHS.map((pts) => new THREE.CatmullRomCurve3(pts.map(([x, z]) => V3(x, 0, z))));
@@ -94,7 +93,7 @@ function buildWilds() {
 
   // ---- the paths ----
   const roadM = hazeMat(TEX.road ? std({ map: TEX.road, roughness: 1 }) : MAT.plain(0xd8b47a, { roughness: 1 }));
-  CURVES.forEach((c, i) => g.add(ribbon(c, [2.1, 1.5, 1.9][i], 0.019, roadM, 90)));
+  CURVES.forEach((c, i) => g.add(ribbon(c, [2.1, 1.9][i], 0.019, roadM, 90)));
 
   // ---- the snowfield: deep snow round the mountains, drifts and patches thinning out towards the grass ----
   const snowM = flat(C.snow), snowGeos = [blobGeo(SNOW.x, SNOW.z, SNOW.r, 0.006, 31, 0.1)];

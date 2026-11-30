@@ -2,8 +2,9 @@
 
 // ---------- rooms ----------
 const ROOMS = {
-  tower: { name: "Witch's Tower", icon: 'tower', label: [-32.4, 16.0, -30.9] },   // on the witch's crag since version 101 (a place: src/places/witchtower.js); its label floats over the crag's tower
-  library: { name: 'Library', icon: 'book', label: [-12.5, 7.4, -6.9] },   // the castle's round north-west tower (version 101; the Witch's Tower until then)
+  crag: { name: "Witch's Crag", icon: 'tower', label: [-42, 12.4, -32.5] },   // the big rocky hill outside the north-west corner of the outer wall (version 117, a place: src/places/crag.js)
+  tower: { name: "Witch's Tower", icon: 'tower', label: [-42, 26, -33] },   // at the top of the witch's crag (a place: src/places/witchtower.js); its label floats over the tower's roof (PLACES.tower.doorLabel)
+  library: { name: 'Library', icon: 'book', label: [-12.5, 3.4, -7.0] },   // the castle's north-west corner (version 117: a room of shelves; the round tower it had is up on the witch's crag now)
   throne: { name: 'Throne Room', icon: 'crown', label: [0, 3.6, -7.0] },
   kitchen: { name: 'Kitchen', icon: 'pot', label: [12.5, 3.2, -6.5] },
   gallery: { name: 'Long Gallery', icon: 'frame', label: [-2.6, 3.0, -1.0] },

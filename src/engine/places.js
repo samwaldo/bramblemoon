@@ -30,6 +30,10 @@
 //                 down the road from the castle). It is drawn with its parent, the camera pans there without a
 //                 curtain, and its way in is the road itself, with no jump. `area(x, z)` says where it is; give it an
 //                 x (and z, the offset of its own north-south coordinates) on the parent's ground.
+//     ground(x, z): the height of the ground where friends walk, in world units (version 117: the witch's crag, a hill
+//                 friends climb). Friends are drawn that high; where they are in the game's own reckoning stays level.
+//     walk(a, b): the steps from a to b inside the place (version 117: up the crag's winding path), instead of the
+//                 open-floor walk below
 //     flatten:    true to merge the place's plain-coloured pieces into a few meshes once it is built (version 48: the
 //                 garden and the paddock). Anything that moves must then be in a group marked userData.keep (props
 //                 are kept already). Not for a place whose walls sink: they must stay groups of their own.
@@ -58,7 +62,7 @@ function definePlace(def) {
   else if (x == null) { x = 2 * PLOT; while (taken.includes(x)) x += PLOT; }
   const place = {
     name: def.id, floor: 0, parent: 'castle', group: null, walls: [], posts: [], wander: [], hub: null, portal: null,
-    joined: false, area: null, z: 0, camera: null, labelAt: null, button: null, key: null, light: null, narration: null, entrance: null, overlay: null, onArrive: null, music: null, build: null, flatten: false,
+    joined: false, area: null, ground: null, walk: null, z: 0, camera: null, labelAt: null, button: null, key: null, light: null, narration: null, entrance: null, overlay: null, onArrive: null, music: null, build: null, flatten: false,
     ...def, x,
   };
   PLACES[place.id] = place; PLACE_LIST.push(place);
@@ -97,6 +101,11 @@ function openFloorWander(place, room, taken) {
   return { room, pos: p, face: rand(-Math.PI, Math.PI), verbs: ['idle'], sp: 'hqf', level: 0, hop: 0, approach: p.clone(), temp: true };
 }
 
+// a place with a path or a hill walks its own way (version 117)
+const placeWalk = (a, b, place) => (place.walk ? place.walk(a, b) : openFloorWalk(a, b, place));
+// the height of the ground friends stand on (0 but on a hill: version 117)
+const groundAt = (x, z) => { const p = PLACES[placeOf(x, z)]; return p && p.ground ? p.ground(x, z) : 0; };
+
 // ---------- getting in and out ----------
 // The waypoints between a place's door in the castle and the foot of its floor. They are marked `transit` so a new
 // order never strands a friend halfway, and the one that jumps between the two plots is marked `warp`.
@@ -116,4 +125,4 @@ function portalOut(place) {
   return out;
 }
 
-export { PLACES, PLACE_LIST, PLOT, definePlace, openFloorWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut, viewOf, viewOfPlace };
+export { PLACES, PLACE_LIST, PLOT, definePlace, groundAt, openFloorWalk, placeWalk, openFloorWander, placeAt, placeChain, placeOf, portalIn, portalOut, viewOf, viewOfPlace };
