@@ -57,7 +57,31 @@ const shine = (c, e = 0.45) => MAT.plain(c, { emissive: c, emissiveIntensity: e,
 const extrude = (sh, depth = 0.35) => { const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 2, curveSegments: 8 }); geo.center(); return geo; };
 const HEART_GEO = (() => { const h = new THREE.Shape(); h.moveTo(0, -1); h.bezierCurveTo(-0.2, -0.75, -1, -0.3, -1, 0.25); h.bezierCurveTo(-1, 0.75, -0.4, 1, 0, 0.55); h.bezierCurveTo(0.4, 1, 1, 0.75, 1, 0.25); h.bezierCurveTo(1, -0.3, 0.2, -0.75, 0, -1); return extrude(h); })();
 const MOON_GEO = (() => { const sh = new THREE.Shape(), a = 0.863, b = 1.254; sh.absarc(0, 0, 1, a, TAU - a, false); sh.absarc(0.4, 0, 0.8, TAU - b, b, true); return extrude(sh, 0.3); })();   // (a crescent: the outer circle's arc, back along a smaller circle's)
+// (version 131) the outings' presents: a little thing from each outing, for Clementine's wardrobe (src/content/outings.js
+// `gift`), on a chain or either side of her hair
+const pend = (r, make, s = 1.4) => { const g = chainOn(r), o = new THREE.Group(); make(o); o.scale.setScalar(0.03); pendantAt(g, o, s); return g; };
+const OUTING_MAKERS = {
+  snowflakeClips(r) { return hairSides(r, (hr) => { const d = new THREE.Group(), m = shine(0xdff6ff, 0.6); for (let k = 0; k < 3; k++) mesh(boxGeo(0.16, 1, 0.08), m, 0, 0, 0, d, { cast: false }).rotation.z = k * Math.PI / 3; mesh(G_BALL, m, 0, 0, 0.02, d, { cast: false }).scale.setScalar(0.16); d.scale.setScalar(hr * 0.55); return d; }); },
+  hornPendant(r) { return pend(r, (o) => { const h = mesh(new THREE.ConeGeometry(0.35, 1.3, 10), shine(0xf2c14e, 0.5), 0, 0, 0, o, { cast: false }); h.rotation.z = Math.PI; }); },
+  cloudClips(r) { return hairSides(r, (hr) => { const d = new THREE.Group(), w = MAT.plain(0xffffff, { roughness: 0.8 }); for (const [x, y, s] of [[0, 0, 0.3], [0.25, -0.05, 0.22], [-0.25, -0.05, 0.22]]) mesh(G_BALL, w, x, y, 0, d, { cast: false }).scale.setScalar(s); d.scale.setScalar(hr * 0.7); return d; }); },
+  shootingStar(r) { return pend(r, (o) => { mesh(STAR_GEO, shine(0xffd24a, 0.7), 0, 0, 0, o, { cast: false }).scale.setScalar(0.6); for (let k = 0; k < 3; k++) { const t = mesh(boxGeo(0.9 - k * 0.2, 0.08, 0.05), shine([0xff9fc4, 0xc8a8ff, 0x8fd0ff][k], 0.5), 0.75, 0.2 - k * 0.2, 0, o, { cast: false }); t.rotation.z = 0.35; } }); },
+  mushroomClip(r) { return hairSides(r, (hr) => { const d = new THREE.Group(); mesh(new THREE.SphereGeometry(1, 10, 6, 0, TAU, 0, Math.PI / 2), MAT.plain(0xe2554a, { roughness: 0.5 }), 0, 0, 0, d, { cast: false }).scale.set(0.35, 0.28, 0.35); mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.3, 8), MAT.plain(0xfff3dc), 0, -0.15, 0, d, { cast: false }); for (let k = 0; k < 4; k++) mesh(G_BALL, MAT.plain(0xffffff), Math.cos(k * 1.6) * 0.2, 0.18, Math.sin(k * 1.6) * 0.2, d, { cast: false }).scale.setScalar(0.05); d.scale.setScalar(hr * 0.6); return d; }, [1]); },
+  crystalPendant(r) { return pend(r, (o) => { const m = mesh(new THREE.OctahedronGeometry(0.5, 0), shine(0x8fd0ff, 0.7), 0, 0, 0, o, { cast: false }); m.scale.y = 1.6; }); },
+  horseshoePendant(r) { return pend(r, (o) => { const m = mesh(new THREE.TorusGeometry(0.45, 0.13, 6, 14, Math.PI * 1.3), MAT.plain(0xdfe6ee, { roughness: 0.3, metalness: 0.6 }), 0, 0, 0, o, { cast: false }); m.rotation.z = Math.PI * 1.35; }); },
+  shellPendant(r) { return pend(r, (o) => { const m = mesh(new THREE.SphereGeometry(0.55, 12, 8, 0, Math.PI), shine(0xffb3cf, 0.25), 0, 0, 0, o, { cast: false }); m.scale.z = 0.35; for (let k = -2; k <= 2; k++) { const l = mesh(boxGeo(0.04, 0.5, 0.04), MAT.plain(0xe88aa8), Math.sin(k * 0.35) * 0.25, Math.cos(k * 0.35) * 0.25, 0.12, o, { cast: false }); l.rotation.z = -k * 0.35; } }); },
+  potionPendant(r) { return pend(r, (o) => { mesh(G_BALL, shine(0x9fe0a0, 0.6), 0, -0.1, 0, o, { cast: false }).scale.setScalar(0.42); mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.35, 8), MAT.plain(0xdff4ff, { transparent: true, opacity: 0.7 }), 0, 0.42, 0, o, { cast: false }); mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.12, 8), MAT.plain(0x9a6a4a), 0, 0.62, 0, o, { cast: false }); }); },
+  ballBow(r) {   // a big blue bow for the ball
+    const g = r.attach('Head', r.at('Head').add(V3(0, 0.2, -0.16))), blue = MAT.plain(0x4f8fe0, { roughness: 0.5 });
+    for (const sx of [1, -1]) { const loop = mesh(new THREE.ConeGeometry(0.075, 0.16, 10), blue, sx * 0.08, 0, 0, g); loop.rotation.z = sx * Math.PI / 2; loop.scale.z = 0.5; }
+    mesh(new THREE.SphereGeometry(0.035, 10, 8), shine(0xffd24a, 0.5), 0, 0, 0.005, g);
+    return g;
+  },
+  bellPendant(r) { return pend(r, (o) => { mesh(new THREE.ConeGeometry(0.42, 0.6, 12), shine(0xf2c14e, 0.4), 0, 0, 0, o, { cast: false }); mesh(G_BALL, MAT.plain(0xb8860b), 0, -0.32, 0, o, { cast: false }).scale.setScalar(0.12); }); },
+  boatClip(r) { return hairSides(r, (hr) => { const d = new THREE.Group(); mesh(boxGeo(0.7, 0.18, 0.25), MAT.plain(0xd43d2c), 0, 0, 0, d, { cast: false }); const s = mesh(new THREE.ConeGeometry(0.2, 0.5, 3), MAT.plain(0xffffff), 0, 0.32, 0, d, { cast: false }); s.rotation.y = 0.3; d.scale.setScalar(hr * 0.5); return d; }, [1]); },
+  lighthousePendant(r) { return pend(r, (o) => { for (let k = 0; k < 4; k++) mesh(new THREE.CylinderGeometry(0.2 - k * 0.02, 0.22 - k * 0.02, 0.25, 10), MAT.plain(k % 2 ? 0xe2554a : 0xffffff), 0, -0.4 + k * 0.25, 0, o, { cast: false }); mesh(new THREE.ConeGeometry(0.22, 0.25, 10), MAT.plain(0xe2554a), 0, 0.68, 0, o, { cast: false }); mesh(G_BALL, shine(0xffe39a, 0.8), 0, 0.5, 0, o, { cast: false }).scale.setScalar(0.12); }); },
+};
 const GIFT_MAKERS = {
+  ...OUTING_MAKERS,
   heartClips(r) { return hairSides(r, (hr) => { const m = new THREE.Mesh(HEART_GEO, shine(0xff6b9a)); m.scale.setScalar(hr * 0.3); return m; }); },   // from Mr. Buttons (Clementine's teddy)
   moonPendant(r) { const g = chainOn(r); const m = new THREE.Mesh(MOON_GEO, shine(0xc8a8ff, 0.6)); m.scale.setScalar(0.03); pendantAt(g, m); return g; },   // from Nocturna
   duckClip(r) {   // from Mochi: a little yellow duck on one side of her hair

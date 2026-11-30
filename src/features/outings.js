@@ -16,6 +16,7 @@ import { OUTINGS } from '../content/outings.js';
 import { OUTING_LINES } from '../content/lines.js';
 import { Progress } from '../engine/progress.js';
 import { AudioSys } from '../engine/audio.js';
+import { SPARKLES } from '../content/wardrobe.js';
 
 let K = null;
 const pick = (a) => a[(Math.random() * a.length) | 0];
@@ -79,6 +80,7 @@ const Outings = {
     if (pal) { K.greet(pal); K.FX.burst('heart', pal.root.position.clone().add(_v.set(0, 2, 0)), 6); }
     AudioSys.chime && AudioSys.chime(3);
     setTimeout(() => K.narrate(pick(OUTING_LINES.yay)), 3400);
+    const sp = o.gift && SPARKLES.find((x) => x.key === o.gift); if (sp && K.giftCard) setTimeout(() => K.giftCard(sp, a), 7500);   // (a present for the wardrobe: version 131)
     this.show(); this.pop();
   },
   update(t, dt) {
