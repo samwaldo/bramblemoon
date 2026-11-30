@@ -15,9 +15,10 @@ const WORLD_MAP = {
     { id: 'crag', name: "The Witch's Crag", at: [12, 40], place: 'crag', holds: ['crag', 'tower'], look: [-42, -32.5], view: 34 },   // (a place you climb since version 117, with the Witch's Tower on its top)
     { id: 'village', name: 'The Village', at: [60, 75], place: 'village', holds: ['village', 'inn', 'hideout'] },
     { id: 'lake', name: 'The Lake', at: [81, 33], place: 'lake', holds: ['lake'] },
-    { id: 'forest', name: 'Bramblemoon Forest', at: [42, 10], place: 'forest', holds: ['forest'] },
+    { id: 'forest', name: 'Bramblemoon Forest', at: [42, 10], place: 'forest', holds: ['forest', 'clouds'] },
     { id: 'ice', name: 'The Ice Kingdom', at: [16, 11], place: 'ice', holds: ['ice', 'icehall'] },
     { id: 'caves', name: 'The Caves and Mines', at: [85, 11], place: 'caves', holds: ['caves'] },
+    { id: 'cliffs', name: 'The Sea Cliffs', at: [70, 94], place: 'cliffs', holds: ['cliffs'] },   // (version 127: down the village's south lane, where the sea comes round)
     { id: 'unicorn', name: 'Unicorn Island', at: [88, 90], place: 'island', holds: ['island', 'lagoon'] },
   ],
 };

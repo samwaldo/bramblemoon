@@ -3,7 +3,8 @@
 // dozen place buttons by the camera with one Places button. (Version 93 had a Friends sheet here too; version 94 put
 // every friend in the bar at the bottom instead.)
 // main.js calls Pickers.init(kit): { AGENTS, face(agent), places() -> [{ id, label, icon, group }], here() -> place id,
-// go(id), whereIs(agent) -> place id, sound(name), started() }.
+// go(id), whereIs(agent) -> place id, sound(name), started(), send(id) -> true when picked friends were sent there
+// (version 124), wants(id) -> the friend who wants an outing there }.
 let K = null;
 
 const sheet = (id, title) => {
@@ -50,8 +51,8 @@ const Pickers = {
       for (const p of g.items) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'pk-card pk-place';
         b.setAttribute('aria-label', 'Go to ' + p.label);
-        b.innerHTML = `<span class="pk-icon">${p.icon}</span><span class="pk-nm">${p.label}</span><span class="pk-here">You are here</span><span class="pk-faces"></span>`;
-        b.onclick = () => { this.close(); if (K.here() !== p.id) K.go(p.id); };
+        b.innerHTML = `<span class="pk-icon">${p.icon}</span><span class="pk-nm">${p.label}</span><span class="pk-here">You are here</span><span class="pk-faces"></span><span class="pk-want"></span>`;
+        b.onclick = () => { this.close(); if (K.send && K.send(p.id)) return; if (K.here() !== p.id) K.go(p.id); };   // (version 124: with friends picked, they go there too)
         sec.querySelector('.pk-grid').appendChild(b); this.placeCards.set(p.id, b);
       }
     }
@@ -61,6 +62,7 @@ const Pickers = {
     for (const a of K.AGENTS) { const id = K.whereIs(a); if (!by.has(id)) by.set(id, []); by.get(id).push(a); }
     for (const [id, b] of this.placeCards) {
       b.classList.toggle('here', id === here);
+      const w = K.wants && K.wants(id); b.classList.toggle('wanted', !!w); b.querySelector('.pk-want').innerHTML = w ? `<img alt="" src="${K.face(w)}">🗺️` : '';   // (version 124: someone wants an outing there)
       const box = b.querySelector('.pk-faces'), who = by.get(id) || [];
       box.innerHTML = who.slice(0, 6).map((a) => `<img alt="" title="${a.def.name}" src="${K.face(a)}" style="--c1:${a.def.color}">`).join('') + (who.length > 6 ? `<span>+${who.length - 6}</span>` : '');
     }

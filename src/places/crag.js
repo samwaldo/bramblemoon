@@ -198,7 +198,7 @@ function buildCrag() {
   // ---- the top: a terrace in front of the tower, a low wall round the edge, pumpkins, a bench ----
   {
     const capM = MAT.stoneCap;
-    for (let a = A1 + 0.5; a < A1 + TAU - 0.5; a += 0.16) { const p = at(a, RP - 0.25); b.add(boxGeo(0.95, 0.5, 0.42), MAT.stone, p.x, HT + 0.25, p.z, 0, -a + Math.PI / 2, 0); b.add(boxGeo(1.0, 0.1, 0.5), capM, p.x, HT + 0.55, p.z, 0, -a + Math.PI / 2, 0); }
+    let k = 0; for (let a = A1 + 0.5; a < A1 + TAU - 0.5; a += 0.16, k++) { const p = at(a, RP - 0.25), up = (k % 2) * 0.008; b.add(boxGeo(0.95, 0.5 + up, 0.42), MAT.stone, p.x, HT + 0.25 + up / 2, p.z, 0, -a + Math.PI / 2, 0); b.add(boxGeo(1.0, 0.1, 0.5), capM, p.x, HT + 0.55 + up, p.z, 0, -a + Math.PI / 2, 0); }   // (every other stone a hair higher, so their overlaps don't flicker: version 120)
     const toTower = Math.atan2(TW.z - TOP.z, TW.x - TOP.x);
     const side = (k) => V3(TOP.x + Math.cos(toTower + Math.PI / 2) * k, HT, TOP.z + Math.sin(toTower + Math.PI / 2) * k);
     for (const [k, s] of [[-2.0, 0.34], [-2.5, 0.24], [2.4, 0.3]]) { const p = side(k); b.add(G.sph, MAT.plain(0xf2a93a, { roughness: 0.7 }), p.x, HT + s * 0.8, p.z, 0, 0, 0, s, s * 0.8, s); b.add(G.cylLo, MAT.plain(0x58b377), p.x, HT + s * 1.6, p.z, 0, 0, 0, 0.04, 0.12, 0.04); }

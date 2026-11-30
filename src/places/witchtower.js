@@ -78,7 +78,7 @@ function buildTower() {
     const th = i * TAU / 8, n = V3(Math.cos(th), 0, Math.sin(th)), len = 2 * (A + 0.25) * Math.tan(TAU / 16) + 0.2;
     const grp = new THREE.Group(); grp.position.set(X + n.x * (A + 0.25), 0, n.z * (A + 0.25)); grp.rotation.y = Math.PI / 2 - th; g.add(grp);
     const wb = new Batch();
-    wb.add(boxGeo(len, H, 0.5), wallM, 0, H / 2, 0); wb.add(boxGeo(len, 0.3, 0.64), MAT.stoneDark || MAT.stone, 0, 0.15, 0); wb.add(boxGeo(len + 0.1, 0.18, 0.64), capM, 0, H - 0.078, 0);
+    wb.add(boxGeo(len, H, 0.5), wallM, 0, H / 2, 0); wb.add(boxGeo(len + 0.02, 0.3, 0.64), MAT.stoneDark || MAT.stone, 0, 0.15, 0); wb.add(boxGeo(len + 0.1, 0.18, 0.64), capM, 0, H - 0.078, 0);
     for (const t of [-1, 0, 1]) wb.add(boxGeo(0.62, 0.45, 0.5), capM, t * len / 3, H + 0.22, 0);
     wb.build(grp);
     const w = { group: grp, n, k: 1, deco: [] }; TOWER.walls.push(w); walls.push(w);
@@ -89,7 +89,7 @@ function buildTower() {
   onWall(5, (p) => {   // the big round window: the night sky with the moon, on the back wall
     const sky = mesh(new THREE.CircleGeometry(1.05, 32), night, 0, 2.0, -0.27, p, { cast: false }); sky.rotation.y = Math.PI;
     const rim = mesh(new THREE.TorusGeometry(1.08, 0.09, 6, 32), capM, 0, 2.0, -0.28, p, { cast: false }); rim.rotation.y = Math.PI;
-    for (const a of [0, Math.PI / 2]) { const bar = mesh(boxGeo(2.1, 0.05, 0.04), capM, 0, 2.0, -0.29, p, { cast: false }); bar.rotation.z = a; }
+    for (const a of [0, Math.PI / 2]) { const bar = mesh(boxGeo(2.1, 0.05, 0.04), capM, 0, 2.0, -0.29 - a * 0.01, p, { cast: false }); bar.rotation.z = a; }
     const moonS = new THREE.Shape(); moonS.absarc(0, 0, 0.32, 0, TAU, false); const hole = new THREE.Path(); hole.absarc(0.14, 0.08, 0.27, 0, TAU, true); moonS.holes.push(hole);
     const moon = mesh(new THREE.ShapeGeometry(moonS, 20), MAT.plain(0xfff2b0, { emissive: 0xffe08a, emissiveIntensity: 0.9 }), 0.42, 2.38, -0.3, p, { cast: false }); moon.rotation.y = Math.PI;
     for (let k = 0; k < 9; k++) { const s = mesh(G.sphLo, MAT.plain(0xffffff, { emissive: 0xfff6d8, emissiveIntensity: 1 }), (r() - 0.5) * 1.5, 2.0 + (r() - 0.5) * 1.5, -0.3, p, { cast: false }); s.scale.setScalar(0.025 + r() * 0.025); }

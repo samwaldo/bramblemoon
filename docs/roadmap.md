@@ -64,7 +64,7 @@ First-generation, in order of how much it shows:
 - [x] The witch's crag as a big hill you climb, with the castle's old round tower on top; the corner of the castle a square Library (117)
 - [x] The caves walled with real scanned rock, the floor rising to a terrace (118)
 - [x] More height: the crag, the cave terrace, the Ice Palace on its rise; places can have `ground` now (117 to 119)
-- [ ] More of it: the island's waterfall cliff to climb, the Dream Room's cloud terraces walked on rather than hopped to, the village on a slope
+- [x] More of it: the island's waterfall cliff to climb, the Dream Room's cloud terraces walked on rather than hopped to, the village on a slope (122: the island's lookout, the Dream Room's stair, the bell tower hill; `src/engine/climb.js`)
 
 ## Next: the soul of the world (game systems, each small and self-contained)
 
@@ -75,20 +75,20 @@ First-generation, in order of how much it shows:
    snow anywhere, a rainbow over the castle, flowers bloom, everyone tiny for a minute, a friend glows, Mochi turns
    into a dragon by day. A recipe book fills in as you discover them. No failure: a wrong mix makes a funny puff of
    coloured smoke and a giggle.
-2. **[Mostly there: the sticker book, which since version 113 also keeps ingredients, potions and wishes] The Kingdom Journal.** One book that remembers: places explored, friends' favourite things learned by
+2. **[Done, version 125: the 📔 Kingdom Journal, with outings and favourite things learned by watching] The Kingdom Journal.** One book that remembers: places explored, friends' favourite things learned by
    watching them, potions made, gems and stickers found, photos. It replaces the scattered progress pieces with a
    single, beautiful record a child can leaf through.
-3. **[Started, version 112: wishes granted with potions] Friends who want things.** Grow the errands into little wishes that need a trip: Tindra wants frost flowers for
+3. **[Done, version 124: outings, as well as the wishes of version 112] Friends who want things.** Grow the errands into little wishes that need a trip: Tindra wants frost flowers for
    her hair (Ice Kingdom), Mochi wants the biggest apple (orchard), Iris wants to see the northern lights
    (midnight, Ice Kingdom), Julia wants pearls for a song (lagoon). A wish, a journey, a small celebration.
-4. **[Started, version 115: birthdays for Sam's cast] Days that are different.** A festival calendar: market day in the village, a ball night, a full moon when the
+4. **[Done, version 126: birthdays, market day, ball night, full moon and rainy days, shown on the world map] Days that are different.** A festival calendar: market day in the village, a ball night, a full moon when the
    Witch's Tower glows and bats fly, rainy days with puddles and frogs, a birthday (any friend's). The world map
    shows what is on today.
-5. **Getting about.** Ride a unicorn or the mine cart with a friend aboard, a boat across the lake, the hot-air
+5. **[Done, version 128: the balloon, the carriage to the village, the rowing boat, the swan boat and the mine cart carry a friend] Getting about.** Ride a unicorn or the mine cart with a friend aboard, a boat across the lake, the hot-air
    balloon over the kingdom (a gentle aerial view of the whole map), a carriage on the Bramble Road to the village.
-6. **Homes that grow.** Each friend's bedroom gains things from their wishes and finds (a crystal for Tindra, a
+6. **[Done, version 129: memory shelves at home fill with keepsakes from outings and wishes] Homes that grow.** Each friend's bedroom gains things from their wishes and finds (a crystal for Tindra, a
    pearl for Julia), so the castle fills up with memories of play.
-7. **New corners of the map.** The Bramble Road south through the old meadow to a windmill hill and the sea cliffs;
+7. **[Done, versions 127 and 133: the Sea Cliffs with the lighthouse and the windmill hill; the beanstalk in the forest up to the Cloud Kingdom] New corners of the map.** The Bramble Road south through the old meadow to a windmill hill and the sea cliffs;
    a lighthouse; the giant's beanstalk in the forest; a cloud kingdom above the Dream Room.
 
 ## Rules of thumb (so the soul stays the same)

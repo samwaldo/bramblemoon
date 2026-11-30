@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { TAU, V3, faceTo, mulberry32 } from '../engine/util.js';
 import { definePlace } from '../engine/places.js';
-import { LAKE_LINES } from '../content/lines.js';
+import { RIDE_LINES, LAKE_LINES } from '../content/lines.js';
 import { Batch, boxGeo, cylGeo, mesh } from '../engine/geometry.js';
 import { MAT, std } from '../engine/materials.js';
 import { TEX, textTex } from '../engine/textures.js';
@@ -16,8 +16,8 @@ import { NATURE_MAT, scatterFlowers, scatterGrass, treeKinds } from '../engine/n
 import { sourcedProp } from '../engine/assets.js';
 import { storyWater } from '../engine/water.js';
 
-let FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot;
-function useKit(k) { ({ FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot } = k); }
+let FX, HIT_MAT, addProp, alight, board, onTick, pickLine, ribbon, sayLine, spot;
+function useKit(k) { ({ FX, HIT_MAT, addProp, alight, board, onTick, pickLine, ribbon, sayLine, spot } = k); }
 
 const POOLS = [[64, 0, 8.5], [56.5, -3, 4.5], [59, 4.5, 4.5]];   // the water: [x, z, radius]
 const JETTY = { root: V3(53.4, 0, 6.9), end: V3(57.6, 0, 5.6) };
@@ -67,7 +67,7 @@ function buildLake() {
   for (let i = 0; i < 26; i++) {
     const [px, pz, rad] = POOLS[i % 3], a = r() * TAU, d = rad * (0.45 + r() * 0.45), x = px + Math.cos(a) * d, z = pz + Math.sin(a) * d;
     if (Math.hypot(x - JETTY.end.x, z - JETTY.end.z) < 2.2) continue;
-    b.add(new THREE.CircleGeometry(0.32, 9, 0.3, TAU - 0.6).rotateX(-Math.PI / 2), MAT.leaf, x, 0.06, z, 0, r() * TAU, 0);
+    b.add(new THREE.CircleGeometry(0.32, 9, 0.3, TAU - 0.6).rotateX(-Math.PI / 2), MAT.leaf, x, 0.06 + (i % 5) * 0.003, z, 0, r() * TAU, 0);
     if (i % 4 === 0) b.add(new THREE.SphereGeometry(0.1, 6, 4), paint(0xffa6cf), x, 0.1, z, 0, 0, 0, 1, 0.6, 1);
   }
   // reeds and bulrushes round the edge, in clumps (not by the jetty, the boathouse or the shallows)
@@ -94,28 +94,28 @@ function buildLake() {
   const hull = new THREE.CylinderGeometry(0.55, 0.55, 2.0, 12, 1, true, -Math.PI / 2, Math.PI); hull.rotateX(Math.PI / 2); hull.scale(0.75, 0.7, 1);
   mesh(hull, paint(0xd43d2c, { side: THREE.DoubleSide }), 0, 0.42, 0, boat);
   for (const sx of [-1, 1]) mesh(boxGeo(0.06, 0.06, 1.98), paint(0xfff3d6), sx * 0.41, 0.44, 0, boat);   // the white rim, so the red hull shows inside
-  for (const z of [-0.93, 0.93]) mesh(boxGeo(0.86, 0.06, 0.1), paint(0xfff3d6), 0, 0.44, z, boat);
+  for (const z of [-0.93, 0.93]) mesh(boxGeo(0.86, 0.066, 0.1), paint(0xfff3d6), 0, 0.443, z, boat);
   mesh(boxGeo(0.7, 0.05, 0.28), MAT.wood, 0, 0.34, 0.25, boat); mesh(boxGeo(0.7, 0.05, 0.28), MAT.wood, 0, 0.34, -0.5, boat);
   for (const s of [-1, 1]) { const oar = mesh(boxGeo(0.05, 0.05, 1.3), MAT.woodDark, s * 0.5, 0.55, -0.1, boat); oar.rotation.y = s * 0.5; }
   const dock = { x: JETTY.end.x + 0.6, z: JETTY.end.z - 1.4, ry: jry + Math.PI / 2 };
   boat.position.set(dock.x, 0, dock.z); boat.rotation.y = dock.ry;
-  let row = -1;
-  addProp(boat, 'rowboat', () => { if (row < 0) { row = 0; AudioSys.splash && AudioSys.splash(); FX.burst('splash', boat.position.clone().add(V3(0, 0.5, 0)), 10); } });
+  let row = -1, rower = null;
+  addProp(boat, 'rowboat', (who) => { if (row < 0) { row = 0; AudioSys.splash && AudioSys.splash(); FX.burst('splash', boat.position.clone().add(V3(0, 0.5, 0)), 10); if (who && who.def && board) { rower = who; board(who, boat, V3(0, 0.2, 0.25), Math.PI); sayLine('narrator', RIDE_LINES.boat, 2); } } });   // (version 128: a friend can row it)
 
   // ---- the swan boat (version 59, made in Meshy): moored at the boathouse's water door; tapped, it glides a loop of the
   // little pool and comes home ----
   const swan = sourcedProp('props/swanboat', 1.5);
   if (swan) {
     const sh = V3(55.2, 0.02, -2.9); swan.position.copy(sh); swan.rotation.y = Math.PI / 2; g.add(swan);
-    let glide = -1;
-    addProp(swan, 'swanboat', () => { if (glide >= 0) return; glide = 0; AudioSys.splash && AudioSys.splash(); FX.burst('heart', sh.clone().add(V3(0, 1.4, 0)), 4); });
+    let glide = -1, swanRider = null;
+    addProp(swan, 'swanboat', (who) => { if (glide >= 0) return; glide = 0; AudioSys.splash && AudioSys.splash(); FX.burst('heart', sh.clone().add(V3(0, 1.4, 0)), 4); if (who && who.def && board) { swanRider = who; board(who, swan, V3(0, 0.25, -0.1)); } });
     onTick((t, dt) => {
       if (glide < 0) { swan.position.y = 0.02 + Math.sin(t * 1.4) * 0.025; return; }
       glide = Math.min(1, glide + dt * 0.09); const a = glide * TAU, cx = 57.6, cz = -3.1, R = 2.4;
       swan.position.set(cx + Math.cos(a + Math.PI) * R, 0.02 + Math.sin(t * 2) * 0.03, cz - Math.sin(a + Math.PI) * R * 0.85);
       swan.rotation.y = a + Math.PI;   // (heading round the pool)
       if (Math.random() < dt * 4) FX.burst('splash', swan.position.clone(), 2);
-      if (glide >= 1) { glide = -1; swan.position.copy(sh); swan.rotation.y = Math.PI / 2; }
+      if (glide >= 1) { glide = -1; swan.position.copy(sh); swan.rotation.y = Math.PI / 2; if (swanRider) { const r = swanRider; swanRider = null; alight(r, sh.x - 1.6, sh.z + 0.6, 0); } }
     });
   }
 
@@ -128,7 +128,7 @@ function buildLake() {
   b.add(boxGeo(0.16, 0.5, hd), MAT.woodDark, hw / 2, hh - 0.25, 0);
   b.add(boxGeo(1.0, 1.8, 0.06), MAT.woodDark, -0.6, 0.9, hd / 2 + 0.04);   // the door on the land side
   b.add(boxGeo(0.7, 0.6, 0.06), paint(0xa6d2cf), 0.8, 1.5, hd / 2 + 0.05);   // a window
-  for (const s of [-1, 1]) b.add(boxGeo(hw + 0.7, 0.12, hd / 2 / Math.cos(0.5) + 0.3), MAT.roofBlue || paint(0x2f9aa8), 0, hh + Math.tan(0.5) * hd / 4, s * hd / 4, s * 0.5, 0, 0);
+  for (const s of [-1, 1]) b.add(boxGeo(hw + (s > 0 ? 0.71 : 0.7), 0.12, hd / 2 / Math.cos(0.5) + 0.3), MAT.roofBlue || paint(0x2f9aa8), 0, hh + Math.tan(0.5) * hd / 4 + (s > 0 ? 0.006 : 0), s * hd / 4, s * 0.5, 0, 0);
   const gab = new THREE.BufferGeometry(); gab.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -hd / 2, 0, 0, hd / 2, 0, Math.tan(0.5) * hd / 2, 0], 3)); gab.computeVertexNormals();
   for (const s of [-1, 1]) b.add(gab, paint(0xcc915e, { side: THREE.DoubleSide }), s * hw / 2, hh, 0);
   b.pop();
@@ -174,7 +174,7 @@ function buildLake() {
   ribbon(new THREE.CatmullRomCurve3([WAY[5], ...WAY.slice(6), LAKE.portal.arrive, LAKE.portal.foot, V3(51.6, 0, 9.5)]), 2.0, 0.02, road, 60);
   b.push(44.6, 0, 32.3, 0.08);
   b.add(boxGeo(1.9, 0.12, 5.4), MAT.wood, 0, 0.12, 0);
-  for (const s of [-1, 1]) { b.add(boxGeo(0.08, 0.08, 5.4), MAT.woodDark, s * 0.9, 0.75, 0); for (let i = 0; i < 5; i++) b.add(boxGeo(0.1, 0.7, 0.1), MAT.woodDark, s * 0.9, 0.4, -2.4 + i * 1.2); }
+  for (const s of [-1, 1]) { b.add(boxGeo(0.08, 0.08, 5.4), MAT.woodDark, s * 0.895, 0.756, 0); for (let i = 0; i < 5; i++) b.add(boxGeo(0.1, 0.7, 0.1), MAT.woodDark, s * 0.89, 0.4, -2.4 + i * 1.2); }
   b.pop();
 
   b.build(g);
@@ -209,7 +209,7 @@ function buildLake() {
       const ease = Math.min(1, row * 12, (1 - row) * 12);
       boat.position.set(dock.x + (x - dock.x) * ease, Math.sin(t * 2) * 0.03, dock.z + (z - dock.z) * ease);
       boat.rotation.y = ease > 0.5 ? Math.atan2(-Math.sin(a), Math.cos(a)) : dock.ry;
-      if (row >= 1) { row = -1; boat.position.set(dock.x, 0, dock.z); boat.rotation.y = dock.ry; }
+      if (row >= 1) { row = -1; boat.position.set(dock.x, 0, dock.z); boat.rotation.y = dock.ry; if (rower) { const r = rower; rower = null; alight(r, JETTY.end.x - Math.sin(jry) * 0.6, JETTY.end.z - Math.cos(jry) * 0.6, jry + Math.PI); } }
     } else boat.position.y = Math.sin(t * 1.6) * 0.03;
   });
 }

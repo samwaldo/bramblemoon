@@ -25,8 +25,10 @@ function useKit(k) { ({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLi
 const GATE = NORTH.iceGate;   // the frosty arch in the pass at the snow line (the castle's ground, version 100)
 // the palace stands up on a snowy rise (version 119, Sam: "more verticality"): level round the palace, falling away in a
 // slope that the packed-snow path climbs in steps; friends walk up it (ICE.ground)
-const PAL = [-5.4, -6.2], RISE = 1.8;
-const iceG = (lx, z) => RISE * (1 - smoothstep(5.0, 8.4, Math.hypot(lx - PAL[0], z - PAL[1]) * (1 + 0.08 * Math.sin(Math.atan2(z - PAL[1], lx - PAL[0]) * 3 + 1))));
+// (version 130, Sam: "make the ice palace much bigger") the palace is nearly twice as tall and a third wider, set a little
+// further back on a wider rise, with spires and walls of ice round it
+const PAL = [-6.4, -7.4], RISE = 1.8, PSCALE = [1.35, 1.8];
+const iceG = (lx, z) => RISE * (1 - smoothstep(6.4, 9.8, Math.hypot(lx - PAL[0], z - PAL[1]) * (1 + 0.08 * Math.sin(Math.atan2(z - PAL[1], lx - PAL[0]) * 3 + 1))));
 const ICE = definePlace({
   id: 'ice', name: 'The Ice Kingdom', floor: 0, key: 'j',
   models: ['props/icepalace', 'props/iceswan'],
@@ -44,7 +46,7 @@ const ICE = definePlace({
   onArrive(a) { const pool = ICE_LINES.arrive[a.id]; if (!pool) return false; sayLine(a, pickLine(a.id, pool), 1); return true; },
   build() { buildIce(); },
 });
-ICE.camera = { home: [ICE.x - 1.2, 0, -0.2], zoom: 0.62, min: 14, max: 40, bounds: [ICE.x - 13, ICE.x + 13, -12, 13] };
+ICE.camera = { home: [ICE.x - 2.6, 2.5, -3.0], zoom: 0.8, min: 14, max: 48, bounds: [ICE.x - 13, ICE.x + 13, -13, 13] };   // (further back and higher since version 130, for the bigger palace)
 ICE.labelAt = [ICE.x, 8.0, -11];
 ICE.doorLabel = [GATE.x, 7.5, GATE.z];
 const KP = (lx, y, lz) => V3(ICE.x + lx, y, lz);
@@ -77,18 +79,32 @@ function buildIce() {
   // ---- the ice palace at the north end (made in Meshy), with an ice-swan sculpture before it ----
   const pal = PAL;
   { // the rise: a mound of snow, faceted, with a bluer edge where it drops
-    const NA = 64, NR = 14, verts = [], cols = [], cc = new THREE.Color(), row = (j) => { const out = []; for (let i = 0; i < NA; i++) { const a = i / NA * TAU, rr = 9.4 * j / NR, x = pal[0] + Math.cos(a) * rr, z = pal[1] + Math.sin(a) * rr; out.push([x, iceG(x, z) + (j === NR ? -0.05 : 0.01), z]); } return out; };
+    const NA = 64, NR = 14, verts = [], cols = [], cc = new THREE.Color(), row = (j) => { const out = []; for (let i = 0; i < NA; i++) { const a = i / NA * TAU, rr = 11.0 * j / NR, x = pal[0] + Math.cos(a) * rr, z = pal[1] + Math.sin(a) * rr; out.push([x, iceG(x, z) + (j === NR ? -0.05 : 0.01), z]); } return out; };
     const G2 = []; for (let j = 0; j <= NR; j++) G2.push(row(j));
     for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const p = G2[j][i], q = G2[j][(i + 1) % NA], u = G2[j + 1][(i + 1) % NA], w = G2[j + 1][i]; for (const tri of j === 0 ? [[p, u, w]] : [[p, u, w], [p, q, u]]) { const steep = Math.abs(tri[0][1] - tri[2][1]) + Math.abs(tri[1][1] - tri[2][1]); cc.set(steep > 0.25 ? C.snow2 : C.snow).multiplyScalar(0.97 + r() * 0.04); for (const v of tri) { verts.push(...v); cols.push(cc.r, cc.g, cc.b); } } }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); geo.computeVertexNormals();
     b.add(geo, MAT.plain(0xffffff, { vertexColors: true, flatShading: true, roughness: 1 }));
-    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + r() * 0.3, rr = 6.0 + r() * 1.2, x = pal[0] + Math.cos(a) * rr, z = pal[1] + Math.sin(a) * rr; if (Math.hypot(x + 2.4, z + 3.4) < 3.4) continue; const h = 0.6 + r() * 0.9; b.add(new THREE.ConeGeometry(0.16 + h * 0.1, h, 6), paint(0xcfefff, { roughness: 0.15, emissive: 0x8fd8ff, emissiveIntensity: 0.3 }), x, iceG(x, z) + h * 0.4, z, (r() - 0.5) * 0.4, r() * 6, (r() - 0.5) * 0.4); }   // (icicle crystals round its edge)
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + r() * 0.3, rr = 7.4 + r() * 1.2, x = pal[0] + Math.cos(a) * rr, z = pal[1] + Math.sin(a) * rr; if (Math.hypot(x + 2.4, z + 3.4) < 3.4) continue; const h = 0.6 + r() * 0.9; b.add(new THREE.ConeGeometry(0.16 + h * 0.1, h, 6), paint(0xcfefff, { roughness: 0.15, emissive: 0x8fd8ff, emissiveIntensity: 0.3 }), x, iceG(x, z) + h * 0.4, z, (r() - 0.5) * 0.4, r() * 6, (r() - 0.5) * 0.4); }   // (icicle crystals round its edge)
   }
-  const palace = sourcedProp('props/icepalace', 8.4);
-  const palG = new THREE.Group(); palG.position.set(X + pal[0], RISE - 0.05, pal[1]); palG.rotation.y = Math.PI / 4; palG.userData.keep = true; g.add(palG);
+  const palace = sourcedProp('props/icepalace', 8.4 * PSCALE[1]);
+  const palG = new THREE.Group(); palG.position.set(X + pal[0], RISE - 0.05, pal[1]); palG.rotation.y = Math.PI / 4; palG.scale.set(PSCALE[0] / PSCALE[1], 1, PSCALE[0] / PSCALE[1]); palG.userData.keep = true; g.add(palG);
   if (palace) palG.add(palace);
   else { mesh(boxGeo(6, 3, 3), paint(C.ice, { roughness: 0.2 }), 0, 1.5, 0, palG); mesh(new THREE.ConeGeometry(1, 4, 6), paint(C.ice), 0, 5, 0, palG); }
-  posts.push([X + pal[0], pal[1], 4.2]);
+  posts.push([X + pal[0], pal[1], 4.2 * PSCALE[0]]);
+  // (version 130) spires and walls of ice behind and beside the palace, so it reads as a whole castle of ice
+  { const spireM = paint(0xd8f2ff, { roughness: 0.15, emissive: 0x8fd8ff, emissiveIntensity: 0.12 }), spire2 = paint(C.ice2 || 0xa8daf2, { roughness: 0.2 }), capM = paint(0xffffff, { roughness: 0.4 });
+    const ring = [-1.15, -0.6, 0, 0.6, 1.15].map((k, i) => { const a = Math.PI * 1.25 + k, d = 7.2 + (i % 2) * 0.8; return [pal[0] + Math.cos(a) * d, pal[1] + Math.sin(a) * d, 10 + ((i * 3) % 5) * 1.6, 1.0 + (i % 2) * 0.35]; });
+    ring.forEach(([x, z, h, rr], i) => { const y0 = iceG(x, z) - 0.3;
+      b.add(cylGeo(rr * 0.85, rr, h, 10), i % 2 ? spireM : spire2, x, y0 + h / 2, z);
+      b.add(cylGeo(rr + 0.25, rr + 0.25, 0.4, 10), capM, x, y0 + h, z);
+      b.add(new THREE.ConeGeometry(rr + 0.3, h * 0.38, 10), spireM, x, y0 + h + h * 0.19 + 0.2, z);
+      b.add(G.sphLo, capM, x, y0 + h + h * 0.38 + 0.3, z, 0, 0, 0, 0.18, 0.18, 0.18);
+      for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + i; b.add(boxGeo(0.35, 0.6, 0.06), paint(0xfff6c8, { emissive: 0xffe6a0, emissiveIntensity: 0.6 }), x + Math.cos(a) * (rr * 0.9), y0 + h * (0.55 + k * 0.1), z + Math.sin(a) * (rr * 0.9), 0, -a + Math.PI / 2, 0); }
+      posts.push([X + x, z, rr + 0.4]);
+      if (i) { const [px, pz] = ring[i - 1], mx = (x + px) / 2, mz = (z + pz) / 2, len = Math.hypot(x - px, z - pz), ry = Math.atan2(x - px, z - pz), wy = iceG(mx, mz) - 0.3;
+        b.add(boxGeo(0.9, 5.2, len), spire2, mx, wy + 2.6, mz, 0, ry, 0);
+        for (let k = 0; k < Math.floor(len / 0.9); k++) { const t = (k + 0.5) / Math.floor(len / 0.9) - 0.5; b.add(boxGeo(0.95, 0.5, 0.5), capM, mx + Math.sin(ry) * t * len, wy + 5.45, mz + Math.cos(ry) * t * len, 0, ry, 0); } }
+    }); }
   const swanAt = [4.6, -4.4];
   const swan = sourcedProp('props/iceswan', 2.2);
   const swG = new THREE.Group(); swG.position.set(X + swanAt[0], 0, swanAt[1]); swG.rotation.y = -0.7; swG.userData.keep = true; g.add(swG);

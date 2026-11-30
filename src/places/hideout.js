@@ -157,7 +157,7 @@ function buildHideout() {
   }, { repeat: false });
   const stripeTex = canvasTex(256, 128, (c, w, h) => { const cols = ['#c8402e', '#fff3d6', '#2f8f8f', '#f2a93a', '#1f3a5c', '#fff3d6', '#ee7fa8']; for (let i = 0; i < 14; i++) { c.fillStyle = cols[i % cols.length]; c.fillRect(i * w / 14, 0, w / 14 + 1, h); } }, { repeat: false });
   const rug1 = mesh(new THREE.CircleGeometry(1.9, 40), std({ map: rugTex, roughness: 1 }), X - 0.6, 0.014, 0.7, g, { cast: false }); rug1.rotation.x = -Math.PI / 2;
-  const rug2 = mesh(new THREE.PlaneGeometry(3.6, 2.0), std({ map: stripeTex, roughness: 1 }), X - 3.4, 0.01, -0.6, g, { cast: false }); rug2.rotation.set(-Math.PI / 2, 0, 0.25);
+  const rug2 = mesh(new THREE.PlaneGeometry(3.6, 2.0), std({ map: stripeTex, roughness: 1 }), X - 3.4, 0.011, -0.6, g, { cast: false }); rug2.rotation.set(-Math.PI / 2, 0, 0.25);
 
   // ---- the walls: worn cream plaster between old timbers, boards along the bottom, the plaster fallen off here and there
   // to show the laths, and a few boards patched in other colours; each sinks when it is between the camera and the room ----
@@ -167,17 +167,17 @@ function buildHideout() {
     const seg = (a0, a1, y0 = 0, y1 = H) => {
       const L = a1 - a0; if (L < 0.01 || y1 <= y0) return;
       wb.add(boxGeo(L, y1 - y0, 0.3), plaster, (a0 + a1) / 2, (y0 + y1) / 2, 0);
-      if (y0 < 0.9) wb.add(boxGeo(L, Math.min(0.9, y1) - y0, 0.36), boards, (a0 + a1) / 2, (y0 + Math.min(0.9, y1)) / 2, 0);
+      if (y0 < 0.9) wb.add(boxGeo(L + 0.02, Math.min(0.9, y1 + 0.01) - y0, 0.36), boards, (a0 + a1) / 2, (y0 + Math.min(0.9, y1 + 0.01)) / 2, 0);
     };
     if (win) { seg(-len / 2, win.x - win.w / 2); seg(win.x + win.w / 2, len / 2); seg(win.x - win.w / 2, win.x + win.w / 2, 0, win.y0); seg(win.x - win.w / 2, win.x + win.w / 2, win.y1, H); }
     else seg(-len / 2, len / 2);
-    for (let t = -len / 2; t <= len / 2 + 1e-6; t += len / Math.round(len / 2.4)) wb.add(boxGeo(0.24, H + 0.1, 0.38), beam, Math.max(-len / 2 + 0.12, Math.min(len / 2 - 0.12, t)), H / 2, 0);
-    wb.add(boxGeo(len, 0.22, 0.4), beam, 0, H - 0.05, 0);
+    for (let t = -len / 2; t <= len / 2 + 1e-6; t += len / Math.round(len / 2.4)) wb.add(boxGeo(0.26, H + 0.1, 0.38), beam, Math.max(-len / 2 + 0.12, Math.min(len / 2 - 0.12, t)), H / 2, 0);
+    wb.add(boxGeo(len + 0.03, 0.22, 0.4), beam, 0, H - 0.05, 0);
     for (let i = 0; i < 2; i++) {   // where the plaster has fallen off
       const px = -len / 2 + 1.2 + r() * (len - 2.4), py = 1.4 + r() * 1.0; if (win && Math.abs(px - win.x) < win.w / 2 + 0.8) continue;
       wb.add(boxGeo(0.7, 0.45, 0.04), lath, px, py, 0.15); for (let k = 0; k < 4; k++) wb.add(boxGeo(0.66, 0.04, 0.03), beam, px, py - 0.16 + k * 0.11, 0.17);
     }
-    for (let i = 0; i < 2; i++) { const px = -len / 2 + 1 + r() * (len - 2), py = 0.25 + r() * 0.4; if (win && Math.abs(px - win.x) < win.w / 2 + 0.6) continue; wb.add(boxGeo(0.9 + r() * 0.5, 0.2, 0.06), [cloth(COL.teal), cloth(COL.amber), cloth(COL.rose)][i % 3], px, py, 0.17, 0, 0, (r() - 0.5) * 0.3); }
+    for (let i = 0; i < 2; i++) { const px = -len / 2 + 1 + r() * (len - 2), py = 0.25 + r() * 0.4; if (win && Math.abs(px - win.x) < win.w / 2 + 0.6) continue; wb.add(boxGeo(0.9 + r() * 0.5, 0.2, 0.06), [cloth(COL.teal), cloth(COL.amber), cloth(COL.rose)][i % 3], px, py, 0.17 + i * 0.008, 0, 0, (r() - 0.5) * 0.3); }
     wb.pop(); wb.build(grp);
     const w = { group: grp, n, k: 1, deco: [] }; HIDEOUT.walls.push(w); return w;
   };
@@ -226,7 +226,7 @@ function buildHideout() {
   // canopy of cloth hung from the wall ----
   const bedX = -hw + 1.15, bedZ = -2.7;
   b.push(bedX, 0, bedZ);
-  b.add(boxGeo(2.0, 0.24, 1.25), MAT.wood, 0, 0.12, 0); for (const dz of [-0.4, 0, 0.4]) b.add(boxGeo(2.0, 0.04, 0.12), MAT.soot, 0, 0.1, dz + 0.2);
+  b.add(boxGeo(2.0, 0.24, 1.25), MAT.wood, 0, 0.12, 0); for (const dz of [-0.4, 0, 0.4]) b.add(boxGeo(1.98, 0.04, 0.12), MAT.soot, 0, 0.1, dz + 0.2);
   b.add(boxGeo(1.95, 0.22, 1.2), cream, 0, 0.35, 0);
   b.add(boxGeo(1.4, 0.07, 1.24), std({ map: patchTex('#1f3a5c', ['#2f8f8f', '#f2a93a', '#7a68d0']), roughness: 1 }), 0.25, 0.49, 0);
   [[teal, -0.72, -0.3], [amber, -0.75, 0.25], [rose, -0.55, 0.0], [violet, -0.8, -0.05]].forEach(([m, dx, dz], i) => b.add(boxGeo(0.42, 0.3, 0.4), m, dx, 0.6 + (i > 1 ? 0.1 : 0), dz, 0.2, i * 0.4, 0.1));

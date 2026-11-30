@@ -70,7 +70,7 @@ function buildPaddock() {
   const gw = Math.hypot(gr[0] - gl[0], gr[1] - gl[1]) * 0.5;
   b.push(gr[0], 0, gr[1], Math.PI * 0.75);
   for (const y of [0.35, 0.65, 0.95]) b.add(boxGeo(0.05, 0.08, gw), rail, 0, y, -gw / 2 - 0.1);
-  b.add(boxGeo(0.05, 0.08, Math.hypot(gw, 0.6)), rail, 0, 0.65, -gw / 2 - 0.1, Math.atan2(0.6, gw), 0, 0);
+  b.add(boxGeo(0.064, 0.08, Math.hypot(gw, 0.6)), rail, 0, 0.65, -gw / 2 - 0.1, Math.atan2(0.6, gw), 0, 0);
   b.pop();
 
   // ---- two little jumps: striped poles on stands ----
@@ -101,8 +101,8 @@ function buildPaddock() {
   // ---- outside the gate: a water trough and a stack of hay bales ----
   const tx = 27.0, tz = 12.4;
   b.push(tx, 0, tz, 0.5);   // an open wooden trough on two legs
-  b.add(boxGeo(1.6, 0.08, 0.7), MAT.woodDark, 0, 0.18, 0);
-  for (const s of [-1, 1]) { b.add(boxGeo(1.6, 0.36, 0.08), MAT.woodDark, 0, 0.36, s * 0.31); b.add(boxGeo(0.08, 0.36, 0.7), MAT.woodDark, s * 0.76, 0.36, 0); b.add(boxGeo(0.12, 0.2, 0.6), MAT.wood, s * 0.6, 0.08, 0); }
+  b.add(boxGeo(1.56, 0.08, 0.66), MAT.woodDark, 0, 0.18, 0);
+  for (const s of [-1, 1]) { b.add(boxGeo(1.6, 0.36, 0.08), MAT.woodDark, 0, 0.36, s * 0.31); b.add(boxGeo(0.082, 0.364, 0.69), MAT.woodDark, s * 0.761, 0.362, 0); b.add(boxGeo(0.12, 0.2, 0.6), MAT.wood, s * 0.6, 0.08, 0); }
   b.pop();
   const water = new THREE.PlaneGeometry(1.4, 0.5); water.rotateX(-Math.PI / 2);
   const wm = mesh(water, paint(C.water, { roughness: 0.2, metalness: 0.1 }), tx, 0.44, tz, g, { cast: false }); wm.rotation.y = 0.5; wm.userData.noAO = true;

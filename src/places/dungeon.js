@@ -109,8 +109,8 @@ function buildDungeon() {
     const grp = new THREE.Group(); grp.position.set(X + x, 0, z); g.add(grp);
     const wb = new Batch();
     wb.add(boxGeo(len, H, 0.5), dStone, 0, H / 2, 0, 0, ry, 0);
-    wb.add(boxGeo(len, 0.4, 0.66), MAT.stoneDark, 0, 0.2, 0, 0, ry, 0);
-    wb.add(boxGeo(len, 0.18, 0.62), dCap, 0, H - 0.078, 0, 0, ry, 0);
+    wb.add(boxGeo(len + 0.02, 0.4, 0.66), MAT.stoneDark, 0, 0.2, 0, 0, ry, 0);
+    wb.add(boxGeo(len + 0.03, 0.18, 0.62), dCap, 0, H - 0.078, 0, 0, ry, 0);
     wb.build(grp);
     const w = { group: grp, n, k: 1, deco: [] }; DUNGEON.walls.push(w); return w;
   };
@@ -124,7 +124,7 @@ function buildDungeon() {
   const light = (x, y, z, color, base, dist, fl = true) => { const l = new THREE.PointLight(color, 0, dist, 1.5); l.position.set(X + x, y, z); g.add(l); LIGHTS.push({ l, base, day: 1, flicker: fl, phase: Math.random() * 10 }); return l; };
   light(0.5, 2.6, -3.6, 0xffa560, 9, 10); light(5.2, 2.6, 2.2, 0xffa560, 8, 10);
   // ---- the stair down from the doorway (top right of the back wall) ----
-  b.add(boxGeo(1.8, 1.8, 1.3), dCap, 7.1, 0.9, -hd + 0.65);
+  b.add(boxGeo(1.8, 1.8, 1.3), dCap, 7.1, 0.9, -hd + 0.67);
   for (let i = 0; i < 5; i++) { const top = 1.5 - i * 0.3; b.add(boxGeo(0.6, top, 1.3), dCap, 5.9 - i * 0.6, top / 2, -hd + 0.65); }
   const doorDark = mesh(new THREE.ShapeGeometry(archWindowShape(1.25, 1.75), 10), new THREE.MeshBasicMaterial({ color: 0x07050c }), X + 7.1, 1.8, -hd + 0.015, g, { cast: false }); doorDark.userData.noAO = true; deco(wN, doorDark);
   deco(wN, mesh(archFrameGeo(1.25, 1.75, 0.16, 0.12), dCap, X + 7.1, 1.8, -hd, g));
