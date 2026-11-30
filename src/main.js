@@ -51,6 +51,7 @@ import { Atelier } from './ui/atelier.js';
 import { Weather } from './engine/weather.js';
 import { Treasure } from './features/treasure.js';
 import { Potions } from './features/potions.js';
+import { Birthday } from './features/birthday.js';
 import { Critters } from './features/critters.js';
 import { Quests } from './features/quests.js';
 import { Present } from './features/present.js';
@@ -3695,6 +3696,7 @@ function greet(a, b, chat = false) {
   if (ok === false) endChat(3);
 }
 function agentHello(a) {
+  if (Birthday.hello(a)) return;   // it's their birthday (version 115)
   if (Potions.hello(a)) return;   // a wish: they say what they wish for (version 112)
   if (Quests.hello(a)) return;   // an errand: one friend wants to talk to another (version 97: even if asleep, they get up for it)
   const asleep = a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap');
@@ -4708,7 +4710,7 @@ const Game = {
     if (Treasure.el) Treasure.el.hidden = false;
     if (Potions.el) Potions.el.hidden = false;
     if (Quests.chip) Quests.chip.hidden = false;
-    Present.announce(); Seasons.announce();
+    Present.announce(); Seasons.announce(); Birthday.announce();
     setTimeout(() => { for (const a of AGENTS) if (DRESSERS[a.id] && a.rig.wearGown) tidyLook(a, { quiet: true }); }, 1500);   // (everyone in their own look: version 92)   // the treasure counter (version 57)
     Day.t = 0.0; // crossing into morning fires the morning schedule, narration and drawbridge
     setTimeout(() => { UI.setOutside(false); AudioSys.chime(0); }, 1400);   // the castle top lifts off to show the rooms inside
@@ -4836,6 +4838,7 @@ function start() {
     HideSeek.init({ FRIENDS, send: (a, room) => commandTo(a, room, { quiet: true }), narrate: (t) => Speech.narrate(t, 3), FX, face: (a) => Portrait.face(a), greet: (a) => { a.greetT = 1.2; greetFX(a); }, started: () => Game.started });   // (hide and seek, version 91)
     document.getElementById('hideBtn').innerHTML = '<span class="emo" aria-hidden="true">🙈</span>'; document.getElementById('hideBtn').onclick = () => HideSeek.start();
     Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the winter festival, version 90)
+    Birthday.init({ PLACES, AGENTS, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); } });   // (birthdays, version 115)
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
     WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)

@@ -71,7 +71,7 @@ First-generation, in order of how much it shows:
 3. **[Started, version 112: wishes granted with potions] Friends who want things.** Grow the errands into little wishes that need a trip: Tindra wants frost flowers for
    her hair (Ice Kingdom), Mochi wants the biggest apple (orchard), Iris wants to see the northern lights
    (midnight, Ice Kingdom), Julia wants pearls for a song (lagoon). A wish, a journey, a small celebration.
-4. **Days that are different.** A festival calendar: market day in the village, a ball night, a full moon when the
+4. **[Started, version 115: birthdays for Sam's cast] Days that are different.** A festival calendar: market day in the village, a ball night, a full moon when the
    Witch's Tower glows and bats fly, rainy days with puddles and frogs, a birthday (any friend's). The world map
    shows what is on today.
 5. **Getting about.** Ride a unicorn or the mine cart with a friend aboard, a boat across the lake, the hot-air

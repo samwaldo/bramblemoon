@@ -370,7 +370,15 @@
   "A Blossom Potion needs a golden apple and a pot of honey. Brew them in the cauldron in the Witch's Tower!": "narrator/e7aa98a4ecec.mp3",
   "A Bubble Potion needs a pearl and a rainbow drop. Brew them in the cauldron in the Witch's Tower!": "narrator/3beb0f915965.mp3",
   "A wish came true!": "narrator/1d04d040e4f0.mp3",
-  "A Sparkle Potion needs a glowing mushroom and a frost crystal. Brew them in the cauldron in the Witch's Tower!": "narrator/c884975d9014.mp3"
+  "A Sparkle Potion needs a glowing mushroom and a frost crystal. Brew them in the cauldron in the Witch's Tower!": "narrator/c884975d9014.mp3",
+  "It is Princess Clementine's birthday today! There is a cake in the Great Hall.": "narrator/23106cd8f0e6.mp3",
+  "It is Queen Julia's birthday today! There is a cake in the Great Hall.": "narrator/381fe57dcca8.mp3",
+  "It is Mochi's birthday today! There is a cake in the Great Hall.": "narrator/2fe416c3932f.mp3",
+  "It is Moth's birthday today! There is a cake in the Great Hall.": "narrator/496fb7cdd9cb.mp3",
+  "It is Mum's birthday today! There is a cake in the Great Hall.": "narrator/3e1dfcc380fd.mp3",
+  "It is the village girl's birthday today! There is a cake in the Great Hall.": "narrator/84867268208e.mp3",
+  "It is the stable boy's birthday today! There is a cake in the Great Hall.": "narrator/f117d321bcaa.mp3",
+  "Make a wish and blow out the candles! Hip hip hooray!": "narrator/74b74daf7f9b.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -1342,7 +1350,9 @@
   "Mmm. Want to be a dragon.": "mochi/82c837df840f.mp3",
   "Mmm. Dragon. Good.": "mochi/d1c3bc8f1446.mp3",
   "Mochi wishes. Dragon. Please.": "mochi/3ea1795e2f98.mp3",
-  "Rawr. Mmm.": "mochi/bdaf9c40517d.mp3"
+  "Rawr. Mmm.": "mochi/bdaf9c40517d.mp3",
+  "Mmm. Birthday. Cake.": "mochi/5100dfeb6472.mp3",
+  "Mochi is one year older. Mmm.": "mochi/320a1d127ba2.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -2163,7 +2173,9 @@
   "Darling, a rainbow would make my day absolutely fabulous.": "julia/a7b07bda2b85.mp3",
   "Sweetie, what this castle needs is a rainbow. Trust me.": "julia/b2a4d1dbbe75.mp3",
   "A rainbow, darling! Fabulous. Simply fabulous.": "julia/454db092ab66.mp3",
-  "Now that is how you decorate a castle, sweetie!": "julia/eeb4e9d71c5d.mp3"
+  "Now that is how you decorate a castle, sweetie!": "julia/eeb4e9d71c5d.mp3",
+  "My birthday, darling! Everyone, sing!": "julia/18e80d85f364.mp3",
+  "Another year more fabulous, sweetie.": "julia/ecb1e87344b2.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -2491,7 +2503,9 @@
   "I want it to snow. I am the boss, so make it snow. Please!": "clementine/935807019baf.mp3",
   "Snow! I told you I was the boss!": "clementine/8c5a3a126655.mp3",
   "Snow! I need snow for my snow castle. Boss orders!": "clementine/858bca77e2ea.mp3",
-  "Hooray! Snow castle time, silly!": "clementine/308ffd5ca277.mp3"
+  "Hooray! Snow castle time, silly!": "clementine/308ffd5ca277.mp3",
+  "Cake! It is my cake, silly!": "clementine/a96d721e6f8f.mp3",
+  "It is MY birthday! I am the birthday boss!": "clementine/4142cb38d24d.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2829,7 +2843,9 @@
   "Some flowers would brighten up the inn, love.": "mum/54dc99bfa0ad.mp3",
   "Wouldn't it be lovely if everything burst into bloom?": "mum/5e7bb376ff24.mp3",
   "Oh, how lovely! Flowers everywhere!": "mum/3a3b1b0d5122.mp3",
-  "Look at all the blossom! Thank you, love.": "mum/7c98314a6cc9.mp3"
+  "Look at all the blossom! Thank you, love.": "mum/7c98314a6cc9.mp3",
+  "Oh, you remembered! Thank you, love.": "mum/29c688961f0d.mp3",
+  "Cake for everyone, my treat!": "mum/7d51a1b1548b.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -3065,7 +3081,9 @@
   "Can we have bubbles? Loads and loads of bubbles?": "girl/f9afe1f7691a.mp3",
   "I wish for bubbles! The biggest bubbles ever!": "girl/ee97bf44a9c2.mp3",
   "Bubbles! Look, look, they are everywhere!": "girl/00798546ec3b.mp3",
-  "Best day ever! Bubbles!": "girl/d7217811c26f.mp3"
+  "Best day ever! Bubbles!": "girl/d7217811c26f.mp3",
+  "It is my birthday! I am so big now!": "girl/440f05a07fab.mp3",
+  "Can I have the first slice? Please please?": "girl/68b37155dbe3.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -3298,7 +3316,9 @@
   "I wish the ponies could see everyone sparkle.": "stableboy/6aa432ae5dae.mp3",
   "Could we make everyone sparkle? The ponies would love it.": "stableboy/312db2e1b3fa.mp3",
   "Look at everyone sparkle! The ponies love it.": "stableboy/8ac1774f8254.mp3",
-  "Sparkly! Even the ponies are staring.": "stableboy/f71046a3d362.mp3"
+  "Sparkly! Even the ponies are staring.": "stableboy/f71046a3d362.mp3",
+  "Cake! Even better than carrots.": "stableboy/3844be5d35f6.mp3",
+  "It is my birthday! The ponies gave me a carrot.": "stableboy/719860812f3d.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -3565,6 +3585,8 @@
   "I need falling stars for page ninety. Do not ask why.": "moth/f44e54196cdb.mp3",
   "Falling stars. For a spell. It is not for wishing on. Obviously.": "moth/08228d94a94a.mp3",
   "Falling stars. Fine. You did not see me smile.": "moth/4afe20235ab8.mp3",
-  "Page ninety, done. Thanks. I suppose.": "moth/50f2d2c11f9d.mp3"
+  "Page ninety, done. Thanks. I suppose.": "moth/50f2d2c11f9d.mp3",
+  "It is my birthday. Do not sing. Fine. Sing a little.": "moth/a14522654e6c.mp3",
+  "I am not excited. You did not see me jump.": "moth/356a02b003f0.mp3"
  }
 }
