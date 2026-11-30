@@ -698,6 +698,29 @@ const ISLAND_LINES = {
   },
 };
 // Bramblemoon Forest (version 65, src/places/forest.js)
+// birthdays (version 115, src/features/birthday.js): Sam's own cast, in their own voices
+const BIRTHDAY_LINES = {
+  announce: {
+    clementine: 'It is Princess Clementine\'s birthday today! There is a cake in the Great Hall.',
+    julia: 'It is Queen Julia\'s birthday today! There is a cake in the Great Hall.',
+    mochi: 'It is Mochi\'s birthday today! There is a cake in the Great Hall.',
+    moth: 'It is Moth\'s birthday today! There is a cake in the Great Hall.',
+    mum: 'It is Mum\'s birthday today! There is a cake in the Great Hall.',
+    girl: 'It is the village girl\'s birthday today! There is a cake in the Great Hall.',
+    stableboy: 'It is the stable boy\'s birthday today! There is a cake in the Great Hall.',
+  },
+  me: {
+    clementine: ['It is MY birthday! I am the birthday boss!', 'Cake! It is my cake, silly!'],
+    julia: ['My birthday, darling! Everyone, sing!', 'Another year more fabulous, sweetie.'],
+    mochi: ['Mmm. Birthday. Cake.', 'Mochi is one year older. Mmm.'],
+    moth: ['It is my birthday. Do not sing. Fine. Sing a little.', 'I am not excited. You did not see me jump.'],
+    mum: ['Oh, you remembered! Thank you, love.', 'Cake for everyone, my treat!'],
+    girl: ['It is my birthday! I am so big now!', 'Can I have the first slice? Please please?'],
+    stableboy: ['It is my birthday! The ponies gave me a carrot.', 'Cake! Even better than carrots.'],
+  },
+  cake: ['Make a wish and blow out the candles! Hip hip hooray!'],
+};
+
 // Moth's potions (version 109, Moth's since version 111; src/features/potions.js): finding ingredients and brewing them in the Witch's Tower
 const POTION_LINES = {
   found: {   // the storyteller, when an ingredient is picked up (by id)
@@ -769,6 +792,23 @@ const TOWER_LINES = {
     girl: ['A crystal ball! Can it show me the future?', 'This is the best tower in the whole world!'],
     stableboy: ['The ponies look tiny from up here!', 'I hope the owl does not mind visitors.'],
     moth: ['Nocturna\'s tower! I love it up here.', 'One day I will have a tower just like this.'],
+  },
+};
+// the witch's crag (version 117): the big rocky hill with the tower on top, which friends climb by its winding path
+const CRAG_LINES = {
+  narrator: ["Here is the witch's crag. Round and round the path goes, all the way up to the tower.", "The witch's crag! Up the winding path, past the rocks and the pine trees, to the tower at the top."],
+  arrive: {
+    isla: ['What a climb! I can see the snowy mountains.', 'The rocks are all sparkly with frost.'],
+    nocturna: ['My crag. My lovely craggy crag.', 'The bats will be awake soon. Mwa-ha-ha.'],
+    mochi: ['Mochi climbed a mountain. Mochi is very brave.', 'So high. Mochi will have a little sit down.'],
+    stardust: ['Clip clop, all the way up! Wheee!', 'Look how tiny the castle is!'],
+    iris: ['I could fly up, but walking is fun too!', 'The wind up here is lovely for wings.'],
+    julia: ['What a view, darling. The whole kingdom!', 'A little puff, but worth every step.'],
+    clementine: ['I climbed the whole crag! All by myself!', 'I can see my castle! Hello, castle!'],
+    mum: ['Goodness, my legs! What a lovely view, though.', 'Mind the edge, everyone. Hold hands.'],
+    girl: ['Race you to the top!', 'I am the queen of the mountain!'],
+    stableboy: ['The ponies would never get up here.', 'Um. It is quite high. I will not look down.'],
+    moth: ['My favourite place. You can see everything from up here.', 'Up here, nobody bothers you. Except bats.'],
   },
 };
 const FOREST_LINES = {
@@ -898,6 +938,7 @@ const QUEST_LINES = {
   // version 97: a friend who has lost something asks for someone in particular, who comes over, does the errand and
   // brings it back (each errand's `bring` and `gift` above). `call` is the owner asking for them ({name}: who they want);
   // `helper` is each friend's own way of answering, by id, with `any` for anyone without their own
+  you: ['Somebody wants to talk to you! Look for the little speech bubble.', 'Psst! A friend is calling you over. Can you see who?'],   // (version 116: errands are asked of you)
   wants: ['Somebody wants to talk to somebody! Look at the little faces.', 'Ooh, somebody is looking for a friend. Who could it be?'],
   call: { any: ['Has anyone seen {name}? I need to talk to them!'], mochi: ['Mochi needs {name}. Please.'] },
   go: ['Tap the lost thing when you find it, and off they go to get it.', 'Now, where could it be? Tap it when you spot it.'],
@@ -946,6 +987,192 @@ const TREASURE_LINES = {
 
 // every place's lines in one list, for the voice tools: each has `arrive` (by friend) and lists spoken by the
 // storyteller, unless `speakers` names someone else for a list (version 48)
-const PLACE_LINES = { tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
+// (version 124) outings: one of Sam's own cast wants to go somewhere special (src/content/outings.js). `ask` when you tap
+// them, `done` when they are there, `wait` when they are there but it is the wrong time or their friend is missing, and
+// the storyteller's `hint` of how to take them
+const OUTING_LINES = {
+  offer: ['Somebody wants to go on an outing! Look for the little map over their head.', 'Oh! A friend would love to go somewhere. Look for the little map!'],
+  slide: ['Slide the sky along to morning!', 'Slide the sky along to midday!', 'Slide the sky along to evening!', 'Slide the sky along to midnight!'],
+  yay: ['Hooray! What an outing. It goes in the journal!', 'An outing to remember! There is a new sticker in the journal.'],
+  snowcastle: {
+    ask: ['I want to build a snow castle. In the Ice Kingdom. A big one! Take me there. Boss orders!', 'Snow castle time! Take me to the Ice Kingdom, please. I am the boss!'],
+    done: ['Look at my snow castle! It is the biggest, because I am the boss!', 'A snow castle with a snow throne. For me, silly!'],
+    hint: 'Clementine wants to go to the Ice Kingdom. Tap her, then tap Places, and choose the Ice Kingdom!',
+  },
+  unicorns: {
+    ask: ['Darling, I simply must see the unicorns on Unicorn Island. Take me, sweetie!', 'Sweetie, Mommy needs a little holiday. Unicorn Island, please. Fabulous!'],
+    done: ['Unicorns! Absolutely fabulous, darling!', 'Look at me, dancing with unicorns. Brilliant plan, as always.'],
+    hint: 'Julia wants to go to Unicorn Island. Tap her, then tap Places, and choose Unicorn Island!',
+  },
+  cloudnap: {
+    ask: ['Mmm. Want a nap. On a cloud.', 'Mmm. The Dream Room. Soft clouds. Please.'],
+    done: ['Mmm. Soft.', 'Mmm. Best nap.'],
+    hint: 'Mochi wants a nap on a cloud in the Dream Room. Tap him, then tap Places, and choose the Dream Room!',
+  },
+  stars: {
+    ask: ['Take me up the witch\'s crag at midnight. The stars are better there. Not that I care.', 'I need the stars for page ninety. The crag. At midnight. Fine, please.'],
+    wait: ['Not yet. Stars come out at midnight. Obviously.'],
+    done: ['There. Every star on page ninety. You did not see me smile.', 'Look up. That one is mine. Do not tell anyone.'],
+    hint: 'Moth wants to see the stars from the witch\'s crag at midnight. Take her there, and slide the sky to midnight!',
+  },
+  mushrooms: {
+    ask: ['I need mushrooms for my soup, love. The forest has the best ones. Will you take me?', 'Soup needs mushrooms, my lamb. Off to the forest?'],
+    done: ['Lovely mushrooms! Soup for everyone tonight, my lambs.', 'Look at these beauties, love. Mind your fingers.'],
+    hint: 'Mum wants to pick mushrooms in Bramblemoon Forest. Tap her, then tap Places, and choose the forest!',
+  },
+  crystals: {
+    ask: ['Is it true there are glowing crystals in the caves? Can we go? Can we? Can we?', 'Caves! Crystals! Mine carts! Can you take me? Please?'],
+    done: ['Real crystals! Why do they glow? Who put them here? Can I take one home?', 'Wow! It is all sparkly! Is that a mine cart? Can I ride it?'],
+    hint: 'The village girl wants to see the crystals in the Caves. Tap her, then tap Places, and choose the Caves!',
+  },
+  unicornboy: {
+    ask: ['Um. Could I brush Stardust at the paddock? Um. If she comes too?', 'Um. The paddock. With Stardust. Um. Please?'],
+    wait: ['Um. Where is Stardust? She has to come too.'],
+    done: ['Um. She likes me. She really likes me.', 'There you go, Stardust. All shiny.'],
+    hint: 'The stable boy wants to brush Stardust at the paddock. Take them both there!',
+  },
+  mermaids: {
+    ask: ['Mommy! I want to swim with the mermaids. Bring Mommy too! Boss orders!', 'Mermaid Lagoon! Me and Mommy. Now, please!'],
+    wait: ['Where is Mommy? Mommy has to come too, silly!'],
+    done: ['Mommy, look! Mermaids! I am a mermaid princess!', 'Swimming with Mommy is the best. I am the boss of the sea!'],
+    hint: 'Clementine wants to swim in Mermaid Lagoon with Julia. Take them both there!',
+  },
+  cauldron: {
+    ask: ['Moth has a cauldron in her tower! Can we both go? Me and Moth? Can we?', 'I want to see a real spell! In Moth\'s tower! With Moth!'],
+    wait: ['Where is Moth? It is her tower. She has to come too!'],
+    done: ['Bubble bubble! Is it a real spell? Is it? What does it do?', 'It smells like stars! Moth, can I stir it?'],
+    hint: 'The village girl wants to see the cauldron in the Witch\'s Tower, with Moth. Take them both there!',
+  },
+  ball: {
+    ask: ['Darling, tonight there is a ball. Take me to the ballroom this evening. I shall dance!', 'Evening, the ballroom, me. Fabulous, sweetie.'],
+    wait: ['Not yet, darling. Balls are in the evening.'],
+    done: ['Twirl, twirl, darling! Is everyone looking? Good.', 'The queen of the ball. Naturally.'],
+    hint: 'Julia wants to dance in the ballroom in the evening. Take her there, and slide the sky to evening!',
+  },
+  lookout: {
+    ask: ['Um. Can I go up by the bell tower in the village? You can see everything. Um. Please?', 'Um. The bell tower hill. I like it up there. The geese cannot get me.'],
+    done: ['Um. Look. You can see the whole village. And no geese.', 'Um. I can see the ponies from here. Hello, ponies!'],
+    hint: 'The stable boy wants to go up the bell tower hill in the village. Tap him, then tap the steps up to the bell tower!',
+  },
+  beanstalk: {
+    ask: ['There is a beanstalk in the forest that goes right up into the sky. Take me up it. For science. Obviously.', 'I need to see the Cloud Kingdom. Page one hundred. Take me up the beanstalk.'],
+    done: ['A golden goose. Write that down. No, I will. Page one hundred and one.', 'Fine. It is wonderful up here. Do not tell anyone I said that.'],
+    hint: 'Moth wants to climb the beanstalk to the Cloud Kingdom. Tap her, then tap Places, and choose the Cloud Kingdom!',
+  },
+  lighthouse: {
+    ask: ['There is a lighthouse at the sea cliffs! Can we climb it? Can we? All the way to the top?', 'How high is the lighthouse? Can you see the whole sea from the top? Can we go?'],
+    done: ['I can see everything! Is that a boat? Where is it going? Hello, boat!', 'The top of the lighthouse! I am the highest girl in Bramblemoon!'],
+    hint: 'The village girl wants to climb the lighthouse at the Sea Cliffs. Take her there, then tap the lighthouse\'s balcony!',
+  },
+  boat: {
+    ask: ['Mmm. The lake. Warm water. Please.', 'Mmm. Want a bath. At the lake.'],
+    done: ['Mmm. Warm.', 'Mmm. Happy.'],
+    hint: 'Mochi wants a warm bath at the lake. Tap him, then tap Places, and choose the lake!',
+  },
+};
 
-export { POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+// (version 125) favourite things: the storyteller, when you catch a friend doing one (src/content/favourites.js)
+const FAVOURITE_LINES = {
+  'clementine:dance': 'Clementine loves dancing! That goes in the journal.',
+  'clementine:magic|sparkle': 'Clementine loves spooky magic! That goes in the journal.',
+  'clementine:eat|tea': 'Clementine loves pancakes! That goes in the journal.',
+  'julia:sing': 'Julia loves singing! That goes in the journal.',
+  'julia:dance': 'Julia loves dancing at the ball! That goes in the journal.',
+  'julia:eat|drink|tea': 'Julia loves her coffee! That goes in the journal.',
+  'mochi:sleep|nap': 'Mochi loves naps! That goes in the journal.',
+  'mochi:bathe|splash': 'Mochi loves warm baths! That goes in the journal.',
+  'mochi:eat|tea': 'Mochi loves snacks! That goes in the journal.',
+  'moth:read': 'Moth loves reading! That goes in the journal. Do not tell her.',
+  'moth:stargaze|look': 'Moth loves the stars! That goes in the journal.',
+  'moth:brew|magic': 'Moth loves making potions! That goes in the journal.',
+  'mum:stir': 'Mum loves cooking soup! That goes in the journal.',
+  'mum:bake': 'Mum loves baking! That goes in the journal.',
+  'mum:sit|tea': 'Mum loves a nice cup of tea! That goes in the journal.',
+  'girl:play|prance': 'The village girl loves playing! That goes in the journal.',
+  'girl:dance': 'The village girl loves dancing! That goes in the journal.',
+  'girl:look': 'The village girl loves exploring! That goes in the journal.',
+  'stableboy:brush': 'The stable boy loves brushing the ponies! That goes in the journal.',
+  'stableboy:eat|tea': 'The stable boy loves apples! That goes in the journal.',
+  'stableboy:look|sit': 'The stable boy loves quiet places! That goes in the journal.',
+};
+
+// (version 126) days that are different: the storyteller says what is on, a friend who loves it has a word
+const DAY_LINES = {
+  announce: {
+    market: 'It is market day in the village! There are stalls full of treats in the square.',
+    ball: 'Tonight there is a ball! In the evening everyone will dance in the ballroom.',
+    moon: 'Tonight is a full moon! At night the Witch\'s Tower glows, and the bats come out to play.',
+    rain: 'It is a rainy day! Puddles everywhere, and the frogs are very happy about it.',
+  },
+  fan: {
+    market: ['Market day, my lambs! Fresh buns, and mind your pennies.', 'Off to the market, love. I want the best apples before they go.'],
+    ball: ['Tonight, darling, we dance. I have the perfect gown. Of course I do.', 'A ball! Brilliant. Everyone will be looking at me, sweetie.'],
+    moon: ['Full moon. The tower likes it. So do I. Shh.', 'The bats are out tonight. They are my friends. Do not make it weird.'],
+    rain: ['Puddles! I am the boss of splashing!', 'Rain, rain, I am the boss of you! Splash!'],
+  },
+  treat: {
+    buns: 'A warm sticky bun from the market! Yum.',
+    fruit: 'A shiny red apple from the fruit stall! Crunch.',
+    flowers: 'A little posy of flowers from the flower stall. How pretty!',
+  },
+  frog: ['Ribbit! Hop, hop, hop!', 'A happy frog! Ribbit, ribbit!'],
+};
+
+// (version 127) the Sea Cliffs, down the village's south lane (src/places/cliffs.js)
+const CLIFF_LINES = {
+  narrator: ['The Sea Cliffs! The land ends here, high over the sparkling sea. Look, a lighthouse, and a windmill on the hill!', 'Down the lane, past the signpost, and here are the Sea Cliffs. Can you hear the gulls?'],
+  lamp: ['Hoo-hoo! The lighthouse flashes its lamp, so the boats know the way home.', 'Flash! The lamp in the lighthouse shines out over the sea.'],
+  mill: ['Whoosh! The windmill\'s sails whirl round and round.', 'Round and round go the windmill\'s sails!'],
+  gulls: ['Squawk! The gulls swoop and wheel over the sea.', 'Look at the gulls go! They are playing in the wind.'],
+  arrive: {
+    clementine: ['The sea! It is mine now, because I am the boss.', 'Boo! Did I scare the gulls? Ha!'],
+    julia: ['Darling, this sea breeze is doing wonders for my hair.', 'The sea! Fabulous. Somebody take my picture by the lighthouse.'],
+    mochi: ['Mmm. Windy.', 'Mmm. Nice view. Nap now.'],
+    moth: ['A lighthouse. It is basically a tower with a hobby.', 'The stars will be good from up there. Not that I care.'],
+    mum: ['Mind the edge, my lambs. That is what the fence is for.', 'Lovely sea air, love. Good for the soup.'],
+    girl: ['The sea! How far does it go? Is there another island? Can we climb the lighthouse?', 'A windmill! How does it turn? Is it the wind? Is it magic?'],
+    stableboy: ['Um. It is very high. I will stay by the fence.', 'Um. No geese here. Just gulls. Gulls are fine. I think.'],
+    isla: ['The sea is so blue today!', 'Look at the waves sparkle!'],
+    nocturna: ['The lighthouse has a lovely glow. Like a cauldron, but taller.', 'The wind is whispering spells. Mwa-ha-ha.'],
+    stardust: ['Neigh! I can see the whole sea!', 'The wind in my mane!'],
+    iris: ['Sparkly sea! Sparkly sky! Sparkly everything!', 'I want to fly with the gulls!'],
+  },
+};
+
+// (version 128) getting about: the storyteller, when a friend rides something
+const RIDE_LINES = {
+  balloon: 'Up, up and away! Hold on tight. Look, you can see the whole kingdom!',
+  boat: 'All aboard! Row, row, row the boat, gently round the lake.',
+  cart: 'All aboard the mine cart! Clickety clack, round the cave and back!',
+  carriage: 'The golden carriage is off down the road to the village. Clip clop, clip clop!',
+};
+
+// (version 129) homes that grow: a new keepsake on a friend's memory shelf
+const KEEPSAKE_LINES = { new: ['Something new has gone on a memory shelf at home, to remember the day by. Go and have a look!'] };
+
+// (version 132) the mission board in Clementine's tower, when nobody wants anything just now
+const MISSION_LINES = { none: ['Nothing on the mission board just now. Why not go exploring? Tap Places and pick somewhere new!', 'The mission board is empty for now. Somebody will want something soon. Shall we go for a walk?'] };
+
+// (version 133) the Cloud Kingdom, up the beanstalk in the forest (src/places/clouds.js)
+const CLOUD_LINES = {
+  narrator: ['Up, up the beanstalk, all the way to the Cloud Kingdom! Look, a castle made of sunshine.', 'The Cloud Kingdom! Bouncy clouds, a golden harp and a golden goose. Mind your step!'],
+  harp: ['The golden harp plays all by itself. What a lovely tune!', 'Plink, plonk, plink! The cloud harp sings.'],
+  goose: ['Honk! The golden goose has laid a golden egg! Look how it sparkles.', 'Honk honk! Another golden egg. Off it rolls, into the clouds!'],
+  arrive: {
+    clementine: ['A castle in the clouds! It is mine now. I am the boss of the sky.', 'Boo! Did I scare the clouds? They are so bouncy!'],
+    julia: ['Darling, a sky castle! Finally, somewhere fabulous enough for me.', 'The clouds match my hair today, sweetie. Brilliant.'],
+    mochi: ['Mmm. Soft. Nap here.', 'Mmm. Cloud. Like a big pillow.'],
+    moth: ['A beanstalk to the sky. Fine. For science.', 'The stars will be closer from up here. Not that I care.'],
+    mum: ['Goodness, love, all those stairs! Mind you wrap up warm up here.', 'Clouds as soft as my bread rolls, my lambs.'],
+    girl: ['We climbed a beanstalk! How tall was it? Is there a giant? Can I bounce?', 'A golden goose! Does she really lay golden eggs? Can I see?'],
+    stableboy: ['Um. It is very high. I will not look down. Um. Too late.', 'Um. No geese. Oh. One golden goose. She seems nice.'],
+    isla: ['Clouds like snow, but warm!', 'What a view from up here!'],
+    nocturna: ['A castle in the sky. How deliciously dramatic.', 'The wind up here whispers spells.'],
+    stardust: ['Neigh! I am galloping on the clouds!', 'The sky is my meadow!'],
+    iris: ['Rainbow bridges! My favourite!', 'I can fly AND bounce here!'],
+  },
+};
+
+const PLACE_LINES = { clouds: CLOUD_LINES, cliffs: CLIFF_LINES, crag: CRAG_LINES, tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
+
+export { CLOUD_LINES, MISSION_LINES, KEEPSAKE_LINES, RIDE_LINES, CLIFF_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

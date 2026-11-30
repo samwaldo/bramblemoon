@@ -14,6 +14,7 @@ import { MAT } from '../engine/materials.js';
 import { AudioSys } from '../engine/audio.js';
 import { sourcedProp } from '../engine/assets.js';
 import { ISLAND } from './island.js';
+import { floorDisc, sandFloor } from '../engine/floors.js';
 
 let FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot } = k); }
@@ -57,6 +58,7 @@ function buildLagoon() {
 
   // ---- the sea floor: rippled sand, rocks round the edge, rising higher at the back ----
   b.add(cylGeo(R + 2, R + 2, 0.4, 48), paint(C.sand), 0, -0.2, 0);
+  { const d = floorDisc(sandFloor(), R + 2, 0.003); d.position.x = X; g.add(d); }   // (version 123: painted sand, ripples, pebbles and shells)
   for (let i = 0; i < 26; i++) { const a = r() * TAU, d = 2 + r() * 8, s = 0.6 + r() * 1.2; const rip = new THREE.TorusGeometry(s, 0.03, 3, 20, Math.PI * 0.7); rip.rotateX(-Math.PI / 2); b.add(rip, paint(C.sand2), Math.cos(a) * d, 0.01, Math.sin(a) * d, 0, r() * 6, 0); }
   // (version 107: the reef wall wobbles, and two gaps open on the deep blue beyond, where the seabed drops away)
   const GAPS = [Math.PI * 1.08, Math.PI * 1.58], inGap = (a) => GAPS.some((ga) => { let d = Math.abs(((a - ga) % TAU + TAU) % TAU); d = Math.min(d, TAU - d); return d < 0.2; });

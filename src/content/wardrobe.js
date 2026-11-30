@@ -70,6 +70,22 @@ const SPARKLES = [
   { key: 'starPendant', name: 'Star necklace', emoji: '⭐', where: 'neck', unlock: 'errand:plush' },
   { key: 'cloverPendant', name: 'Lucky clover necklace', emoji: '🍀', where: 'neck', unlock: 'errand:lantern' },
   { key: 'witchHat', name: 'Little witch hat', emoji: '🧙', where: 'crown', unlock: 'errand:wand' },
+  // the outings' presents (version 131): the friend Clementine takes on an outing gives her one (`unlock: 'outing:<id>'`,
+  // src/content/outings.js)
+  { key: 'snowflakeClips', name: 'Snowflake clips', emoji: '❄️', where: 'hair sides', unlock: 'outing:snowcastle' },
+  { key: 'hornPendant', name: 'Unicorn horn necklace', emoji: '🦄', where: 'neck', unlock: 'outing:unicorns' },
+  { key: 'cloudClips', name: 'Cloud clips', emoji: '☁️', where: 'hair sides', unlock: 'outing:cloudnap' },
+  { key: 'shootingStar', name: 'Shooting star necklace', emoji: '🌠', where: 'neck', unlock: 'outing:stars' },
+  { key: 'mushroomClip', name: 'Toadstool clip', emoji: '🍄', where: 'hair sides', unlock: 'outing:mushrooms' },
+  { key: 'crystalPendant', name: 'Crystal necklace', emoji: '💎', where: 'neck', unlock: 'outing:crystals' },
+  { key: 'horseshoePendant', name: 'Lucky horseshoe necklace', emoji: '🐴', where: 'neck', unlock: 'outing:unicornboy' },
+  { key: 'shellPendant', name: 'Mermaid shell necklace', emoji: '🐚', where: 'neck', unlock: 'outing:mermaids' },
+  { key: 'potionPendant', name: 'Potion bottle necklace', emoji: '🧪', where: 'neck', unlock: 'outing:cauldron' },
+  { key: 'ballBow', name: 'Ballroom bow', emoji: '🎀', where: 'hair', unlock: 'outing:ball' },
+  { key: 'bellPendant', name: 'Little bell necklace', emoji: '🔔', where: 'neck', unlock: 'outing:lookout' },
+  { key: 'boatClip', name: 'Sailing boat clip', emoji: '⛵', where: 'hair sides', unlock: 'outing:boat' },
+  { key: 'lighthousePendant', name: 'Lighthouse necklace', emoji: '🗼', where: 'neck', unlock: 'outing:lighthouse' },
+  { key: 'goldenEgg', name: 'Golden egg necklace', emoji: '🥚', where: 'neck', unlock: 'outing:beanstalk' },
   // things to hold, made in Meshy (version 61): `model` is the file, `hold` how it sits in the hand (the bone, its height,
   // where it sits from the hand and how it is turned, in the hand's frame at rest)
   { key: 'parasol', name: 'Lace parasol', emoji: '☂️', where: 'right hand', model: 'props/parasol', hold: { bone: 'RightHand', height: 0.9, at: [0.05, -0.12, -0.04], rot: [-0.6, 0, -0.5] } },   // (tipped back over the shoulder, clear of her face)

@@ -118,6 +118,9 @@ const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eul
 function xform(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
   return new THREE.Matrix4().compose(_v.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz));
 }
+// the first line of game code (outside this file) on the call stack, for tools that trace where geometry came from
+function traceSrc() { return new Error().stack.split('\n').slice(2).filter((x) => /\/src\//.test(x) && !x.includes('geometry.js')).slice(0, 2).map((l) => (l.match(/\/src\/(.*?):(\d+):\d+/) || [, '?', 0]).slice(1, 3).join(':')).join('<'); }
+if (globalThis.__TRACE) { const add = THREE.Object3D.prototype.add; THREE.Object3D.prototype.add = function (...o) { for (const x of o) if (x && x.userData && !x.userData.src) x.userData.src = traceSrc(); return add.apply(this, o); }; }
 class Batch {
   constructor() { this.buckets = new Map(); this.base = new THREE.Matrix4(); this.stack = []; }
   push(x, y, z, ry = 0, s = 1) { this.stack.push(this.base.clone()); this.base.multiply(xform(x, y, z, 0, ry, 0, s, s, s)); return this; }
@@ -128,12 +131,14 @@ class Batch {
     geo = lighter(geo, m);   // (a small ball, post or cone is drawn with fewer sides: version 51)
     let b = this.buckets.get(mat); if (!b) this.buckets.set(mat, b = []);
     const g = geo.index ? geo.toNonIndexed() : geo.clone(); g.applyMatrix4(m); b.push(g);
+    if (globalThis.__TRACE) g.userData.src = traceSrc();   // (tools/zfight.mjs: which line of code made each piece)
     return this;
   }
   build(parent, { cast = true, receive = true } = {}) {
     const out = [];
     for (const [mat, list] of this.buckets) {
-      const mesh = new THREE.Mesh(mergeGeos(list), mat); mesh.castShadow = cast; mesh.receiveShadow = receive; mesh.matrixAutoUpdate = false; mesh.updateMatrix();
+      const srcs = globalThis.__TRACE ? list.map((g) => [g.attributes.position.count, g.userData.src]) : null;
+      const mesh = new THREE.Mesh(mergeGeos(list), mat); if (srcs) mesh.userData.srcs = srcs; mesh.castShadow = cast; mesh.receiveShadow = receive; mesh.matrixAutoUpdate = false; mesh.updateMatrix();
       parent.add(mesh); out.push(mesh);
     }
     this.buckets.clear(); return out;

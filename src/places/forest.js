@@ -119,7 +119,7 @@ function buildForest() {
   const pic = [3.6, 3.4];
   b.push(pic[0], 0, pic[1], 0.3);
   b.add(boxGeo(2.4, 0.04, 1.9), paint(C.blanket), 0, 0.03, 0);
-  for (let i = -2; i <= 2; i++) { b.add(boxGeo(0.16, 0.045, 1.9), paint(C.rose), i * 0.45, 0.034, 0); b.add(boxGeo(2.4, 0.046, 0.14), paint(C.rose), 0, 0.035, i * 0.36); }
+  for (let i = -2; i <= 2; i++) { b.add(boxGeo(0.16, 0.045, 1.88), paint(C.rose), i * 0.45, 0.034, 0); b.add(boxGeo(2.38, 0.046, 0.14), paint(C.rose), 0, 0.038, i * 0.36); }
   b.add(cylGeo(0.3, 0.24, 0.32, 10), paint(0xc8955a), 0.7, 0.19, -0.45); b.add(boxGeo(0.5, 0.05, 0.05), paint(0x8a5a2e), 0.7, 0.48, -0.45, 0, 0, 0);
   for (let i = 0; i < 4; i++) b.add(G.sphLo, paint([0xe8452e, 0xf2a93a, 0x7ac74f, 0xe8452e][i]), 0.6 + (i % 2) * 0.16, 0.38, -0.5 + (i > 1 ? 0.12 : 0), 0, 0, 0, 0.08, 0.08, 0.08);
   b.add(cylGeo(0.07, 0.07, 0.12, 8), paint(C.cream), -0.5, 0.09, 0.3); b.add(cylGeo(0.07, 0.07, 0.12, 8), paint(C.cream), -0.2, 0.09, 0.45);

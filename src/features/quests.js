@@ -1,21 +1,17 @@
-// The little errands (version 63; done by one friend for another since version 97). Now and then a friend has lost
-// something (src/content/quests.js) and wants to talk to someone in particular: "Mochi wants to talk to Moth". A 💬 goes
-// up over both of them, and the badge under the gem counter shows the two faces. Bring them together (tap either of
-// them, or the badge, and the one being asked for walks over; or send them there yourself) and the owner asks for help:
-// the lost thing is then somewhere in the world, glinting. Tap it and the helper walks over (picked, the camera
-// following them) and picks it up; they carry it above their head, and its owner gets a 🎁. Tap the owner (or the badge)
-// and the helper takes it back: thank you, hearts and a style star, and a present for the wardrobe (`reward`), shown on
-// a card the helper can say thank you for (and wear straight away, if they dress up). Help all seven castle friends and
-// the heart locket appears too. One errand at a time; the next a little while after. What has been done is kept in the
-// one save (src/engine/progress.js, key 'quests': { offer, helper, active, done }); a thing being carried goes back
-// where it was if the game is closed.
+// The little errands (version 63; asked of you, the player, since version 116). Sam: "I want characters to actually
+// request that you come talk to them, then you receive the quest, e.g. the duck, then you go get it and give it to them."
+// Now and then a friend has lost something (src/content/quests.js) and wants to talk to you: a 💬 goes up over them (and
+// on their face in the bar), and the badge under the gem counter says so. Tap them and they ask for help: the lost thing
+// is then somewhere in the world, glinting, and a ❓ hangs over them. Tap it and it goes in your pocket (the badge shows
+// it). Tap its owner again and you hand it over: thank you, hearts and a style star, and a present for the wardrobe
+// (`reward`) on a card. Help all seven castle friends and the heart locket appears too. One errand at a time; the next a
+// little while after. Everything is kept in the one save (src/engine/progress.js, key 'quests': { offer, active,
+// pocket, done }), so a thing in your pocket is still there next time.
 // main.js calls Quests.init(kit) once the world is built:
 //   { PLACES, AGENTS, addProp, onTick, FX, say(agent, text), narrate(text), toScreen(v), viewOf(x, z), View, greet(agent),
-//     walkTo(agent, point) (sends a friend to stand by a point, anywhere), play(agent) (picks them, the camera following),
-//     wear(agent, sparkle key) (true if they could put it on), wardrobe() (opens it), face(agent), scene, playing() }
+//     walkTo(agent, point), play(agent), wear(agent, sparkle key), wardrobe(), face(agent), scene, playing() }
 // and asks Quests.hello(agent) first whenever a friend is tapped (true: the errand answered, so no hello), and
-// Quests.hitAt(x, y) before anything else when the screen is tapped (the lost thing comes first, even by a friend or
-// the fountain).
+// Quests.hitAt(x, y) before anything else when the screen is tapped (the lost thing comes first).
 import * as THREE from 'three';
 import { QUESTS } from '../content/quests.js';
 import { QUEST_LINES } from '../content/lines.js';
@@ -36,8 +32,8 @@ const Label = (a) => { const t = label(a); return t[0].toUpperCase() + t.slice(1
 const helperLine = (a, key) => pick(((QUEST_LINES.helper[a.id] || {})[key]) || QUEST_LINES.helper.any[key]);
 
 const Quests = {
-  items: {}, badge: null, badge2: null, chip: null, offerT: 40, fly: null, going: null, carry: null, giving: null, gift: null, calling: null,
-  state() { return { offer: null, helper: null, active: null, done: [], ...Progress.get('quests', {}) }; },
+  items: {}, badge: null, badge2: null, chip: null, offerT: 30, fly: null, gift: null,
+  state() { return { offer: null, active: null, pocket: false, done: [], ...Progress.get('quests', {}) }; },
   put(s) { Progress.set('quests', s); this.show(); },
   quest(id) { return QUESTS.find((q) => q.id === id) || null; },
   agent(id) { return K.AGENTS.find((a) => a.id === id) || null; },
@@ -63,101 +59,64 @@ const Quests = {
     this.buildUI();
     const s = this.state();
     if (s.active && !this.items[s.active]) s.active = null;   // (a lost thing whose place is gone)
-    if ((s.offer || s.active) && !this.agent(s.helper)) s.helper = this.chooseHelper(this.quest(s.offer || s.active));   // (a save from before version 97)
     this.put(s);
     K.onTick((t, dt) => this.update(t, dt));
   },
-  // who is asked for: anyone but the owner, awake, and not the last one asked
-  chooseHelper(q) {
-    if (!q) return null;
-    const all = K.AGENTS.filter((a) => a.id !== q.giver), awake = all.filter((a) => !asleep(a) && a.id !== this.lastHelper);
-    const h = pick(awake.length ? awake : all); this.lastHelper = h && h.id; return h ? h.id : null;
-  },
   // a friend was tapped
   hello(a) {
-    const s = this.state(), act = this.quest(s.active), off = this.quest(s.offer), h = this.helper();
-    if (act) {
-      if (act.giver === a.id && this.carry) { this.bringBack(); return true; }
-      if (act.giver === a.id) { K.say(a, pick(QUEST_LINES[act.id].again)); K.greet(a); return true; }
-      return false;
-    }
-    if (off && !s.active && h) {
-      const g = this.agent(off.giver);
-      if (a === g) { K.say(g, pick(QUEST_LINES.call[g.id] || QUEST_LINES.call.any).replace('{name}', h.def.short)); K.greet(g); this.callOver(false); return true; }
-      if (a === h) { K.say(h, helperLine(h, 'coming')); K.greet(h); this.callOver(true); return true; }
+    const s = this.state(), act = this.quest(s.active), off = this.quest(s.offer);
+    if (off && off.giver === a.id) { this.accept(a, off); return true; }
+    if (act && act.giver === a.id) {
+      if (s.pocket) { this.handOver(a); return true; }
+      K.say(a, pick(QUEST_LINES[act.id].again)); K.greet(a); setTimeout(() => K.narrate(QUEST_LINES[act.id].hint), 900); return true;
     }
     return false;
   },
-  // the friend being asked for walks over to the one who wants them (picked, the camera following, if `play`)
-  callOver(play) {
-    const s = this.state(), off = this.quest(s.offer), h = this.helper(), g = off && this.agent(off.giver); if (!h || !g) return;
-    if (this.near(h, g.root.position, 2.2)) { this.meet(); return; }
-    if (play) K.play(h);
-    this.calling = { t: 0 }; this.sendTo(h, g);
-  },
-  // they have met: the owner asks for help, the helper says yes, and the lost thing appears
-  meet() {
-    const s = this.state(), off = this.quest(s.offer), h = this.helper(), g = off && this.agent(off.giver); if (!off || !h) return;
-    this.calling = null; s.active = off.id; s.offer = null; this.put(s);
-    if (g) { K.say(g, pick(QUEST_LINES[off.id].ask)); K.greet(g); }
-    K.greet(h); AudioSys.chime && AudioSys.chime(2);
-    setTimeout(() => { if (this.state().active === off.id) K.say(h, helperLine(h, 'accept')); }, 600);
-    setTimeout(() => { if (this.state().active === off.id && !this.carry) K.narrate(pick(QUEST_LINES.go)); }, 1400);
+  // they ask you for help: the lost thing appears, glinting, somewhere in the world
+  accept(a, q) {
+    const s = this.state(); s.active = q.id; s.offer = null; s.pocket = false; this.put(s);
+    K.say(a, pick(QUEST_LINES[q.id].ask)); K.greet(a); AudioSys.chime && AudioSys.chime(2);
+    setTimeout(() => { if (this.state().active === q.id) K.narrate(QUEST_LINES[q.id].hint); }, 1200);
     this.pop();
   },
   // the screen was tapped: on the lost thing (a generous circle round it, so a friend or the fountain beside it doesn't
   // take the tap)? Then it is handled like a thing to play with that sends nobody anywhere
   hitAt(x, y) {
-    const s = this.state(), rec = s.active && !this.carry && this.items[s.active];
+    const s = this.state(), rec = s.active && !s.pocket && this.items[s.active];
     if (!rec || !rec.g.visible || K.viewOf(rec.g.position.x, rec.g.position.z) !== K.View.place) return null;
     const [sx, sy, sz] = K.toScreen(rec.g.position.clone().add(_v.set(0, rec.q.height * 0.5, 0)));
-    if (sz > 1 || Math.hypot(sx - x, sy - y) > 44) return null;
+    if (sz > 1 || Math.hypot(sx - x, sy - y) > 48) return null;
     return { onClick: () => this.find(rec), noSend: true };
   },
-  // the lost thing is tapped: the helper goes to get it (or picks it up, if they are already there)
+  // the lost thing is tapped: into your pocket it goes
   find(rec) {
-    const s = this.state(); if (s.active !== rec.q.id || this.fly || this.carry) return;
-    const h = this.helper(); if (!h) return;
-    K.FX.burst('sparkle', rec.g.position.clone().add(_v.set(0, 0.5, 0)), 10); AudioSys.sparkle && AudioSys.sparkle();
-    if (this.near(h, rec.g.position, 1.6)) { this.pickUp(rec); return; }
-    K.play(h); K.walkTo(h, rec.g.position); this.going = { rec, spot: h.dest || h.pending || null };
+    const s = this.state(); if (s.active !== rec.q.id || s.pocket || this.fly) return;
+    const p = rec.g.position.clone().add(_v.set(0, 0.5, 0));
+    K.FX.burst('star', p, 14, { color: 0xffe39a }); K.FX.burst('sparkle', p, 12); AudioSys.chime && AudioSys.chime(1);
+    rec.g.visible = false; s.pocket = true; this.put(s); this.pop();
+    K.narrate(QUEST_LINES[rec.q.id].bring || QUEST_LINES.carry);
   },
   near(a, p, d) { return K.viewOf(a.root.position.x, a.root.position.z) === K.viewOf(p.x, p.z) && Math.hypot(a.root.position.x - p.x, a.root.position.z - p.z) < d; },
-  // they have it: it rides above their head, and its owner gets a 🎁
-  pickUp(rec) {
-    this.going = null; const h = this.helper(); if (!h) return;
-    K.FX.burst('star', rec.g.position.clone().add(_v.set(0, 0.6, 0)), 8, { color: 0xffe39a }); AudioSys.chime && AudioSys.chime(1);
-    this.carry = rec; K.scene.attach(rec.g);
-    K.say(h, helperLine(h, 'found')); K.greet(h);
-    setTimeout(() => { if (this.carry === rec) K.narrate(QUEST_LINES[rec.q.id].bring || QUEST_LINES.carry); }, 1800);
-    this.show();
+  // you tap its owner with it in your pocket: it hops out of the air into their hands
+  handOver(a) {
+    const s = this.state(), rec = this.items[s.active]; if (!rec || this.fly) return;
+    const from = a.root.position.clone().add(_v.set(0, a.rig.height * a.root.scale.y + 2.2, 0));
+    if (rec.home) rec.home.remove(rec.g); K.scene.add(rec.g); rec.g.position.copy(from); rec.g.visible = true;
+    this.fly = { rec, a, from, t: 0, home: true };
   },
-  // tap the owner (or the badge) while it is carried: the helper walks over and hands it back
-  bringBack() {
-    const rec = this.carry, h = this.helper(), a = rec && this.agent(rec.q.giver); if (!rec || !h || !a) return;
-    if (this.near(h, a.root.position, 1.9)) { this.handOver(); return; }
-    K.play(h); this.giving = { t: 0 }; this.sendTo(h, a);
-  },
-  // walk up to a friend: where they are, or where they are going if they are on their way somewhere
-  sendTo(c, a) { const p = a.mode === 'walk' && a.dest ? a.dest.pos : a.root.position, d = _v.set(c.root.position.x - p.x, 0, c.root.position.z - p.z); const k = d.length() > 0.01 ? 1.1 / d.length() : 0; K.walkTo(c, new THREE.Vector3(p.x + d.x * k, 0, p.z + d.z * k)); },
-  handOver() {
-    const rec = this.carry, h = this.helper(), a = this.agent(rec.q.giver); if (!rec) return;
-    this.carry = null; this.giving = null;
-    if (h) K.say(h, helperLine(h, 'giveBack'));
-    this.fly = { rec, a, from: rec.g.position.clone(), t: 0, home: !!a };
-  },
-  // done: its owner says thank you, and gives the helper a present
+  // done: its owner says thank you, and gives you a present
   complete(rec) {
-    const s = this.state(), h = this.helper(); s.active = null; s.helper = null; s.done = [...new Set([...s.done, rec.q.id])]; this.put(s);
+    const s = this.state(); s.active = null; s.pocket = false; s.done = [...new Set([...s.done, rec.q.id])]; this.put(s);
     Progress.update('wish', (w) => ({ ...(w || {}), stars: ((w && w.stars) || 0) + (rec.q.stars || 1) }), {});   // (style stars, shared with the Magic Mirror)
-    this.offerT = rnd(50, 90);
+    this.offerT = rnd(40, 75);
     const a = this.agent(rec.q.giver);
-    rec.g.visible = false; if (rec.home) rec.home.attach(rec.g); rec.g.position.copy(rec.base); rec.g.scale.setScalar(1);
+    rec.g.visible = false; if (rec.home) { K.scene.remove(rec.g); rec.home.add(rec.g); } rec.g.position.copy(rec.base); rec.g.scale.setScalar(1);
     if (a) { K.FX.burst('heart', a.root.position.clone().add(_v.set(0, a.rig.height * a.root.scale.y + 0.3, 0)), 8); K.greet(a); K.say(a, pick(QUEST_LINES[rec.q.id].thanks)); }
     AudioSys.chime && AudioSys.chime(3);
     this.pop();
     const L = QUEST_LINES[rec.q.id], sp = rec.q.reward && SPARKLES.find((x) => x.key === rec.q.reward);
-    if (sp) setTimeout(() => { if (L.gift) { if (a) K.say(a, L.gift); else K.narrate(L.gift); } this.offerGift(sp, a, h); }, 3200);
+    const wearer = this.agent('clementine');
+    if (sp) setTimeout(() => { if (L.gift) { if (a) K.say(a, L.gift); else K.narrate(L.gift); } this.offerGift(sp, a, wearer); }, 3200);
     const r = this.roundOf(rec.q);
     if (this.roundDone(r)) setTimeout(() => { K.narrate(pick(r === 1 ? QUEST_LINES.all : QUEST_LINES.all2)); this.hearts = 6; }, sp ? 9000 : 4500);
   },
@@ -165,7 +124,7 @@ const Quests = {
   offerGift(sp, a, h) {
     const el = this.gift; if (!el) return;
     el.querySelector('.gf-ico').textContent = sp.emoji;
-    el.querySelector('.gf-from').textContent = `A present from ${label(a)}${h ? ` for ${label(h)}` : ''}!`;
+    el.querySelector('.gf-from').textContent = `A present from ${label(a)}!`;
     el.querySelector('.gf-name').textContent = sp.name;
     const wear = el.querySelector('.gf-wear'), canWear = !!(h && h.rig && h.rig.setAccessory);
     wear.textContent = canWear ? '✨ Wear it now' : '👗 Try it on';
@@ -179,57 +138,34 @@ const Quests = {
     wear.onclick = () => done(true);
   },
   landed(f) { this.fly = null; this.complete(f.rec); },
-  // the next friend to ask, and who they ask for: one still to be helped, not the last to ask
+  // the next friend to ask you: one still to be helped, not the last one who asked
   offer() {
     const s = this.state(); if (s.active || s.offer) return;
     const round = this.complete ? 2 : 1;   // (the folk's errands once the castle seven are all helped)
-    const left = QUESTS.filter((q) => this.roundOf(q) === round && !s.done.includes(q.id) && this.items[q.id] && this.agent(q.giver));
+    const left = QUESTS.filter((q) => this.roundOf(q) === round && !s.done.includes(q.id) && this.items[q.id] && this.agent(q.giver) && q.giver !== this.lastGiver);
     if (!left.length) return;
-    const q = pick(left); s.offer = q.id; s.helper = this.chooseHelper(q); this.put(s);
-    const g = this.agent(q.giver), h = this.helper();
-    if (g && h) setTimeout(() => K.narrate(pick(QUEST_LINES.wants)), 400);
+    const q = pick(left); s.offer = q.id; this.lastGiver = q.giver; this.put(s);
+    setTimeout(() => K.narrate(pick(QUEST_LINES.you)), 400);
     this.pop();
   },
   update(t, dt) {
     if (!K.playing()) return;
-    const s = this.state(), h = this.helper();
-    if (!s.active && !s.offer && !this.fly && !this.allDone && (this.offerT -= dt) < 0) { this.offerT = rnd(50, 90); this.offer(); }
-    // the one asked for, on their way over: they meet when they are close (however they got there)
-    if (s.offer && h) {
-      const g = this.agent(this.quest(s.offer).giver);
-      if (g && this.near(h, g.root.position, 2.2)) this.meet();
-      else if (g && this.calling && (this.calling.t += dt) > 2.5 && h.mode === 'act') { this.calling.t = 0; this.sendTo(h, g); }   // (the owner moved: after them)
-    }
-    // the lost thing glints and bobs where it lies
+    const s = this.state();
+    if (!s.active && !s.offer && !this.fly && !this.allDone && (this.offerT -= dt) < 0) { this.offerT = rnd(40, 75); this.offer(); }
+    // the lost thing glints and bobs where it lies, until it is in your pocket
     const act = s.active && this.items[s.active];
-    if (act && !this.fly && !this.carry) {
+    if (act && !s.pocket && !this.fly) {
       act.g.visible = true; act.g.position.y = act.base.y + Math.abs(Math.sin(t * 2.2 + act.phase)) * 0.06;
-      if (Math.random() < dt * 1.4) K.FX.burst('sparkle', act.g.position.clone().add(_v.set(rnd(-0.3, 0.3), act.q.height + 0.2, rnd(-0.3, 0.3))), 1, { color: 0xffe39a });
+      if (Math.random() < dt * 2) K.FX.burst('sparkle', act.g.position.clone().add(_v.set(rnd(-0.3, 0.3), act.q.height + 0.2, rnd(-0.3, 0.3))), 1, { color: 0xffe39a });
     }
-    // on their way to it: picked up when they get there (or stand close enough)
-    if (this.going && h) {
-      const g = this.going;
-      if (this.near(h, g.rec.g.position, 1.6) || (h.mode === 'act' && this.near(h, g.rec.g.position, 2.6))) this.pickUp(g.rec);
-      else if (g.spot && h.dest !== g.spot && h.pending !== g.spot && h.spot !== g.spot) this.going = null;   // (sent somewhere else instead)
-    }
-    // carried above their head, bobbing
-    if (this.carry && h) {
-      const g = this.carry.g, ht = h.rig.height * h.root.scale.y;
-      g.visible = true; g.position.set(h.root.position.x, h.root.position.y + ht + 0.25 + Math.sin(t * 3) * 0.05, h.root.position.z); g.rotation.y += dt * 1.2;
-      if (Math.random() < dt * 2) K.FX.burst('sparkle', g.position.clone(), 1, { color: 0xffe39a });
-      const a = this.agent(this.carry.q.giver);
-      if (a && this.near(h, a.root.position, 1.9)) this.handOver();   // (they have walked up to its owner, however they got there)
-      else if (a && this.giving && (this.giving.t += dt) > 2.5 && h.mode === 'act') { this.giving.t = 0; this.sendTo(h, a); }   // (they moved: after them)
-    }
-    // handed over: a little hop from the helper to its owner
+    // handed over: it floats down out of the air into its owner's hands
     const f = this.fly;
     if (f) {
-      f.t = Math.min(1, f.t + dt / 0.9); const g = f.rec.g, k = f.t;
-      const to = f.home ? f.a.root.position.clone().add(_v.set(0, f.a.rig.height * f.a.root.scale.y + 0.2, 0)) : f.from.clone().add(_v.set(0, 6, 0));
-      g.position.lerpVectors(f.from, to, k * k * (3 - 2 * k)); g.position.y += Math.sin(k * Math.PI) * 0.8; g.rotation.y += dt * 8;
-      g.scale.setScalar(1 - k * 0.4);
+      f.t = Math.min(1, f.t + dt / 1.1); const g = f.rec.g, k = f.t;
+      const to = f.a.root.position.clone().add(_v.set(0, f.a.rig.height * f.a.root.scale.y + 0.2, 0));
+      g.position.lerpVectors(f.from, to, k * k * (3 - 2 * k)); g.rotation.y += dt * 8; g.scale.setScalar(1 - k * 0.4);
       if (Math.random() < dt * 20) K.FX.burst('sparkle', g.position.clone(), 1, { color: 0xffe39a });
-      if (f.t >= 1) this.landed(f);
+      if (f.t >= 1) { this.fly = null; this.complete(f.rec); }
     }
     if (this.hearts > 0) {   // everyone helped: a shower of hearts round the castle
       this.hearts -= dt; this.hT = (this.hT || 0) - dt;
@@ -239,10 +175,9 @@ const Quests = {
   },
   // the bubbles over their heads: 💬 over the two who should meet, 🎁 over the owner while their thing is carried
   place(s) {
-    const off = this.quest(s.offer), act = this.quest(s.active);
-    const one = off ? this.agent(off.giver) : act && this.carry ? this.agent(act.giver) : null, two = off ? this.helper() : null;
-    this.badge.textContent = off ? '💬' : '🎁';
-    this.over(this.badge, one); this.over(this.badge2, two);
+    const off = this.quest(s.offer), act = this.quest(s.active), q = off || act, g = q && this.agent(q.giver);
+    this.badge.textContent = off ? '💬' : s.pocket ? '🎁' : '❓';
+    this.over(this.badge, g); this.over(this.badge2, null);
   },
   over(el, a) {
     const show = !!a && K.viewOf(a.root.position.x, a.root.position.z) === K.View.place;
@@ -258,8 +193,9 @@ const Quests = {
     const c = this.chip = document.createElement('button'); c.id = 'errand'; c.type = 'button'; c.title = 'An errand: tap for what to do next';
     c.innerHTML = '<span class="er-ico"></span><span class="er-t"></span>';
     c.onclick = () => {
-      const s = this.state(), q = this.quest(s.active); AudioSys.select && AudioSys.select();
-      if (s.offer) this.callOver(true); else if (this.carry) this.bringBack(); else if (q) K.narrate(QUEST_LINES[q.id].hint);
+      const s = this.state(), q = this.quest(s.active), off = this.quest(s.offer); AudioSys.select && AudioSys.select();
+      const g = this.agent((q || off || {}).giver); if (g) K.play(g);   // (the camera goes to them)
+      if (off) K.narrate(pick(QUEST_LINES.you)); else if (q) K.narrate(s.pocket ? (QUEST_LINES[q.id].bring || QUEST_LINES.carry) : QUEST_LINES[q.id].hint);
     };
     c.hidden = true; document.body.appendChild(c);
     const gf = this.gift = document.createElement('div'); gf.id = 'gift'; gf.setAttribute('role', 'dialog');
@@ -269,12 +205,12 @@ const Quests = {
   // the badge under the gem counter: who wants to talk to whom, then what is being looked for, then where to take it
   show() {
     const c = this.chip; if (!c) return;
-    const st = this.state(), q = this.quest(st.active), off = this.quest(st.offer), h = this.agent(st.helper), g = this.agent((q || off || {}).giver);
-    for (const a of K.AGENTS) { const b = document.getElementById('friend-' + a.id); if (b) b.classList.toggle('wants-help', !!off && (a === g || a === h)); }   // (the "!" on their faces in the bar too)
-    c.classList.toggle('on', !!(q || (off && h)));
+    const st = this.state(), q = this.quest(st.active), off = this.quest(st.offer), g = this.agent((q || off || {}).giver);
+    for (const a of K.AGENTS) { const b = document.getElementById('friend-' + a.id); if (b) b.classList.toggle('wants-help', !!off && a === g); }   // (the "!" on their face in the bar too)
+    c.classList.toggle('on', !!((q || off) && g));
     const face = (a) => (a && K.face ? `<img alt="" src="${K.face(a)}">` : '');
-    if (off && h) { c.querySelector('.er-ico').innerHTML = `${face(g)}💬${face(h)}`; c.querySelector('.er-t').textContent = `${Label(g)} wants to talk to ${label(h)}`; }
-    else if (q) { c.querySelector('.er-ico').innerHTML = q.emoji; c.querySelector('.er-t').textContent = this.carry ? `${Label(h)}: take it to ${label(g)}` : `${Label(h)} is finding ${label(g)}'s ${q.name}`; }
+    if (off && g) { c.querySelector('.er-ico').innerHTML = `${face(g)}💬`; c.querySelector('.er-t').textContent = `${Label(g)} wants to talk to you`; }
+    else if (q && g) { c.querySelector('.er-ico').innerHTML = `${face(g)}${q.emoji}`; c.querySelector('.er-t').textContent = st.pocket ? `Give the ${q.name} to ${label(g)}` : `Find ${label(g)}'s ${q.name}`; }
   },
   pop() { const c = this.chip; if (!c) return; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); },
 };

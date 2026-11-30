@@ -101,7 +101,7 @@ function buildGarden() {
   const { x: hx, z: hz, w: hw, d: hd } = GH, wallH = 2.1, ridge = 1.3;
   for (const [x0, z0, x1, z1] of [[-hw / 2, -hd / 2, hw / 2, -hd / 2], [-hw / 2, -hd / 2, -hw / 2, hd / 2], [hw / 2, -hd / 2, hw / 2, hd / 2], [-hw / 2, hd / 2, -0.6, hd / 2], [0.6, hd / 2, hw / 2, hd / 2]]) {
     const len = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(x1 - x0, z1 - z0), mx = hx + (x0 + x1) / 2, mz = hz + (z0 + z1) / 2;
-    b.add(boxGeo(0.16, 0.5, len + 0.16), MAT.brick || paint(0xc8644a), mx, 0.25, mz, 0, ry, 0);
+    b.add(boxGeo(0.16, 0.5 + (mx + mz > 0 ? 0.008 : 0), len + (mx + mz > 0 ? 0.17 : 0.15)), MAT.brick || paint(0xc8644a), mx, 0.25, mz, 0, ry, 0);   // (alternate walls a hair taller, so the corners don't flicker: version 120)
     const pane = new THREE.PlaneGeometry(len, wallH - 0.5); const m = mesh(pane, glass, mx, 0.5 + (wallH - 0.5) / 2, mz, g, { cast: false, receive: false }); m.rotation.y = ry + Math.PI / 2; m.userData.noAO = true;
     const n = Math.max(1, Math.round(len / 0.9));
     for (let i = 0; i <= n; i++) { const t = i / n; b.add(boxGeo(0.06, wallH - 0.5, 0.06), frame, hx + x0 + (x1 - x0) * t, 0.5 + (wallH - 0.5) / 2, hz + z0 + (z1 - z0) * t); }

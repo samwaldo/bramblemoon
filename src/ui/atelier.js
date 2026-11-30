@@ -11,6 +11,7 @@
 //   kit.say(text) -> the Magic Mirror speaks (her wishes, version 49)
 // Card pictures are pre-rendered (assets/wardrobe/<id>-<gown>.webp, made by tools/shoot_wardrobe.mjs from snapshot()).
 // Saved looks are kept in this browser (localStorage), up to MAX_LOOKS per character.
+import { OUTINGS } from '../content/outings.js';
 import * as THREE from 'three';
 import { Models } from '../engine/assets.js';
 import { meshyRig } from '../engine/meshy.js';
@@ -55,11 +56,13 @@ const locked = (sp) => (sp.stars && Wishes.stars() < sp.stars) || (sp.unlock ===
   || (sp.unlock === 'gems2' && Progress.get('gems', []).length < TREASURES.length)
   || (sp.unlock === 'quests' && !QUESTS.filter((q) => !q.round || q.round === 1).every((q) => (Progress.get('quests', {}).done || []).includes(q.id)))
   || (sp.unlock === 'explore' && Progress.get('explored', []).length < WORLD_MAP.spots.filter((x) => !x.soon).length)
-  || (/^errand:/.test(sp.unlock || '') && !(Progress.get('quests', {}).done || []).includes(sp.unlock.slice(7)));   // (an errand's present, version 96)   // (every place on the map, version 69)   // (or `unlock: 'quests'`: every friend helped, version 63)
+  || (/^errand:/.test(sp.unlock || '') && !(Progress.get('quests', {}).done || []).includes(sp.unlock.slice(7)))
+  || (/^outing:/.test(sp.unlock || '') && !Progress.get('outingsDone', []).includes(sp.unlock.slice(7)));   // (an outing's present, version 131)   // (an errand's present, version 96)   // (every place on the map, version 69)   // (or `unlock: 'quests'`: every friend helped, version 63)
 const lockText = (sp) => sp.stars ? [`${sp.name}: ${sp.stars} ⭐`, `Earn ${sp.stars} style stars from the Magic Mirror's wishes or by helping friends`]
   : sp.unlock === 'quests' ? [`${sp.name}: help every friend`, 'Help every friend find what they have lost']
   : sp.unlock === 'explore' ? [`${sp.name}: explore everywhere`, 'Visit every place on the map of Bramblemoon']
   : /^errand:/.test(sp.unlock || '') ? (() => { const q = QUESTS.find((x) => x.id === sp.unlock.slice(7)), who = q ? (DEFS.find((d) => d.id === q.giver) || {}).name || 'a friend' : 'a friend'; return [`${sp.name}: a present`, `Help ${who} find their ${q ? q.name : 'lost thing'}`]; })()
+  : /^outing:/.test(sp.unlock || '') ? (() => { const o = OUTINGS.find((x) => x.id === sp.unlock.slice(7)), who = o ? (DEFS.find((d) => d.id === o.who) || {}).name || 'a friend' : 'a friend'; return [`${sp.name}: a present`, `Take ${who} on their outing`]; })()   // (version 131)
   : sp.unlock === 'gems2' ? [`${sp.name}: every gem`, `Find all ${TREASURES.length} treasure gems, in the new places too`]
   : [`${sp.name}: find all the gems`, 'Find all the treasure gems hidden round the world'];
 

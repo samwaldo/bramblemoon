@@ -7,24 +7,26 @@ import { Batch, G, boxGeo, cylGeo, mesh, portalGeo } from '../engine/geometry.js
 import { MAT } from '../engine/materials.js';
 import { NATURE_MAT, fruitGeo, treeKinds } from '../engine/nature.js';
 import { CASTLE } from './castle.js';
+import { PLACES } from '../engine/places.js';
 import { sourcedProp } from '../engine/assets.js';
 import { AudioSys } from '../engine/audio.js';
 import { storyWater } from '../engine/water.js';
+import { RIDE_LINES } from '../content/lines.js';
 
-let FX, HIT_MAT, SB, View, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world;
-function useKit(k) { ({ FX, HIT_MAT, SB, View, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world } = k); }
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let Cam, FX, HIT_MAT, SB, View, addFlag, addProp, alight, blockCircle, board, hazeMat, narrate, onTick, ribbon, roofGeo, world;
+function useKit(k) { ({ Cam, FX, HIT_MAT, SB, View, addFlag, addProp, alight, blockCircle, board, hazeMat, narrate, onTick, ribbon, roofGeo, world } = k); }
 
 // A curving curtain wall now rings the whole castle (the moat, the meadow and the tea lawn inside it), following the
 // lie of the land rather than a rectangle, with round and square towers of different heights and an outer gatehouse
 // where the road leaves. In front of it a stream winds across the land under a stone bridge, and rolling hills rise
 // beyond the woods. Today's rooms are the upper ward inside it, unchanged. Nothing here is walked on but the road.
 const OUTER = { pts: null, gate: V3(0.8, 0, 31), postern: V3(0, 0, -52.6), stream: null,
-  witchDoor: V3(-24.8, 0, -26.0),        // the little door at the foot of the corner tower by the crag: the way up the Witch's Tower (version 101)
-  cragTop: V3(-32.4, 13.8, -30.9) };     // the top of the witch's tower on the crag   // (the postern: a little back gate in the north wall, version 100)
+  cragTop: V3(-43, 20, -33) };           // the top of the witch's tower on the crag (set by src/places/crag.js since version 117)   // (the postern: a little back gate in the north wall, version 100)
 // the witch's crag (version 58) stands outside the north-west corner; the far woods keep clear of it (inClearing)
-const CRAG = [-31.5, -30.3], CRAG_H = 16, CRAG_PIER = [-28.7, -27.7];   // (the pier holds up the bridge's far end, just outside the corner tower)
+const CRAG = [-42, -32.5];   // (version 117: the crag is a big hill you climb now, src/places/crag.js)
 const FAIRY = [24, -36.5];   // Iris's fairy house (version 59; moved north-east in version 95, for the Royal Wing)
-const CLEARINGS = [[CRAG[0], CRAG[1], 8]];
+const CLEARINGS = [[CRAG[0], CRAG[1], 17]];
 const inClearing = (x, z) => CLEARINGS.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
 // (version 100: the stream runs down from the snowy mountains in the north-west, past the witch's crag, as on the world map)
 const STREAM_CTRL = [[-88, -84], [-73, -63], [-61, -42], [-54, -20], [-51, 2], [-43, 22], [-30, 38.5], [-12, 35], [1.3, 34.5], [16, 33.8], [34, 30.5], [52, 34], [78, 31], [120, 38], [170, 33]];
@@ -60,7 +62,7 @@ function buildOuterWall() {
     const a = pts[i], c = pts[(i + 1) % N]; if (inGate(i) || inGate(i + 1)) continue;
     const len = a.distanceTo(c) + 0.06, mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2, ry = Math.atan2(c.x - a.x, c.z - a.z), b = secOf(mx, mz).b;
     b.add(boxGeo(T, H, len), stone, mx, H / 2, mz, 0, ry, 0);
-    b.add(boxGeo(T + 0.2, 0.18, len), cap, mx, H + 0.05, mz, 0, ry, 0);
+    b.add(boxGeo(T + 0.2, 0.18, len), cap, mx, H + 0.05 + (i % 2) * 0.008, mz, 0, ry, 0);   // (alternate caps a hair higher where they overlap: version 120)
     const ox = Math.cos(ry) * (T / 2 - 0.15), oz = -Math.sin(ry) * (T / 2 - 0.15), out = insideOuter(mx + ox * 4, mz + oz * 4) ? -1 : 1;
     if (i % 2 === 0) b.add(boxGeo(0.32, 0.42, Math.min(len * 0.55, 0.8)), cap, mx + ox * out, H + 0.35, mz + oz * out, 0, ry, 0);
   }
@@ -73,15 +75,6 @@ function buildOuterWall() {
     if (round) {
       const r = 1.5 + (k % 2) * 0.4;
       b.add(cylGeo(r, r + 0.15, h, 18), stone, x, h / 2, z); b.add(cylGeo(r + 0.2, r + 0.05, 0.36, 18), cap, x, h - 0.15, z);
-      if (k === 11) {   // the corner tower whose bridge reaches the crag: a little arched door on its inner side, a step and a lantern (version 101)
-        const d = OUTER.witchDoor, door = MAT.plain(0x4a2a6a, { roughness: 0.7 });
-        b.add(boxGeo(0.12, 1.5, 0.9), door, x + r + 0.06, 0.75, z); b.add(boxGeo(0.12, 0.22, 0.66), door, x + r + 0.06, 1.6, z); b.add(boxGeo(0.12, 0.14, 0.36), door, x + r + 0.06, 1.77, z);
-        b.add(boxGeo(0.14, 0.08, 1.15), cap, x + r + 0.08, 1.98, z); b.add(boxGeo(0.7, 0.12, 1.3), cap, d.x + 0.05, 0.06, d.z);
-        b.add(G.sphLo, MAT.gold, x + r + 0.15, 0.8, z + 0.25, 0, 0, 0, 0.05, 0.05, 0.05);
-        deco(sec, mesh(G.sphLo, MAT.plain(0xd8c0ff, { emissive: 0xb07bff, emissiveIntensity: 1.2 }), x + r + 0.25, 2.25, z - 0.62, sec.group, { cast: false })).scale.set(0.12, 0.16, 0.12);
-        const hit = mesh(boxGeo(0.8, 2.2, 1.4), HIT_MAT, x + r + 0.2, 1.1, z, sec.group, { cast: false, receive: false });
-        addProp(hit, 'witchDoor', () => View && View.go('tower'));
-      }
       deco(sec, mesh(roofGeo(r + 0.45, 2.6 + (k % 3) * 0.6), roofs[k % 2], x, h + 1.3 + (k % 3) * 0.3, z, sec.group));
       deco(sec, addFlag(sec.group, x, h + 2.6 + (k % 3) * 0.6, z, flags[k % flags.length], 1.0));
     } else {
@@ -173,8 +166,24 @@ function buildMeadowToys() {
   const car = sourcedProp('props/carriage', 2.3);
   if (car) {
     const home = V3(-4.6, 0, 27.3); car.position.copy(home); car.rotation.y = 0.5; world.add(car); blockCircle(home.x, home.z, 1.6);
-    let drive = -1;
-    addProp(car, 'carriage', () => { if (drive >= 0) return; drive = 0; AudioSys.bell && AudioSys.bell(784, 0, 0.1, 1.2); AudioSys.bell && AudioSys.bell(988, 0.25, 0.1, 1.2); FX.burst('sparkle', car.position.clone().add(V3(0, 2, 0)), 20, { color: 0xffe39a }); });
+    let drive = -1, trip = null;
+    // (version 128) with a friend aboard (standing on the step at its front), it drives the whole road to the village,
+    // sets them down by the square, and goes home again empty
+    const tripTo = () => { const P = PLACES.village.portal; if (!P) return null; const pts = [home.clone(), V3(0.2, 0, 29.5), ...P.castleSide.slice(1).map((p) => p.clone()), P.placeSide[0].clone(), P.foot.clone()]; return new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.3); };
+    const faceAlong = (curve, u) => { const d = curve.getTangentAt(Math.min(0.999, Math.max(0.001, u))); return Math.atan2(-d.z, d.x); };
+    onTick((t, dt) => {
+      if (!trip) return;
+      const L = trip.curve.getLength(); trip.u = Math.min(1, trip.u + dt * 3.4 / L);
+      const u = trip.back ? 1 - trip.u : trip.u, p = trip.curve.getPointAt(u);
+      car.position.set(p.x, Math.abs(Math.sin(t * 9)) * 0.04, p.z); car.rotation.y = faceAlong(trip.curve, u) + (trip.back ? Math.PI : 0);
+      if (Math.random() < dt * 3) FX.burst('sparkle', car.position.clone().add(V3(0, 0.3, 0)), 2, { color: 0xffe39a });
+      if (trip.u >= 1 && !trip.back) { const r = trip.rider, q = trip.curve.getPointAt(1); trip = { curve: trip.curve, u: 0, back: true }; if (r) alight(r, q.x + 1.4, q.z + 0.8, 0.4); }
+      else if (trip.u >= 1) { trip = null; car.position.copy(home); car.rotation.y = 0.5; }
+    });
+    addProp(car, 'carriage', (who) => {
+      if (drive >= 0 || trip) return;
+      if (who && who.def && board) { const curve = tripTo(); if (curve) { trip = { curve, u: 0, back: false, rider: who }; board(who, car, V3(1.05, 0.3, 0), Math.PI / 2); narrate && narrate(RIDE_LINES.carriage); AudioSys.bell && AudioSys.bell(784, 0, 0.1, 1.2); AudioSys.bell && AudioSys.bell(988, 0.25, 0.1, 1.2); return; } }
+      drive = 0; AudioSys.bell && AudioSys.bell(784, 0, 0.1, 1.2); AudioSys.bell && AudioSys.bell(988, 0.25, 0.1, 1.2); FX.burst('sparkle', car.position.clone().add(V3(0, 2, 0)), 20, { color: 0xffe39a }); });
     onTick((t, dt) => {
       if (drive < 0) return;
       drive = Math.min(1, drive + dt * 0.16); const a = drive * TAU, r = 1.6;   // a small circle out and back to where it stood
@@ -192,20 +201,7 @@ function buildMeadowToys() {
     addProp(th, 'treehouse', () => { shake = 1.6; AudioSys.rustle && AudioSys.rustle(); FX.burst('sparkle', home.clone().add(V3(0, 4.6, 0)), 16, { color: 0x9fe0c8 }); FX.burst('heart', home.clone().add(V3(0, 3.8, 0)), 3); });
     onTick((t, dt) => { if (shake <= 0) return; shake = Math.max(0, shake - dt); th.rotation.z = Math.sin(t * 22) * 0.025 * shake; th.rotation.x = Math.cos(t * 17) * 0.015 * shake; });
   }
-  // the witch's crag (version 58, castle stage 3, as in the concept picture): outside the north-west corner, a steep
-  // crag with a slender purple-roofed tower on top, its little bridge reaching back to the corner tower of the wall. At
-  // night three bats circle the tower; tapped, it showers purple magic
-  const crag = sourcedProp('props/crag', CRAG_H);
-  if (crag) {
-    const [cx, cz] = CRAG; crag.position.set(cx, 0, cz); crag.rotation.y = -0.76; world.add(crag);
-    const top = V3(cx - 0.9, CRAG_H * 0.86, cz - 0.6);
-    // a round stone pier under the bridge's far end, rising from the ground beside the corner tower
-    const [px, pz] = CRAG_PIER, ph = CRAG_H * 0.53;
-    SB.add(cylGeo(0.85, 1.05, ph, 14), MAT.stone, px, ph / 2, pz); SB.add(cylGeo(1.15, 0.95, 0.35, 14), MAT.stoneCap, px, ph - 0.1, pz);
-    // (tapped: a shower of purple magic, and up into the Witch's Tower: version 101, src/places/witchtower.js)
-    addProp(crag, 'crag', () => { FX.burst('star', top, 26, { color: 0xb59bff }); FX.burst('sparkle', top.clone().add(V3(0, -2, 0)), 24, { color: 0xc8b4ff }); AudioSys.magic && AudioSys.magic(); FX.batBurst && FX.batBurst(); setTimeout(() => View.go('tower'), 500); });
-    // (its bats: the six in src/main.js's FX circle the crag's tower since version 101, and wake when you tap its roof)
-  }
+  // (the witch's crag stood here, a sourced model, from version 58 to 116; since version 117 it is a place you climb: src/places/crag.js)
   // Iris's fairy house (version 59): a red-spotted toadstool with a rainbow flag in the orchard's north-east corner;
   // tapped, rainbow sparkles pour from its chimney and it gives a little hop
   const fh = sourcedProp('props/fairyhouse', 2.7);
@@ -219,11 +215,24 @@ function buildMeadowToys() {
   const bal = sourcedProp('props/balloon', 4.4);
   if (bal) {
     const home = V3(9.2, 0, 27.6); bal.position.copy(home); world.add(bal); blockCircle(home.x, home.z, 1.0);
-    let fly = -1;
-    addProp(bal, 'balloon', () => { if (fly >= 0) return; fly = 0; AudioSys.whoosh && AudioSys.whoosh(); FX.burst('rainbow', home.clone().add(V3(0, 1, 0)), 20); });
+    let fly = -1, rider = null, view0 = 0;
+    // (version 128) with a friend: they climb into the basket and it flies them all the way round the castle, high up,
+    // the camera going with them for a view of the whole kingdom, and lands back where it stood
+    const C0 = V3(0, 0, 2), R0 = Math.hypot(home.x - C0.x, home.z - C0.z), A0 = Math.atan2(home.z - C0.z, home.x - C0.x);
+    addProp(bal, 'balloon', (who) => {
+      if (fly >= 0) return; fly = 0; AudioSys.whoosh && AudioSys.whoosh(); FX.burst('rainbow', home.clone().add(V3(0, 1, 0)), 20);
+      if (who && who.def && board) { rider = who; board(who, bal, V3(0, 0.14, 0)); view0 = Cam.viewGoal; if (Cam.follow === who) Cam.viewGoal = 54; narrate && narrate(RIDE_LINES.balloon); }
+    });
     onTick((t, dt) => {
       bal.rotation.z = Math.sin(t * 0.9) * 0.025; bal.rotation.x = Math.cos(t * 0.7) * 0.02;
       if (fly < 0) { bal.position.y = 0; return; }
+      if (rider) {   // the long way round, with a passenger
+        fly = Math.min(1, fly + dt / 44); const up = smooth(0, 0.14, fly) * (1 - smooth(0.86, 1, fly)), a = A0 + TAU * smooth(0.1, 0.9, fly);
+        bal.position.set(C0.x + Math.cos(a) * R0, up * 15, C0.z + Math.sin(a) * R0); bal.rotation.y = -a;
+        if (Math.random() < dt * 4) FX.burst('sparkle', bal.position.clone().add(V3(0, 2.5, 0)), 2, { color: 0xffe39a });
+        if (fly >= 1) { fly = -1; bal.position.copy(home); bal.rotation.y = 0; const r = rider; rider = null; alight(r, 5.4, 23.4, 0.3); if (Cam.follow === r && view0) Cam.viewGoal = view0; FX.burst('sparkle', home.clone().add(V3(0, 0.5, 0)), 14); }
+        return;
+      }
       fly = Math.min(1, fly + dt / 16); const up = Math.sin(Math.min(fly, 1) * Math.PI), a = fly * TAU;
       bal.position.set(home.x + Math.sin(a) * 6 * up, up * 13, home.z - (1 - Math.cos(a)) * 5 * up);
       if (fly >= 1) { fly = -1; bal.position.copy(home); FX.burst('sparkle', home.clone().add(V3(0, 0.5, 0)), 14); }

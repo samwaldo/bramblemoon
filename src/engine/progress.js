@@ -16,7 +16,13 @@ const Progress = {
     return this.d;
   },
   get(k, fallback = null) { const d = this.load(); return k in d ? d[k] : fallback; },
-  set(k, v) { this.load()[k] = v; try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch (e) { /* no storage: kept for this visit */ } return v; },
+  set(k, v, { quiet = false } = {}) {
+    this.load()[k] = v; this.d.savedAt = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch (e) { /* no storage: kept for this visit */ }
+    if (!quiet && this.onSave) this.onSave(k);   // (the little "Saved" tick: src/ui/savepanel.js, version 116)
+    return v;
+  },
+  onSave: null,
   update(k, fn, fallback = null) { return this.set(k, fn(this.get(k, fallback))); },
 };
 

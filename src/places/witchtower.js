@@ -3,9 +3,9 @@
 // top of the mini mountain rather than the legacy tower that's just part of the castle"; the old round tower in the
 // castle is the Library now). Its id is `tower`, as the room was, so Nocturna's evenings, the lines and the voices
 // still find it.
-// The way in: out through the ballroom's balcony doors, across the north lawn along the inside of the outer wall to a
-// little door with a lantern at the foot of the corner tower whose bridge reaches the crag; friends step through it
-// (a warp: the climb and the bridge are left to the imagination) and come up a spiral of steps through a hatch.
+// The way in (version 117): up the winding path of the witch's crag (src/places/crag.js, this place's parent) to the
+// terrace on its top, and in at the tower's arched door; friends come up a spiral of steps through a hatch. (From
+// version 101 to 116 it was a little door at the foot of the outer wall's corner tower, and the climb was imagined.)
 // Inside, more room than the tower looks from below: a round room of midnight-teal stone under a dusky violet light,
 // windows full of stars, a big round window with the moon, the bubbling cauldron in the middle (tap it and the brew
 // changes colour), shelves of books and glowing potions, Nocturna's purple armchair, a crystal ball, a telescope,
@@ -19,17 +19,17 @@ import { Batch, G, boxGeo, cylGeo, extrudeXZ, mesh, shapeFromXZ } from '../engin
 import { MAT, std } from '../engine/materials.js';
 import { TEX } from '../engine/textures.js';
 import { AudioSys } from '../engine/audio.js';
-import { NORTH } from './wilds.js';
-import { OUTER } from './grounds.js';
+import { CRAG } from './crag.js';
 import { Potions } from '../features/potions.js';
 
 let FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot } = k); }
 
 const WT = { R: 5.0, H: 3.8 };   // the room: an octagon about R across from its middle to a wall, H tall
-const DOOR = OUTER.witchDoor;     // the little door at the foot of the corner tower, on the castle's ground (grounds.js)
+const TWO = CRAG.tower, TOWARD = Math.atan2(CRAG.top.z - TWO.z, CRAG.top.x - TWO.x);   // the tower on the crag's top, and which way its door faces
+const DOOR = V3(TWO.x + Math.cos(TOWARD) * (TWO.R + 0.35), 0, TWO.z + Math.sin(TOWARD) * (TWO.R + 0.35));   // the doorstep, on the crag
 const TOWER = definePlace({
-  id: 'tower', name: "Witch's Tower", floor: 1, key: 'b',
+  id: 'tower', name: "Witch's Tower", floor: 1, key: 'b', parent: 'crag',
   button: { icon: 'tower', label: "Witch's Tower", go: "Go up the Witch's Tower", back: 'Go back down to the castle', group: 'castle' },
   // dusky violet, the same at any time of day: candlelight and starlight
   light: { sun: 0xd8c8ff, sunI: 1.2, sky: 0xc0b0f0, ground: 0x2a2038, hemiI: 0.85, amb: 0.22, exposure: 1.08, fog: 0x140f22, env: 0.1,
@@ -37,17 +37,17 @@ const TOWER = definePlace({
   // a slow, mysterious waltz in a minor key: a celesta over a soft pad
   music: { bpm: 72, per: 6, root: 57, prog: [[0, 3, 7], [5, 8, 12], [8, 12, 15], [7, 11, 14]], lead: 'harp', arp: 'box', dens: 0.36 },
   narration: TOWER_LINES.narrator,
-  entrance: (x, z) => Math.hypot(x - DOOR.x, z - DOOR.z) < 1.4,
+  entrance: (x, z) => Math.hypot(x - TWO.x, z - TWO.z) < TWO.R + 0.3,   // (the tower itself; the terrace before its door is the crag's)
   overlay(mat, castleGrp) {
-    flatCircle(1.3, 0.05, mat, DOOR.x + 0.4, DOOR.z, castleGrp).renderOrder = 3;
+    flatCircle(1.3, CRAG.HT + 0.06, mat, DOOR.x, DOOR.z, castleGrp).renderOrder = 3;
     flatCircle(WT.R, 0.03, mat, this.x, 0, this.group).renderOrder = 3;
   },
   onArrive(a) { const pool = TOWER_LINES.arrive[a.id]; if (!pool) return false; sayLine(a, pickLine(a.id, pool), 1); return true; },
-  build() { buildTower(); buildDoor(); },
+  build() { buildTower(); },
 });
 TOWER.camera = { home: [TOWER.x, 0.8, 0], zoom: 0.42, min: 12, max: 32, bounds: [TOWER.x - 6, TOWER.x + 6, -6, 6] };
 TOWER.labelAt = [TOWER.x, 4.6, -1.5];
-TOWER.doorLabel = OUTER.cragTop ? [OUTER.cragTop.x, OUTER.cragTop.y + 2.2, OUTER.cragTop.z] : [DOOR.x, 3.4, DOOR.z];
+TOWER.doorLabel = [TWO.x, CRAG.HT + TWO.H + 7.6, TWO.z];
 const TP = (lx, y, lz) => V3(TOWER.x + lx, y, lz);
 
 function buildTower() {
@@ -69,8 +69,8 @@ function buildTower() {
   for (const [x, z] of [[-2.85, 0.45], [-2.85, 1.35], [-2.85, 2.3], [-3.4, 2.35], [-3.95, 2.35]]) { b.add(cylGeo(0.035, 0.035, 0.8, 6), wood, x, 0.4, z); b.add(G.sphLo, gold, x, 0.82, z, 0, 0, 0, 0.05, 0.05, 0.05); }
   TOWER.bottom = TP(-3.4, -1.5, 2.4); TOWER.foot = TP(-3.4, 0, -0.1);
   const stair = steps.slice(1).map(([y, z]) => TP(-3.4, y, z));
-  // the way in: through the ballroom's balcony doors, along the north lawn to the door at the foot of the corner tower
-  TOWER.portal = { outside: NORTH.door.clone(), castleSide: [...NORTH.witchWay(), V3(DOOR.x, 0, DOOR.z)], arrive: TOWER.bottom, placeSide: [...stair, TOWER.foot], foot: TOWER.foot };
+  // the way in: from the terrace on the crag's top, in at the tower's door
+  TOWER.portal = { outside: CRAG.top.clone().setY(0), castleSide: [DOOR.clone()], arrive: TOWER.bottom, placeSide: [...stair, TOWER.foot], foot: TOWER.foot };
 
   // ---- the walls: an octagon, the ones between the camera and the room sink ----
   const walls = [];
@@ -78,7 +78,7 @@ function buildTower() {
     const th = i * TAU / 8, n = V3(Math.cos(th), 0, Math.sin(th)), len = 2 * (A + 0.25) * Math.tan(TAU / 16) + 0.2;
     const grp = new THREE.Group(); grp.position.set(X + n.x * (A + 0.25), 0, n.z * (A + 0.25)); grp.rotation.y = Math.PI / 2 - th; g.add(grp);
     const wb = new Batch();
-    wb.add(boxGeo(len, H, 0.5), wallM, 0, H / 2, 0); wb.add(boxGeo(len, 0.3, 0.64), MAT.stoneDark || MAT.stone, 0, 0.15, 0); wb.add(boxGeo(len + 0.1, 0.18, 0.64), capM, 0, H - 0.078, 0);
+    wb.add(boxGeo(len, H, 0.5), wallM, 0, H / 2, 0); wb.add(boxGeo(len + 0.02, 0.3, 0.64), MAT.stoneDark || MAT.stone, 0, 0.15, 0); wb.add(boxGeo(len + 0.1, 0.18, 0.64), capM, 0, H - 0.078, 0);
     for (const t of [-1, 0, 1]) wb.add(boxGeo(0.62, 0.45, 0.5), capM, t * len / 3, H + 0.22, 0);
     wb.build(grp);
     const w = { group: grp, n, k: 1, deco: [] }; TOWER.walls.push(w); walls.push(w);
@@ -89,7 +89,7 @@ function buildTower() {
   onWall(5, (p) => {   // the big round window: the night sky with the moon, on the back wall
     const sky = mesh(new THREE.CircleGeometry(1.05, 32), night, 0, 2.0, -0.27, p, { cast: false }); sky.rotation.y = Math.PI;
     const rim = mesh(new THREE.TorusGeometry(1.08, 0.09, 6, 32), capM, 0, 2.0, -0.28, p, { cast: false }); rim.rotation.y = Math.PI;
-    for (const a of [0, Math.PI / 2]) { const bar = mesh(boxGeo(2.1, 0.05, 0.04), capM, 0, 2.0, -0.29, p, { cast: false }); bar.rotation.z = a; }
+    for (const a of [0, Math.PI / 2]) { const bar = mesh(boxGeo(2.1, 0.05, 0.04), capM, 0, 2.0, -0.29 - a * 0.01, p, { cast: false }); bar.rotation.z = a; }
     const moonS = new THREE.Shape(); moonS.absarc(0, 0, 0.32, 0, TAU, false); const hole = new THREE.Path(); hole.absarc(0.14, 0.08, 0.27, 0, TAU, true); moonS.holes.push(hole);
     const moon = mesh(new THREE.ShapeGeometry(moonS, 20), MAT.plain(0xfff2b0, { emissive: 0xffe08a, emissiveIntensity: 0.9 }), 0.42, 2.38, -0.3, p, { cast: false }); moon.rotation.y = Math.PI;
     for (let k = 0; k < 9; k++) { const s = mesh(G.sphLo, MAT.plain(0xffffff, { emissive: 0xfff6d8, emissiveIntensity: 1 }), (r() - 0.5) * 1.5, 2.0 + (r() - 0.5) * 1.5, -0.3, p, { cast: false }); s.scale.setScalar(0.025 + r() * 0.025); }
@@ -204,12 +204,6 @@ function buildTower() {
   sp(1.6, 2.4, 0.3, 0, ['sleep', 'idle', 'eat'], { sp: 'q' });
   TOWER.hub = TP(0.4, 0, 1.6);
   TOWER.wander = [TP(1.6, 0, 1.4), TP(-1.4, 0, 1.0), TP(-0.8, 0, -1.6), TP(1.8, 0, -1.4), TP(0.2, 0, 2.6), TP(-1.6, 0, -0.4)];
-}
-
-// the little door at the foot of the corner tower on the castle's side (built into the wall by grounds.js): tapping it,
-// or the crag, goes up
-function buildDoor() {
-  Glow.add(V3(DOOR.x + 0.25, 2.1, DOOR.z), 0xc49bff, 0.7, 0.5);
 }
 
 export { TOWER, useKit };

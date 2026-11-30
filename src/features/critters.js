@@ -11,6 +11,7 @@ import { sourcedProp } from '../engine/assets.js';
 import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
 import { Progress } from '../engine/progress.js';
+import { groundAt } from '../engine/places.js';
 
 let K = null;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -115,7 +116,7 @@ const Critters = {
         }
       }
       if (r.jump > 0) { r.jump = Math.max(0, r.jump - dt * 2.2); y += Math.sin((1 - r.jump) * Math.PI) * 0.45; }
-      g.position.y = y; g.scale.set(1, squash, 1);
+      g.position.y = y + (c.move === 'perch' ? 0 : groundAt(g.position.x, g.position.z)); g.scale.set(1, squash, 1);   // (up a hill or a rise: version 119)
     }
   },
 };

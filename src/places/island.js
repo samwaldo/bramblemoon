@@ -17,6 +17,7 @@ import { AudioSys } from '../engine/audio.js';
 import { NATURE_MAT, bushGeo, scatterFlowers, scatterGrass, treeKinds } from '../engine/nature.js';
 import { sourcedProp } from '../engine/assets.js';
 import { islandR, storyWater } from '../engine/water.js';
+import { climbing } from '../engine/climb.js';
 
 let FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot } = k); }
@@ -44,6 +45,11 @@ ISLAND.camera = { home: [ISLAND.x, 0, 1.0], zoom: 0.8, min: 16, max: 44, bounds:
 ISLAND.labelAt = [ISLAND.x, 6.0, -10];
 ISLAND.doorLabel = [BOW.x, 5.0, BOW.z];
 const IP = (lx, y, lz) => V3(ISLAND.x + lx, y, lz);
+// (version 122) the lookout: a rocky knoll beside the waterfall, west of it, that friends climb by stone steps up its
+// side to a grassy top with a bench and a flag, looking out over the waterfall and the sea
+const LOOK = { x: -5.4, z: -11.0, r: 2.3, y: 3.0 };
+const LOOKUP = [[-9.8, -5.8, 0], [-10.6, -7.7, 0.95], [-9.9, -9.6, 1.9], [-8.4, -10.7, 2.75], [-7.5, -10.95, 3.0]];
+climbing(ISLAND, [{ path: LOOKUP.map(([x, z, y]) => IP(x, y, z)), top: { x: ISLAND.x + LOOK.x, z: LOOK.z, r: LOOK.r, y: LOOK.y }, width: 1.3 }]);
 // the way in: from the lake's north path, east along the shore to the rainbow; down onto the island's south-east beach
 ISLAND.portal = { outside: V3(53.2, 0, 10.4), castleSide: [V3(62, 0, 11.8), V3(BOW.x, 0, BOW.z)], arrive: IP(8.6, 0, 8.6), placeSide: [IP(6.2, 0, 6.2)], foot: IP(6.2, 0, 6.2) };
 
@@ -88,12 +94,38 @@ function buildIsland() {
     for (let k = 0; k < 4; k++) b.add(G.sphLo, paint(k % 2 ? C.shell : C.shell2), -1.4 + k * 0.8, -0.08, 15 + k * 1.6, 0, k, 0, 0.18, 0.1, 0.24); }
   // the cliff behind the waterfall: tumbled rock with grassy tops, the island's high ground
   { const rockA = paint(C.rock, { roughness: 0.9, flatShading: true }), rockB = paint(0xa898c0, { roughness: 0.9, flatShading: true }), top = paint(0x9fd18a, { roughness: 0.9 });
-    for (const [x, z, sx, sy, sz, ry] of [[-3.8, -13.2, 2.2, 2.4, 1.8, 0.3], [0.4, -14.2, 2.6, 3.4, 2.0, 1.1], [4.4, -13.0, 2.2, 2.8, 1.8, 2.0], [7.6, -11.4, 1.7, 1.9, 1.5, 0.6], [-7.0, -11.6, 1.8, 1.7, 1.6, 1.7], [2.2, -16.2, 2.2, 2.4, 1.7, 0.2]]) {
+    for (const [x, z, sx, sy, sz, ry] of [[-2.6, -13.8, 2.0, 2.6, 1.7, 0.3], [0.4, -14.2, 2.6, 3.4, 2.0, 1.1], [4.4, -13.0, 2.2, 2.8, 1.8, 2.0], [7.6, -11.4, 1.7, 1.9, 1.5, 0.6], [2.2, -16.2, 2.2, 2.4, 1.7, 0.2]]) {
       b.add(G.dodec, r() < 0.5 ? rockA : rockB, x, sy * 0.45, z, 0, ry, 0, sx, sy, sz);
       b.add(G.sphLo, top, x, sy * 1.12, z, 0, ry, 0, sx * 0.62, sy * 0.22, sz * 0.58);
       posts.push([X + x, z, Math.max(sx, sz) * 0.8]);
     }
     for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + (r() - 0.5) * 1.6, d = 14 + r() * 3; b.add(G.dodec, r() < 0.5 ? rockA : rockB, Math.cos(a) * d, 0.1, Math.sin(a) * d, r(), r() * 6, 0, 0.8 + r(), 0.6 + r() * 0.8, 0.8 + r()); }   // rocks in the surf below the cliff
+  }
+  // (version 122) the lookout knoll: faceted rock in the cliff's lilacs, a grassy top, stone steps up its west side
+  { const rockA = paint(C.rock, { roughness: 0.9, flatShading: true }), rockB = paint(0xa898c0, { roughness: 0.9, flatShading: true }), top = paint(0x9fd18a, { roughness: 0.9 }), step = paint(0xe8dcef, { roughness: 0.8 });
+    const { x: kx, z: kz, r: kr, y: ky } = LOOK;
+    b.add(cylGeo(kr + 0.15, kr + 0.9, ky, 9), rockA, kx, ky / 2 - 0.02, kz, 0, 0.3, 0);
+    b.add(cylGeo(kr + 0.5, kr + 1.1, ky * 0.55, 7), rockB, kx + 0.3, ky * 0.27, kz - 0.4, 0, 1.1, 0);
+    b.add(cylGeo(kr + 0.05, kr + 0.1, 0.22, 20), top, kx, ky - 0.08, kz);
+    for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + 0.4; b.add(G.dodec, k % 2 ? rockA : rockB, kx + Math.cos(a) * (kr + 0.7), 0.5 + (k % 3) * 0.3, kz + Math.sin(a) * (kr + 0.7), r(), r() * 6, 0, 0.7 + r() * 0.5, 0.8 + r() * 0.6, 0.7 + r() * 0.4); }
+    // the steps: a slab every little rise, each on a block of rock down to the sand
+    const pts = LOOKUP; let run = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, z0, y0] = pts[i], [x1, z1, y1] = pts[i + 1], len = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round((y1 - y0) / 0.24)), ry = Math.atan2(x1 - x0, z1 - z0);
+      for (let s = 0; s < n; s++) { const t = (s + 0.5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = y0 + (y1 - y0) * t;
+        b.add(boxGeo(1.25, 0.14, len / n + 0.06), step, x, y - 0.03 + (run++ % 2) * 0.004, z, 0, ry, 0);
+        if (y > 0.2) b.add(G.dodec, (s + i) % 2 ? rockA : rockB, x, y / 2 - 0.12, z, 0, ry + s, 0, 0.75, y / 2 + 0.05, 0.62); }
+    }
+    // on top: a bench looking out, a little flag, flowers
+    b.push(kx + 0.9, ky, kz + 0.2, 1.9);
+    b.add(boxGeo(1.3, 0.08, 0.4), MAT.wood, 0, 0.42, 0); b.add(boxGeo(1.3, 0.36, 0.06), MAT.wood, 0, 0.66, -0.2);
+    for (const s of [-1, 1]) b.add(boxGeo(0.08, 0.42, 0.36), MAT.woodDark || MAT.wood, s * 0.55, 0.2, 0);
+    b.pop();
+    b.add(cylGeo(0.04, 0.04, 2.2, 6), MAT.woodDark || MAT.wood, kx - 1.3, ky + 1.1, kz - 1.0);
+    const pen = new THREE.BufferGeometry(); pen.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, -0.5, 0, 0.9, -0.25, 0], 3)); pen.computeVertexNormals();
+    b.add(pen, paint(0xff8fa3, { side: THREE.DoubleSide }), kx - 1.28, ky + 2.15, kz - 1.0);
+    for (let k = 0; k < 10; k++) { const a = r() * TAU, d = r() * (kr - 0.5); b.add(G.sphLo, paint([0xffd0e6, 0xfff2b0, 0xffffff][k % 3]), kx + Math.cos(a) * d, ky + 0.06, kz + Math.sin(a) * d, 0, 0, 0, 0.09, 0.06, 0.09); }
+    posts.push([X + kx, kz, kr + 0.9]);
   }
   // the little jetty on the east shore, with a rowing boat
   { const jx = islandR(COAST, 0.1) - 1.4; b.push(jx, 0, 1.2, 0);
@@ -217,6 +249,8 @@ function buildIsland() {
   sp(10.6, 1.0, 14, 2, ['look', 'stargaze', 'idle']);                   // on the beach, looking out to sea
   sp(5.2, -7.0, 8, -9, ['sit', 'nap', 'look']);                         // under the candyfloss trees
   sp(8.2, 4.2, 9.4, 9.4, ['look', 'rainbow', 'idle']);                  // by the rainbow
+  spot('island', X + LOOK.x + 0.9, LOOK.z + 0.2, { face: 1.9, y: 0.42, verbs: ['sit', 'nap', 'look'], sp: 'h', approach: [X + LOOK.x + 0.9 + Math.sin(1.9) * 0.7, LOOK.z + 0.2 + Math.cos(1.9) * 0.7], hop: 0.25, pose: 'bench' });   // (version 122) up on the lookout: on the bench
+  sp(LOOK.x + 1.4, LOOK.z - 1.1, wf[0] + 3, wf[1] - 6, ['look', 'stargaze', 'sing']);                          // at the lookout's edge, looking out to sea
 
   let k = 0;
   onTick((t, dt) => {

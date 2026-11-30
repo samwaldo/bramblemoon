@@ -10,6 +10,8 @@
 // This module never imports main.js; what it needs comes through init(kit):
 //   { read(who, text, onEnd) (the storyteller, or the friend with that id, says a line, calling onEnd when done),
 //     hush() (stop reading), sound(name), started() }
+import { OUTINGS } from '../content/outings.js';
+import { FAVOURITES } from '../content/favourites.js';
 import { STORIES } from '../content/stories.js';
 import { DEFS } from '../content/cast.js';
 import { WORLD_MAP } from '../content/worldmap.js';
@@ -33,7 +35,7 @@ const pagePic = (st, i) => {
   const n = got.reduce((best, p) => { const d = Math.abs(p - (i + 1)) + (p > i + 1 ? 0.5 : 0); return d < best[0] ? [d, p] : best; }, [1e9, got[0]])[1];
   return `assets/stories/${st.id}-${n}.webp`;
 };
-const PLACE_EMOJI = { castle: '🏰', orchard: '🍎', garden: '🥕', paddock: '🐴', crag: '🧙', village: '🏘️', lake: '🦢', forest: '🌲', ice: '❄️', caves: '💎', unicorn: '🌈' };
+const PLACE_EMOJI = { castle: '🏰', orchard: '🍎', garden: '🥕', paddock: '🐴', crag: '🧙', village: '🏘️', lake: '🦢', forest: '🌲', ice: '❄️', caves: '💎', unicorn: '🌈', cliffs: '🗼' };
 const Storybook = {
   el: null, open: false, story: null, page: 0, reading: false, token: 0,
   init(kit) {
@@ -41,7 +43,7 @@ const Storybook = {
     fetch('assets/stories/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => { PAINTED = m || {}; }).catch(() => { /* opened from disk: covers only */ });
     const el = this.el = document.createElement('div'); el.id = 'storybook'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bedtime stories');
     el.innerHTML = `<div class="sb-book"><button type="button" class="sb-x" aria-label="Close the book">✕</button>
-      <div class="sb-tabs" role="tablist"><button type="button" data-tab="stories" class="on">📖 Bedtime stories</button><button type="button" data-tab="stickers">⭐ My sticker book</button><button type="button" data-tab="photos">📷 My photos</button></div>
+      <div class="sb-tabs" role="tablist"><button type="button" data-tab="stories" class="on">📖 Bedtime stories</button><button type="button" data-tab="stickers">📔 Kingdom Journal</button><button type="button" data-tab="photos">📷 My photos</button></div>
       <div class="sb-shelf"><div class="sb-covers"></div></div>
       <div class="sb-stickers" hidden></div>
       <div class="sb-photos" hidden></div>
@@ -69,8 +71,8 @@ const Storybook = {
       else if (this.story && e.key === 'ArrowLeft') { e.stopPropagation(); this.turn(-1); }
     }, true);
   },
-  show() { if (!K.started()) return; this.open = true; this.shelf(); this.el.classList.add('on'); document.body.classList.add('story-on'); K.sound('select'); },
-  close() { if (!this.open) return; this.open = false; this.token++; this.reading = false; K.hush(); this.el.classList.remove('on'); document.body.classList.remove('story-on'); },
+  show() { if (!K.started()) return; this.open = true; this.shelf(); this.el.classList.add('on'); document.body.classList.add('story-on'); K.sound('select'); if (K.quiet) K.quiet(true); /* (the music and the world's sounds hush while the storybook is open: version 116) */ },
+  close() { if (!this.open) return; this.open = false; this.token++; this.reading = false; K.hush(); if (K.quiet) K.quiet(false); this.el.classList.remove('on'); document.body.classList.remove('story-on'); },
   toggle() { if (this.open) this.close(); else this.show(); },
   shelf() {
     this.story = null; this.token++; K.hush();
@@ -109,6 +111,8 @@ const Storybook = {
       ['Potion ingredients found', INGREDIENTS.map((i) => [i.name, i.icon, has(P('ingFound')).has(i.id)])],
       ['Potions brewed', POTIONS.map((p) => [p.name, '🧪', has(P('potions')).has(p.id), p.color])],
       ['Wishes come true', FRIEND_WISHES.map((w) => [w.who, w.icon, has(P('wishGranted')).has(w.who)])],
+      ['Outings', OUTINGS.map((o) => [o.id, o.icon, has(P('outingsDone')).has(o.id)])],   // (version 124)
+      ['Favourite things', Object.entries(FAVOURITES).flatMap(([who, l]) => l.map(([v, e, n]) => [n, e, has(P('favourites')).has(who + ':' + v)]))],   // (version 125: tap a friend doing one)
     ];
     const all = sections.flatMap(([, l]) => l), got = all.filter((x) => x[2]).length;
     const box = this.el.querySelector('.sb-stickers');

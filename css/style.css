@@ -616,7 +616,7 @@ body.story-on .bubble { visibility: hidden !important; }   /* (the page is on th
 #photocount.on { animation: photoCount .7s ease-out; }
 @keyframes photoCount { 0% { opacity: 0; transform: translate(-50%, -50%) scale(2); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.85); } }
 /* hide and seek (version 91): the badge of who is hiding, under the errand badge */
-#hideseek { position: fixed; left: 10px; top: calc(214px + env(safe-area-inset-top, 0px)); z-index: 5; display: none; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; border: 2px solid rgba(255,255,255,.7); background: rgba(47,110,102,.85); color: #fff; font: 700 13px/1 inherit; cursor: pointer; filter: drop-shadow(0 3px 8px rgba(0,0,0,.3)); }
+#hideseek { position: fixed; left: 10px; top: calc(248px + env(safe-area-inset-top, 0px)); z-index: 5; display: none; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; border: 2px solid rgba(255,255,255,.7); background: rgba(47,110,102,.85); color: #fff; font: 700 13px/1 inherit; cursor: pointer; filter: drop-shadow(0 3px 8px rgba(0,0,0,.3)); }
 #hideseek.on { display: flex; animation: at-pop .5s ease-out; }
 #hideseek img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #fff; }
 .iconbtn .emo { font-size: 19px; line-height: 1; }
@@ -670,3 +670,29 @@ body.story-on .bubble { visibility: hidden !important; }   /* (the page is on th
 #cauldron .cd-rec b { font-size: 13px; }
 /* wishes (version 112): a thought bubble with the potion's picture over whoever is wishing */
 .quest-badge.wish-badge { background: radial-gradient(circle at 35% 30%, #fff, #e8dcff 60%, #b59bff); border-color: #fff; border-radius: 50% 50% 50% 8px; font-size: 17px; }
+/* saving (version 116): the little tick, and the "Your save" section in the help panel */
+#saved { position: fixed; left: 50%; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30; padding: 5px 12px; border-radius: 999px; background: rgba(47,143,138,.92); color: #fff; font-weight: 700; font-size: 13px; opacity: 0; pointer-events: none; }
+#saved.on { animation: savedTick 1.8s ease-out; }
+@keyframes savedTick { 0% { opacity: 0; transform: translate(-50%, 6px); } 15%, 70% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+#help .sv { margin: 6px 0 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.08); }
+#help .sv h2 { font-size: 18px; margin: 0 0 4px; }
+#help .sv p { margin: 4px 0; font-size: 13.5px; }
+#help .sv-sum { color: var(--muted); font-size: 12.5px !important; }
+#help .sv-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+#help .sv-row button { padding: 7px 12px; border-radius: 999px; border: 2px solid #2f8f8a; background: #fff; color: #2f6e66; font-weight: 700; cursor: pointer; }
+
+/* outings (version 124): who wants to go where, under the errand badge; the little map over their head and on their face */
+#outing { position: fixed; left: 10px; top: calc(214px + env(safe-area-inset-top, 0px)); z-index: 5; display: flex; align-items: center; gap: 5px; padding: 4px 10px 4px 6px; border-radius: 999px; border: 2px solid rgba(255,255,255,.7); background: rgba(47,110,140,.82); color: #fff; font: 700 13px/1 inherit; cursor: pointer; filter: drop-shadow(0 3px 8px rgba(0,0,0,.3)); }
+#outing:not(.on) { display: none; }
+#outing .er-ico { font-size: 17px; display: inline-flex; align-items: center; gap: 2px; }
+#outing .er-ico img { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #fff; object-fit: cover; }
+#outing.pop { animation: at-pop .5s ease-out; }
+.quest-badge.outing-badge { font-size: 22px; }
+.friend.wants-out { position: relative; }
+.friend.wants-out::before { content: '🗺️'; position: absolute; top: 0; left: 8px; z-index: 1; font-size: 15px; animation: at-pop 1.6s ease-in-out infinite; }
+.pk-card .pk-want { position: absolute; top: 6px; right: 6px; display: none; align-items: center; gap: 3px; padding: 2px 6px 2px 2px; border-radius: 999px; background: #2f6e8c; color: #fff; font: 700 11px/1 inherit; animation: at-pop 1.4s ease-in-out infinite; }
+.pk-card .pk-want img { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #fff; object-fit: cover; }
+.pk-card.wanted .pk-want { display: inline-flex; }
+.pk-card.wanted { box-shadow: 0 0 0 3px #f2c14e, 0 6px 18px rgba(0,0,0,.25); }
+/* what is on today (version 126), under the world map's title */
+.wm-today { font: 700 13px/1.2 inherit; color: #9e5a12; margin-top: 3px; letter-spacing: 0; }
