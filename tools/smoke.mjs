@@ -3,10 +3,13 @@
 // a route, or a friend doesn't end up in the room they were sent to. Run it before merging into main.
 // Setup is the same as shoot.mjs (npm install in tools/, serve the repo), then
 //   node tools/smoke.mjs http://localhost:8768/index.html        (takes about a minute)
+// SHARD=k/n walks only every n-th starting room from the k-th (0-based), so a long run can be split into parts that each
+// fit in a time limit: SHARD=0/4, 1/4, 2/4 and 3/4 together cover everything.
 import { openGame } from './browser.mjs';
 const [,, file = 'http://localhost:8768/index.html'] = process.argv;
 const { browser, page, errors } = await openGame(file, { width: 800, height: 600 });
-const result = await page.evaluate(async () => {
+const SHARD = (process.env.SHARD || '0/1').split('/').map(Number);
+const result = await page.evaluate(async (SHARD) => {
   const c = window.__castle;
   c.Post.shed = () => false;
   document.getElementById('gateBtn').click();
@@ -29,7 +32,7 @@ const result = await page.evaluate(async () => {
     if (!ok) fails.push(`not everyone arrived in ${room}${from ? ' from ' + from : ''} within four minutes`);
   };
   c.sim(3, 1 / 10, true);
-  for (const from of rooms) for (const to of rooms) { if (from === to) continue; send(from); send(to, from); }
+  rooms.forEach((from, i) => { if (i % SHARD[1] !== SHARD[0]) return; for (const to of rooms) { if (from === to) continue; send(from); send(to, from); } });
   // a full day on the schedule, to catch anything that only happens at a change of time
   c.UI.setPlaying(true); c.sim(260, 1 / 10, true); c.UI.setPlaying(false);
   const models = Object.keys(c.Models.gltf);
@@ -38,7 +41,7 @@ const result = await page.evaluate(async () => {
   c.sim(0.2, 1 / 10);
   const calls = info.render.calls, tris = info.render.triangles; info.autoReset = true;
   return { rooms, legs, fails, models, calls, tris };
-});
+}, SHARD);
 await browser.close();
 const bad = errors.filter((e) => !/GPU stall|GL_CLOSE_PATH_NV|speechSynthesis|AudioContext/.test(e));
 const fallbacks = bad.filter((e) => /built-in shapes/.test(e));

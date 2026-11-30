@@ -41,7 +41,7 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    (its card in the Places sheet since version 93: icon, label, the two tooltips and an optional `group: 'castle'`; without a
    group its spot on the world map decides whether it shows at the castle, in the village or further away), `narration` for the first visit, `entrance` (the patch of
    castle ground that counts as its doorway), `overlay` (the highlight drawn on both sides), `onArrive` (what a friend
-   says on arriving) and `build`. Leave `x` out to get the next free plot; `camera` (home, zoom, bounds), `labelAt`
+   says on arriving) and `build`. Leave `x` out to get the next free plot (a new place imported before others moves them along, so give it an `x` past the last plot, as the Sea Cliffs' 1500, version 127); `camera` (home, zoom, bounds), `labelAt`
    and `portal` are set just after the record because they use that `x`. Give `light` and `music` for an indoor
    place; leave `light` out and the place has the castle's sky, sun and time of day. A place can name its own curtain for the way in and out with `veil` (a CSS class on `#veil`; `magic` is the Dream Room's swirl). Coordinates in a place on its own plot are easiest written in its own x and offset once (see `sp` in `dream.js`): remember the approach points of spots too.
 3. **The way in.** A place can sit inside another (`parent`, version 37: the inn's is the village); its `entrance`, `overlay` door patch and `doorLabel` are then in the parent, and the route planner walks through each door in turn. `portal` holds the walk on the castle side (`outside`, `castleSide` waypoints), where a friend
@@ -58,6 +58,11 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
    as the outer wall does). A walk on the floor is a straight line, or two with one stop at the hub or a wander
    point, so a fence (a ring of posts) needs a wide gate and every spot in sight of it or of a wander point. Check
    with a test that records friends' tracks and measures them against `posts` (see "Testing").
+   **Height** (version 122): a stair, ramp or path up to a raised top (a lookout, a terrace, a lighthouse balcony) is a
+   `climbs` entry given to `climbing(place, [...])` from `src/engine/climb.js` just after the record: it gives the place a
+   `ground(x, z)` and a `walk(a, b)`; spots on the top are made at their x and z as usual. A spiral must not overlap itself
+   in plan (keep it under one turn), and a top's circle must not cover the stair's foot. A whole hill with a winding path
+   is `src/places/crag.js`'s own `ground` and `walk`.
 5. **Scenery.** Merge static scenery into batches (`Batch`) to keep draw calls down. A place made of many small
    plain-coloured pieces sets `flatten: true` to have them merged into a few meshes after it is built; anything that
    moves then goes in a group marked `userData.keep`. Colours come from the style
@@ -92,6 +97,8 @@ Read "Architecture roadmap" and the place sections in `docs/design-notes.md` bef
 
 - `node tools/smoke.mjs http://localhost:8768/index.html` walks every friend between every pair of rooms, including
   the new one, and prints the frame's triangle count. Keep a frame well under a million triangles.
+- `node tools/zfight.mjs http://localhost:8768/index.html` lists surfaces lying on top of each other (they flicker as
+  the view moves), with the line of code that made each: nudge one a hair apart.
 - `node tools/shoot_places.mjs http://localhost:8768/index.html <prefix>` pictures every place. For one place by
   hand: `__castle.View.set('<id>')` then `__castle.sim()`. Take day and night pictures of an outdoor place.
 - Send all seven friends there and look at where they stand. Record their tracks once a second while they walk there
