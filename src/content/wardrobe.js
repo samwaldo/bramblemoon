@@ -85,6 +85,7 @@ const SPARKLES = [
   { key: 'bellPendant', name: 'Little bell necklace', emoji: '🔔', where: 'neck', unlock: 'outing:lookout' },
   { key: 'boatClip', name: 'Sailing boat clip', emoji: '⛵', where: 'hair sides', unlock: 'outing:boat' },
   { key: 'lighthousePendant', name: 'Lighthouse necklace', emoji: '🗼', where: 'neck', unlock: 'outing:lighthouse' },
+  { key: 'goldenEgg', name: 'Golden egg necklace', emoji: '🥚', where: 'neck', unlock: 'outing:beanstalk' },
   // things to hold, made in Meshy (version 61): `model` is the file, `hold` how it sits in the hand (the bone, its height,
   // where it sits from the hand and how it is turned, in the hand's frame at rest)
   { key: 'parasol', name: 'Lace parasol', emoji: '☂️', where: 'right hand', model: 'props/parasol', hold: { bone: 'RightHand', height: 0.9, at: [0.05, -0.12, -0.04], rot: [-0.6, 0, -0.5] } },   // (tipped back over the shoulder, clear of her face)

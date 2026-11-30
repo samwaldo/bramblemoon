@@ -88,7 +88,7 @@ First-generation, in order of how much it shows:
    balloon over the kingdom (a gentle aerial view of the whole map), a carriage on the Bramble Road to the village.
 6. **[Done, version 129: memory shelves at home fill with keepsakes from outings and wishes] Homes that grow.** Each friend's bedroom gains things from their wishes and finds (a crystal for Tindra, a
    pearl for Julia), so the castle fills up with memories of play.
-7. **[Started, version 127: the Sea Cliffs with the lighthouse and the windmill hill, down the village's south lane] New corners of the map.** The Bramble Road south through the old meadow to a windmill hill and the sea cliffs;
+7. **[Done, versions 127 and 133: the Sea Cliffs with the lighthouse and the windmill hill; the beanstalk in the forest up to the Cloud Kingdom] New corners of the map.** The Bramble Road south through the old meadow to a windmill hill and the sea cliffs;
    a lighthouse; the giant's beanstalk in the forest; a cloud kingdom above the Dream Room.
 
 ## Rules of thumb (so the soul stays the same)

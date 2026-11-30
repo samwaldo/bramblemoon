@@ -41,7 +41,7 @@ const MAKE = {
   boat: (g) => { const h = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.1), mat(0xd43d2c)); h.position.y = 0.04; g.add(h); const s = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 3), mat(0xffffff)); s.position.y = 0.15; g.add(s); },
   lighthouse: (g) => { for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05 - k * 0.005, 0.055 - k * 0.005, 0.06, 10), mat(k % 2 ? 0xe2554a : 0xffffff)); m.position.y = 0.03 + k * 0.06; g.add(m); } const c = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.06, 10), mat(0xe2554a)); c.position.y = 0.27; g.add(c); },
 };
-const FROM_OUTING = { snowcastle: ['globe'], unicorns: ['plush'], cloudnap: ['cloud'], stars: ['star'], mushrooms: ['mushroom'], crystals: ['crystal', 0x8fd0ff], unicornboy: ['horseshoe'], mermaids: ['shell'], cauldron: ['potion', 0x9fe0a0], ball: ['fan'], lookout: ['bell'], boat: ['boat'], lighthouse: ['lighthouse'] };
+const FROM_OUTING = { snowcastle: ['globe'], unicorns: ['plush'], cloudnap: ['cloud'], stars: ['star'], mushrooms: ['mushroom'], crystals: ['crystal', 0x8fd0ff], unicornboy: ['horseshoe'], mermaids: ['shell'], cauldron: ['potion', 0x9fe0a0], ball: ['fan'], lookout: ['bell'], boat: ['boat'], lighthouse: ['lighthouse'], beanstalk: ['crystal', 0xf2c14e] };
 
 const Keepsakes = {
   shelves: [], seen: '',

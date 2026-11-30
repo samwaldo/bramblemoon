@@ -1054,6 +1054,11 @@ const OUTING_LINES = {
     done: ['Um. Look. You can see the whole village. And no geese.', 'Um. I can see the ponies from here. Hello, ponies!'],
     hint: 'The stable boy wants to go up the bell tower hill in the village. Tap him, then tap the steps up to the bell tower!',
   },
+  beanstalk: {
+    ask: ['There is a beanstalk in the forest that goes right up into the sky. Take me up it. For science. Obviously.', 'I need to see the Cloud Kingdom. Page one hundred. Take me up the beanstalk.'],
+    done: ['A golden goose. Write that down. No, I will. Page one hundred and one.', 'Fine. It is wonderful up here. Do not tell anyone I said that.'],
+    hint: 'Moth wants to climb the beanstalk to the Cloud Kingdom. Tap her, then tap Places, and choose the Cloud Kingdom!',
+  },
   lighthouse: {
     ask: ['There is a lighthouse at the sea cliffs! Can we climb it? Can we? All the way to the top?', 'How high is the lighthouse? Can you see the whole sea from the top? Can we go?'],
     done: ['I can see everything! Is that a boat? Where is it going? Hello, boat!', 'The top of the lighthouse! I am the highest girl in Bramblemoon!'],
@@ -1148,6 +1153,26 @@ const KEEPSAKE_LINES = { new: ['Something new has gone on a memory shelf at home
 // (version 132) the mission board in Clementine's tower, when nobody wants anything just now
 const MISSION_LINES = { none: ['Nothing on the mission board just now. Why not go exploring? Tap Places and pick somewhere new!', 'The mission board is empty for now. Somebody will want something soon. Shall we go for a walk?'] };
 
-const PLACE_LINES = { cliffs: CLIFF_LINES, crag: CRAG_LINES, tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
+// (version 133) the Cloud Kingdom, up the beanstalk in the forest (src/places/clouds.js)
+const CLOUD_LINES = {
+  narrator: ['Up, up the beanstalk, all the way to the Cloud Kingdom! Look, a castle made of sunshine.', 'The Cloud Kingdom! Bouncy clouds, a golden harp and a golden goose. Mind your step!'],
+  harp: ['The golden harp plays all by itself. What a lovely tune!', 'Plink, plonk, plink! The cloud harp sings.'],
+  goose: ['Honk! The golden goose has laid a golden egg! Look how it sparkles.', 'Honk honk! Another golden egg. Off it rolls, into the clouds!'],
+  arrive: {
+    clementine: ['A castle in the clouds! It is mine now. I am the boss of the sky.', 'Boo! Did I scare the clouds? They are so bouncy!'],
+    julia: ['Darling, a sky castle! Finally, somewhere fabulous enough for me.', 'The clouds match my hair today, sweetie. Brilliant.'],
+    mochi: ['Mmm. Soft. Nap here.', 'Mmm. Cloud. Like a big pillow.'],
+    moth: ['A beanstalk to the sky. Fine. For science.', 'The stars will be closer from up here. Not that I care.'],
+    mum: ['Goodness, love, all those stairs! Mind you wrap up warm up here.', 'Clouds as soft as my bread rolls, my lambs.'],
+    girl: ['We climbed a beanstalk! How tall was it? Is there a giant? Can I bounce?', 'A golden goose! Does she really lay golden eggs? Can I see?'],
+    stableboy: ['Um. It is very high. I will not look down. Um. Too late.', 'Um. No geese. Oh. One golden goose. She seems nice.'],
+    isla: ['Clouds like snow, but warm!', 'What a view from up here!'],
+    nocturna: ['A castle in the sky. How deliciously dramatic.', 'The wind up here whispers spells.'],
+    stardust: ['Neigh! I am galloping on the clouds!', 'The sky is my meadow!'],
+    iris: ['Rainbow bridges! My favourite!', 'I can fly AND bounce here!'],
+  },
+};
 
-export { MISSION_LINES, KEEPSAKE_LINES, RIDE_LINES, CLIFF_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+const PLACE_LINES = { clouds: CLOUD_LINES, cliffs: CLIFF_LINES, crag: CRAG_LINES, tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
+
+export { CLOUD_LINES, MISSION_LINES, KEEPSAKE_LINES, RIDE_LINES, CLIFF_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

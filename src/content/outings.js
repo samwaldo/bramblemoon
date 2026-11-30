@@ -21,6 +21,7 @@ const OUTINGS = [
   { id: 'ball', who: 'julia', room: 'ballroom', icon: '💃', verb: 'dance', tod: 2, gift: 'ballBow' },
   { id: 'lookout', who: 'stableboy', room: 'village', icon: '🔔', verb: 'look', gift: 'bellPendant' },
   { id: 'boat', who: 'mochi', room: 'lake', icon: '🚣', verb: 'bathe', gift: 'boatClip' },
+  { id: 'beanstalk', who: 'moth', room: 'clouds', icon: '🌱', verb: 'look', gift: 'goldenEgg' },   // (version 133)
   { id: 'lighthouse', who: 'girl', room: 'cliffs', icon: '🗼', verb: 'look', gift: 'lighthousePendant' },   // (version 127)
 ];
 

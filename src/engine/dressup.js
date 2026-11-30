@@ -78,6 +78,7 @@ const OUTING_MAKERS = {
   },
   bellPendant(r) { return pend(r, (o) => { mesh(new THREE.ConeGeometry(0.42, 0.6, 12), shine(0xf2c14e, 0.4), 0, 0, 0, o, { cast: false }); mesh(G_BALL, MAT.plain(0xb8860b), 0, -0.32, 0, o, { cast: false }).scale.setScalar(0.12); }); },
   boatClip(r) { return hairSides(r, (hr) => { const d = new THREE.Group(); mesh(boxGeo(0.7, 0.18, 0.25), MAT.plain(0xd43d2c), 0, 0, 0, d, { cast: false }); const s = mesh(new THREE.ConeGeometry(0.2, 0.5, 3), MAT.plain(0xffffff), 0, 0.32, 0, d, { cast: false }); s.rotation.y = 0.3; d.scale.setScalar(hr * 0.5); return d; }, [1]); },
+  goldenEgg(r) { return pend(r, (o) => { mesh(G_BALL, shine(0xf2c14e, 0.55), 0, 0, 0, o, { cast: false }).scale.set(0.38, 0.5, 0.38); }); },
   lighthousePendant(r) { return pend(r, (o) => { for (let k = 0; k < 4; k++) mesh(new THREE.CylinderGeometry(0.2 - k * 0.02, 0.22 - k * 0.02, 0.25, 10), MAT.plain(k % 2 ? 0xe2554a : 0xffffff), 0, -0.4 + k * 0.25, 0, o, { cast: false }); mesh(new THREE.ConeGeometry(0.22, 0.25, 10), MAT.plain(0xe2554a), 0, 0.68, 0, o, { cast: false }); mesh(G_BALL, shine(0xffe39a, 0.8), 0, 0.5, 0, o, { cast: false }).scale.setScalar(0.12); }); },
 };
 const GIFT_MAKERS = {

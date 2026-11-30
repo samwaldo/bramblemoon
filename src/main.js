@@ -43,6 +43,7 @@ import { useKit as useLakeKit } from './places/lake.js';
 import { useKit as useForestKit } from './places/forest.js';
 import { useKit as useIslandKit } from './places/island.js';
 import { useKit as useCliffsKit } from './places/cliffs.js';
+import { useKit as useCloudsKit } from './places/clouds.js';
 import { useKit as useIceKit } from './places/ice.js';
 import { useKit as useCavesKit } from './places/caves.js';
 import { useKit as useIceHallKit } from './places/icehall.js';
@@ -4964,7 +4965,8 @@ function installKits() {
   useLakeKit({ FX, HIT_MAT, addProp, alight, board, onTick, pickLine, ribbon, sayLine, spot });
   useForestKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, ribbon, sayLine, spot });
   useIslandKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
-  useCliffsKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });   // (the Sea Cliffs, version 127)
+  useCliffsKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
+  useCloudsKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });   // (the Cloud Kingdom, version 133)   // (the Sea Cliffs, version 127)
   useIceKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useCavesKit({ FX, Glow, HIT_MAT, View, addProp, alight, board, onTick, pickLine, sayLine, spot });
   useIceHallKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
