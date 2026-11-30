@@ -77,7 +77,7 @@ function buildNest() {
     const th = i * TAU / 8, n = V3(Math.cos(th), 0, Math.sin(th)), len = 2 * (A + 0.25) * Math.tan(TAU / 16) + 0.2;
     const grp = new THREE.Group(); grp.position.set(X + n.x * (A + 0.25), 0, n.z * (A + 0.25)); grp.rotation.y = Math.PI / 2 - th; g.add(grp);
     const wb = new Batch();
-    wb.add(boxGeo(len, H, 0.5), wallM, 0, H / 2, 0); wb.add(boxGeo(len, 0.3, 0.64), MAT.stoneDark, 0, 0.15, 0); wb.add(boxGeo(len + 0.1, 0.18, 0.64), capM, 0, H - 0.078, 0);
+    wb.add(boxGeo(len, H, 0.5), wallM, 0, H / 2, 0); wb.add(boxGeo(len + 0.02, 0.3, 0.64), MAT.stoneDark, 0, 0.15, 0); wb.add(boxGeo(len + 0.1, 0.18, 0.64), capM, 0, H - 0.078, 0);
     for (const t of [-1, 0, 1]) wb.add(boxGeo(0.62, 0.45, 0.5), capM, t * len / 3, H + 0.22, 0);
     wb.build(grp);
     const w = { group: grp, n, k: 1, deco: [] }; NEST.walls.push(w); walls.push(w);

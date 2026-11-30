@@ -59,7 +59,7 @@ function buildOuterWall() {
     const a = pts[i], c = pts[(i + 1) % N]; if (inGate(i) || inGate(i + 1)) continue;
     const len = a.distanceTo(c) + 0.06, mx = (a.x + c.x) / 2, mz = (a.z + c.z) / 2, ry = Math.atan2(c.x - a.x, c.z - a.z), b = secOf(mx, mz).b;
     b.add(boxGeo(T, H, len), stone, mx, H / 2, mz, 0, ry, 0);
-    b.add(boxGeo(T + 0.2, 0.18, len), cap, mx, H + 0.05, mz, 0, ry, 0);
+    b.add(boxGeo(T + 0.2, 0.18, len), cap, mx, H + 0.05 + (i % 2) * 0.008, mz, 0, ry, 0);   // (alternate caps a hair higher where they overlap: version 120)
     const ox = Math.cos(ry) * (T / 2 - 0.15), oz = -Math.sin(ry) * (T / 2 - 0.15), out = insideOuter(mx + ox * 4, mz + oz * 4) ? -1 : 1;
     if (i % 2 === 0) b.add(boxGeo(0.32, 0.42, Math.min(len * 0.55, 0.8)), cap, mx + ox * out, H + 0.35, mz + oz * out, 0, ry, 0);
   }

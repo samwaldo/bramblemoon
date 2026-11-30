@@ -63,11 +63,11 @@ function buildInn() {
     const wb = new Batch(); wb.push(0, 0, 0, ry);
     const seg = (a0, a1) => {
       const L = a1 - a0, c = (a0 + a1) / 2;
-      wb.add(boxGeo(L, H, 0.4), plaster, c, H / 2, 0);
-      for (let t = a0; t <= a1 + 1e-6; t += Math.max(1.2, L / Math.max(1, Math.round(L / 2)))) wb.add(boxGeo(0.22, H, 0.48), timber, Math.min(t, a1 - 0.11) + (t === a0 ? 0.11 : 0), H / 2, 0);
-      wb.add(boxGeo(L, 0.24, 0.5), timber, c, H - 0.12, 0); wb.add(boxGeo(L, 0.3, 0.5), timber, c, 0.15, 0);
+      wb.add(boxGeo(L - 0.02, H - 0.01, 0.4), plaster, c, (H - 0.01) / 2, 0);
+      for (let t = a0; t <= a1 + 1e-6; t += Math.max(1.2, L / Math.max(1, Math.round(L / 2)))) wb.add(boxGeo(0.24, H, 0.48), timber, Math.min(t, a1 - 0.11) + (t === a0 ? 0.11 : 0), H / 2, 0);
+      wb.add(boxGeo(L + 0.02, 0.26, 0.5), timber, c, H - 0.11, 0); wb.add(boxGeo(L + 0.02, 0.3, 0.5), timber, c, 0.15, 0);   // (a hair proud of the plaster, so their faces don't flicker: version 120)
     };
-    if (gap) { seg(-len / 2, -gap / 2); seg(gap / 2, len / 2); wb.add(boxGeo(gap + 0.4, 0.4, 0.5), timber, 0, 2.3, 0); wb.add(boxGeo(gap, H - 2.3, 0.4), plaster, 0, (H + 2.3) / 2, 0); }
+    if (gap) { seg(-len / 2, -gap / 2); seg(gap / 2, len / 2); wb.add(boxGeo(gap + 0.4, 0.4, 0.5), timber, 0, 2.3, 0); wb.add(boxGeo(gap, H - 2.31, 0.4), plaster, 0, (H + 2.29) / 2, 0); }
     else seg(-len / 2, len / 2);
     wb.pop(); wb.build(grp);
     const w = { group: grp, n, k: 1, deco: [] }; INN.walls.push(w); return w;
@@ -82,11 +82,11 @@ function buildInn() {
 
   // ---- the fireplace on the back wall: a stone chimney breast, a crackling fire and a pot of soup on the hook ----
   const fx = -3.2, fz = -hd + 0.45;
-  b.add(boxGeo(3.4, H, 0.9), MAT.stone, fx, H / 2, fz);
+  b.add(boxGeo(3.4, H + 0.04, 0.9), MAT.stone, fx, H / 2 + 0.02, fz);
   b.add(boxGeo(1.8, 1.25, 0.5), MAT.soot, fx, 0.62, fz + 0.22);
   b.add(boxGeo(3.8, 0.16, 0.7), MAT.woodDark, fx, 1.65, fz + 0.25);                       // the mantel shelf
   b.add(boxGeo(3.6, 0.12, 1.4), MAT.stoneCap, fx, 0.06, fz + 0.75);                      // the hearthstone
-  for (let i = 0; i < 5; i++) b.add(G.cylLo, MAT.wood, fx - 0.35 + i * 0.16, 0.12, fz + 0.32, 0, 0, Math.PI / 2, 0.06, 0.7, 0.06);   // logs
+  for (let i = 0; i < 5; i++) b.add(G.cylLo, MAT.wood, fx - 0.32 + i * 0.16, 0.12 + (i % 2) * 0.01, fz + 0.32, Math.PI / 2, 0, 0, 0.06, 0.7, 0.06);   // logs, side by side (version 120: they lay end to end through each other and flickered)
   const fire = new THREE.Group(); fire.position.set(X + fx, 0.12, fz + 0.32); g.add(fire);
   const flames = [];
   for (const [dx, s] of [[-0.3, 0.8], [0, 1.1], [0.3, 0.85], [-0.12, 0.6], [0.16, 0.65]]) {
@@ -97,7 +97,7 @@ function buildInn() {
   b.add(G.cylLo, MAT.iron, fx + 0.55, 1.1, fz + 0.3, 0, 0, 0, 0.025, 1.0, 0.025);   // the crane for the pot
   b.add(boxGeo(0.62, 0.03, 0.03), MAT.iron, fx + 0.27, 1.55, fz + 0.3);
   b.add(cylGeo(0.28, 0.22, 0.32, 14), MAT.iron, fx, 0.95, fz + 0.3);                // the soup pot
-  b.add(cylGeo(0.24, 0.24, 0.02, 14), MAT.plain(0xe0a050, { roughness: 0.4 }), fx, 1.1, fz + 0.3);
+  b.add(cylGeo(0.24, 0.24, 0.02, 14), MAT.plain(0xe0a050, { roughness: 0.4 }), fx, 1.106, fz + 0.3);
   for (const dx of [-1.4, 1.4]) b.add(G.cylLo, cream, fx + dx, 1.85, fz + 0.25, 0, 0, 0, 0.05, 0.24, 0.05);   // candles on the mantel
   [0xc8402e, 0x2f8f8f, 0xf2a93a].forEach((col, i) => b.add(cylGeo(0.14, 0.14, 0.02, 14), MAT.plain(col, { roughness: 0.5 }), fx - 0.7 + i * 0.7, 1.9, fz + 0.12, Math.PI / 2 - 0.15, 0, 0));   // plates stood on the shelf
   // a rug by the fire and two armchairs

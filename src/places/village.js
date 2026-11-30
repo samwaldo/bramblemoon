@@ -129,10 +129,11 @@ function buildVillage() {
   flatCircle(SQ.r, 0.012, MAT.cobble, X, Z + SQ.z, g, 5);
   flatCircle(SQ.r + 0.7, 0.006, paint(0xe9d9b0), X, Z + SQ.z, g);   // a pale rim round the cobbles
   const roadMat = TEX.road ? std({ map: TEX.road, roughness: 1 }) : paint(0xdcc79e);
+  let laneN = 0;
   const strip = (x0, z0, x1, z1, w, mat = roadMat) => {
     const len = Math.hypot(x1 - x0, z1 - z0), geo = new THREE.PlaneGeometry(w, len); geo.rotateX(-Math.PI / 2);
     const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * len / w);
-    const m = mesh(geo, mat, X + (x0 + x1) / 2, 0.009, Z + (z0 + z1) / 2, g, { cast: false }); m.rotation.y = Math.atan2(x1 - x0, z1 - z0); return m;
+    const m = mesh(geo, mat, X + (x0 + x1) / 2, 0.009 + (laneN++ % 6) * 0.003, Z + (z0 + z1) / 2, g, { cast: false });   // (each lane a hair above the last, so where they cross doesn't flicker: version 120) m.rotation.y = Math.atan2(x1 - x0, z1 - z0); return m;
   };
   strip(8.2, -28, 8.2, -14, 3.2); strip(8.2, -14.4, 5.2, -5.6, 3.2);            // in from the castle
   strip(-7.2, 3.6, -13, 7.4, 2.2); strip(7.4, 4, 12, 9, 2.2); strip(0, 8, 0.6, 30, 2.6);   // lanes to the mill, the stable and on south
@@ -236,7 +237,7 @@ function buildVillage() {
   const fence = (x0, z0, x1, z1) => {
     const len = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(x1 - x0, z1 - z0), n = Math.max(2, Math.round(len / 1.4));
     for (const y of [0.42, 0.78]) b.add(boxGeo(0.07, 0.09, len), MAT.woodPale, (x0 + x1) / 2, y, (z0 + z1) / 2, 0, ry, 0);
-    for (let i = 0; i <= n; i++) b.add(boxGeo(0.11, 1.0, 0.11), MAT.woodPale, x0 + (x1 - x0) * i / n, 0.5, z0 + (z1 - z0) * i / n);
+    for (let i = 0; i <= n; i++) b.add(boxGeo(i ? 0.11 : 0.118, i ? 1.0 : 1.012, i ? 0.11 : 0.118), MAT.woodPale, x0 + (x1 - x0) * i / n, 0.5, z0 + (z1 - z0) * i / n);
   };
   fence(-21, 4.5, -21, 16); fence(-21, 16, -12, 21.5); fence(19, 19, 9.5, 21.5); fence(21.5, -6, 21.5, 8);
   // wild flowers in the grass, and woods all round: the three kinds of tree the castle's woods have

@@ -343,6 +343,7 @@ function flattenInto(root, keep = () => false) {
         if (bk) { const cc = c.material.color, n = g.attributes.position.count, arr = new Float32Array(n * 3); for (let i = 0; i < n; i++) { arr[i * 3] = cc.r; arr[i * 3 + 1] = cc.g; arr[i * 3 + 2] = cc.b; } g.setAttribute('color', new THREE.BufferAttribute(arr, 3)); }
         g.applyMatrix4(m);
         if (m.determinant() < 0) { const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv; for (let i = 0; i < P.count; i += 3) for (const A of [P, N, U]) { const k = A.itemSize; for (let j = 0; j < k; j++) { const t = A.array[(i + 1) * k + j]; A.array[(i + 1) * k + j] = A.array[(i + 2) * k + j]; A.array[(i + 2) * k + j] = t; } } }
+        if (globalThis.__TRACE) g.userData.srcs = c.userData.srcs || [[g.attributes.position.count, c.userData.src || (c.parent && c.parent.userData.src) || '']];
         b.geos.push(g); b.cast = b.cast || c.castShadow; b.receive = b.receive || c.receiveShadow; victims.push(c);
         const pr = c.userData.prop || null; if (b.prop === undefined) b.prop = pr; else if (b.prop !== pr) b.prop = null;
       }
@@ -353,7 +354,7 @@ function flattenInto(root, keep = () => false) {
   for (const v of victims) if (v.parent) v.parent.remove(v);
   if (victims.some((v) => v.userData.prop)) { const dead = new Set(victims); for (let i = PROP_HITS.length - 1; i >= 0; i--) if (dead.has(PROP_HITS[i])) PROP_HITS.splice(i, 1); }
   const out = [];
-  for (const b of buckets.values()) { const mm = new THREE.Mesh(mergeGeos(b.geos), b.mat); mm.castShadow = b.cast; mm.receiveShadow = b.receive; mm.renderOrder = b.order; if (b.prop) { mm.userData.prop = b.prop; PROP_HITS.push(mm); } root.add(mm); out.push(mm); }
+  for (const b of buckets.values()) { const srcs = globalThis.__TRACE ? b.geos.flatMap((g) => g.userData.srcs) : null; const mm = new THREE.Mesh(mergeGeos(b.geos), b.mat); if (srcs) mm.userData.srcs = srcs; mm.castShadow = b.cast; mm.receiveShadow = b.receive; mm.renderOrder = b.order; if (b.prop) { mm.userData.prop = b.prop; PROP_HITS.push(mm); } root.add(mm); out.push(mm); }
   return out;
 }
 // one additive point layer for all the torch and candle glows
@@ -1374,7 +1375,7 @@ function buildTeaTable() {
     for (let i = 0; i <= n; i++) { const t = -len / 2 + i * len / n; b.add(G.sphLo, lace, cx + sx + (rot ? 0 : t), H - 0.31, cz + sz + (rot ? t : 0), 0, 0, 0, 0.07, 0.06, 0.07); }
   }
   b.add(boxGeo(L - 0.3, 0.006, 0.42), runner, cx, H + 0.003, cz);
-  for (let i = -L / 2 + 0.15; i <= L / 2 - 0.1; i += 0.3) b.add(boxGeo(0.12, 0.007, 0.43), MAT.plain(0xf0c35a), cx + i, H + 0.004, cz);
+  for (let i = -L / 2 + 0.15; i <= L / 2 - 0.1; i += 0.3) b.add(boxGeo(0.12, 0.008, 0.43), MAT.plain(0xf0c35a), cx + i, H + 0.007, cz);
   for (let x = -L / 2 + 0.6; x <= L / 2 - 0.5; x += 0.55) blockCircle(cx + x, cz, 0.72);
   // four lantern posts with flower garlands, and bunting strung between them
   const posts = [[-L / 2 - 0.45, -W / 2 - 0.9], [L / 2 + 0.45, -W / 2 - 0.9], [L / 2 + 0.45, W / 2 + 0.9], [-L / 2 - 0.45, W / 2 + 0.9]];
@@ -1609,9 +1610,10 @@ function buildRoofs() {
     if (flag) flags.push([x, y1 + coneH + 0.7, z, flag]);
   };
   // a rectangular block with windows in rows on all four sides, a white band at the top, and either battlements or a steep roof
+  let blockN = 0;
   const block = (x0, z0, x1, z1, y0, y1, { mat = wall, rows = 1, roof = null, pitch = 0.6, crenel = false } = {}) => {
-    const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-    b.add(boxGeo(w, y1 - y0, d), mat, cx, (y0 + y1) / 2, cz);
+    const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hair = (blockN++ % 3) * 0.006;   // (blocks that line up differ by a hair, so their faces don't flicker: version 120)
+    b.add(boxGeo(w - hair, y1 - y0, d - hair), mat, cx, (y0 + y1) / 2, cz);
     b.add(boxGeo(w + 0.4, 0.3, d + 0.4), trim, cx, y1, cz);
     for (let row = 0; row < rows; row++) {
       const y = y1 - 2.2 - row * ((y1 - y0 - 1.2) / Math.max(1, rows));
@@ -1726,7 +1728,7 @@ function buildOutdoors() {
   for (let i = 0; i < 16; i++) {
     const a = srand() * TAU; const x = Math.cos(a) * 21, z = Math.sin(a) * 15.3 + (Math.sin(a) > 0 ? 0 : -0.3);
     if (Math.abs(x) < 3 && z > 12) continue;
-    const pad = mesh(new THREE.CircleGeometry(0.4, 12, 0.3, TAU - 0.6), MAT.leaf, x, -0.47, z, world, { cast: false }); pad.rotation.x = -Math.PI / 2; pad.rotation.z = srand() * TAU;
+    const pad = mesh(new THREE.CircleGeometry(0.4, 12, 0.3, TAU - 0.6), MAT.leaf, x, -0.47 + i * 0.003, z, world, { cast: false }); pad.rotation.x = -Math.PI / 2; pad.rotation.z = srand() * TAU;
     if (i % 3 === 0) mesh(G.sphLo, MAT.plain(0xffa6cf), x, -0.4, z, world, { cast: false }).scale.set(0.12, 0.08, 0.12);
   }
   // ducks: a mother and ducklings paddling around the moat

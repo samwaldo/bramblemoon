@@ -67,7 +67,7 @@ function buildLake() {
   for (let i = 0; i < 26; i++) {
     const [px, pz, rad] = POOLS[i % 3], a = r() * TAU, d = rad * (0.45 + r() * 0.45), x = px + Math.cos(a) * d, z = pz + Math.sin(a) * d;
     if (Math.hypot(x - JETTY.end.x, z - JETTY.end.z) < 2.2) continue;
-    b.add(new THREE.CircleGeometry(0.32, 9, 0.3, TAU - 0.6).rotateX(-Math.PI / 2), MAT.leaf, x, 0.06, z, 0, r() * TAU, 0);
+    b.add(new THREE.CircleGeometry(0.32, 9, 0.3, TAU - 0.6).rotateX(-Math.PI / 2), MAT.leaf, x, 0.06 + (i % 5) * 0.003, z, 0, r() * TAU, 0);
     if (i % 4 === 0) b.add(new THREE.SphereGeometry(0.1, 6, 4), paint(0xffa6cf), x, 0.1, z, 0, 0, 0, 1, 0.6, 1);
   }
   // reeds and bulrushes round the edge, in clumps (not by the jetty, the boathouse or the shallows)
@@ -94,7 +94,7 @@ function buildLake() {
   const hull = new THREE.CylinderGeometry(0.55, 0.55, 2.0, 12, 1, true, -Math.PI / 2, Math.PI); hull.rotateX(Math.PI / 2); hull.scale(0.75, 0.7, 1);
   mesh(hull, paint(0xd43d2c, { side: THREE.DoubleSide }), 0, 0.42, 0, boat);
   for (const sx of [-1, 1]) mesh(boxGeo(0.06, 0.06, 1.98), paint(0xfff3d6), sx * 0.41, 0.44, 0, boat);   // the white rim, so the red hull shows inside
-  for (const z of [-0.93, 0.93]) mesh(boxGeo(0.86, 0.06, 0.1), paint(0xfff3d6), 0, 0.44, z, boat);
+  for (const z of [-0.93, 0.93]) mesh(boxGeo(0.86, 0.066, 0.1), paint(0xfff3d6), 0, 0.443, z, boat);
   mesh(boxGeo(0.7, 0.05, 0.28), MAT.wood, 0, 0.34, 0.25, boat); mesh(boxGeo(0.7, 0.05, 0.28), MAT.wood, 0, 0.34, -0.5, boat);
   for (const s of [-1, 1]) { const oar = mesh(boxGeo(0.05, 0.05, 1.3), MAT.woodDark, s * 0.5, 0.55, -0.1, boat); oar.rotation.y = s * 0.5; }
   const dock = { x: JETTY.end.x + 0.6, z: JETTY.end.z - 1.4, ry: jry + Math.PI / 2 };
@@ -128,7 +128,7 @@ function buildLake() {
   b.add(boxGeo(0.16, 0.5, hd), MAT.woodDark, hw / 2, hh - 0.25, 0);
   b.add(boxGeo(1.0, 1.8, 0.06), MAT.woodDark, -0.6, 0.9, hd / 2 + 0.04);   // the door on the land side
   b.add(boxGeo(0.7, 0.6, 0.06), paint(0xa6d2cf), 0.8, 1.5, hd / 2 + 0.05);   // a window
-  for (const s of [-1, 1]) b.add(boxGeo(hw + 0.7, 0.12, hd / 2 / Math.cos(0.5) + 0.3), MAT.roofBlue || paint(0x2f9aa8), 0, hh + Math.tan(0.5) * hd / 4, s * hd / 4, s * 0.5, 0, 0);
+  for (const s of [-1, 1]) b.add(boxGeo(hw + (s > 0 ? 0.71 : 0.7), 0.12, hd / 2 / Math.cos(0.5) + 0.3), MAT.roofBlue || paint(0x2f9aa8), 0, hh + Math.tan(0.5) * hd / 4 + (s > 0 ? 0.006 : 0), s * hd / 4, s * 0.5, 0, 0);
   const gab = new THREE.BufferGeometry(); gab.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -hd / 2, 0, 0, hd / 2, 0, Math.tan(0.5) * hd / 2, 0], 3)); gab.computeVertexNormals();
   for (const s of [-1, 1]) b.add(gab, paint(0xcc915e, { side: THREE.DoubleSide }), s * hw / 2, hh, 0);
   b.pop();
@@ -174,7 +174,7 @@ function buildLake() {
   ribbon(new THREE.CatmullRomCurve3([WAY[5], ...WAY.slice(6), LAKE.portal.arrive, LAKE.portal.foot, V3(51.6, 0, 9.5)]), 2.0, 0.02, road, 60);
   b.push(44.6, 0, 32.3, 0.08);
   b.add(boxGeo(1.9, 0.12, 5.4), MAT.wood, 0, 0.12, 0);
-  for (const s of [-1, 1]) { b.add(boxGeo(0.08, 0.08, 5.4), MAT.woodDark, s * 0.9, 0.75, 0); for (let i = 0; i < 5; i++) b.add(boxGeo(0.1, 0.7, 0.1), MAT.woodDark, s * 0.9, 0.4, -2.4 + i * 1.2); }
+  for (const s of [-1, 1]) { b.add(boxGeo(0.08, 0.08, 5.4), MAT.woodDark, s * 0.895, 0.756, 0); for (let i = 0; i < 5; i++) b.add(boxGeo(0.1, 0.7, 0.1), MAT.woodDark, s * 0.89, 0.4, -2.4 + i * 1.2); }
   b.pop();
 
   b.build(g);

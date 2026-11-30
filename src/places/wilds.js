@@ -93,7 +93,7 @@ function buildWilds() {
 
   // ---- the paths ----
   const roadM = hazeMat(TEX.road ? std({ map: TEX.road, roughness: 1 }) : MAT.plain(0xd8b47a, { roughness: 1 }));
-  CURVES.forEach((c, i) => g.add(ribbon(c, [2.1, 1.9][i], 0.019, roadM, 90)));
+  CURVES.forEach((c, i) => g.add(ribbon(c, [2.1, 1.9][i], 0.019 + i * 0.006, roadM, 90)));   // (the second a hair higher where they cross: version 120)
 
   // ---- the snowfield: deep snow round the mountains, drifts and patches thinning out towards the grass ----
   const snowM = flat(C.snow), snowGeos = [blobGeo(SNOW.x, SNOW.z, SNOW.r, 0.006, 31, 0.1)];
