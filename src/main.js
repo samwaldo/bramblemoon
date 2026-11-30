@@ -57,6 +57,7 @@ import { Progress } from './engine/progress.js';
 import { Birthday } from './features/birthday.js';
 import { Critters } from './features/critters.js';
 import { Quests } from './features/quests.js';
+import { Outings } from './features/outings.js';
 import { Present } from './features/present.js';
 import { Seasons } from './features/seasons.js';
 import { HideSeek } from './features/hideseek.js';
@@ -2952,11 +2953,12 @@ class Agent {
     return true;
   }
   arrive() {
-    const s = this.dest || this.spot; this.dest = null; this.path = []; this.pi = 0;
+    const s = this.dest || this.spot; this.dest = null; this.path = []; this.pi = 0; this.hurry = 0;
     this.spot = s; this.mode = 'act'; this.pos.copy(s.pos); this.level = s.level || 0;
     this.faceTarget = s.face;
     this.setVerb(performedVerb(this, s, this.destVerb));
     onArrive(this);
+    if (s.onReach) { const f = s.onReach; s.onReach = null; f(this); }   // (sent to play with something: version 121)
   }
   setVerb(v) {
     this.verb = v; this.verbT = 0; this.fxT = 0;
@@ -2979,7 +2981,7 @@ class Agent {
     }
     if (wp.warp) { this.pos.copy(wp.p); this.pi++; onWarp(this); return; }
     this.mode = 'walk';
-    const sp = this.def.speed * (wp.stair || wp.transit ? 0.7 : 1);
+    const sp = this.def.speed * (wp.stair || wp.transit ? 0.7 : 1) * (this.hurry || 1);   // (sent from the Places sheet, they hurry: version 124)
     if (wp.hop) {
       if (!this.hopState) { const len = Math.max(0.4, this.pos.distanceTo(wp.p)); this.hopState = { from: this.pos.clone(), t: 0, len }; }
       const hs = this.hopState; hs.t = Math.min(1, hs.t + dt * sp * 0.6 / hs.len);
@@ -3615,6 +3617,7 @@ function greet(a, b, chat = false) {
 }
 function agentHello(a) {
   if (Birthday.hello(a)) return;   // it's their birthday (version 115)
+  if (Outings.hello(a)) return;   // an outing: they say where they want to go (version 124)
   if (Potions.hello(a)) return;   // a wish: they say what they wish for (version 112)
   if (Quests.hello(a)) return;   // an errand: one friend wants to talk to another (version 97: even if asleep, they get up for it)
   const asleep = a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap');
@@ -3632,13 +3635,81 @@ function agentHello(a) {
 }
 // send a friend to stand by a point, anywhere in Bramblemoon (version 96: Clementine fetching a lost thing, and taking
 // it back to its owner): the nearest clear spot to it, facing it
-function walkToPoint(a, p) {
-  let x = p.x, z = p.z;
-  if (placeOf(x, z) === 'castle' && (!pointClear(x, z) || !roomAt(x, z))) { const n = nearestWalkable(toRow(z), toCol(x)); if (n) { x = cellX(n[1]); z = cellZ(n[0]); } }   // (on the castle's ground: the nearest floor a friend can stand on)
-  const room = roomAt(x, z) || (placeOf(x, z) !== 'castle' ? placeOf(x, z) : null); if (!room) return false;   // (nowhere to stand: the open road)
-  const at = V3(x, 0, z), spot = { room, pos: at, face: faceTo(x, z, p.x, p.z), verbs: ['look'], sp: 'hqf', level: 0, hop: 0, approach: at.clone(), temp: true };
+function walkToPoint(a, p, { face = null, verb = 'look', onReach = null } = {}) {
+  const at = standPoint(p.x, p.z); if (!at) return false;
+  const [x, z, room] = at;
+  const pos = V3(x, 0, z), spot = { room, pos, face: face != null ? face : faceTo(x, z, p.x, p.z), verbs: [verb], sp: 'hqf', level: 0, hop: 0, approach: pos.clone(), temp: true, onReach };
   a.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; a.stay = true; if (Portrait.cur === a) Portrait.tools(a);
-  return a.goTo(room, { verb: 'look', spot });
+  return a.goTo(room, { verb, spot });
+}
+// (version 121) the nearest place a friend can stand to a point, and the room it is in: [x, z, room], or null for
+// nowhere (the open road, the sea). On the castle's floor plan that is the nearest open cell; in a place, outside its
+// posts (trees, tables, pillars) and no further out than the place's own spots and wandering points go.
+function standPoint(x, z) {
+  const pl = placeOf(x, z), P = PLACES[pl];
+  if (pl === 'castle') {
+    if (!pointClear(x, z) || !roomAt(x, z)) { const n = nearestWalkable(toRow(z), toCol(x)); if (!n || Math.hypot(cellX(n[1]) - x, cellZ(n[0]) - z) > 3) return null; x = cellX(n[1]); z = cellZ(n[0]); }
+    const room = roomAt(x, z); return room ? [x, z, room] : null;
+  }
+  if (P.walk && !P.climbs) return [x, z, pl];   // (a hill or a path keeps friends to it by itself)
+  if (P.climbs && P.climbs.some((c) => Math.hypot(x - c.top.x, z - c.top.z) <= c.top.r - 0.3)) return [x, z, pl];   // (up on a raised top: version 122)
+  for (const [px, pz, r] of P.posts || []) { const d = Math.hypot(x - px, z - pz); if (d < r + 0.15) { const k = (r + 0.2) / Math.max(d, 1e-3); x = px + (x - px) * k; z = pz + (z - pz) * k; } }
+  const hub = P.hub || V3(P.x || 0, 0, 0); let reach = 0;
+  for (const w of [...(P.wander || []), ...SPOTS.filter((s) => s.room === pl).map((s) => s.pos)]) reach = Math.max(reach, Math.hypot(w.x - hub.x, w.z - hub.z));
+  const d = Math.hypot(x - hub.x, z - hub.z), lim = reach + 0.8;
+  if (d > lim) { x = hub.x + (x - hub.x) * lim / d; z = hub.z + (z - hub.z) * lim / d; }
+  return [x, z, pl];
+}
+// (version 121) a spot of the room near a point (the bed, a chair, the stove), when the point was meant for it
+function spotNear(a, room, x, z, within = 0.9) {
+  let best = null, bd = within;
+  for (const s of SPOTS) {
+    if (s.room !== room || !s.sp.includes(a.def.species) || s.tea || (s.occupant && s.occupant !== a)) continue;
+    const d = Math.hypot(s.pos.x - x, s.pos.z - z); if (d < bd) { bd = d; best = s; }
+  }
+  return best;
+}
+// (version 121) send friends to stand exactly where you tapped (or dropped them): a spot that is there (a bed, a seat)
+// is used for what it is for, and several friends stand round the point instead of on top of each other
+function sendToPoint(group, p) {
+  let first = null;
+  group.forEach((a, i) => {
+    const ang = i * 2.4 + Cam.az, rr = i ? 0.75 + 0.18 * Math.floor(i / 6) : 0, x = p.x + Math.sin(ang) * rr, z = p.z + Math.cos(ang) * rr;
+    const at = standPoint(x, z); if (!at) return;
+    const s = spotNear(a, at[2], at[0], at[1]);
+    let res;
+    if (s) { a.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; a.stay = true; if (Portrait.cur === a) Portrait.tools(a); res = a.goTo(s.room, { verb: s.verbs[0], spot: s }); }
+    else res = walkToPoint(a, V3(at[0], 0, at[1]), { face: Cam.az + rand(-0.5, 0.5), verb: 'idle' });   // (they turn to face you)
+    if (!res) return;
+    if (!first) first = [a, res, at[2]];
+    if (res !== 'same') previewPath(a);
+  });
+  if (!first) return false;
+  const [a, res, room] = first; AudioSys.go();
+  if (res === 'same') sayLine(a, pickLine(a.id, LINES[a.id].here), 3);
+  else if (Math.random() < 0.6) { sayLine(a, pickLine(a.id, LINES[a.id].go, (t) => fillLine(t, null, room)), 3); a.announceArrival = true; }
+  FX.emit('sparkle', V3(p.x, groundAt(p.x, p.z) + 0.1, p.z), { count: 10, color: 0xffe39a, spread: 0.35, upMul: 0.4 });
+  return true;
+}
+// (version 121) send friends to a thing you tapped (a toy, the fountain, the cauldron): they walk over, and when the
+// first one gets there they play with it
+function sendToProp(group, prop) {
+  const box = new THREE.Box3().setFromObject(prop.root), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  const r = Math.min(2.2, Math.max(size.x, size.z) / 2 + 0.45);
+  let played = false, sent = false;
+  group.forEach((a, i) => {
+    const from = Math.atan2(a.pos.x - c.x, a.pos.z - c.z) + i * 0.7, x = c.x + Math.sin(from) * r, z = c.z + Math.cos(from) * r;
+    const at = standPoint(x, z); if (!at) return;
+    const s = spotNear(a, at[2], c.x, c.z, r + 0.6);   // (a seat at the table, the spot by the cauldron)
+    const t0 = nowS(), reach = (who) => { if (played || nowS() - t0 > 90) return; played = true; who.greetT = 1.2; greetFX(who); prop.onClick(); };
+    let res;
+    if (s) { s.onReach = reach; a.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; a.stay = true; if (Portrait.cur === a) Portrait.tools(a); res = a.goTo(s.room, { verb: s.verbs[0], spot: s }); }
+    else res = walkToPoint(a, c, { verb: 'look', onReach: reach });
+    if (res === 'same') reach(a);
+    if (res) sent = true;
+  });
+  if (sent) AudioSys.go();
+  return sent;
 }
 function commandTo(a, room, { quiet = false } = {}) {
   if (!a || !room) return;
@@ -4243,11 +4314,12 @@ const Portrait = {
     box.innerHTML = (a.stay ? '<p class="pstay">📌 Staying here until you send them home</p>' : '') + '<div class="prow">'
       + b('ph', '🏠 Home', 'Back home, and following their day again') + b('pt2', '✨ Tidy up', 'Their own clothes, hair and sparkles')
       + (DRESSERS[a.id] ? b('pw', '👗 Wardrobe', 'Dress up') : '') + '</div>'
-      + b('pall', '🏠 Everyone home', 'Everyone back home, tidy');
+      + '<div class="prow">' + b('pall', '🏠 Everyone home', 'Everyone back home, tidy') + b('pgo', '👋 Let go', 'Stop playing as them (tapping the ground sends them there)') + '</div>';
     box.querySelector('.ph').onclick = () => { sendHome(a); this.tools(a); };
     box.querySelector('.pt2').onclick = () => tidyLook(a);
     const w = box.querySelector('.pw'); if (w) w.onclick = () => Moments.start('wardrobe', a.id);
     box.querySelector('.pall').onclick = () => { everyoneHome(); setTimeout(() => this.tools(a), 200); };
+    box.querySelector('.pgo').onclick = () => UI.deselect();   // (version 121: tapping the ground sends a picked friend there now, so letting go is a button)
   },
   hide() { this.cur = null; if (this.el) this.el.classList.remove('on'); },
 };
@@ -4504,6 +4576,25 @@ function pickProp(x, y) {
   for (const h of hits) if (visibleChain(h.object) && (!h.object.material.transparent || h.object.material.opacity > 0.5)) return h.object.userData.prop;
   return null;
 }
+// (version 121) the point on the ground under the pointer, on a hill too (the plane is lifted to the ground's height
+// there and tried again), or null when it is not in the place on screen
+function pickGround(x, y) {
+  setRay(x, y); const g = new THREE.Vector3(), plane = new THREE.Plane(V3(0, 1, 0), 0);
+  for (let k = 0; k < 4; k++) { if (!ray.ray.intersectPlane(plane, g)) return null; plane.constant = -groundAt(g.x, g.z); }
+  return viewOf(g.x, g.z) === View.place ? g : null;
+}
+// (version 121) what is under the pointer to send friends to: a room's label sends them to the room (to do what they
+// do there); anywhere else on the ground, to that very spot
+function targetUnder(x, y) {
+  const el = document.elementFromPoint(x, y); const lab = el && el.closest && el.closest('.room-label');
+  if (lab) return { room: lab.dataset.room };
+  if (el && el !== renderer.domElement && !overlay.contains(el)) return null;
+  const pr = (setRay(x, y), ray.intersectObjects(ROOM_PROXIES.filter(visibleChain), false));
+  if (pr.length) return { room: pr[0].object.userData.room };
+  const g = pickGround(x, y); if (g && standPoint(g.x, g.z)) return { point: g };
+  const room = pickRoom(x, y); return room ? { room } : null;
+}
+function sendTo(t) { if (!t) return false; if (t.point) return sendToPoint(UI.group, t.point); UI.send(t.room); return true; }
 function pickRoom(x, y) {
   setRay(x, y);
   const pr = ray.intersectObjects(ROOM_PROXIES.filter(visibleChain), false);   // (things standing up off the ground that are rooms: the crag and its tower, version 117)
@@ -4561,8 +4652,8 @@ function initInput() {
     if (!Ptr.down) return; Ptr.down = false; viewEl.classList.remove('grab');
     const x = e.clientX, y = e.clientY;
     if (UI.dragging) {
-      const a = UI.dragging, room = roomUnder(x, y); endDrag();
-      if (room) UI.send(room); else UI.select(a);
+      const a = UI.dragging, t = targetUnder(x, y); endDrag();
+      if (!sendTo(t)) UI.select(a);
       return;
     }
     if (Ptr.moved) return;
@@ -4574,8 +4665,9 @@ function initInput() {
     if (Ptr.kind === 'right') { UI.deselect(); return; }
     if (Ptr.kind === 'agent') { const a = Ptr.agent; if (UI.few) UI.select(a, true); else { UI.select(a); agentHello(a); } return; }
     // a thing to play with plays even while someone is picked (and they go to it); open ground lets go of them
-    if (Ptr.kind === 'prop' && Ptr.prop) { Ptr.prop.onClick(); if (UI.selected && !Ptr.prop.noSend) { const room = roomUnder(x, y); if (room) UI.send(room); } return; }
-    if (UI.selected) { const room = roomUnder(x, y); if (room) UI.send(room); else UI.deselect(); return; }
+    // (version 121) with a friend picked, a thing to play with sends them over to play with it
+    if (Ptr.kind === 'prop' && Ptr.prop) { if (UI.selected && !Ptr.prop.noSend && Ptr.prop.root && sendToProp(UI.group, Ptr.prop)) { const g = pickGround(x, y); if (g) FX.emit('sparkle', g.setY(g.y + 0.6), { count: 8, color: 0xffe39a, spread: 0.3, upMul: 0.5 }); } else Ptr.prop.onClick(); return; }
+    if (UI.selected) { if (!sendTo(targetUnder(x, y))) UI.deselect(); return; }
   });
   cv.addEventListener('dblclick', (e) => { const a = pickAgent(e.clientX, e.clientY); Cam.follow = a || null; if (a) UI.select(a); });
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -4617,6 +4709,7 @@ const Game = {
     if (Treasure.el) Treasure.el.hidden = false;
     if (Potions.el) Potions.el.hidden = false;
     if (Quests.chip) Quests.chip.hidden = false;
+    Outings.show();
     Present.announce(); Seasons.announce(); Birthday.announce();
     // (version 116) back where you left off: the time of day and everyone's looks come back from the save; a first visit
     // starts in the morning with everyone in their own look
@@ -4747,6 +4840,9 @@ function start() {
     Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, scene, walkTo: walkToPoint, play: (a) => { if (UI.selected !== a || UI.group.length !== 1) UI.select(a); Cam.focusOn(a); Cam.follow = a; },
       wear: (a, key) => { const R = a.rig; if (R.setAccessory) { R.setAccessory(key, true); a.outfitHold = true; FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.4, 0)), 20); AudioSys.sparkle(); Portrait.trayFace(a); } }, playing: () => Game.started,
       face: (a) => Portrait.face(a), wardrobe: () => { if (document.getElementById('wardBtn').onclick) Moments.start('wardrobe', null); }, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); } });   // (the little errands, version 63)
+    Outings.init({ AGENTS, onTick, FX, toScreen, viewOf, View, Day, now: nowS, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); },
+      kind: (a) => Kind.add(a), play: (a) => { if (UI.selected !== a || UI.group.length !== 1) UI.select(a); Cam.focusOn(a); Cam.follow = a; }, face: (a) => Portrait.face(a), playing: () => Game.started,
+      name: (room) => { const n = (PLACES[room] && PLACES[room].name) || (ROOMS[room] && ROOMS[room].name) || room; return /^(The |Mermaid|Unicorn|Bramblemoon)/.test(n) ? n.replace(/^The /, 'the ') : 'the ' + n; } });   // (outings, version 124)
     HideSeek.init({ FRIENDS, send: (a, room) => commandTo(a, room, { quiet: true }), narrate: (t) => Speech.narrate(t, 3), FX, face: (a) => Portrait.face(a), greet: (a) => { a.greetT = 1.2; greetFX(a); }, started: () => Game.started });   // (hide and seek, version 91)
     document.getElementById('hideBtn').innerHTML = '<span class="emo" aria-hidden="true">🙈</span>'; document.getElementById('hideBtn').onclick = () => HideSeek.start();
     Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the winter festival, version 90)
@@ -4755,7 +4851,8 @@ function start() {
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
     WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)
-    Pickers.init({ AGENTS, face: (a) => Portrait.face(a), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
+    Pickers.init({ AGENTS, face: (a) => Portrait.face(a), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started, wants: (id) => Outings.wants(id),
+      send: (id) => { if (!UI.group.length || !(ROOMS[id] || (PLACES[id] && PLACES[id].portal))) return false; for (const a of UI.group) { commandTo(a, id, { quiet: a !== UI.group[0] }); if (a.path && a.path.length > 6) a.hurry = 2.2; } if (UI.group.length === 1) Cam.follow = UI.group[0]; return true; },   // (version 124: picked friends hurry there)
       here: () => View.place, go: (id) => (WING_LOOKS[id] ? lookAt(...WING_LOOKS[id]) : View.go(id)), whereIs: (a) => (HideSeek.who === a ? null : a.room === 'ballroom' ? 'ballroom' : WING.beds.some((r) => r.id === a.room) ? 'wing' : placeOf(a.pos.x, a.pos.z)),
       places: () => {   // (the Places sheet: the castle, then every place with a button, grouped by its spot on the world map
         // unless its button names a group, and in the map's order, each place after the one it is inside)
@@ -4783,7 +4880,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions, Outings, Progress };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {

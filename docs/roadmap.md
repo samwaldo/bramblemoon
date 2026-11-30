@@ -64,7 +64,7 @@ First-generation, in order of how much it shows:
 - [x] The witch's crag as a big hill you climb, with the castle's old round tower on top; the corner of the castle a square Library (117)
 - [x] The caves walled with real scanned rock, the floor rising to a terrace (118)
 - [x] More height: the crag, the cave terrace, the Ice Palace on its rise; places can have `ground` now (117 to 119)
-- [ ] More of it: the island's waterfall cliff to climb, the Dream Room's cloud terraces walked on rather than hopped to, the village on a slope
+- [x] More of it: the island's waterfall cliff to climb, the Dream Room's cloud terraces walked on rather than hopped to, the village on a slope (122: the island's lookout, the Dream Room's stair, the bell tower hill; `src/engine/climb.js`)
 
 ## Next: the soul of the world (game systems, each small and self-contained)
 
@@ -78,7 +78,7 @@ First-generation, in order of how much it shows:
 2. **[Mostly there: the sticker book, which since version 113 also keeps ingredients, potions and wishes] The Kingdom Journal.** One book that remembers: places explored, friends' favourite things learned by
    watching them, potions made, gems and stickers found, photos. It replaces the scattered progress pieces with a
    single, beautiful record a child can leaf through.
-3. **[Started, version 112: wishes granted with potions] Friends who want things.** Grow the errands into little wishes that need a trip: Tindra wants frost flowers for
+3. **[Done, version 124: outings, as well as the wishes of version 112] Friends who want things.** Grow the errands into little wishes that need a trip: Tindra wants frost flowers for
    her hair (Ice Kingdom), Mochi wants the biggest apple (orchard), Iris wants to see the northern lights
    (midnight, Ice Kingdom), Julia wants pearls for a song (lagoon). A wish, a journey, a small celebration.
 4. **[Started, version 115: birthdays for Sam's cast] Days that are different.** A festival calendar: market day in the village, a ball night, a full moon when the

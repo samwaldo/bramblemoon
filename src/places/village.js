@@ -11,6 +11,8 @@ import { VILLAGE_LINES } from '../content/lines.js';
 import { Batch, G, boxGeo, cylGeo, mesh } from '../engine/geometry.js';
 import { MAT, std } from '../engine/materials.js';
 import { TEX, canvasTex, textTex } from '../engine/textures.js';
+import { floorDisc, squareRose } from '../engine/floors.js';
+import { climbing } from '../engine/climb.js';
 import { Models } from '../engine/assets.js';
 import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
@@ -47,6 +49,11 @@ const SQ = { r: 8.2, z: 0.5 };   // the cobbled square (in the village's own coo
 VILLAGE.camera = { home: [VILLAGE.x, 0, VILLAGE.z + 0.5], zoom: 0.92, min: 20, max: 58, bounds: [VILLAGE.x - 15, VILLAGE.x + 15, VILLAGE.z - 15, VILLAGE.z + 15] };
 VILLAGE.labelAt = [VILLAGE.x, 10.5, VILLAGE.z - 13];
 const VP = (lx, y, lz) => V3(VILLAGE.x + lx, y, VILLAGE.z + lz);
+// (version 122) the bell tower stands up on a grassy knoll behind a curving stone wall, with steps down to the square
+// (Sam: "the village on a slope"); friends climb them (VILLAGE.ground and VILLAGE.walk)
+const BELL = { x: -11.8, z: -12.2, r: 4.0, y: 1.5 };
+const BELLUP = [[-5.9, -6.9, 0], [-7.3, -8.2, 0.55], [-8.5, -9.3, 1.1], [-9.0, -9.7, 1.5]];
+climbing(VILLAGE, [{ path: BELLUP.map(([x, z, y]) => VP(x, y, z)), top: { x: VILLAGE.x + BELL.x, z: VILLAGE.z + BELL.z, r: BELL.r, y: BELL.y }, width: 1.5 }]);
 
 // ---------- colours ----------
 // What each material in the building kit becomes. A building can override any of them (its roof, mostly).
@@ -128,6 +135,7 @@ function buildVillage() {
   // (the grass is the castle's own meadow since version 45: the village sits on it)
   flatCircle(SQ.r, 0.012, MAT.cobble, X, Z + SQ.z, g, 5);
   flatCircle(SQ.r + 0.7, 0.006, paint(0xe9d9b0), X, Z + SQ.z, g);   // a pale rim round the cobbles
+  { const d = floorDisc(squareRose(), SQ.r, 0.02); d.position.set(X, 0.02, Z + SQ.z); d.receiveShadow = true; g.add(d); }   // (version 123: rings and spokes of darker setts laid in the cobbles)
   const roadMat = TEX.road ? std({ map: TEX.road, roughness: 1 }) : paint(0xdcc79e);
   let laneN = 0;
   const strip = (x0, z0, x1, z1, w, mat = roadMat) => {
@@ -140,7 +148,19 @@ function buildVillage() {
 
   // ---- the buildings, round the square; every roof a different colour ----
   const inn = building('Inn', 0, -13.2, 0, 2.6, { RoofTiles_Red: ROOF.red, Plaster: 0xfff3d6 });
-  building('Bell_Tower', -11.5, -12, 0.25, 2.3, { RoofTiles: ROOF.violet });
+  building('Bell_Tower', -11.9, -12.9, 0.25, 2.3, { RoofTiles: ROOF.violet }).grp.position.y = BELL.y;
+  // the knoll it stands on: a curving wall of stone with a cap, grass on top, steps down to the square, flowers
+  { const kb = new Batch(), stoneM = MAT.stone, capM = MAT.stoneCap || MAT.stone, grassTop = MAT.grass, stepM = MAT.stoneCap || MAT.stone;
+    kb.add(cylGeo(BELL.r, BELL.r + 0.25, BELL.y, 28), stoneM, X + BELL.x, BELL.y / 2 - 0.01, Z + BELL.z);
+    kb.add(cylGeo(BELL.r + 0.12, BELL.r + 0.12, 0.16, 28), capM, X + BELL.x, BELL.y - 0.02, Z + BELL.z);
+    const top = new THREE.CircleGeometry(BELL.r, 28); top.rotateX(-Math.PI / 2); kb.add(top, grassTop, X + BELL.x, BELL.y + 0.065, Z + BELL.z);
+    for (let i = 0; i < BELLUP.length - 1; i++) {
+      const [x0, z0, y0] = BELLUP[i], [x1, z1, y1] = BELLUP[i + 1], n = Math.max(1, Math.round((y1 - y0) / 0.25)), len = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(x1 - x0, z1 - z0);
+      for (let s = 0; s < n; s++) { const t = (s + 1) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = y0 + (y1 - y0) * t; kb.add(boxGeo(1.6, y, len / n + 0.04), s % 2 ? stoneM : stepM, X + x, y / 2, Z + z, 0, ry, 0); }
+    }
+    for (let k = 0; k < 14; k++) { const a = k / 14 * TAU, d = BELL.r - 0.35; if (Math.abs(((a - Math.atan2(-9.7 - BELL.z, -9.0 - BELL.x)) + 9 * Math.PI) % TAU - Math.PI) < 0.35) continue; kb.add(G.sphLo, paint([0xff8fb8, 0xffd27a, 0xffffff, 0xc8a8ff][k % 4]), X + BELL.x + Math.cos(a) * d, BELL.y + 0.16, Z + BELL.z + Math.sin(a) * d, 0, 0, 0, 0.16, 0.1, 0.16); }
+    kb.build(g);
+    VILLAGE.posts.push([X + BELL.x, Z + BELL.z, BELL.r + 0.35]); }
   building('House_1', 15, -11, -0.45, 2.5, { RoofTiles: ROOF.amber });
   building('House_2', -19.5, -9.5, Math.atan2(19.5, 10), 2.4, { RoofTiles: ROOF.teal, Beige: 0xffe6c0 });
   // the old sawmill on the west side of the square, out of use for years, in weathered wood (since version 40 someone
@@ -278,6 +298,8 @@ function buildVillage() {
   const sp = (x, z, o = {}) => spot('village', x, Z + z, o.approach ? { ...o, approach: [o.approach[0], Z + o.approach[1]] } : o);
   VILLAGE.hub = VP(0, 0, SQ.z + 3.6);
   VILLAGE.wander = [VP(3.6, 0, -3.4), VP(-3.8, 0, -2.6), VP(-4.4, 0, 4.4), VP(4.2, 0, 4.0), VP(0.4, 0, -5.8), VP(-6.2, 0, 0.8), VP(6.4, 0, 0.2), VP(0, 0, 6.4)];
+  sp(X + BELL.x + 2.4, BELL.z + 1.9, { face: faceTo(BELL.x + 2.4, BELL.z + 1.9, 0, SQ.z), verbs: ['look', 'sing', 'idle'], sp: 'hqf' });   // (version 122) up by the bell tower, looking down on the square
+  sp(X + BELL.x + 0.6, BELL.z + 3.1, { face: faceTo(BELL.x + 0.6, BELL.z + 3.1, -2, 6), verbs: ['look', 'dance', 'play'], sp: 'hqf' });
   sp(X + 1.9, wz - 0.9, { face: faceTo(1.9, wz - 0.9, 0, wz), verbs: ['look', 'drink', 'water', 'idle'], sp: 'hqf' });
   sp(X - 1.9, wz + 0.9, { face: faceTo(-1.9, wz + 0.9, 0, wz), verbs: ['look', 'drink', 'magic', 'idle'], sp: 'hqf' });
   for (const sx of BENCH) sp(X + sx, innZ + 0.75, { y: 0.42, face: 0, verbs: ['sit', 'nap', 'eat'], sp: 'hf', approach: [X + sx, innZ + 1.9], hop: 0.3, pose: 'bench' });

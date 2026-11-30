@@ -14,6 +14,7 @@ import { MAT } from '../engine/materials.js';
 import { AudioSys } from '../engine/audio.js';
 import { sourcedProp } from '../engine/assets.js';
 import { ICE } from './ice.js';
+import { floorDisc, iceFloor } from '../engine/floors.js';
 
 let FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot } = k); }
@@ -57,6 +58,7 @@ function buildHall() {
 
   // ---- the floor: polished ice with a big snowflake inlaid in silver, a snowy rim ----
   b.add(cylGeo(R + 0.4, R + 0.4, 0.4, 48), paint(C.ice, { roughness: 0.08, metalness: 0.15 }), 0, -0.2, 0);
+  { const d = floorDisc(iceFloor(), R + 0.4, 0.002, { roughness: 0.12, metalness: 0.1 }); d.position.x = X; g.add(d); }   // (version 123: polished ice tiles with frost)
   for (let k = 0; k < 6; k++) {
     const a = k / 6 * TAU, arm = new THREE.PlaneGeometry(0.16, 6.4); arm.rotateX(-Math.PI / 2);
     b.add(arm, paint(C.silver, { metalness: 0.4 }), Math.sin(a) * 3.2, 0.006, Math.cos(a) * 3.2, 0, a, 0);

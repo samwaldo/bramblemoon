@@ -53,6 +53,19 @@ function buildInn() {
   const red = MAT.cloth(0xc8402e), teal = MAT.cloth(0x2f8f8f), amber = MAT.cloth(0xf2a93a), cream = MAT.cloth(0xfff3d6);
   const pewter = MAT.plain(0xb8bec4, { roughness: 0.4, metalness: 0.3 });
 
+  // ---- (version 123) outside: the inn stands in the village, on grass, with a cobbled path to its door, hedges, flower
+  // tubs and lanterns, instead of floating in the dark ----
+  { const out = new Batch(), grass = MAT.grass, hedge = MAT.plain(0x4f9a6a, { roughness: 1 }), tub = MAT.wood, lampM = MAT.plain(0xffd27a, { emissive: 0xffb84a, emissiveIntensity: 1.2 });
+    const gr = new THREE.CircleGeometry(26, 48); gr.rotateX(-Math.PI / 2); out.add(gr, grass, X, -0.9, 0);
+    for (let k = 0; k < 7; k++) out.add(boxGeo(1.3, 0.06, 0.9), MAT.cobble || MAT.stone, X - 0.2 + (k % 2) * 0.25, -0.87, IN.D / 2 + 1.2 + k * 1.05, 0, (k % 3 - 1) * 0.12, 0);
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 6; k++) out.add(G.sphLo, hedge, X + s * (IN.W / 2 + 1.6), -0.5, -IN.D / 2 + 0.8 + k * 1.9, 0, k, 0, 0.95, 0.75, 1.1);
+      out.add(cylGeo(0.42, 0.34, 0.5, 10), tub, X + s * 1.8, -0.62, IN.D / 2 + 1.0); out.add(G.sphLo, MAT.plain(s > 0 ? 0xff8fb8 : 0xffd27a), X + s * 1.8, -0.25, IN.D / 2 + 1.0, 0, 0, 0, 0.42, 0.3, 0.42);
+      out.add(cylGeo(0.06, 0.08, 2.6, 6), MAT.iron, X + s * 2.6, 0.4, IN.D / 2 + 2.6); out.add(G.sphLo, lampM, X + s * 2.6, 1.75, IN.D / 2 + 2.6, 0, 0, 0, 0.2, 0.26, 0.2);
+    }
+    for (let k = 0; k < 9; k++) { const a = k / 9 * TAU + 0.3, d = 16 + r() * 5; out.add(G.sphLo, k % 3 ? hedge : MAT.plain(0x6fae7a, { roughness: 1 }), X + Math.cos(a) * d, -0.4, Math.sin(a) * d, 0, 0, 0, 1.6 + r(), 1.2 + r(), 1.6 + r()); }
+    out.build(g, { cast: false }); }
+
   // ---- the floor: wide planks on a stone footing ----
   b.add(boxGeo(IN.W, 0.1, IN.D), MAT.planks, 0, -0.05, 0);
   b.add(boxGeo(IN.W + 1.0, 0.8, IN.D + 1.0), MAT.stoneCap, 0, -0.5, 0);

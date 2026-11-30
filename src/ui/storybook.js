@@ -10,6 +10,7 @@
 // This module never imports main.js; what it needs comes through init(kit):
 //   { read(who, text, onEnd) (the storyteller, or the friend with that id, says a line, calling onEnd when done),
 //     hush() (stop reading), sound(name), started() }
+import { OUTINGS } from '../content/outings.js';
 import { STORIES } from '../content/stories.js';
 import { DEFS } from '../content/cast.js';
 import { WORLD_MAP } from '../content/worldmap.js';
@@ -109,6 +110,7 @@ const Storybook = {
       ['Potion ingredients found', INGREDIENTS.map((i) => [i.name, i.icon, has(P('ingFound')).has(i.id)])],
       ['Potions brewed', POTIONS.map((p) => [p.name, '🧪', has(P('potions')).has(p.id), p.color])],
       ['Wishes come true', FRIEND_WISHES.map((w) => [w.who, w.icon, has(P('wishGranted')).has(w.who)])],
+      ['Outings', OUTINGS.map((o) => [o.id, o.icon, has(P('outingsDone')).has(o.id)])],   // (version 124)
     ];
     const all = sections.flatMap(([, l]) => l), got = all.filter((x) => x[2]).length;
     const box = this.el.querySelector('.sb-stickers');

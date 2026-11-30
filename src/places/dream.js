@@ -17,6 +17,7 @@ import { AudioSys } from '../engine/audio.js';
 import { sourcedProp } from '../engine/assets.js';
 import { Looks } from '../ui/atelier.js';
 import { NEST } from './nest.js';
+import { climbing } from '../engine/climb.js';
 
 let AGENTS, FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ AGENTS, FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot } = k); }
@@ -51,6 +52,12 @@ DREAM.camera = { home: [DREAM.x, 0.6, 0.5], zoom: 0.72, min: 14, max: 42, bounds
 DREAM.labelAt = [DREAM.x, 5.2, -8.5];
 DREAM.doorLabel = [NEST.x + NWARD.x, 3.0, NWARD.z + 0.3];   // in the Secret Tower, over its wardrobe
 const DP = (lx, y, lz) => V3(DREAM.x + lx, y, lz);
+// (version 122) the cloud stair, walked up now: from the floor's back edge it spirals up round the room to the high
+// terrace with the star gazebo (Sam: "the Dream Room's cloud terraces walked on rather than hopped to")
+const TERR = { a: -0.9, d: 16.5, y: 7.35, r: 2.5 };
+TERR.x = Math.cos(TERR.a) * TERR.d; TERR.z = Math.sin(TERR.a) * TERR.d;
+const STAIR = (t) => { const a = -2.25 + t * 1.25, d = 9.3 + t * 5.2; return [Math.cos(a) * d, Math.sin(a) * d, t < 0.08 ? 0 : (t - 0.08) / 0.92 * TERR.y]; };
+climbing(DREAM, [{ path: [0, 0.08, 0.25, 0.42, 0.58, 0.75, 0.9, 1].map((t) => { const [x, z, y] = STAIR(t); return DP(x, y, z); }), top: { x: DREAM.x + TERR.x, z: TERR.z, r: TERR.r, y: TERR.y }, width: 1.4 }]);
 
 // the stations: each opens the wardrobe screen for Clementine on its own page
 const open = (tab) => Moments.start('wardrobe', { who: 'clementine', tab });
@@ -247,6 +254,8 @@ function buildDream() {
 
   // ---- where friends can go ----
   DREAM.hub = DP(0, 0, 0.5);
+  // (version 122) up on the high terrace, under the star gazebo, looking down on the room
+  for (const [k, verbs] of [[0, ['look', 'stargaze', 'magic']], [1, ['dance', 'look', 'sing']]]) { const a = Math.atan2(-TERR.z, -TERR.x) + (k ? 0.9 : -0.5), x = TERR.x + Math.cos(a) * 1.0, z = TERR.z + Math.sin(a) * 1.0; spot('dream', X + x, z, { face: faceTo(x, z, 0, 0), verbs, sp: 'hqf' }); }
   DREAM.wander = [DP(-3, 0, -2.5), DP(3, 0, -2.5), DP(-4.5, 0, 1.5), DP(3.6, 0, 0.8), DP(0, 0, 3.0), DP(1.6, 0, 7.8), DP(3.5, 0, 6.5), DP(-6, 0, -1.5)];
   const sp = (x, z, fx, fz, verbs, o = {}) => spot('dream', X + x, z, { face: faceTo(x, z, fx, fz), verbs, sp: 'hqf', ...o, ...(o.approach ? { approach: [X + o.approach[0], o.approach[1]] } : {}) });   // (in the room's own x: the approach too)
   sp(0.9, wz + 2.0, 0, wz, ['look', 'magic', 'dance', 'idle']);                         // admiring the gowns
@@ -279,8 +288,13 @@ function buildDreamscape(g) {
   // the sea of clouds below, out to the horizon
   for (let i = 0; i < 40; i++) { const a = r() * TAU, d = 18 + r() * 30, s = 2.4 + r() * 3.4; b.add(G.sph, r() < 0.5 ? cloud : cloud2, Math.cos(a) * d, -9 - r() * 3, Math.sin(a) * d, 0, 0, 0, s * 1.7, s * 0.55, s * 1.4); }
   // the cloud stair behind the wardrobe, climbing to a high terrace with a little star gazebo
-  for (let i = 0; i < 9; i++) { const a = -2.2 + i * 0.13, d = 13 + i * 0.35; b.add(G.sph, cloud, Math.cos(a) * d, 0.2 + i * 0.75, Math.sin(a) * d, 0, a, 0, 1.3, 0.35, 0.9); b.add(boxGeo(1.4, 0.06, 0.7), paint(C.cream, { roughness: 0.4 }), Math.cos(a) * d, 0.48 + i * 0.75, Math.sin(a) * d, 0, -a, 0); }
-  { const tx = Math.cos(-0.9) * 16.5, tz = Math.sin(-0.9) * 16.5, ty = 7.2;
+  { const n = 26; for (let i = 1; i <= n; i++) {   // (version 122: a step every little rise, so friends walk up it)
+    const t = 0.08 + (i - 0.5) / n * 0.92, [x, z, y] = STAIR(t), [x2, z2] = STAIR(Math.min(1, t + 0.02)), ry = Math.atan2(x2 - x, z2 - z);
+    if (i % 2) b.add(G.sph, i % 4 === 1 ? cloud : cloud2, x, y - 0.42, z, 0, ry, 0, 1.15, 0.42, 0.75);
+    b.add(boxGeo(1.45, 0.08, 0.62), paint(i % 2 ? C.cream : C.pink, { roughness: 0.4 }), x, y - 0.04, z, 0, ry, 0);
+    if (i % 3 === 0) for (const s of [-1, 1]) b.add(G.sphLo, gold, x + Math.cos(ry) * 0.74 * s, y + 0.05, z - Math.sin(ry) * 0.74 * s, 0, 0, 0, 0.07, 0.07, 0.07);
+  } }
+  { const tx = TERR.x, tz = TERR.z, ty = 7.2;
     for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; b.add(G.sph, cloud, tx + Math.cos(a) * 2.2, ty - 0.6, tz + Math.sin(a) * 2.2, 0, 0, 0, 2.0, 0.9, 1.8); }
     b.add(cylGeo(2.6, 2.4, 0.3, 24), paint(C.cream, { roughness: 0.35 }), tx, ty, tz);
     for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; b.add(cylGeo(0.09, 0.09, 2.4, 8), paint(C.white, { roughness: 0.4 }), tx + Math.cos(a) * 1.8, ty + 1.35, tz + Math.sin(a) * 1.8); }
