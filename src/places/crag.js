@@ -19,7 +19,7 @@ import { scene } from '../engine/renderer.js';
 import { Batch, G, boxGeo, cylGeo, mergeGeos, mesh, portalGeo } from '../engine/geometry.js';
 import { MAT, glowMat, std } from '../engine/materials.js';
 import { TEX } from '../engine/textures.js';
-import { Models } from '../engine/assets.js';
+import { rockGeo, rockMat } from '../engine/rocks.js';
 import { NATURE_MAT, treeKinds } from '../engine/nature.js';
 import { AudioSys } from '../engine/audio.js';
 import { NORTH } from './wilds.js';
@@ -96,24 +96,9 @@ function cragWalk(a, b) {
 
 const PAL = { grass: 0x9ccf7c, grass2: 0x86bf6c, moss: 0x6f9f62, path: 0xd8b47a, rock: 0x7d8aa6, rock2: 0x8b84ad, rock3: 0x67748e, dark: 0x56607a };
 
-// a rock from the kit: its triangles, scaled, turned and placed, painted by which way each face looks (moss on top)
-function rockGeo(name, x, y, z, s, ry, tilt = 0, seed = 1) {
-  const root = Models.has(name) && Models.clone(name); if (!root) return null;
-  let src = null; root.traverse((o) => { if (o.isMesh && !src) src = o; });
-  const g = src.geometry.clone().toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal');
-  const R = mulberry32(seed), m = new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt * (R() - 0.5), ry, tilt * (R() - 0.5))), V3(s, s, s));
-  g.applyMatrix4(m); g.computeVertexNormals();
-  const pos = g.attributes.position, n = g.attributes.normal, col = [], c = new THREE.Color(), tint = [PAL.rock, PAL.rock2, PAL.rock3][(R() * 3) | 0];
-  for (let i = 0; i < pos.count; i += 3) {
-    const ny = (n.getY(i) + n.getY(i + 1) + n.getY(i + 2)) / 3, h = R();
-    c.set(ny > 0.72 ? (h < 0.5 ? PAL.moss : PAL.grass2) : ny > 0.5 && h < 0.4 ? PAL.moss : tint);
-    if (ny < -0.2) c.set(PAL.dark);
-    c.multiplyScalar(0.9 + h * 0.18);
-    for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b);
-  }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  return g;
-}
+// the crag's rocks, painted moss on top and the mountains' blue-grey and violet on the sides (src/engine/rocks.js)
+const ROCK_PAL = { top: [PAL.moss, PAL.grass2], side: [PAL.rock, PAL.rock2, PAL.rock3], under: PAL.dark };
+const rock = (name, x, y, z, s, ry, tilt, seed) => rockGeo(name, x, y, z, s, ry, { tilt, seed, pal: ROCK_PAL });
 
 function buildCrag() {
   const g = new THREE.Group(); scene.add(g); g.visible = true; CRAG.group = g;
@@ -171,16 +156,16 @@ function buildCrag() {
   for (let a = A0 + 0.35; a < A1 - 0.6; a += 0.34 + r() * 0.2) {
     const rho = bankRho(a) + (r() - 0.5) * 1.2; if (rho < RP + 1.2) continue;
     const p = at(a, rho), y = groundAt(p.x, p.z), big = r() < 0.55;
-    add(rockGeo(big ? 'rocks/namaqualand_cliff_01' : 'rocks/namaqualand_boulder_03', p.x, y - (big ? 2.2 : 0.9), p.z, big ? 0.55 + r() * 0.2 : 1.2 + r() * 0.7, -a + Math.PI / 2 + (r() - 0.5) * 0.5, 0.25, 900 + rocks.length));
+    add(rock(big ? 'rocks/namaqualand_cliff_01' : 'rocks/namaqualand_boulder_03', p.x, y - (big ? 2.2 : 0.9), p.z, big ? 0.55 + r() * 0.2 : 1.2 + r() * 0.7, -a + Math.PI / 2 + (r() - 0.5) * 0.5, 0.25, 900 + rocks.length));
   }
   for (let a = A1 + 0.55; a < A1 + TAU - 0.55; a += 0.5 + r() * 0.3) {   // the crown: rocks round the rim of the top, leaving the way in open
-    const p = at(a, RP + 0.6); add(rockGeo('rocks/namaqualand_boulder_03', p.x, HT - 1.5, p.z, 1.1 + r() * 0.7, -a + Math.PI / 2 + r(), 0.3, 950 + rocks.length));
+    const p = at(a, RP + 0.6); add(rock('rocks/namaqualand_boulder_03', p.x, HT - 1.5, p.z, 1.1 + r() * 0.7, -a + Math.PI / 2 + r(), 0.3, 950 + rocks.length));
   }
   for (let i = 0; i < 14; i++) {   // boulders and stones round the foot
     const a = r() * TAU, rho = RB - 0.6 + r() * 1.6, p = at(a, rho); if (nearPath(p.x, p.z).d < 2.5 || Math.abs(((a - A0) % TAU + TAU) % TAU) < 0.25) continue;
-    add(rockGeo(r() < 0.5 ? 'rocks/moon_rock_02' : 'rocks/moon_rock_06', p.x, -0.15, p.z, 6 + r() * 7, r() * TAU, 0.4, 1000 + i));
+    add(rock(r() < 0.5 ? 'rocks/moon_rock_02' : 'rocks/moon_rock_06', p.x, -0.15, p.z, 6 + r() * 7, r() * TAU, 0.4, 1000 + i));
   }
-  if (rocks.length) { const m = new THREE.Mesh(mergeGeos(rocks), std({ vertexColors: true, flatShading: true, roughness: 0.95 })); m.castShadow = true; m.receiveShadow = true; m.userData.keep = true; g.add(m); }
+  if (rocks.length) { const m = new THREE.Mesh(mergeGeos(rocks), rockMat()); m.castShadow = true; m.receiveShadow = true; m.userData.keep = true; g.add(m); }
 
   // ---- pines on the ledges and round the foot, leaning out a little ----
   const TK = treeKinds('near')[1];
