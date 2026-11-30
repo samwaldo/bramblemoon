@@ -698,6 +698,29 @@ const ISLAND_LINES = {
   },
 };
 // Bramblemoon Forest (version 65, src/places/forest.js)
+// birthdays (version 115, src/features/birthday.js): Sam's own cast, in their own voices
+const BIRTHDAY_LINES = {
+  announce: {
+    clementine: 'It is Princess Clementine\'s birthday today! There is a cake in the Great Hall.',
+    julia: 'It is Queen Julia\'s birthday today! There is a cake in the Great Hall.',
+    mochi: 'It is Mochi\'s birthday today! There is a cake in the Great Hall.',
+    moth: 'It is Moth\'s birthday today! There is a cake in the Great Hall.',
+    mum: 'It is Mum\'s birthday today! There is a cake in the Great Hall.',
+    girl: 'It is the village girl\'s birthday today! There is a cake in the Great Hall.',
+    stableboy: 'It is the stable boy\'s birthday today! There is a cake in the Great Hall.',
+  },
+  me: {
+    clementine: ['It is MY birthday! I am the birthday boss!', 'Cake! It is my cake, silly!'],
+    julia: ['My birthday, darling! Everyone, sing!', 'Another year more fabulous, sweetie.'],
+    mochi: ['Mmm. Birthday. Cake.', 'Mochi is one year older. Mmm.'],
+    moth: ['It is my birthday. Do not sing. Fine. Sing a little.', 'I am not excited. You did not see me jump.'],
+    mum: ['Oh, you remembered! Thank you, love.', 'Cake for everyone, my treat!'],
+    girl: ['It is my birthday! I am so big now!', 'Can I have the first slice? Please please?'],
+    stableboy: ['It is my birthday! The ponies gave me a carrot.', 'Cake! Even better than carrots.'],
+  },
+  cake: ['Make a wish and blow out the candles! Hip hip hooray!'],
+};
+
 // Moth's potions (version 109, Moth's since version 111; src/features/potions.js): finding ingredients and brewing them in the Witch's Tower
 const POTION_LINES = {
   found: {   // the storyteller, when an ingredient is picked up (by id)
@@ -948,4 +971,4 @@ const TREASURE_LINES = {
 // storyteller, unless `speakers` names someone else for a list (version 48)
 const PLACE_LINES = { tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
 
-export { POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { BIRTHDAY_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

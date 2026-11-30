@@ -8,7 +8,7 @@ import { ROOMS, roomWord } from '../src/content/rooms.js';
 import { DEFS } from '../src/content/cast.js';
 import { QUESTS } from '../src/content/quests.js';
 import { STORIES } from '../src/content/stories.js';
-import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, POTION_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES, SEASON_LINES, HIDE_LINES, STYLE_LINES } from '../src/content/lines.js';
+import { SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, BIRTHDAY_LINES, POTION_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES, SEASON_LINES, HIDE_LINES, STYLE_LINES } from '../src/content/lines.js';
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
 for (const [id, L] of Object.entries(LINES)) for (const [k, v] of Object.entries(L)) (k === 'verb' ? Object.values(v).flat() : v).forEach((t) => add(id, t));
@@ -29,6 +29,8 @@ Object.values(WEATHER_LINES).flat().forEach((t) => add('narrator', t));
 // Moth's potions (version 109): the storyteller finds and names them, Moth has her say
 [...Object.values(POTION_LINES.found), ...Object.values(POTION_LINES.where), ...POTION_LINES.first, ...POTION_LINES.empty, ...Object.values(POTION_LINES.made), ...POTION_LINES.fizzle, ...POTION_LINES.book].forEach((t) => add('narrator', t));
 [...POTION_LINES.moth, ...POTION_LINES.mothFizzle].forEach((t) => add('moth', t));
+[...Object.values(BIRTHDAY_LINES.announce), ...BIRTHDAY_LINES.cake].forEach((t) => add('narrator', t));   // (birthdays, version 115)
+for (const [who, l] of Object.entries(BIRTHDAY_LINES.me)) l.forEach((t) => add(who, t));
 for (const [who, w] of Object.entries(POTION_LINES.wish)) [...w.ask, ...w.thanks].forEach((t) => add(who, t));   // (wishes, version 112)
 [...Object.values(POTION_LINES.recipe), ...POTION_LINES.granted].forEach((t) => add('narrator', t));
 // the treasure hunt
