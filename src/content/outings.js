@@ -20,6 +20,7 @@ const OUTINGS = [
   { id: 'ball', who: 'julia', room: 'ballroom', icon: '💃', verb: 'dance', tod: 2 },
   { id: 'lookout', who: 'stableboy', room: 'village', icon: '🔔', verb: 'look' },
   { id: 'boat', who: 'mochi', room: 'lake', icon: '🚣', verb: 'bathe' },
+  { id: 'lighthouse', who: 'girl', room: 'cliffs', icon: '🗼', verb: 'look' },   // (version 127)
 ];
 
 export { OUTINGS };

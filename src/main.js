@@ -42,6 +42,7 @@ import { useKit as usePaddockKit } from './places/paddock.js';
 import { useKit as useLakeKit } from './places/lake.js';
 import { useKit as useForestKit } from './places/forest.js';
 import { useKit as useIslandKit } from './places/island.js';
+import { useKit as useCliffsKit } from './places/cliffs.js';
 import { useKit as useIceKit } from './places/ice.js';
 import { useKit as useCavesKit } from './places/caves.js';
 import { useKit as useIceHallKit } from './places/icehall.js';
@@ -60,6 +61,7 @@ import { Critters } from './features/critters.js';
 import { Quests } from './features/quests.js';
 import { Outings } from './features/outings.js';
 import { Days } from './features/days.js';
+import { Keepsakes } from './features/keepsakes.js';
 import { FAVOURITES } from './content/favourites.js';
 import { Present } from './features/present.js';
 import { Seasons } from './features/seasons.js';
@@ -2930,6 +2932,7 @@ class Agent {
     this.mode = 'act'; this.dest = null; this.setVerb(performedVerb(this, spot, verb));
   }
   goTo(room, { verb = null, delay = 0, spot: chosen = null } = {}) {
+    if (this.ride) return false;   // (riding: they get off where it stops, version 128)
     const spot = chosen || chooseSpot(this, room, verb); if (!spot) return false;
     this.destVerb = verb;
     if (this.spot && this.spot !== spot && this.spot.occupant === this) this.spot.occupant = null;
@@ -3033,6 +3036,10 @@ class Agent {
     this.root.position.copy(this.pos).add(this.offset).add(this.nudge);
     const gy = groundAt(this.root.position.x, this.root.position.z); this.root.position.y += gy;   // (up a hill: the witch's crag, version 117)
     this.root.rotation.y = this.faceCur;
+    if (this.ride) {   // (version 128: riding in the balloon, the boat, the mine cart or the carriage, wherever it goes)
+      const R = this.ride; R.obj.updateWorldMatrix(true, false); this.root.position.copy(R.off).applyMatrix4(R.obj.matrixWorld);
+      this.pos.set(this.root.position.x, 0, this.root.position.z); R.obj.getWorldQuaternion(_rq); this.faceCur = _re.setFromQuaternion(_rq, 'YXZ').y + (R.ry || 0); this.root.rotation.y = this.faceCur;
+    }
     if (this.species === 'q') this.animQuad(dt, t); else this.animHuman(dt, t);
     this.activityFX(dt, t);
     // selection ring & hover
@@ -3040,7 +3047,7 @@ class Agent {
     this.ring.material.opacity = damp(this.ring.material.opacity, rk * (0.75 + 0.25 * Math.sin(t * 5)), 10, dt);
     this.ring.position.set(this.root.position.x, this.pos.y + gy + 0.04, this.root.position.z);
     this.ring.scale.setScalar(this.species === 'f' ? 0.7 : this.species === 'q' ? 1.15 : 1);
-    this.ring.visible = this.ring.material.opacity > 0.01;
+    this.ring.visible = this.ring.material.opacity > 0.01 && !this.ride;
     const s = damp(this.root.scale.x, this.hover || this.selected ? 1.06 : 1, 10, dt); this.root.scale.setScalar(s);
     // blinking & talking
     this.blinkT -= dt; if (this.blinkT <= 0) { this.blink = 0.14; this.blinkT = rand(2.2, 5); }
@@ -3074,6 +3081,7 @@ class Agent {
       case 'read': T.aLx = T.aRx = -1.15; T.aLz = 0.35; T.aRz = -0.35; T.hx = 0.35; if (this.spot && this.spot.pose === 'bench') T.sink = R.sitSink ?? 0.3; break;   // on a seat, sitting down
       case 'water': T.aRx = -1.1 + Math.sin(t * 6) * 0.15; T.aLz = 0.5; T.brx = 0.15; break;
       case 'stargaze': T.brx = 0.12; T.hx = -0.4; T.aLx = T.aRx = -1.35; T.aLz = 0.2; T.aRz = -0.2; break;
+      case 'ride': T.aLx = -0.4; T.aLz = 2.1 + Math.sin(t * 7) * 0.35; T.aRx = -0.6; T.aRz = -0.3; T.by = Math.sin(t * 2.2) * 0.03; T.hy = Math.sin(t * 0.7) * 0.4; break;   // (version 128: waving from the balloon, the boat or the cart)
       case 'splash': { const k = Math.sin(t * 6); T.aLx = T.aRx = -1.3 + k * 0.5; T.aLz = 0.3; T.aRz = -0.3; T.hy = Math.sin(t * 2) * 0.3; break; }
       case 'sing': T.aRx = -1.45; T.aRz = -0.3; T.aLz = 0.9 + Math.sin(t * 1.4) * 0.35; T.aLx = -0.5; T.brz = Math.sin(t * 1.2) * 0.06; T.hx = -0.12; T.hz = Math.sin(t * 1.2) * 0.08; break;
       case 'tea': {   // sitting on a tuffet, a sip every few seconds; waves instead of standing up to greet, raises the cup for a toast
@@ -3706,6 +3714,20 @@ function sendToPoint(group, p) {
   FX.emit('sparkle', V3(p.x, groundAt(p.x, p.z) + 0.1, p.z), { count: 10, color: 0xffe39a, spread: 0.35, upMul: 0.4 });
   return true;
 }
+// (version 128) getting about: a friend climbs into something that moves (the balloon, the boat, the mine cart, the
+// carriage) and rides wherever it goes, `off` from its middle and turned `ry` from its way; `alight` sets them down
+function board(a, obj, off, ry = 0) {
+  if (a.spot && a.spot.occupant === a) a.spot.occupant = null;
+  a.ride = { obj, off: off.clone(), ry }; a.path = []; a.pi = 0; a.dest = null; a.pending = null; a.spot = null; a.mode = 'act'; a.stay = true; a.setVerb('ride');
+  if (UI.group.length === 1 && UI.group[0] === a) Cam.follow = a;
+}
+function alight(a, x, z, face = 0) {
+  if (!a.ride) return; a.ride = null;
+  const at = standPoint(x, z) || standPoint(x * 0.9, z * 0.9) || [x, z, placeOf(x, z) === 'castle' ? 'meadow' : placeOf(x, z)], pos = V3(at[0], 0, at[1]);
+  a.pos.copy(pos); a.spot = { room: at[2], pos, face, verbs: ['look'], sp: 'hqf', level: 0, hop: 0, approach: pos.clone(), temp: true }; a.mode = 'act'; a.faceTarget = face; a.setVerb('look');
+  a.greetT = 1.2; greetFX(a);
+}
+const _rq = new THREE.Quaternion(), _re = new THREE.Euler();
 // (version 121) send friends to a thing you tapped (a toy, the fountain, the cauldron): they walk over, and when the
 // first one gets there they play with it
 function sendToProp(group, prop) {
@@ -3716,7 +3738,7 @@ function sendToProp(group, prop) {
     const from = Math.atan2(a.pos.x - c.x, a.pos.z - c.z) + i * 0.7, x = c.x + Math.sin(from) * r, z = c.z + Math.cos(from) * r;
     const at = standPoint(x, z); if (!at) return;
     const s = spotNear(a, at[2], c.x, c.z, r + 0.6);   // (a seat at the table, the spot by the cauldron)
-    const t0 = nowS(), reach = (who) => { if (played || nowS() - t0 > 90) return; played = true; who.greetT = 1.2; greetFX(who); prop.onClick(); };
+    const t0 = nowS(), reach = (who) => { if (played || nowS() - t0 > 90) return; played = true; who.greetT = 1.2; greetFX(who); prop.onClick(who); };   // (the friend who got there: they can ride it, version 128)
     let res;
     if (s) { s.onReach = reach; a.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; a.stay = true; if (Portrait.cur === a) Portrait.tools(a); res = a.goTo(s.room, { verb: s.verbs[0], spot: s }); }
     else res = walkToPoint(a, c, { verb: 'look', onReach: reach });
@@ -4241,6 +4263,12 @@ const TODO = [
   'Go skating on the frozen pond in the Ice Kingdom',
   'Watch for the northern lights over the Ice Kingdom at midnight',
   'Find the mine entrance north of the lake and ride the mine cart',
+  'Pick a friend and tap the floor: they walk to that very spot',
+  'Take a friend on an outing when the little map 🗺️ is over their head',
+  'Pick a friend, then tap the hot-air balloon: up they go, round the whole castle!',
+  'Send a friend down the village lane to the Sea Cliffs and up the lighthouse',
+  'Catch a friend doing their favourite thing, for the Kingdom Journal',
+  'Look at the memory shelves at home after an outing',
   'Make a glowing fish jump in the cave pool',
   'Open the book and listen to a bedtime story',
   'Open the sticker book and see how many stickers you have',
@@ -4867,6 +4895,7 @@ function start() {
     Birthday.init({ PLACES, AGENTS, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); } });   // (birthdays, version 115)
     Days.init({ PLACES, AGENTS, onTick, FX, addProp, Weather, Day, spot, birthday: Birthday.who, narrate: (t) => Speech.narrate(t, 2), say: (a, t) => sayLine(a, t, 3) });   // (days that are different, version 126)
     if (Days.bigMoon) drawStars();
+    Keepsakes.init({ PLACES, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (homes that grow, version 129)
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
     WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)
@@ -4921,16 +4950,17 @@ function start() {
 function lookAt(x, z, view) { const go = () => { Cam.follow = null; Cam.goal.set(x, 0, z); Cam.viewGoal = view; Cam.clampGoal(); }; if (View.place !== 'castle') { View.go('castle'); setTimeout(go, 450); } else go(); }
 const WING_LOOKS = { ballroom: [0, -31.5, 22], wing: [0, -27.5, 30] };
 function installKits() {
-  useGroundsKit({ FX, HIT_MAT, SB, View, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world });
+  useGroundsKit({ Cam, FX, HIT_MAT, SB, View, addFlag, addProp, alight, blockCircle, board, hazeMat, narrate: (t) => Speech.narrate(t, 2), onTick, ribbon, roofGeo, world });
   useWildsKit({ Day, FX, addProp, hazeMat, onTick, ribbon, world });
   useGardenKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   usePaddockKit({ FX, HIT_MAT, addProp, onTick, pickLine, sayLine, spot });
   useDreamKit({ AGENTS, FX, Glow, HIT_MAT, Moments, View, addProp, onTick, pickLine, sayLine, spot });
-  useLakeKit({ FX, HIT_MAT, addProp, onTick, pickLine, ribbon, sayLine, spot });
+  useLakeKit({ FX, HIT_MAT, addProp, alight, board, onTick, pickLine, ribbon, sayLine, spot });
   useForestKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, ribbon, sayLine, spot });
   useIslandKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
+  useCliffsKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });   // (the Sea Cliffs, version 127)
   useIceKit({ Day, FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
-  useCavesKit({ FX, Glow, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
+  useCavesKit({ FX, Glow, HIT_MAT, View, addProp, alight, board, onTick, pickLine, sayLine, spot });
   useIceHallKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useLagoonKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });

@@ -9,7 +9,7 @@ import { DEFS } from '../src/content/cast.js';
 import { QUESTS } from '../src/content/quests.js';
 import { OUTINGS } from '../src/content/outings.js';
 import { STORIES } from '../src/content/stories.js';
-import { DAY_LINES, FAVOURITE_LINES, OUTING_LINES, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, BIRTHDAY_LINES, POTION_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES, SEASON_LINES, HIDE_LINES, STYLE_LINES } from '../src/content/lines.js';
+import { KEEPSAKE_LINES, RIDE_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, BIRTHDAY_LINES, POTION_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES, SEASON_LINES, HIDE_LINES, STYLE_LINES } from '../src/content/lines.js';
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
 for (const [id, L] of Object.entries(LINES)) for (const [k, v] of Object.entries(L)) (k === 'verb' ? Object.values(v).flat() : v).forEach((t) => add(id, t));
@@ -45,6 +45,8 @@ for (const d of DEFS) { const H = { ...QUEST_LINES.helper.any, ...(QUEST_LINES.h
 for (const o of OUTINGS) { const L = OUTING_LINES[o.id]; [...L.ask, ...(L.wait || []), ...L.done].forEach((t) => add(o.who, t)); add('narrator', L.hint); }
 [...OUTING_LINES.offer, ...OUTING_LINES.yay, ...OUTING_LINES.slide].forEach((t) => add('narrator', t));
 Object.values(FAVOURITE_LINES).forEach((t) => add('narrator', t));
+Object.values(RIDE_LINES).forEach((t) => add('narrator', t));
+KEEPSAKE_LINES.new.forEach((t) => add('narrator', t));   // (homes that grow, version 129)   // (getting about, version 128)
 [...Object.values(DAY_LINES.announce), ...Object.values(DAY_LINES.treat), ...DAY_LINES.frog].forEach((t) => add('narrator', t));   // (days that are different, version 126)
 for (const [k, who] of Object.entries({ market: 'mum', ball: 'julia', moon: 'moth', rain: 'clementine' })) DAY_LINES.fan[k].forEach((t) => add(who, t));   // (favourite things, version 125)
 // the world map's places still to come

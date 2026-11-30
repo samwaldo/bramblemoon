@@ -433,7 +433,17 @@
   "A shiny red apple from the fruit stall! Crunch.": "narrator/c744cfeea1f3.mp3",
   "Ribbit! Hop, hop, hop!": "narrator/f27b36960261.mp3",
   "A little posy of flowers from the flower stall. How pretty!": "narrator/44027ec8f2dc.mp3",
-  "A happy frog! Ribbit, ribbit!": "narrator/0a62569f2a2e.mp3"
+  "A happy frog! Ribbit, ribbit!": "narrator/0a62569f2a2e.mp3",
+  "Hoo-hoo! The lighthouse flashes its lamp, so the boats know the way home.": "narrator/0d9a55ab5c04.mp3",
+  "The Sea Cliffs! The land ends here, high over the sparkling sea. Look, a lighthouse, and a windmill on the hill!": "narrator/2a04b26a58af.mp3",
+  "Down the lane, past the signpost, and here are the Sea Cliffs. Can you hear the gulls?": "narrator/c7ad670ff10a.mp3",
+  "Flash! The lamp in the lighthouse shines out over the sea.": "narrator/10a6a9c62c82.mp3",
+  "Round and round go the windmill's sails!": "narrator/62a688f87341.mp3",
+  "Whoosh! The windmill's sails whirl round and round.": "narrator/1c577f74bc23.mp3",
+  "Squawk! The gulls swoop and wheel over the sea.": "narrator/7902eb474bc1.mp3",
+  "Look at the gulls go! They are playing in the wind.": "narrator/abfd4bd49d4d.mp3",
+  "The village girl wants to climb the lighthouse at the Sea Cliffs. Take her there, then tap the lighthouse's balcony!": "narrator/d6dac9007798.mp3",
+  "Try looking in the sea cliffs!": "narrator/0d7752495a82.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -791,7 +801,12 @@
   "The rocks are all sparkly with frost.": "isla/7eecb91c8c7d.mp3",
   "Off to the witch's crag!": "isla/fe9e507836b4.mp3",
   "To the witch's crag I go!": "isla/a1884338d47a.mp3",
-  "The witch's crag? Lovely!": "isla/bb2d36a94bd9.mp3"
+  "The witch's crag? Lovely!": "isla/bb2d36a94bd9.mp3",
+  "The sea is so blue today!": "isla/ff30db349c7c.mp3",
+  "Look at the waves sparkle!": "isla/b3791fab35aa.mp3",
+  "Off to the sea cliffs!": "isla/7b6dee41caf3.mp3",
+  "To the sea cliffs I go!": "isla/b84f42e79e91.mp3",
+  "The sea cliffs? Lovely!": "isla/b212da4f4d12.mp3"
  },
  "nocturna": {
   "I am Nocturna, the Night Witch!": "nocturna/601bbbd17534.mp3",
@@ -1131,7 +1146,11 @@
   "My crag. My lovely craggy crag.": "nocturna/c31505516872.mp3",
   "The bats will be awake soon. Mwa-ha-ha.": "nocturna/3f6c8b261625.mp3",
   "To the witch's crag! Away!": "nocturna/4a3bbfbbf8d8.mp3",
-  "The witch's crag? How delightfully dramatic.": "nocturna/be554479505c.mp3"
+  "The witch's crag? How delightfully dramatic.": "nocturna/be554479505c.mp3",
+  "The lighthouse has a lovely glow. Like a cauldron, but taller.": "nocturna/3a5972407c64.mp3",
+  "The wind is whispering spells. Mwa-ha-ha.": "nocturna/f5fb428003e4.mp3",
+  "To the sea cliffs! Away!": "nocturna/806f45eb1ac4.mp3",
+  "The sea cliffs? How delightfully dramatic.": "nocturna/274603ad5d7f.mp3"
  },
  "mochi": {
   "Hello. I am Mochi.": "mochi/2864c67c1369.mp3",
@@ -1427,7 +1446,10 @@
   "Mmm. Warm.": "mochi/14fbb9a442c5.mp3",
   "Mmm. The lake. Warm water. Please.": "mochi/9f2711c387b5.mp3",
   "Mmm. Want a bath. At the lake.": "mochi/7073a3c4f4ed.mp3",
-  "Mmm. Happy.": "mochi/e75148981eba.mp3"
+  "Mmm. Happy.": "mochi/e75148981eba.mp3",
+  "Mmm. Windy.": "mochi/8f8978e3a7d9.mp3",
+  "Mmm. Nice view. Nap now.": "mochi/0328e04d5131.mp3",
+  "The sea cliffs. Okay.": "mochi/b3fc6425e28b.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -1685,7 +1707,11 @@
   "Look how tiny the castle is!": "stardust/c591e9b8cf75.mp3",
   "Clip clop, all the way up! Wheee!": "stardust/cde00fa66419.mp3",
   "Giddy-up! To the witch's crag!": "stardust/fc1416b05bbd.mp3",
-  "Race you to the witch's crag!": "stardust/0ecf1e826a1e.mp3"
+  "Race you to the witch's crag!": "stardust/0ecf1e826a1e.mp3",
+  "The wind in my mane!": "stardust/fdae151cc27b.mp3",
+  "Neigh! I can see the whole sea!": "stardust/bebd1932d895.mp3",
+  "Giddy-up! To the sea cliffs!": "stardust/b8f12c1b7436.mp3",
+  "Race you to the sea cliffs!": "stardust/47329a99e183.mp3"
  },
  "iris": {
   "Hi hi hi! I'm Iris!": "iris/b2047acf1082.mp3",
@@ -1901,7 +1927,10 @@
   "Whee! To the library!": "iris/5b2aa10618d0.mp3",
   "I could fly up, but walking is fun too!": "iris/729393605f89.mp3",
   "The wind up here is lovely for wings.": "iris/50d44d4ee39a.mp3",
-  "Whee! To the witch's crag!": "iris/7fa9751667b6.mp3"
+  "Whee! To the witch's crag!": "iris/7fa9751667b6.mp3",
+  "I want to fly with the gulls!": "iris/f67d30973d8c.mp3",
+  "Sparkly sea! Sparkly sky! Sparkly everything!": "iris/ec0372d1aae1.mp3",
+  "Whee! To the sea cliffs!": "iris/606b96ddcb99.mp3"
  },
  "julia": {
   "The queen bee has arrived.": "julia/64ee22aab230.mp3",
@@ -2271,7 +2300,11 @@
   "The queen of the ball. Naturally.": "julia/81a1f0b2ff08.mp3",
   "Twirl, twirl, darling! Is everyone looking? Good.": "julia/a0da3632518c.mp3",
   "Tonight, darling, we dance. I have the perfect gown. Of course I do.": "julia/c71c34ef5176.mp3",
-  "A ball! Brilliant. Everyone will be looking at me, sweetie.": "julia/5701f46d0c4f.mp3"
+  "A ball! Brilliant. Everyone will be looking at me, sweetie.": "julia/5701f46d0c4f.mp3",
+  "Darling, this sea breeze is doing wonders for my hair.": "julia/0c69ce2d471b.mp3",
+  "The sea! Fabulous. Somebody take my picture by the lighthouse.": "julia/34aa686aef9c.mp3",
+  "The sea cliffs? Make way!": "julia/d48985a0b5c6.mp3",
+  "The sea cliffs. Time for an entrance.": "julia/839a01734507.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -2616,7 +2649,11 @@
   "Mommy, look! Mermaids! I am a mermaid princess!": "clementine/be163923b8ea.mp3",
   "Swimming with Mommy is the best. I am the boss of the sea!": "clementine/03448a22d367.mp3",
   "Puddles! I am the boss of splashing!": "clementine/3e88306cfa77.mp3",
-  "Rain, rain, I am the boss of you! Splash!": "clementine/e9866e58a7b1.mp3"
+  "Rain, rain, I am the boss of you! Splash!": "clementine/e9866e58a7b1.mp3",
+  "Boo! Did I scare the gulls? Ha!": "clementine/61abfa22767c.mp3",
+  "The sea! It is mine now, because I am the boss.": "clementine/2ee41faf3af5.mp3",
+  "To the sea cliffs! Follow me!": "clementine/c61c413931e8.mp3",
+  "Race you to the sea cliffs!": "clementine/47329a99e183.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2966,7 +3003,11 @@
   "Lovely mushrooms! Soup for everyone tonight, my lambs.": "mum/9a7edf17c1f9.mp3",
   "Look at these beauties, love. Mind your fingers.": "mum/4c9bb739fd9b.mp3",
   "Market day, my lambs! Fresh buns, and mind your pennies.": "mum/eed016e9d7cd.mp3",
-  "Off to the market, love. I want the best apples before they go.": "mum/5628c8beea30.mp3"
+  "Off to the market, love. I want the best apples before they go.": "mum/5628c8beea30.mp3",
+  "Lovely sea air, love. Good for the soup.": "mum/34968f6f98b9.mp3",
+  "Mind the edge, my lambs. That is what the fence is for.": "mum/165efa2c34dc.mp3",
+  "Off to the sea cliffs, then.": "mum/da1f016ee691.mp3",
+  "The sea cliffs? Right you are.": "mum/d4dde089530d.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -3217,7 +3258,15 @@
   "I want to see a real spell! In Moth's tower! With Moth!": "girl/ebef3f198203.mp3",
   "Where is Moth? It is her tower. She has to come too!": "girl/6e8ec113d0d0.mp3",
   "It smells like stars! Moth, can I stir it?": "girl/79a683f65c25.mp3",
-  "Bubble bubble! Is it a real spell? Is it? What does it do?": "girl/1cbe013090cc.mp3"
+  "Bubble bubble! Is it a real spell? Is it? What does it do?": "girl/1cbe013090cc.mp3",
+  "A windmill! How does it turn? Is it the wind? Is it magic?": "girl/1a2dabdb4257.mp3",
+  "The sea! How far does it go? Is there another island? Can we climb the lighthouse?": "girl/ff998d5c68f3.mp3",
+  "There is a lighthouse at the sea cliffs! Can we climb it? Can we? All the way to the top?": "girl/8782ee9e20ff.mp3",
+  "How high is the lighthouse? Can you see the whole sea from the top? Can we go?": "girl/ffe0bf7082a0.mp3",
+  "The top of the lighthouse! I am the highest girl in Bramblemoon!": "girl/64e3dad3ce21.mp3",
+  "I can see everything! Is that a boat? Where is it going? Hello, boat!": "girl/beef6a380bd0.mp3",
+  "To the sea cliffs! Race you!": "girl/9f7667f855f7.mp3",
+  "Ooh, the sea cliffs! Coming!": "girl/ecebad2c853f.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -3465,7 +3514,11 @@
   "Um. The bell tower hill. I like it up there. The geese cannot get me.": "stableboy/047c4ac301ed.mp3",
   "Um. Can I go up by the bell tower in the village? You can see everything. Um. Please?": "stableboy/955b7d69a5f9.mp3",
   "Um. Look. You can see the whole village. And no geese.": "stableboy/6d23c62b0322.mp3",
-  "Um. I can see the ponies from here. Hello, ponies!": "stableboy/fe53edc08efb.mp3"
+  "Um. I can see the ponies from here. Hello, ponies!": "stableboy/fe53edc08efb.mp3",
+  "Um. It is very high. I will stay by the fence.": "stableboy/c18cf9925200.mp3",
+  "Um. No geese here. Just gulls. Gulls are fine. I think.": "stableboy/80f4b208a0cf.mp3",
+  "To the sea cliffs, then.": "stableboy/36c5c54cf64c.mp3",
+  "The sea cliffs? Okay.": "stableboy/66e767bd2d94.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -3745,6 +3798,10 @@
   "Look up. That one is mine. Do not tell anyone.": "moth/b86e7a842639.mp3",
   "There. Every star on page ninety. You did not see me smile.": "moth/569093b775e9.mp3",
   "Full moon. The tower likes it. So do I. Shh.": "moth/acf7857af507.mp3",
-  "The bats are out tonight. They are my friends. Do not make it weird.": "moth/c84e3922334e.mp3"
+  "The bats are out tonight. They are my friends. Do not make it weird.": "moth/c84e3922334e.mp3",
+  "A lighthouse. It is basically a tower with a hobby.": "moth/661044331a76.mp3",
+  "The stars will be good from up there. Not that I care.": "moth/659524790d57.mp3",
+  "The sea cliffs. Fine.": "moth/fad9cb9dda1d.mp3",
+  "If I must. The sea cliffs.": "moth/65decffc64a2.mp3"
  }
 }

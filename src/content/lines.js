@@ -1054,6 +1054,11 @@ const OUTING_LINES = {
     done: ['Um. Look. You can see the whole village. And no geese.', 'Um. I can see the ponies from here. Hello, ponies!'],
     hint: 'The stable boy wants to go up the bell tower hill in the village. Tap him, then tap the steps up to the bell tower!',
   },
+  lighthouse: {
+    ask: ['There is a lighthouse at the sea cliffs! Can we climb it? Can we? All the way to the top?', 'How high is the lighthouse? Can you see the whole sea from the top? Can we go?'],
+    done: ['I can see everything! Is that a boat? Where is it going? Hello, boat!', 'The top of the lighthouse! I am the highest girl in Bramblemoon!'],
+    hint: 'The village girl wants to climb the lighthouse at the Sea Cliffs. Take her there, then tap the lighthouse\'s balcony!',
+  },
   boat: {
     ask: ['Mmm. The lake. Warm water. Please.', 'Mmm. Want a bath. At the lake.'],
     done: ['Mmm. Warm.', 'Mmm. Happy.'],
@@ -1108,6 +1113,38 @@ const DAY_LINES = {
   frog: ['Ribbit! Hop, hop, hop!', 'A happy frog! Ribbit, ribbit!'],
 };
 
-const PLACE_LINES = { crag: CRAG_LINES, tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
+// (version 127) the Sea Cliffs, down the village's south lane (src/places/cliffs.js)
+const CLIFF_LINES = {
+  narrator: ['The Sea Cliffs! The land ends here, high over the sparkling sea. Look, a lighthouse, and a windmill on the hill!', 'Down the lane, past the signpost, and here are the Sea Cliffs. Can you hear the gulls?'],
+  lamp: ['Hoo-hoo! The lighthouse flashes its lamp, so the boats know the way home.', 'Flash! The lamp in the lighthouse shines out over the sea.'],
+  mill: ['Whoosh! The windmill\'s sails whirl round and round.', 'Round and round go the windmill\'s sails!'],
+  gulls: ['Squawk! The gulls swoop and wheel over the sea.', 'Look at the gulls go! They are playing in the wind.'],
+  arrive: {
+    clementine: ['The sea! It is mine now, because I am the boss.', 'Boo! Did I scare the gulls? Ha!'],
+    julia: ['Darling, this sea breeze is doing wonders for my hair.', 'The sea! Fabulous. Somebody take my picture by the lighthouse.'],
+    mochi: ['Mmm. Windy.', 'Mmm. Nice view. Nap now.'],
+    moth: ['A lighthouse. It is basically a tower with a hobby.', 'The stars will be good from up there. Not that I care.'],
+    mum: ['Mind the edge, my lambs. That is what the fence is for.', 'Lovely sea air, love. Good for the soup.'],
+    girl: ['The sea! How far does it go? Is there another island? Can we climb the lighthouse?', 'A windmill! How does it turn? Is it the wind? Is it magic?'],
+    stableboy: ['Um. It is very high. I will stay by the fence.', 'Um. No geese here. Just gulls. Gulls are fine. I think.'],
+    isla: ['The sea is so blue today!', 'Look at the waves sparkle!'],
+    nocturna: ['The lighthouse has a lovely glow. Like a cauldron, but taller.', 'The wind is whispering spells. Mwa-ha-ha.'],
+    stardust: ['Neigh! I can see the whole sea!', 'The wind in my mane!'],
+    iris: ['Sparkly sea! Sparkly sky! Sparkly everything!', 'I want to fly with the gulls!'],
+  },
+};
 
-export { DAY_LINES, FAVOURITE_LINES, OUTING_LINES, BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+// (version 128) getting about: the storyteller, when a friend rides something
+const RIDE_LINES = {
+  balloon: 'Up, up and away! Hold on tight. Look, you can see the whole kingdom!',
+  boat: 'All aboard! Row, row, row the boat, gently round the lake.',
+  cart: 'All aboard the mine cart! Clickety clack, round the cave and back!',
+  carriage: 'The golden carriage is off down the road to the village. Clip clop, clip clop!',
+};
+
+// (version 129) homes that grow: a new keepsake on a friend's memory shelf
+const KEEPSAKE_LINES = { new: ['Something new has gone on a memory shelf at home, to remember the day by. Go and have a look!'] };
+
+const PLACE_LINES = { cliffs: CLIFF_LINES, crag: CRAG_LINES, tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
+
+export { KEEPSAKE_LINES, RIDE_LINES, CLIFF_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

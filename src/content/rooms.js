@@ -34,6 +34,7 @@ const ROOMS = {
   caves: { name: 'Caves', icon: 'pot', label: [54.6, 5.0, -11.4] },   // the mine entrance north of the lake (version 68)
   icehall: { name: 'Ice Palace', icon: 'crown', label: [-36.4, 5.6, 48.6] },   // inside the Ice Kingdom's palace (version 78): its label floats over the palace door there (PLACES.icehall.doorLabel)
   lagoon: { name: 'Mermaid Lagoon', icon: 'boat', label: [71.4, 5.6, 6.6] },   // under the sea by Unicorn Island (version 88): its label floats over the bubbling pool there (PLACES.lagoon.doorLabel)
+  cliffs: { name: 'Sea Cliffs', icon: 'tower', label: [52.5, 4.6, 93] },   // down the village's south lane (version 127): its label floats over the gate there (PLACES.cliffs.doorLabel)
   nest: { name: 'Secret Tower', icon: 'bat', label: [17.8, 7.6, -12.3] },   // up in the north-east tower; in the tower, over its middle   // over the stairwell; in the dungeon, over its middle
 };
 const ROOM_IDS = Object.keys(ROOMS);

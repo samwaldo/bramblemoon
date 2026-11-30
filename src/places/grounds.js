@@ -7,12 +7,15 @@ import { Batch, G, boxGeo, cylGeo, mesh, portalGeo } from '../engine/geometry.js
 import { MAT } from '../engine/materials.js';
 import { NATURE_MAT, fruitGeo, treeKinds } from '../engine/nature.js';
 import { CASTLE } from './castle.js';
+import { PLACES } from '../engine/places.js';
 import { sourcedProp } from '../engine/assets.js';
 import { AudioSys } from '../engine/audio.js';
 import { storyWater } from '../engine/water.js';
+import { RIDE_LINES } from '../content/lines.js';
 
-let FX, HIT_MAT, SB, View, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world;
-function useKit(k) { ({ FX, HIT_MAT, SB, View, addFlag, addProp, blockCircle, hazeMat, onTick, ribbon, roofGeo, world } = k); }
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+let Cam, FX, HIT_MAT, SB, View, addFlag, addProp, alight, blockCircle, board, hazeMat, narrate, onTick, ribbon, roofGeo, world;
+function useKit(k) { ({ Cam, FX, HIT_MAT, SB, View, addFlag, addProp, alight, blockCircle, board, hazeMat, narrate, onTick, ribbon, roofGeo, world } = k); }
 
 // A curving curtain wall now rings the whole castle (the moat, the meadow and the tea lawn inside it), following the
 // lie of the land rather than a rectangle, with round and square towers of different heights and an outer gatehouse
@@ -163,8 +166,24 @@ function buildMeadowToys() {
   const car = sourcedProp('props/carriage', 2.3);
   if (car) {
     const home = V3(-4.6, 0, 27.3); car.position.copy(home); car.rotation.y = 0.5; world.add(car); blockCircle(home.x, home.z, 1.6);
-    let drive = -1;
-    addProp(car, 'carriage', () => { if (drive >= 0) return; drive = 0; AudioSys.bell && AudioSys.bell(784, 0, 0.1, 1.2); AudioSys.bell && AudioSys.bell(988, 0.25, 0.1, 1.2); FX.burst('sparkle', car.position.clone().add(V3(0, 2, 0)), 20, { color: 0xffe39a }); });
+    let drive = -1, trip = null;
+    // (version 128) with a friend aboard (standing on the step at its front), it drives the whole road to the village,
+    // sets them down by the square, and goes home again empty
+    const tripTo = () => { const P = PLACES.village.portal; if (!P) return null; const pts = [home.clone(), V3(0.2, 0, 29.5), ...P.castleSide.slice(1).map((p) => p.clone()), P.placeSide[0].clone(), P.foot.clone()]; return new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.3); };
+    const faceAlong = (curve, u) => { const d = curve.getTangentAt(Math.min(0.999, Math.max(0.001, u))); return Math.atan2(-d.z, d.x); };
+    onTick((t, dt) => {
+      if (!trip) return;
+      const L = trip.curve.getLength(); trip.u = Math.min(1, trip.u + dt * 3.4 / L);
+      const u = trip.back ? 1 - trip.u : trip.u, p = trip.curve.getPointAt(u);
+      car.position.set(p.x, Math.abs(Math.sin(t * 9)) * 0.04, p.z); car.rotation.y = faceAlong(trip.curve, u) + (trip.back ? Math.PI : 0);
+      if (Math.random() < dt * 3) FX.burst('sparkle', car.position.clone().add(V3(0, 0.3, 0)), 2, { color: 0xffe39a });
+      if (trip.u >= 1 && !trip.back) { const r = trip.rider, q = trip.curve.getPointAt(1); trip = { curve: trip.curve, u: 0, back: true }; if (r) alight(r, q.x + 1.4, q.z + 0.8, 0.4); }
+      else if (trip.u >= 1) { trip = null; car.position.copy(home); car.rotation.y = 0.5; }
+    });
+    addProp(car, 'carriage', (who) => {
+      if (drive >= 0 || trip) return;
+      if (who && who.def && board) { const curve = tripTo(); if (curve) { trip = { curve, u: 0, back: false, rider: who }; board(who, car, V3(1.05, 0.3, 0), Math.PI / 2); narrate && narrate(RIDE_LINES.carriage); AudioSys.bell && AudioSys.bell(784, 0, 0.1, 1.2); AudioSys.bell && AudioSys.bell(988, 0.25, 0.1, 1.2); return; } }
+      drive = 0; AudioSys.bell && AudioSys.bell(784, 0, 0.1, 1.2); AudioSys.bell && AudioSys.bell(988, 0.25, 0.1, 1.2); FX.burst('sparkle', car.position.clone().add(V3(0, 2, 0)), 20, { color: 0xffe39a }); });
     onTick((t, dt) => {
       if (drive < 0) return;
       drive = Math.min(1, drive + dt * 0.16); const a = drive * TAU, r = 1.6;   // a small circle out and back to where it stood
@@ -196,11 +215,24 @@ function buildMeadowToys() {
   const bal = sourcedProp('props/balloon', 4.4);
   if (bal) {
     const home = V3(9.2, 0, 27.6); bal.position.copy(home); world.add(bal); blockCircle(home.x, home.z, 1.0);
-    let fly = -1;
-    addProp(bal, 'balloon', () => { if (fly >= 0) return; fly = 0; AudioSys.whoosh && AudioSys.whoosh(); FX.burst('rainbow', home.clone().add(V3(0, 1, 0)), 20); });
+    let fly = -1, rider = null, view0 = 0;
+    // (version 128) with a friend: they climb into the basket and it flies them all the way round the castle, high up,
+    // the camera going with them for a view of the whole kingdom, and lands back where it stood
+    const C0 = V3(0, 0, 2), R0 = Math.hypot(home.x - C0.x, home.z - C0.z), A0 = Math.atan2(home.z - C0.z, home.x - C0.x);
+    addProp(bal, 'balloon', (who) => {
+      if (fly >= 0) return; fly = 0; AudioSys.whoosh && AudioSys.whoosh(); FX.burst('rainbow', home.clone().add(V3(0, 1, 0)), 20);
+      if (who && who.def && board) { rider = who; board(who, bal, V3(0, 0.14, 0)); view0 = Cam.viewGoal; if (Cam.follow === who) Cam.viewGoal = 54; narrate && narrate(RIDE_LINES.balloon); }
+    });
     onTick((t, dt) => {
       bal.rotation.z = Math.sin(t * 0.9) * 0.025; bal.rotation.x = Math.cos(t * 0.7) * 0.02;
       if (fly < 0) { bal.position.y = 0; return; }
+      if (rider) {   // the long way round, with a passenger
+        fly = Math.min(1, fly + dt / 44); const up = smooth(0, 0.14, fly) * (1 - smooth(0.86, 1, fly)), a = A0 + TAU * smooth(0.1, 0.9, fly);
+        bal.position.set(C0.x + Math.cos(a) * R0, up * 15, C0.z + Math.sin(a) * R0); bal.rotation.y = -a;
+        if (Math.random() < dt * 4) FX.burst('sparkle', bal.position.clone().add(V3(0, 2.5, 0)), 2, { color: 0xffe39a });
+        if (fly >= 1) { fly = -1; bal.position.copy(home); bal.rotation.y = 0; const r = rider; rider = null; alight(r, 5.4, 23.4, 0.3); if (Cam.follow === r && view0) Cam.viewGoal = view0; FX.burst('sparkle', home.clone().add(V3(0, 0.5, 0)), 14); }
+        return;
+      }
       fly = Math.min(1, fly + dt / 16); const up = Math.sin(Math.min(fly, 1) * Math.PI), a = fly * TAU;
       bal.position.set(home.x + Math.sin(a) * 6 * up, up * 13, home.z - (1 - Math.cos(a)) * 5 * up);
       if (fly >= 1) { fly = -1; bal.position.copy(home); FX.burst('sparkle', home.clone().add(V3(0, 0.5, 0)), 14); }

@@ -84,11 +84,11 @@ First-generation, in order of how much it shows:
 4. **[Done, version 126: birthdays, market day, ball night, full moon and rainy days, shown on the world map] Days that are different.** A festival calendar: market day in the village, a ball night, a full moon when the
    Witch's Tower glows and bats fly, rainy days with puddles and frogs, a birthday (any friend's). The world map
    shows what is on today.
-5. **Getting about.** Ride a unicorn or the mine cart with a friend aboard, a boat across the lake, the hot-air
+5. **[Done, version 128: the balloon, the carriage to the village, the rowing boat, the swan boat and the mine cart carry a friend] Getting about.** Ride a unicorn or the mine cart with a friend aboard, a boat across the lake, the hot-air
    balloon over the kingdom (a gentle aerial view of the whole map), a carriage on the Bramble Road to the village.
-6. **Homes that grow.** Each friend's bedroom gains things from their wishes and finds (a crystal for Tindra, a
+6. **[Done, version 129: memory shelves at home fill with keepsakes from outings and wishes] Homes that grow.** Each friend's bedroom gains things from their wishes and finds (a crystal for Tindra, a
    pearl for Julia), so the castle fills up with memories of play.
-7. **New corners of the map.** The Bramble Road south through the old meadow to a windmill hill and the sea cliffs;
+7. **[Started, version 127: the Sea Cliffs with the lighthouse and the windmill hill, down the village's south lane] New corners of the map.** The Bramble Road south through the old meadow to a windmill hill and the sea cliffs;
    a lighthouse; the giant's beanstalk in the forest; a cloud kingdom above the Dream Room.
 
 ## Rules of thumb (so the soul stays the same)

@@ -7,7 +7,7 @@
 // the lake, so friends walk round the lake's north shore and in at the mine entrance.
 import * as THREE from 'three';
 import { definePlace, PLACES } from '../engine/places.js';
-import { CAVE_LINES } from '../content/lines.js';
+import { RIDE_LINES, CAVE_LINES } from '../content/lines.js';
 import { TAU, V3, faceTo, mulberry32, smoothstep } from '../engine/util.js';
 import { scene } from '../engine/renderer.js';
 import { Batch, G, boxGeo, cylGeo, mergeGeos, mesh } from '../engine/geometry.js';
@@ -17,8 +17,8 @@ import { AudioSys } from '../engine/audio.js';
 import { sourcedProp } from '../engine/assets.js';
 import { storyWater } from '../engine/water.js';
 
-let FX, Glow, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot;
-function useKit(k) { ({ FX, Glow, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot } = k); }
+let FX, Glow, HIT_MAT, View, addProp, alight, board, onTick, pickLine, sayLine, spot;
+function useKit(k) { ({ FX, Glow, HIT_MAT, View, addProp, alight, board, onTick, pickLine, sayLine, spot } = k); }
 
 const MOUTH = { x: 54.6, z: -11.4 };   // the mine entrance on the lake's north side (the lake's own ground)
 const GEMS = [0xff8fb8, 0x8fd0ff, 0x9fe0a0, 0xffd27a, 0xc8a8ff, 0xff9f7a];
@@ -206,10 +206,10 @@ function buildCaves() {
   const cartG = new THREE.Group(); cartG.userData.keep = true; g.add(cartG);
   if (cart) cartG.add(cart); else { mesh(boxGeo(1, 0.6, 0.7), paint(C.wood), 0, 0.5, 0, cartG); for (let k = 0; k < 6; k++) mesh(gemGeo, veinMats[k], (k % 3 - 1) * 0.25, 0.85, (k > 2 ? 0.15 : -0.15), cartG).scale.setScalar(0.12); }
   const PARK = 0.95;   // where on the oval it waits
-  let ride = -1, rattle = 0;
+  let ride = -1, rattle = 0, rider = null;
   const placeCart = (a) => { const [x, z] = onRail(a); cartG.position.set(X + x, 0.08, z); cartG.rotation.y = Math.atan2(-Math.sin(a) * RAIL.rx, Math.cos(a) * RAIL.rz) + Math.PI / 2; };
   placeCart(PARK);
-  addProp(cartG, 'mineCart', () => { if (ride >= 0) return; ride = 0; AudioSys.go && AudioSys.go(); sayLine('narrator', pick(CAVE_LINES.cart), 2); });
+  addProp(cartG, 'mineCart', (who) => { if (ride >= 0) return; ride = 0; AudioSys.go && AudioSys.go(); if (who && who.def && board) { rider = who; board(who, cartG, V3(0, 0.35, 0)); sayLine('narrator', RIDE_LINES.cart, 2); } else sayLine('narrator', pick(CAVE_LINES.cart), 2); });   // (version 128: a friend can ride it)
 
   // ---- the pool: tap and a fish jumps; the big vein: tap and gems shower out ----
   const poolHit = mesh(cylGeo(PR, PR, 0.5, 16), HIT_MAT, X + pool[0], 0.25, pool[1], g, { cast: false, receive: false });
@@ -254,7 +254,7 @@ function buildCaves() {
       ride += dt * 0.11; const k = Math.min(ride, 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       placeCart(PARK + e * TAU); cartG.position.y = 0.08 + Math.abs(Math.sin(t * 22)) * 0.03;
       if ((rattle -= dt) < 0) { rattle = 0.12; AudioSys.tone && AudioSys.tone({ f: 180 + Math.random() * 60, dur: 0.05, gain: 0.04, type: 'square', lp: 900 }); if (Math.random() < 0.4) FX.burst('sparkle', cartG.position.clone().add(V3(0, 1.0, 0)), 2, { color: pick(GEMS) }); }
-      if (ride >= 1) { ride = -1; placeCart(PARK); AudioSys.chime && AudioSys.chime(1); }
+      if (ride >= 1) { ride = -1; placeCart(PARK); AudioSys.chime && AudioSys.chime(1); if (rider) { const r = rider; rider = null; const [x, z] = onRail(PARK); alight(r, X + x * 0.8, z * 0.8, 0); } }
     }
     if (Math.random() < dt * 2) { const v = pick(veins); FX.burst('sparkle', CP(v[0], v[1], v[2]), 1, { color: v[3] }); }
   });

@@ -35,7 +35,7 @@ const pagePic = (st, i) => {
   const n = got.reduce((best, p) => { const d = Math.abs(p - (i + 1)) + (p > i + 1 ? 0.5 : 0); return d < best[0] ? [d, p] : best; }, [1e9, got[0]])[1];
   return `assets/stories/${st.id}-${n}.webp`;
 };
-const PLACE_EMOJI = { castle: '🏰', orchard: '🍎', garden: '🥕', paddock: '🐴', crag: '🧙', village: '🏘️', lake: '🦢', forest: '🌲', ice: '❄️', caves: '💎', unicorn: '🌈' };
+const PLACE_EMOJI = { castle: '🏰', orchard: '🍎', garden: '🥕', paddock: '🐴', crag: '🧙', village: '🏘️', lake: '🦢', forest: '🌲', ice: '❄️', caves: '💎', unicorn: '🌈', cliffs: '🗼' };
 const Storybook = {
   el: null, open: false, story: null, page: 0, reading: false, token: 0,
   init(kit) {
