@@ -75,13 +75,13 @@ First-generation, in order of how much it shows:
    snow anywhere, a rainbow over the castle, flowers bloom, everyone tiny for a minute, a friend glows, Mochi turns
    into a dragon by day. A recipe book fills in as you discover them. No failure: a wrong mix makes a funny puff of
    coloured smoke and a giggle.
-2. **[Mostly there: the sticker book, which since version 113 also keeps ingredients, potions and wishes] The Kingdom Journal.** One book that remembers: places explored, friends' favourite things learned by
+2. **[Done, version 125: the 📔 Kingdom Journal, with outings and favourite things learned by watching] The Kingdom Journal.** One book that remembers: places explored, friends' favourite things learned by
    watching them, potions made, gems and stickers found, photos. It replaces the scattered progress pieces with a
    single, beautiful record a child can leaf through.
 3. **[Done, version 124: outings, as well as the wishes of version 112] Friends who want things.** Grow the errands into little wishes that need a trip: Tindra wants frost flowers for
    her hair (Ice Kingdom), Mochi wants the biggest apple (orchard), Iris wants to see the northern lights
    (midnight, Ice Kingdom), Julia wants pearls for a song (lagoon). A wish, a journey, a small celebration.
-4. **[Started, version 115: birthdays for Sam's cast] Days that are different.** A festival calendar: market day in the village, a ball night, a full moon when the
+4. **[Done, version 126: birthdays, market day, ball night, full moon and rainy days, shown on the world map] Days that are different.** A festival calendar: market day in the village, a ball night, a full moon when the
    Witch's Tower glows and bats fly, rainy days with puddles and frogs, a birthday (any friend's). The world map
    shows what is on today.
 5. **Getting about.** Ride a unicorn or the mine cart with a friend aboard, a boat across the lake, the hot-air

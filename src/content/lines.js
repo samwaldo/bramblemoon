@@ -1061,6 +1061,53 @@ const OUTING_LINES = {
   },
 };
 
+// (version 125) favourite things: the storyteller, when you catch a friend doing one (src/content/favourites.js)
+const FAVOURITE_LINES = {
+  'clementine:dance': 'Clementine loves dancing! That goes in the journal.',
+  'clementine:magic|sparkle': 'Clementine loves spooky magic! That goes in the journal.',
+  'clementine:eat|tea': 'Clementine loves pancakes! That goes in the journal.',
+  'julia:sing': 'Julia loves singing! That goes in the journal.',
+  'julia:dance': 'Julia loves dancing at the ball! That goes in the journal.',
+  'julia:eat|drink|tea': 'Julia loves her coffee! That goes in the journal.',
+  'mochi:sleep|nap': 'Mochi loves naps! That goes in the journal.',
+  'mochi:bathe|splash': 'Mochi loves warm baths! That goes in the journal.',
+  'mochi:eat|tea': 'Mochi loves snacks! That goes in the journal.',
+  'moth:read': 'Moth loves reading! That goes in the journal. Do not tell her.',
+  'moth:stargaze|look': 'Moth loves the stars! That goes in the journal.',
+  'moth:brew|magic': 'Moth loves making potions! That goes in the journal.',
+  'mum:stir': 'Mum loves cooking soup! That goes in the journal.',
+  'mum:bake': 'Mum loves baking! That goes in the journal.',
+  'mum:sit|tea': 'Mum loves a nice cup of tea! That goes in the journal.',
+  'girl:play|prance': 'The village girl loves playing! That goes in the journal.',
+  'girl:dance': 'The village girl loves dancing! That goes in the journal.',
+  'girl:look': 'The village girl loves exploring! That goes in the journal.',
+  'stableboy:brush': 'The stable boy loves brushing the ponies! That goes in the journal.',
+  'stableboy:eat|tea': 'The stable boy loves apples! That goes in the journal.',
+  'stableboy:look|sit': 'The stable boy loves quiet places! That goes in the journal.',
+};
+
+// (version 126) days that are different: the storyteller says what is on, a friend who loves it has a word
+const DAY_LINES = {
+  announce: {
+    market: 'It is market day in the village! There are stalls full of treats in the square.',
+    ball: 'Tonight there is a ball! In the evening everyone will dance in the ballroom.',
+    moon: 'Tonight is a full moon! At night the Witch\'s Tower glows, and the bats come out to play.',
+    rain: 'It is a rainy day! Puddles everywhere, and the frogs are very happy about it.',
+  },
+  fan: {
+    market: ['Market day, my lambs! Fresh buns, and mind your pennies.', 'Off to the market, love. I want the best apples before they go.'],
+    ball: ['Tonight, darling, we dance. I have the perfect gown. Of course I do.', 'A ball! Brilliant. Everyone will be looking at me, sweetie.'],
+    moon: ['Full moon. The tower likes it. So do I. Shh.', 'The bats are out tonight. They are my friends. Do not make it weird.'],
+    rain: ['Puddles! I am the boss of splashing!', 'Rain, rain, I am the boss of you! Splash!'],
+  },
+  treat: {
+    buns: 'A warm sticky bun from the market! Yum.',
+    fruit: 'A shiny red apple from the fruit stall! Crunch.',
+    flowers: 'A little posy of flowers from the flower stall. How pretty!',
+  },
+  frog: ['Ribbit! Hop, hop, hop!', 'A happy frog! Ribbit, ribbit!'],
+};
+
 const PLACE_LINES = { crag: CRAG_LINES, tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
 
-export { OUTING_LINES, BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { DAY_LINES, FAVOURITE_LINES, OUTING_LINES, BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

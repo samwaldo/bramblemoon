@@ -383,7 +383,27 @@
   "Psst! A friend is calling you over. Can you see who?": "narrator/32293a40fcc0.mp3",
   "Here is the witch's crag. Round and round the path goes, all the way up to the tower.": "narrator/93ed321c447f.mp3",
   "The witch's crag! Up the winding path, past the rocks and the pine trees, to the tower at the top.": "narrator/b94c5a05bcbf.mp3",
-  "Try looking in the witch's crag!": "narrator/a0f4571b738d.mp3"
+  "Try looking in the witch's crag!": "narrator/a0f4571b738d.mp3",
+  "Clementine wants to go to the Ice Kingdom. Tap her, then tap Places, and choose the Ice Kingdom!": "narrator/f150354a7bb5.mp3",
+  "Julia wants to go to Unicorn Island. Tap her, then tap Places, and choose Unicorn Island!": "narrator/baaf7317fb3b.mp3",
+  "Mochi wants a nap on a cloud in the Dream Room. Tap him, then tap Places, and choose the Dream Room!": "narrator/239ce7dda5ec.mp3",
+  "Moth wants to see the stars from the witch's crag at midnight. Take her there, and slide the sky to midnight!": "narrator/55c68099759d.mp3",
+  "Mum wants to pick mushrooms in Bramblemoon Forest. Tap her, then tap Places, and choose the forest!": "narrator/4ad9435b061e.mp3",
+  "The village girl wants to see the crystals in the Caves. Tap her, then tap Places, and choose the Caves!": "narrator/0aec873c5da1.mp3",
+  "The stable boy wants to brush Stardust at the paddock. Take them both there!": "narrator/a70c57e4020f.mp3",
+  "Clementine wants to swim in Mermaid Lagoon with Julia. Take them both there!": "narrator/0ef069930dc8.mp3",
+  "The village girl wants to see the cauldron in the Witch's Tower, with Moth. Take them both there!": "narrator/d5ce5d6e6d20.mp3",
+  "Julia wants to dance in the ballroom in the evening. Take her there, and slide the sky to evening!": "narrator/67ffa5051a61.mp3",
+  "The stable boy wants to go up the bell tower hill in the village. Tap him, then tap the steps up to the bell tower!": "narrator/b865ff148567.mp3",
+  "Mochi wants a warm bath at the lake. Tap him, then tap Places, and choose the lake!": "narrator/aab6f64d8df5.mp3",
+  "Somebody wants to go on an outing! Look for the little map over their head.": "narrator/7ab328eb9530.mp3",
+  "Oh! A friend would love to go somewhere. Look for the little map!": "narrator/d495615f5815.mp3",
+  "Hooray! What an outing. It goes in the journal!": "narrator/47e96881d5f9.mp3",
+  "An outing to remember! There is a new sticker in the journal.": "narrator/8a5cf4d837dd.mp3",
+  "Slide the sky along to midday!": "narrator/9d27e9eec131.mp3",
+  "Slide the sky along to morning!": "narrator/e53bcf52e1e6.mp3",
+  "Slide the sky along to evening!": "narrator/d89e28f75185.mp3",
+  "Slide the sky along to midnight!": "narrator/5e06b397fbf3.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -1369,7 +1389,15 @@
   "Mochi is one year older. Mmm.": "mochi/320a1d127ba2.mp3",
   "So high. Mochi will have a little sit down.": "mochi/832454561cdd.mp3",
   "Mochi climbed a mountain. Mochi is very brave.": "mochi/4f28ace7bd80.mp3",
-  "The witch's crag. Okay.": "mochi/29245d62efcf.mp3"
+  "The witch's crag. Okay.": "mochi/29245d62efcf.mp3",
+  "Mmm. Want a nap. On a cloud.": "mochi/35a178ca41b8.mp3",
+  "Mmm. Soft.": "mochi/93c55c6c843d.mp3",
+  "Mmm. Best nap.": "mochi/18c4982fe136.mp3",
+  "Mmm. The Dream Room. Soft clouds. Please.": "mochi/40e38901fb63.mp3",
+  "Mmm. Warm.": "mochi/14fbb9a442c5.mp3",
+  "Mmm. The lake. Warm water. Please.": "mochi/9f2711c387b5.mp3",
+  "Mmm. Want a bath. At the lake.": "mochi/7073a3c4f4ed.mp3",
+  "Mmm. Happy.": "mochi/e75148981eba.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -2202,7 +2230,16 @@
   "Another year more fabulous, sweetie.": "julia/ecb1e87344b2.mp3",
   "A little puff, but worth every step.": "julia/f13921b8d8b8.mp3",
   "The witch's crag? Make way!": "julia/497fdd2abb12.mp3",
-  "The witch's crag. Time for an entrance.": "julia/3c17e83c429e.mp3"
+  "The witch's crag. Time for an entrance.": "julia/3c17e83c429e.mp3",
+  "Darling, I simply must see the unicorns on Unicorn Island. Take me, sweetie!": "julia/0c3abfcbf41d.mp3",
+  "Unicorns! Absolutely fabulous, darling!": "julia/082b07e95d45.mp3",
+  "Sweetie, Mommy needs a little holiday. Unicorn Island, please. Fabulous!": "julia/81eea4d5993a.mp3",
+  "Look at me, dancing with unicorns. Brilliant plan, as always.": "julia/ce37298c3882.mp3",
+  "Darling, tonight there is a ball. Take me to the ballroom this evening. I shall dance!": "julia/b0269d799ebc.mp3",
+  "Evening, the ballroom, me. Fabulous, sweetie.": "julia/d879cd057001.mp3",
+  "Not yet, darling. Balls are in the evening.": "julia/0cc763193f41.mp3",
+  "The queen of the ball. Naturally.": "julia/81a1f0b2ff08.mp3",
+  "Twirl, twirl, darling! Is everyone looking? Good.": "julia/a0da3632518c.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -2536,7 +2573,16 @@
   "I climbed the whole crag! All by myself!": "clementine/8527a0d32858.mp3",
   "I can see my castle! Hello, castle!": "clementine/03d80b9f9cb9.mp3",
   "To the witch's crag! Follow me!": "clementine/c9cb2ccdb40d.mp3",
-  "Race you to the witch's crag!": "clementine/0ecf1e826a1e.mp3"
+  "Race you to the witch's crag!": "clementine/0ecf1e826a1e.mp3",
+  "I want to build a snow castle. In the Ice Kingdom. A big one! Take me there. Boss orders!": "clementine/c6d1a00e00a5.mp3",
+  "Snow castle time! Take me to the Ice Kingdom, please. I am the boss!": "clementine/deca0046a685.mp3",
+  "Look at my snow castle! It is the biggest, because I am the boss!": "clementine/521294828f45.mp3",
+  "A snow castle with a snow throne. For me, silly!": "clementine/513ee59ced17.mp3",
+  "Mermaid Lagoon! Me and Mommy. Now, please!": "clementine/39d0940a2dbd.mp3",
+  "Mommy! I want to swim with the mermaids. Bring Mommy too! Boss orders!": "clementine/d15a3f3eac53.mp3",
+  "Where is Mommy? Mommy has to come too, silly!": "clementine/f6d7df353dcf.mp3",
+  "Mommy, look! Mermaids! I am a mermaid princess!": "clementine/be163923b8ea.mp3",
+  "Swimming with Mommy is the best. I am the boss of the sea!": "clementine/03448a22d367.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -2880,7 +2926,11 @@
   "Goodness, my legs! What a lovely view, though.": "mum/17274249f0e7.mp3",
   "Mind the edge, everyone. Hold hands.": "mum/1aefa2159b1e.mp3",
   "Off to the witch's crag, then.": "mum/c6d1051447d0.mp3",
-  "The witch's crag? Right you are.": "mum/0662ff6af654.mp3"
+  "The witch's crag? Right you are.": "mum/0662ff6af654.mp3",
+  "I need mushrooms for my soup, love. The forest has the best ones. Will you take me?": "mum/5b94b6434299.mp3",
+  "Soup needs mushrooms, my lamb. Off to the forest?": "mum/ab3dd4bccf70.mp3",
+  "Lovely mushrooms! Soup for everyone tonight, my lambs.": "mum/9a7edf17c1f9.mp3",
+  "Look at these beauties, love. Mind your fingers.": "mum/4c9bb739fd9b.mp3"
  },
  "girl": {
   "Hi! Did you come from the castle? What's it like inside?": "girl/61cc513acedc.mp3",
@@ -3122,7 +3172,16 @@
   "Race you to the top!": "girl/5b5f846c7783.mp3",
   "I am the queen of the mountain!": "girl/1b883d48e66f.mp3",
   "To the witch's crag! Race you!": "girl/0f4fec3aa990.mp3",
-  "Ooh, the witch's crag! Coming!": "girl/a1c2ab1e78c8.mp3"
+  "Ooh, the witch's crag! Coming!": "girl/a1c2ab1e78c8.mp3",
+  "Is it true there are glowing crystals in the caves? Can we go? Can we? Can we?": "girl/6a709caab2a3.mp3",
+  "Caves! Crystals! Mine carts! Can you take me? Please?": "girl/23845740ab3b.mp3",
+  "Real crystals! Why do they glow? Who put them here? Can I take one home?": "girl/732088c779b2.mp3",
+  "Wow! It is all sparkly! Is that a mine cart? Can I ride it?": "girl/ed613de7631f.mp3",
+  "Moth has a cauldron in her tower! Can we both go? Me and Moth? Can we?": "girl/a856cbbae551.mp3",
+  "I want to see a real spell! In Moth's tower! With Moth!": "girl/ebef3f198203.mp3",
+  "Where is Moth? It is her tower. She has to come too!": "girl/6e8ec113d0d0.mp3",
+  "It smells like stars! Moth, can I stir it?": "girl/79a683f65c25.mp3",
+  "Bubble bubble! Is it a real spell? Is it? What does it do?": "girl/1cbe013090cc.mp3"
  },
  "stableboy": {
   "Oh! Hello. Sorry, I was talking to the horses.": "stableboy/ae9ef46189d9.mp3",
@@ -3361,7 +3420,16 @@
   "The ponies would never get up here.": "stableboy/15b6efb40da7.mp3",
   "Um. It is quite high. I will not look down.": "stableboy/92b44d6f42f9.mp3",
   "The witch's crag? Okay.": "stableboy/e6c35c67845f.mp3",
-  "To the witch's crag, then.": "stableboy/7c933b8df335.mp3"
+  "To the witch's crag, then.": "stableboy/7c933b8df335.mp3",
+  "Um. Could I brush Stardust at the paddock? Um. If she comes too?": "stableboy/23906369bae9.mp3",
+  "Um. Where is Stardust? She has to come too.": "stableboy/e21c9282b98c.mp3",
+  "Um. The paddock. With Stardust. Um. Please?": "stableboy/0d8cdd64d9d5.mp3",
+  "Um. She likes me. She really likes me.": "stableboy/3206638830ac.mp3",
+  "There you go, Stardust. All shiny.": "stableboy/9c7af3fb06af.mp3",
+  "Um. The bell tower hill. I like it up there. The geese cannot get me.": "stableboy/047c4ac301ed.mp3",
+  "Um. Can I go up by the bell tower in the village? You can see everything. Um. Please?": "stableboy/955b7d69a5f9.mp3",
+  "Um. Look. You can see the whole village. And no geese.": "stableboy/6d23c62b0322.mp3",
+  "Um. I can see the ponies from here. Hello, ponies!": "stableboy/fe53edc08efb.mp3"
  },
  "moth": {
   "I wasn't watching you. I was watching the moon.": "moth/6526e1fae11e.mp3",
@@ -3634,6 +3702,11 @@
   "Up here, nobody bothers you. Except bats.": "moth/2c0472d15311.mp3",
   "My favourite place. You can see everything from up here.": "moth/12f2bc664102.mp3",
   "The witch's crag. Fine.": "moth/ff97030caa9f.mp3",
-  "If I must. The witch's crag.": "moth/e97b78d73162.mp3"
+  "If I must. The witch's crag.": "moth/e97b78d73162.mp3",
+  "I need the stars for page ninety. The crag. At midnight. Fine, please.": "moth/b1f827b9f0e0.mp3",
+  "Take me up the witch's crag at midnight. The stars are better there. Not that I care.": "moth/f66ffeebfc06.mp3",
+  "Not yet. Stars come out at midnight. Obviously.": "moth/03e87be29f0e.mp3",
+  "Look up. That one is mine. Do not tell anyone.": "moth/b86e7a842639.mp3",
+  "There. Every star on page ninety. You did not see me smile.": "moth/569093b775e9.mp3"
  }
 }

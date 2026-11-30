@@ -694,3 +694,5 @@ body.story-on .bubble { visibility: hidden !important; }   /* (the page is on th
 .pk-card .pk-want img { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #fff; object-fit: cover; }
 .pk-card.wanted .pk-want { display: inline-flex; }
 .pk-card.wanted { box-shadow: 0 0 0 3px #f2c14e, 0 6px 18px rgba(0,0,0,.25); }
+/* what is on today (version 126), under the world map's title */
+.wm-today { font: 700 13px/1.2 inherit; color: #9e5a12; margin-top: 3px; letter-spacing: 0; }

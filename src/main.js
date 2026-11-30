@@ -20,6 +20,7 @@ import { Batch, G, lighter, arcPts, archWindowShape, bakeKey, bakedMat, boxGeo, 
 import { AudioSys } from './engine/audio.js';
 import { meshyOutfits, meshyRig } from './engine/meshy.js';
 import { ROOMS, ROOM_IDS, roomWord } from './content/rooms.js';
+import { FAVOURITE_LINES } from './content/lines.js';
 import { DEFS } from './content/cast.js';
 import { LINES, MOMENT_LINES, NARRATION, WISH_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, STYLE_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
@@ -58,6 +59,8 @@ import { Birthday } from './features/birthday.js';
 import { Critters } from './features/critters.js';
 import { Quests } from './features/quests.js';
 import { Outings } from './features/outings.js';
+import { Days } from './features/days.js';
+import { FAVOURITES } from './content/favourites.js';
 import { Present } from './features/present.js';
 import { Seasons } from './features/seasons.js';
 import { HideSeek } from './features/hideseek.js';
@@ -3615,8 +3618,20 @@ function greet(a, b, chat = false) {
   });
   if (ok === false) endChat(3);
 }
+// (version 125) a friend caught doing one of their favourite things: learned, for the journal
+function learnFavourite(a) {
+  const favs = FAVOURITES[a.id]; if (!favs || a.mode !== 'act') return false;
+  const f = favs.find(([v]) => v.split('|').includes(a.verb)); if (!f) return false;
+  const key = a.id + ':' + f[0]; if (Progress.get('favourites', []).includes(key)) return false;
+  Progress.update('favourites', (l) => [...new Set([...(l || []), key])], []);
+  setTimeout(() => Speech.narrate(FAVOURITE_LINES[key], 2), 1800);
+  FX.burst('heart', a.root.position.clone().add(V3(0, a.rig.height * a.root.scale.y + 0.4, 0)), 6); AudioSys.chime && AudioSys.chime(1);
+  return true;
+}
 function agentHello(a) {
-  if (Birthday.hello(a)) return;   // it's their birthday (version 115)
+  learnFavourite(a);
+  if (Birthday.hello(a)) return;
+  if (Days.hello(a)) return;   // a friend who loves what is on today (version 126)   // it's their birthday (version 115)
   if (Outings.hello(a)) return;   // an outing: they say where they want to go (version 124)
   if (Potions.hello(a)) return;   // a wish: they say what they wish for (version 112)
   if (Quests.hello(a)) return;   // an errand: one friend wants to talk to another (version 97: even if asleep, they get up for it)
@@ -3747,7 +3762,7 @@ function applySchedule(slot, { stagger = true, force = false } = {}) {
     if (a.stay) return;   // (moved or styled by you: they stay put until "Home")
     if (!force && a.manualHold > 0) { a.manualHold--; if (a.manualHold > 0) return; }
     a.manualHold = 0;
-    const [room, verb] = a.def.schedule[slot];
+    const [room, verb] = Days.override(a, slot) || a.def.schedule[slot];   // (the day's own plans: version 126)
     a.goTo(room, { verb, delay: stagger ? 1.6 + i * 0.7 + rand(0, 0.8) : rand(0, 0.4) });
   });
 }
@@ -3878,8 +3893,10 @@ function drawStars() {
   const c = starsEl, w = c.width = innerWidth * 1, h = c.height = innerHeight * 1, g = c.getContext('2d'), r = mulberry32(99);
   g.clearRect(0, 0, w, h);
   for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h * 0.9, s = r() < 0.08 ? 2.2 : r() < 0.4 ? 1.4 : 0.9; g.fillStyle = `rgba(255,255,${220 + r() * 35},${0.5 + r() * 0.5})`; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill(); }
-  g.fillStyle = 'rgba(255,250,230,0.95)'; g.beginPath(); g.arc(w * 0.82, h * 0.16, 26, 0, TAU); g.fill();
-  g.fillStyle = 'rgba(255,250,230,0.12)'; g.beginPath(); g.arc(w * 0.82, h * 0.16, 44, 0, TAU); g.fill();
+  const mr = Days.bigMoon ? 64 : 26;   // (a full moon on its day: version 126)
+  g.fillStyle = 'rgba(255,250,230,0.95)'; g.beginPath(); g.arc(w * 0.82, h * 0.16, mr, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(255,250,230,0.12)'; g.beginPath(); g.arc(w * 0.82, h * 0.16, mr * 1.7, 0, TAU); g.fill();
+  if (Days.bigMoon) { g.fillStyle = 'rgba(220,210,190,0.35)'; for (const [dx, dy, r] of [[-18, -10, 12], [14, 8, 9], [-4, 22, 7], [20, -18, 6]]) { g.beginPath(); g.arc(w * 0.82 + dx, h * 0.16 + dy, r, 0, TAU); g.fill(); } }
   SkyBG.starsChanged();
 }
 
@@ -4710,7 +4727,7 @@ const Game = {
     if (Potions.el) Potions.el.hidden = false;
     if (Quests.chip) Quests.chip.hidden = false;
     Outings.show();
-    Present.announce(); Seasons.announce(); Birthday.announce();
+    Present.announce(); Seasons.announce(); Birthday.announce(); Days.announce();
     // (version 116) back where you left off: the time of day and everyone's looks come back from the save; a first visit
     // starts in the morning with everyone in their own look
     const w = Progress.get('world', null);
@@ -4848,9 +4865,12 @@ function start() {
     Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the winter festival, version 90)
     SavePanel.init({});   // (the save tick and the "Your save" section of the help panel, version 116)
     Birthday.init({ PLACES, AGENTS, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); } });   // (birthdays, version 115)
+    Days.init({ PLACES, AGENTS, onTick, FX, addProp, Weather, Day, spot, birthday: Birthday.who, narrate: (t) => Speech.narrate(t, 2), say: (a, t) => sayLine(a, t, 3) });   // (days that are different, version 126)
+    if (Days.bigMoon) drawStars();
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
     WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)
+    { const wt = WorldMap.el && WorldMap.el.querySelector('.wm-title'); if (wt && Days.label()) wt.insertAdjacentHTML('beforeend', `<div class="wm-today">${Days.label()}</div>`); }
     Pickers.init({ AGENTS, face: (a) => Portrait.face(a), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started, wants: (id) => Outings.wants(id),
       send: (id) => { if (!UI.group.length || !(ROOMS[id] || (PLACES[id] && PLACES[id].portal))) return false; for (const a of UI.group) { commandTo(a, id, { quiet: a !== UI.group[0] }); if (a.path && a.path.length > 6) a.hurry = 2.2; } if (UI.group.length === 1) Cam.follow = UI.group[0]; return true; },   // (version 124: picked friends hurry there)
       here: () => View.place, go: (id) => (WING_LOOKS[id] ? lookAt(...WING_LOOKS[id]) : View.go(id)), whereIs: (a) => (HideSeek.who === a ? null : a.room === 'ballroom' ? 'ballroom' : WING.beds.some((r) => r.id === a.room) ? 'wing' : placeOf(a.pos.x, a.pos.z)),
