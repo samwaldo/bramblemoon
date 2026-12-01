@@ -98,3 +98,17 @@ First-generation, in order of how much it shows:
 - Budget: a frame under a million triangles (about 870,000 at the castle's usual zoom since version 136), textures at most 1024 pixels, phones first.
 - The storybook ink palette (teal, cream, amber) and Sam's style guide decide colours.
 - Sam decides what characters look like, anything bought, and Meshy beyond the standing budget.
+
+## Clementine's adventures (version 140, Sam, 1 December 2026)
+
+Sam: "can we make opening quests that draw Clementine in by offering things to her and about her character? Like an
+adventure to get a new dress." A letter offers her something made just for her; a few steps across the map earn it.
+
+- [x] The first three: Moth's Moonlight Cape, her mother's Rainbow Ribbon Train, Mochi's Clementine Blossom Crown (140)
+- [ ] More letters from the rest of Sam's cast: Mum (a lace apron and a baking day at the inn), the village girl (matching
+  friendship bracelets), the stable boy (riding boots and a pony ride to the sea cliffs)
+- [ ] A real new gown as a prize (a Meshy model, about 35 credits each for Clementine): needs Sam's yes, since the balance
+  (174) is under the 200 kept in hand
+- [ ] The letters come by a bat or a bird that flies to her tower, so the castle itself tells her
+- [ ] Longer adventures in chapters, later, for the mischief-maker story (Sam to choose the character)
+

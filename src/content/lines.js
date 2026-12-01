@@ -1173,6 +1173,45 @@ const CLOUD_LINES = {
   },
 };
 
+// Clementine's adventures (version 140, src/content/adventures.js): the letter, each step's hint (the storyteller), what
+// the friend who makes the prize says (`ask` when she first comes, `remind` if tapped on the way, `done` as they give it),
+// the storyteller on each thing found, and Clementine's thank you. The letter is read aloud when it opens.
+const ADVENTURE_LINES = {
+  letter: ['A letter has come for Princess Clementine! Somebody wants to make her something special.', 'Oh! A letter for Princess Clementine. I wonder who it is from?'],
+  later: ['The letter will wait. Tap it whenever you are ready!'],
+  needClem: ['This is for Princess Clementine! Bring her here to pick it up.'],
+  notYet: ['The moonbeam only comes out when the moon is up. Slide the sky along to evening!'],
+  got: ['Got it! Boss orders!', 'Ooh, sparkly! That is mine now.', 'Into my pocket. I am the boss of finding things!'],
+  yay: ['Hooray! An adventure done, and something new for the wardrobe!'],
+  next: ['Keep an eye out. Somebody else wants to make you something too!'],
+  moonCape: {
+    letter: 'Dear Princess Clementine. I am making a cape out of moonlight, for a princess with a spooky side. Come to my hideout. Tell no one. From Moth.',
+    hint: ['Take Princess Clementine to see Moth in her hideout, up in the old sawmill in the village.', 'Moth needs a silver cobweb. Take Princess Clementine down to the dungeon to look for one!', "Now a moonbeam! Take Princess Clementine up the witch's crag. The moonbeam only comes out in the evening and at midnight.", 'Clementine has the cobweb and the moonbeam! Take her back to Moth in her hideout.'],
+    ask: ['You came. Good. I am making a cape. Out of moonlight. For a princess with a spooky side.', 'Hmph. I need a silver cobweb from the dungeon, and a moonbeam from the crag. Bring them here. Do not tell anyone.'],
+    remind: ['The cobweb is in the dungeon. The moonbeam is on the crag. At night. Obviously.'],
+    found: { cobweb: 'A silver cobweb! It shimmers like frost.', moonbeam: 'A moonbeam! Cool and glowing, like a tiny moon.' },
+    done: ['Hold still. There. A Moonlight Cape. Very spooky. Very you.', 'It suits you. Do not make a big deal of it. Hmph.'],
+    thanks: ['My Moonlight Cape! I am the spookiest princess in the whole kingdom!', 'Thank you, Moth! Now I am spooky and sparkly!'],
+  },
+  rainbowTrain: {
+    letter: 'My darling Clementine! There is going to be a grand ball, and my princess needs the most fabulous train in the kingdom. A rainbow ribbon train! Come and see me in the throne room. Love, Mommy.',
+    hint: ['Take Princess Clementine to see Queen Julia in the throne room.', 'Queen Julia needs rainbow drops. Take Princess Clementine to Unicorn Island to find them!', 'Now the silkiest ribbon in the kingdom! Take Princess Clementine to the village market.', 'Clementine has the rainbow drops and the ribbon! Take her back to Queen Julia in the throne room.'],
+    ask: ['Darling! There is a ball coming, and my princess needs a train. A rainbow ribbon train! Absolutely fabulous.', 'Bring me rainbow drops from Unicorn Island, sweetie, and the silkiest ribbon from the village market. Mommy will do the rest.'],
+    remind: ['Rainbow drops from Unicorn Island, darling, and ribbon from the village market. Chop chop!'],
+    found: { raindrops: "Rainbow drops from the unicorns' waterfall! They twinkle every colour.", ribbon: 'The silkiest ribbon in the whole market!' },
+    done: ['Turn around, sweetie. Ta-da! A rainbow ribbon train. You will be the star of the ball!', 'Fabulous, darling. Simply fabulous. Just like your mother.'],
+    thanks: ['My rainbow train! Look how it swishes, Mommy!', 'Thank you, Mommy! I am going to twirl all night!'],
+  },
+  blossomCrown: {
+    letter: 'Dear Clementine. Mmm. I have a clementine hat. You should have one too. A crown of clementine blossoms. Come to the garden. From Mochi.',
+    hint: ['Take Princess Clementine to see Mochi in the kitchen garden.', 'Mochi needs clementine blossoms. Take Princess Clementine to Bramblemoon Forest to find them!', 'Now golden thread to tie them with! Take Princess Clementine to the inn in the village. Mum has left some out.', 'Clementine has the blossoms and the thread! Take her back to Mochi in the kitchen garden.'],
+    ask: ['Mmm. Clementine. I have a clementine hat. You should have one too.', 'A crown. Of clementine blossoms. Blossoms are in the forest. Thread is at the inn. Mmm. Go.'],
+    remind: ['Blossoms. Forest. Thread. Inn. Mmm.'],
+    found: { blossoms: 'Clementine blossoms! They smell like sunshine.', thread: 'A reel of golden thread, from Mum at the inn.' },
+    done: ['Mmm. Done. A clementine crown. Now we match.', 'We are twins. Mmm. Very handsome. Both of us.'],
+    thanks: ['We match, Mochi! Clementine twins!', 'My blossom crown! Thank you, Mochi. You are the best capybara.'],
+  },
+};
 const PLACE_LINES = { clouds: CLOUD_LINES, cliffs: CLIFF_LINES, crag: CRAG_LINES, tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
 
-export { CLOUD_LINES, MISSION_LINES, KEEPSAKE_LINES, RIDE_LINES, CLIFF_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { ADVENTURE_LINES, CLOUD_LINES, MISSION_LINES, KEEPSAKE_LINES, RIDE_LINES, CLIFF_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

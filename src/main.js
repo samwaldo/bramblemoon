@@ -61,6 +61,7 @@ import { Birthday } from './features/birthday.js';
 import { Critters } from './features/critters.js';
 import { Quests } from './features/quests.js';
 import { Outings } from './features/outings.js';
+import { Adventures } from './features/adventures.js';
 import { Days } from './features/days.js';
 import { Keepsakes } from './features/keepsakes.js';
 import { FAVOURITES } from './content/favourites.js';
@@ -2783,7 +2784,7 @@ const Speech = {
   narrate(text, pri = 2) { this.say('narrator', text, pri); },
   // (version 138) the hard pause: what is being said stops where it is and waits, to be said again from the start
   frozen: false, held: [],
-  asking() { const on = (id) => !!document.getElementById(id)?.classList.contains('on'); return on('moment') || on('gift'); },
+  asking() { const on = (id) => !!document.getElementById(id)?.classList.contains('on'); return on('moment') || on('gift') || on('adv-letter'); },
   freeze() {
     if (this.frozen) return; this.frozen = true;
     if (this.asking()) { if (this.cur) this.cur.menu = true; for (const q of this.queue) q.menu = true; return; }   // (it is the panel's own voice)
@@ -3669,6 +3670,7 @@ function agentHello(a) {
   if (Birthday.hello(a)) return;
   if (Days.hello(a)) return;   // a friend who loves what is on today (version 126)   // it's their birthday (version 115)
   if (Outings.hello(a)) return;   // an outing: they say where they want to go (version 124)
+  if (Adventures.hello(a)) return;   // Clementine's adventure: her letter, or the friend making her prize reminds her (version 140)
   if (Potions.hello(a)) return;   // a wish: they say what they wish for (version 112)
   if (Quests.hello(a)) return;   // an errand: one friend wants to talk to another (version 97: even if asleep, they get up for it)
   const asleep = a.mode === 'act' && (a.verb === 'sleep' || a.verb === 'nap');
@@ -4345,7 +4347,7 @@ const Portrait = {
       this.settled = true;
       for (const a of AGENTS) this.trayFace(a);
       paintPortraitTextures(this.faces);
-      if (Quests.chip) Quests.show(); if (Outings.chip) Outings.show();   // (the counters' faces, if they showed before the faces came: version 137)
+      if (Quests.chip) Quests.show(); if (Outings.chip) Outings.show(); if (Adventures.chip) Adventures.show();   // (the counters' faces, if they showed before the faces came: version 137)
     }).catch(noArt);
   },
   // 3D renders of the friends (renderPortraits). They take a second or so and a second WebGL context, so they are
@@ -4835,7 +4837,7 @@ const Pause = {
   menus() {
     if (!Game.started) return false;
     const shown = (id) => { const e = document.getElementById(id); return !!e && !e.hidden; }, on = (id) => !!document.getElementById(id)?.classList.contains('on');
-    return !!(Pickers.open || WorldMap.open || Storybook.open || Atelier.open || shown('help') || shown('todo') || on('moment') || on('gift'));
+    return !!(Pickers.open || WorldMap.open || Storybook.open || Atelier.open || shown('help') || shown('todo') || on('moment') || on('gift') || on('adv-letter'));
   },
   check() {
     const want = this.menus(); if (want === this.on) return want;
@@ -4963,17 +4965,23 @@ function start() {
     if (Days.bigMoon) drawStars();
     Keepsakes.init({ PLACES, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (homes that grow, version 129)
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
+    Adventures.init({ PLACES, AGENTS, addProp, onTick, FX, View, viewOf, Day, now: nowS, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2),
+      letterSay: (t) => Speech.say('narrator', t, 3, undefined, true), greet: (a) => { a.greetT = 1.2; greetFX(a); }, kind: (a) => Kind.add(a),
+      play: (a) => { if (UI.selected !== a || UI.group.length !== 1) UI.select(a); Cam.focusOn(a); Cam.follow = a; }, send: (a, room) => commandTo(a, room, { quiet: true }),
+      walkTo: walkToPoint, face: (a) => Portrait.face(a), giftCard: (sp, a) => Quests.offerGift(sp, a, AGENTS.find((x) => x.id === 'clementine')), playing: () => Game.started,
+      busy: () => Pause.on || Pause.menus(),
+      name: (room) => { const n = (PLACES[room] && PLACES[room].name) || (ROOMS[room] && ROOMS[room].name) || room; return /^(The |Mermaid|Unicorn|Bramblemoon|Moth)/.test(n) ? n.replace(/^The /, 'the ') : 'the ' + n; } });   // (Clementine's adventures, version 140)
     // the little counters down the left (gems and the satchel side by side, then the errand, the outing and hide and seek)
     // in one column, so whichever show sit one under another with no gaps and never on top of each other (version 137)
     { const col = document.createElement('div'), row = document.createElement('div'), el = (id) => document.getElementById(id);
       col.id = 'chips'; row.className = 'chip-row';
       for (const id of ['gems', 'satchel']) { const e = el(id); if (e) row.appendChild(e); }
-      col.appendChild(row); for (const id of ['errand', 'outing', 'hideseek']) { const e = el(id); if (e) col.appendChild(e); }
+      col.appendChild(row); for (const id of ['adventure', 'errand', 'outing', 'hideseek']) { const e = el(id); if (e) col.appendChild(e); }
       document.body.appendChild(col); }
     WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.say('narrator', t, 3, undefined, true), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)
     { const wt = WorldMap.el && WorldMap.el.querySelector('.wm-title'); if (wt && Days.label()) wt.insertAdjacentHTML('beforeend', `<div class="wm-today">${Days.label()}</div>`); }
-    Pickers.init({ AGENTS, face: (a) => Portrait.face(a), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started, wants: (id) => Outings.wants(id),
+    Pickers.init({ AGENTS, face: (a) => Portrait.face(a), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started, wants: (id) => Outings.wants(id) || Adventures.wants(id),
       send: (id) => { if (!UI.group.length || !(ROOMS[id] || (PLACES[id] && PLACES[id].portal))) return false; for (const a of UI.group) { commandTo(a, id, { quiet: a !== UI.group[0] }); if (a.path && a.path.length > 6) a.hurry = 2.2; } if (UI.group.length === 1) Cam.follow = UI.group[0]; return true; },   // (version 124: picked friends hurry there)
       here: () => View.place, go: (id) => (WING_LOOKS[id] ? lookAt(...WING_LOOKS[id]) : View.go(id)), whereIs: (a) => (HideSeek.who === a ? null : a.room === 'ballroom' ? 'ballroom' : WING.beds.some((r) => r.id === a.room) ? 'wing' : placeOf(a.pos.x, a.pos.z)),
       places: () => {   // (the Places sheet: the castle, then every place with a button, grouped by its spot on the world map
@@ -5010,7 +5018,7 @@ function start() {
       renderer.shadowMap.needsUpdate = true; Post.setSize(); if (Pause.on) Post.render(0);
     });
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Pause, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions, Outings, Progress };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Pause, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions, Outings, Adventures, Progress };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {
