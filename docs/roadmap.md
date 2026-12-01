@@ -32,7 +32,7 @@ First-generation, in order of how much it shows:
    half-hidden, distant scenery, height.
 3. **Flat ground.** Every floor is one flat colour or texture. Paths, worn patches, puddles, roots, scattered
    pebbles, moss, snow drifts, rugs of flowers would give texture and a sense of being lived in.
-4. **Sky and distance inside places.** Indoor places sit in a black or flat void. A painted backdrop beyond the
+4. **[Done, versions 123 and 135: the inn's lawn; the Witch's Tower on the crag's top, Moth's hideout above the village, the Secret Tower over the castle's roofs] Sky and distance inside places.** Indoor places sit in a black or flat void. A painted backdrop beyond the
    windows and edges (the castle far off, mountains, the sea, the stars) makes each feel part of one world.
 5. **The old meadow** south-west of the castle, empty since the arches moved north.
 
@@ -95,6 +95,6 @@ First-generation, in order of how much it shows:
 
 - Nothing scary, nothing lost for good, no timers that punish. Gentle surprises and things to tap.
 - Every new thing has voices: friends say something when they arrive, find or make it.
-- Budget: a frame under a million triangles (about 920,000 now), textures at most 1024 pixels, phones first.
+- Budget: a frame under a million triangles (about 870,000 at the castle's usual zoom since version 136), textures at most 1024 pixels, phones first.
 - The storybook ink palette (teal, cream, amber) and Sam's style guide decide colours.
 - Sam decides what characters look like, anything bought, and Meshy beyond the standing budget.

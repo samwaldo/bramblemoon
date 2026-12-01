@@ -15,6 +15,7 @@ import { TEX, canvasTex } from '../engine/textures.js';
 import { scene } from '../engine/renderer.js';
 import { AudioSys } from '../engine/audio.js';
 import { VILLAGE } from './village.js';
+import { groundDisc, rooftops, starField, treeClumps } from '../engine/backdrops.js';
 
 // What this file takes from the rest of the game until those parts are modules of their own (see ballroom.js).
 let FX, Glow, HIT_MAT, LIGHTS, View, addProp, onTick, pickLine, sayLine, spot;
@@ -29,8 +30,8 @@ const HATCH = { x: 3.6, z: 3.0 };
 const HIDEOUT = definePlace({
   id: 'hideout', name: "Moth's Hideout", parent: 'village', floor: 0, key: 'n',
   // lamplight and the light from the big window: soft cream with cool teal shadows, the same at any time of day
-  light: { sun: 0xfff0d8, sunI: 1.0, sky: 0xd2ecea, ground: 0x4a3a34, hemiI: 0.92, amb: 0.26, exposure: 1.08, fog: 0x10242a, env: 0.1,
-    top: '#21414a', bot: '#0d1b20', lift: [0.0, 0.02, 0.03], gain: [1.03, 1.0, 0.98], sat: 1.08, con: 1.04, vig: 0.4, bl: 0.5, bt: 0.95 },
+  light: { sun: 0xfff0d8, sunI: 1.0, sky: 0xd2ecea, ground: 0x4a3a34, hemiI: 0.92, amb: 0.26, exposure: 1.08, fog: 0x2a4a5a, env: 0.1,
+    top: '#2f5a6a', bot: '#c8865a', lift: [0.0, 0.02, 0.03], gain: [1.03, 1.0, 0.98], sat: 1.08, con: 1.04, vig: 0.4, bl: 0.5, bt: 0.95 },
   button: { icon: 'moon', label: 'Hideout', go: "Go up to Moth's hideout", back: 'Go back down to the village' },
   // a slow, dreamy tune: a music box over a soft pad, in a minor key
   music: { bpm: 84, per: 8, root: 57, prog: [[0, 3, 7], [5, 8, 12], [3, 7, 10], [7, 10, 14]], lead: 'harp', arp: 'box', dens: 0.32 },
@@ -146,6 +147,18 @@ function buildHideout() {
   const plaster = std({ color: 0xf1e2c4, roughness: 0.95 }), boards = std({ map: TEX.planks, color: 0xe8d4b6, roughness: 0.95 }), beam = std({ color: 0x6a5546, roughness: 0.9 });
   const lath = std({ color: 0xb08a62, roughness: 1 });
   const teal = cloth(COL.teal), deep = cloth(COL.deep), amber = cloth(COL.amber), cream = cloth(COL.cream), violet = cloth(COL.violet), rose = cloth(COL.rose);
+
+  // ---- (version 135) outside: the hideout is up in the old sawmill's loft, so below it the mill's weathered walls drop to
+  // the village green, and round it the village's rooftops, chimneys and trees, under a deep evening sky with stars ----
+  { const yG = -4.2, plank = MAT.plain(0x8a6a52, { roughness: 0.95 });
+    b.add(boxGeo(HO.W + 0.9, 3.4, HO.D + 0.9), plank, 0, yG + 1.7 - 0.2, 0);
+    for (let k = -3; k <= 3; k++) b.add(boxGeo(0.3, 3.4, HO.D + 1.0), MAT.woodDark || MAT.wood, k * 1.9, yG + 1.5, 0);
+    groundDisc(b, 0, yG, 0, 34, 0x7fae86);
+    for (let k = 0; k < 9; k++) b.add(boxGeo(1.3, 0.06, 0.9), MAT.cobble || MAT.stone, 1.2 + (k % 2) * 0.3, yG + 0.03 + (k % 3) * 0.003, HO.D / 2 + 1.4 + k * 1.05);
+    const clear = (x, z) => Math.abs(x) < HO.W / 2 + 3 && Math.abs(z) < HO.D / 2 + 3;
+    rooftops(b, 0, 0, yG, { n: 14, r0: 10, r1: 22, seed: 40, skip: clear });
+    treeClumps(b, 0, 0, yG, { n: 16, r0: 9, r1: 24, seed: 41, skip: clear });
+    starField(g, X, 0, { n: 160, r: 50, y0: 5, y1: 30, seed: 42 }); }
 
   // ---- the floor: old boards, a few gaps between them, two rugs ----
   b.add(boxGeo(HO.W, 0.1, HO.D), MAT.planks, 0, -0.05, 0);
