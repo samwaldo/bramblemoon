@@ -91,6 +91,17 @@ const Atelier = {
     if (!this.open) return;
     this.open = false; this.el.hidden = true; document.body.classList.remove('atelier-on');
     const r = this.resolve; this.resolve = null; if (r) r(result);
+    setTimeout(() => { if (!this.open) this.release(); }, 0);
+  },
+  // (version 139) everything the preview put on the graphics card goes when the wardrobe closes: its own copies of every
+  // gown tried, their hair-dye pictures and its whole drawing context. On an iPad they stayed for good beside the
+  // game's own, until the card ran out of room and the characters' pictures failed to load (they went black)
+  release() {
+    if (!this.renderer) return;
+    this.rigs.clear(); this.cur = null; if (this.stage) this.stage.clear();
+    const r = this.renderer; this.renderer = null;
+    try { r.dispose(); r.forceContextLoss(); } catch (e) { /* already gone */ }
+    const nc = document.createElement('canvas'); this.canvas.replaceWith(nc); this.canvas = nc;   // (a lost context can't be had again from the same canvas)
   },
   // choose whose turn it is: the draft starts as what she is wearing now
   pick(who) {
@@ -132,9 +143,11 @@ const Atelier = {
     for (const b of el.querySelectorAll('.at-turn button')) b.onclick = () => { this.spinTo += +b.dataset.turn * Math.PI / 2; };
     // drag the preview to turn her
     let drag = null;
-    this.canvas.addEventListener('pointerdown', (e) => { drag = e.clientX; this.canvas.setPointerCapture(e.pointerId); });
-    this.canvas.addEventListener('pointermove', (e) => { if (drag == null) return; this.spinTo += (e.clientX - drag) * 0.012; drag = e.clientX; });
-    this.canvas.addEventListener('pointerup', () => { drag = null; });
+    // (on the stage rather than the canvas, which is replaced each time the wardrobe closes: version 139)
+    const stageEl = this.canvas.parentElement;
+    stageEl.addEventListener('pointerdown', (e) => { if (e.target !== this.canvas) return; drag = e.clientX; this.canvas.setPointerCapture(e.pointerId); });
+    stageEl.addEventListener('pointermove', (e) => { if (drag == null) return; this.spinTo += (e.clientX - drag) * 0.012; drag = e.clientX; });
+    stageEl.addEventListener('pointerup', () => { drag = null; });
     addEventListener('keydown', (e) => { if (this.open && e.key === 'Escape') this.close(null); });
   },
   fill() {

@@ -10,13 +10,20 @@ import { LOOK } from './look.js';
 // Loaded before the world is built. Anything that fails to load (or a page opened from disk) falls back
 // to the shapes built in code, so the game always runs.
 const Models = {
-  gltf: {},
+  gltf: {}, loading: {},
   async load(names) {
     if (location.protocol === 'file:') return;
     const loader = new GLTFLoader();
-    await Promise.all(names.map((n) => loader.loadAsync(`assets/models/${n}.glb`)
+    // (version 139) the models' pictures as plain images, not ImageBitmaps: iPad Safari can lose its graphics memory under
+    // pressure, and an ImageBitmap's picture can go with it, so the Meshy characters came back black; three.js uploads a
+    // plain image again by itself
+    loader.register((parser) => { const tl = new THREE.TextureLoader(parser.options.manager); tl.setCrossOrigin(parser.options.crossOrigin); parser.textureLoader = tl; return { name: 'bramble_plain_images' }; });
+    // (version 139) a model already loaded, or on its way, isn't fetched again: each load made a second copy of its
+    // picture on the graphics card (the wardrobe asked for gowns again and again)
+    await Promise.all(names.map((n) => this.gltf[n] ? null : (this.loading[n] = this.loading[n] || loader.loadAsync(`assets/models/${n}.glb`)
       .then((g) => { this.gltf[n] = g; })
-      .catch((e) => console.warn('Using the built-in shapes for', n, e))));
+      .catch((e) => console.warn('Using the built-in shapes for', n, e))
+      .finally(() => { delete this.loading[n]; }))));
   },
   has(n) { return !!this.gltf[n]; },
   clone(n) { return cloneSkinned(this.gltf[n].scene); },
