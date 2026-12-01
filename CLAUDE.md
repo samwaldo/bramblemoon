@@ -14,7 +14,7 @@ Sam directs and Claude executes. Sam is new to git, so explain version-control s
 ## Each change
 1. Make the edit in `src/` (or `index.html` for markup, `css/style.css` for styles).
 2. Test it in headless Chromium. Setup once per session: `cd tools && npm install` (three and the model tools; Playwright is already in the sandbox), and serve the repo with `python3 -m http.server 8768` in the repo root (models and voices don't load from a file path). Then:
-   - `node tools/smoke.mjs http://localhost:8768/index.html` walks every friend between every pair of rooms and fails on any error, missing model or dropped order. Run it for every change; it takes about ten minutes in the cloud sandbox (run it in the background).
+   - `node tools/smoke.mjs http://localhost:8768/index.html` walks every friend between every pair of rooms and fails on any error, missing model or dropped order. Run it for every change, in the background. Since version 133 a whole run takes over an hour in the cloud sandbox, so split it into four parts run side by side: `SHARD=0/4` to `SHARD=3/4` in front of the command (together they cover everything; give each an hour).
    - `node tools/shoot.mjs http://localhost:8768/index.html <prefix>` captures all four times of day plus a close-up and reports console errors. Compare before and after screenshots for any visual change.
    - `node tools/shoot_friends.mjs http://localhost:8768/index.html <prefix>` takes a close-up of every friend, each of Clementine's gowns and Mochi's dragon. Use it for any model or material change.
    - `node tools/shoot_spots.mjs http://localhost:8768/index.html <prefix> "name:x,z,view" ...` pictures chosen spots on the castle's ground (entrances, landmarks; `TOD=3` for midnight).

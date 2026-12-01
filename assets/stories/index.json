@@ -23,7 +23,8 @@
 ],
 "crystalsong": [
 1,
-2
+2,
+7
 ],
 "minecart": [
 5,
@@ -41,20 +42,27 @@
 ],
 "fawn": [
 1,
-3
+3,
+8
 ],
 "northernlights": [
 1,
-2
+2,
+8
 ],
 "rainbowslide": [
-1
+1,
+5,
+9
 ],
 "biscuit": [
-1
+1,
+4,
+8
 ],
 "pearl": [
 1,
-3
+3,
+7
 ]
 }
