@@ -37,6 +37,20 @@ function headOf(r) {
   const rad = band.length ? band[Math.floor(band.length * 0.95)] : 0.12;   // (the outer edge of the hair: curls stand out)
   return (r._head = { at: V3(hb.x, y, hb.z), r: rad, y });
 }
+// (version 140) the shape of her body and gown at rest, height by height, measured once from the mesh like headOf: how far
+// it reaches behind her (`back(y)`) and how far out from her middle on the back half (`rad(y)`), for a cape or a train
+// to follow whichever gown she is wearing
+function bodyOf(r) {
+  if (r._body) return r._body;
+  const hp = r.at('Hips'), m = r.skins[0], pos = m.geometry.attributes.position, v = new THREE.Vector3(), N = 40, top = r.at('neck').y;
+  const backs = new Array(N).fill(0), rads = new Array(N).fill(0), bin = (y) => Math.max(0, Math.min(N - 1, Math.floor(y / top * N)));
+  m.updateWorldMatrix(true, true); m.skeleton.update();
+  for (let i = 0; i < pos.count; i += 2) { m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld); if (v.y < 0 || v.y > top) continue;
+    const dx = v.x - hp.x, dz = v.z - hp.z, b = bin(v.y); if (dz < 0) { rads[b] = Math.max(rads[b], Math.hypot(dx, dz)); if (Math.abs(dx) < 0.09) backs[b] = Math.max(backs[b], -dz); } }
+  const smooth = (a) => a.map((x, i) => Math.max(x, a[i - 1] || 0, a[i + 1] || 0));
+  const B = smooth(backs), RR = smooth(rads), at = (a) => (y) => a[bin(y)];
+  return (r._body = { cx: hp.x, cz: hp.z, back: at(B), rad: at(RR) });
+}
 // ---------- the errands' presents (version 96): each friend helped gives Clementine one of these ----------
 // a gold chain round the neck, for a pendant to hang on
 function chainOn(r) {
@@ -80,6 +94,60 @@ const OUTING_MAKERS = {
   boatClip(r) { return hairSides(r, (hr) => { const d = new THREE.Group(); mesh(boxGeo(0.7, 0.18, 0.25), MAT.plain(0xd43d2c), 0, 0, 0, d, { cast: false }); const s = mesh(new THREE.ConeGeometry(0.2, 0.5, 3), MAT.plain(0xffffff), 0, 0.32, 0, d, { cast: false }); s.rotation.y = 0.3; d.scale.setScalar(hr * 0.5); return d; }, [1]); },
   goldenEgg(r) { return pend(r, (o) => { mesh(G_BALL, shine(0xf2c14e, 0.55), 0, 0, 0, o, { cast: false }).scale.set(0.38, 0.5, 0.38); }); },
   lighthousePendant(r) { return pend(r, (o) => { for (let k = 0; k < 4; k++) mesh(new THREE.CylinderGeometry(0.2 - k * 0.02, 0.22 - k * 0.02, 0.25, 10), MAT.plain(k % 2 ? 0xe2554a : 0xffffff), 0, -0.4 + k * 0.25, 0, o, { cast: false }); mesh(new THREE.ConeGeometry(0.22, 0.25, 10), MAT.plain(0xe2554a), 0, 0.68, 0, o, { cast: false }); mesh(G_BALL, shine(0xffe39a, 0.8), 0, 0.5, 0, o, { cast: false }).scale.setScalar(0.12); }); },
+  // ---- Clementine's adventures' prizes (version 140) ----
+  moonCape(r) {   // from Moth: a cape of midnight velvet with silver stars, lined in lilac, a crescent clasp at her throat
+    const n = r.at('neck'), P = bodyOf(r), g = r.attach('Spine', n.clone());
+    const top = n.y - 0.015, bot = 0.1, rows = 14, T0 = Math.PI * 0.46, T1 = Math.PI * 1.54, cols = 26;
+    // (version 140) the cape follows the gown she is wearing, a little outside it, measured from the model (bodyOf), and
+    // only ever widens on the way down, so it drapes over the skirt rather than through it
+    const pos = [], idx = [], ring = []; let R = 0.085;
+    const hipY = r.at('Hips').y, waist = P.back(hipY);
+    for (let j = 0; j <= rows; j++) { const y = top - (top - bot) * j / rows, k = Math.min(1, (top - y) / (top - hipY));
+      const body = y > hipY ? 0.1 + (waist - 0.1) * k : P.back(y);   // (above the waist her hair hangs behind her: the cape goes under it, close to her back)
+      R = Math.max(R, body + 0.035); ring.push([y, R]); }
+    for (let j = 0; j <= rows; j++) { const [y, Rj] = ring[j], k = j / rows; for (let i = 0; i <= cols; i++) { const t = T0 + (T1 - T0) * i / cols; pos.push(P.cx + Math.sin(t) * Math.max(Rj, 0.16 + 0.06 * k) - n.x, y - n.y, P.cz + Math.cos(t) * Rj - n.z - k * k * 0.05); } }   // (never narrower than her shoulders)
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = j * (cols + 1) + i, b = a + cols + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    mesh(geo, MAT.plain(0x33265e, { roughness: 0.75 }), 0, 0, 0, g, { cast: false });
+    mesh(geo, MAT.plain(0xb9a2f0, { roughness: 0.8, side: THREE.BackSide }), 0, 0, 0, g, { cast: false });
+    const silver = shine(0xe6ecff, 0.7); let sd = 7; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let s2 = 0; s2 < 26; s2++) { const j = 2 + Math.floor(rr() * (rows - 2)), i = 3 + Math.floor(rr() * (cols - 6)), q = (j * (cols + 1) + i) * 3, t = T0 + (T1 - T0) * i / cols;
+      const st = mesh(STAR_GEO, silver, pos[q] + Math.sin(t) * 0.006, pos[q + 1], pos[q + 2] + Math.cos(t) * 0.006, g, { cast: false }); st.scale.setScalar(0.012 + rr() * 0.012); st.lookAt(g.localToWorld(V3(pos[q] + Math.sin(t), pos[q + 1], pos[q + 2] + Math.cos(t)))); }
+    const hem = []; for (let i = 0; i <= cols; i++) { const q = (rows * (cols + 1) + i) * 3; hem.push(V3(pos[q], pos[q + 1] + 0.004, pos[q + 2])); }
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hem), 40, 0.007, 4, false), shine(0xd8def5, 0.4), 0, 0, 0, g, { cast: false });
+    const clasp = mesh(MOON_GEO, shine(0xf2f4ff, 0.7), P.cx - n.x, -0.035, P.cz - n.z + 0.075, g, { cast: false }); clasp.scale.setScalar(0.022);
+    return g;
+  },
+  rainbowTrain(r) {   // from Queen Julia: a big rainbow bow at the back of her waist, its ribbons trailing down over her gown to the floor and behind her
+    const hp = r.at('Hips'), P = bodyOf(r), wy = hp.y + 0.08, bz = -P.back(wy) - 0.03;
+    const g = r.attach('Hips', V3(P.cx, wy, P.cz + bz));
+    const loopM = MAT.plain(0xee7fa8, { roughness: 0.5 });
+    for (const sx of [1, -1]) { const loop = mesh(new THREE.ConeGeometry(0.075, 0.16, 10), loopM, sx * 0.08, 0, -0.01, g, { cast: false }); loop.rotation.z = sx * Math.PI / 2; loop.scale.z = 0.5; }
+    mesh(new THREE.SphereGeometry(0.032, 10, 8), shine(0xf2c14e, 0.4), 0, 0, -0.01, g, { cast: false });
+    // (each ribbon runs down just outside the back of the gown, measured at each height, then out along the floor)
+    [0xe8452e, 0xf2a93a, 0xf6d24a, 0x58b377, 0x4f8fe0, 0x7a68d0].forEach((c, i) => {
+      const k = i - 2.5, pts = [V3(k * 0.012, -0.02, -0.02)];
+      for (let j = 1; j <= 8; j++) { const y = wy - (wy - 0.02) * j / 8; pts.push(V3(k * (0.012 + 0.006 * j), y - wy, -P.back(y) - 0.04 - bz - j * 0.006)); }
+      const last = pts[pts.length - 1]; pts.push(V3(k * 0.07, last.y + 0.005, last.z - 0.2), V3(k * 0.08, last.y + 0.005, last.z - 0.36));
+      const m = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.011, 4, false), MAT.plain(c, { roughness: 0.45 }), 0, 0, 0, g, { cast: false });
+      m.scale.x = 1.6;
+    });
+    return g;
+  },
+  blossomCrown(r) {   // from Mochi: a ring of white clementine blossoms with two little clementines at the front, like Mochi's own hat
+    const H = headOf(r), hr = H.r * 0.92, g = r.attach('Head', H.at.clone().add(V3(0, -hr * 0.02, -hr * 0.04)));
+    const white = MAT.plain(0xfffaf2, { roughness: 0.6 }), heart = shine(0xf2a93a, 0.3), leaf = MAT.plain(0x4f9a6a, { roughness: 0.7 });
+    for (let i = 0; i < 11; i++) {
+      const a = i / 11 * TAU, x = Math.sin(a) * hr, z = Math.cos(a) * hr, d = new THREE.Group(); d.position.set(x, Math.cos(a) * hr * 0.12, z); d.lookAt(x * 3, hr * 0.8, z * 3); g.add(d);
+      for (let p = 0; p < 5; p++) { const b = p / 5 * TAU; mesh(G_BALL, white, Math.cos(b) * hr * 0.1, Math.sin(b) * hr * 0.1, 0, d, { cast: false }).scale.set(hr * 0.085, hr * 0.085, hr * 0.04); }
+      mesh(G_BALL, heart, 0, 0, hr * 0.03, d, { cast: false }).scale.setScalar(hr * 0.045);
+      const lf = mesh(G_BALL, leaf, Math.sin(a + 0.28) * hr * 1.0 - x, 0, Math.cos(a + 0.28) * hr * 1.0 - z, d, { cast: false }); lf.scale.set(hr * 0.1, hr * 0.04, hr * 0.05); lf.position.set(hr * 0.16, -hr * 0.06, -hr * 0.02);
+    }
+    for (const sx of [-1, 1]) { const a = sx * 0.32, o = new THREE.Group(); o.position.set(Math.sin(a) * hr * 1.02, hr * 0.2, Math.cos(a) * hr * 1.02); g.add(o);
+      mesh(G_BALL, MAT.plain(0xf28a24, { roughness: 0.55 }), 0, 0, 0, o, { cast: false }).scale.setScalar(hr * 0.15);
+      mesh(G_BALL, leaf, 0, hr * 0.14, 0, o, { cast: false }).scale.set(hr * 0.09, hr * 0.03, hr * 0.05); }
+    return g;
+  },
 };
 const GIFT_MAKERS = {
   ...OUTING_MAKERS,

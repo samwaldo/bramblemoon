@@ -8,8 +8,9 @@ import { ROOMS, roomWord } from '../src/content/rooms.js';
 import { DEFS } from '../src/content/cast.js';
 import { QUESTS } from '../src/content/quests.js';
 import { OUTINGS } from '../src/content/outings.js';
+import { ADVENTURES } from '../src/content/adventures.js';
 import { STORIES } from '../src/content/stories.js';
-import { MISSION_LINES, KEEPSAKE_LINES, RIDE_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, BIRTHDAY_LINES, POTION_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES, SEASON_LINES, HIDE_LINES, STYLE_LINES } from '../src/content/lines.js';
+import { ADVENTURE_LINES, MISSION_LINES, KEEPSAKE_LINES, RIDE_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, BIRTHDAY_LINES, POTION_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES, SEASON_LINES, HIDE_LINES, STYLE_LINES } from '../src/content/lines.js';
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
 for (const [id, L] of Object.entries(LINES)) for (const [k, v] of Object.entries(L)) (k === 'verb' ? Object.values(v).flat() : v).forEach((t) => add(id, t));
@@ -44,6 +45,10 @@ for (const d of DEFS) { const H = { ...QUEST_LINES.helper.any, ...(QUEST_LINES.h
 // outings (version 124): each friend asks, waits and is glad in their own voice; the storyteller gives the hint
 for (const o of OUTINGS) { const L = OUTING_LINES[o.id]; [...L.ask, ...(L.wait || []), ...L.done].forEach((t) => add(o.who, t)); add('narrator', L.hint); }
 [...OUTING_LINES.offer, ...OUTING_LINES.yay, ...OUTING_LINES.slide].forEach((t) => add('narrator', t));
+// Clementine's adventures (version 140)
+{ const AL = ADVENTURE_LINES; [...AL.letter, ...AL.later, ...AL.needClem, ...AL.notYet, ...AL.yay, ...AL.next].forEach((t) => add('narrator', t)); AL.got.forEach((t) => add('clementine', t));
+  for (const ad of ADVENTURES) { const L = AL[ad.id]; add('narrator', L.letter); L.hint.forEach((t) => add('narrator', t)); Object.values(L.found).forEach((t) => add('narrator', t));
+    [...L.ask, ...L.remind, ...L.done].forEach((t) => add(ad.giver, t)); L.thanks.forEach((t) => add('clementine', t)); } }
 Object.values(FAVOURITE_LINES).forEach((t) => add('narrator', t));
 Object.values(RIDE_LINES).forEach((t) => add('narrator', t));
 KEEPSAKE_LINES.new.forEach((t) => add('narrator', t));

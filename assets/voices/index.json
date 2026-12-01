@@ -458,7 +458,35 @@
   "Honk! The golden goose has laid a golden egg! Look how it sparkles.": "narrator/73ac4a88b900.mp3",
   "Honk honk! Another golden egg. Off it rolls, into the clouds!": "narrator/d37d30b3b1a5.mp3",
   "Moth wants to climb the beanstalk to the Cloud Kingdom. Tap her, then tap Places, and choose the Cloud Kingdom!": "narrator/a2a1c83c480b.mp3",
-  "Try looking in the cloud kingdom!": "narrator/1e620ec0c0c4.mp3"
+  "Try looking in the cloud kingdom!": "narrator/1e620ec0c0c4.mp3",
+  "A letter has come for Princess Clementine! Somebody wants to make her something special.": "narrator/f60669311ab6.mp3",
+  "Oh! A letter for Princess Clementine. I wonder who it is from?": "narrator/b082d4b14f65.mp3",
+  "The letter will wait. Tap it whenever you are ready!": "narrator/8fb74b15d583.mp3",
+  "This is for Princess Clementine! Bring her here to pick it up.": "narrator/acb6d6596f7e.mp3",
+  "The moonbeam only comes out when the moon is up. Slide the sky along to evening!": "narrator/ade49bf32f85.mp3",
+  "Hooray! An adventure done, and something new for the wardrobe!": "narrator/64e44bbb33bd.mp3",
+  "Keep an eye out. Somebody else wants to make you something too!": "narrator/dc382f6dfb77.mp3",
+  "Take Princess Clementine to see Moth in her hideout, up in the old sawmill in the village.": "narrator/6f94f535c7ae.mp3",
+  "Dear Princess Clementine. I am making a cape out of moonlight, for a princess with a spooky side. Come to my hideout. Tell no one. From Moth.": "narrator/bd3d0c016fc4.mp3",
+  "Moth needs a silver cobweb. Take Princess Clementine down to the dungeon to look for one!": "narrator/7c967f3e21ad.mp3",
+  "Now a moonbeam! Take Princess Clementine up the witch's crag. The moonbeam only comes out in the evening and at midnight.": "narrator/dcbd3968b0bf.mp3",
+  "A silver cobweb! It shimmers like frost.": "narrator/cbbf00853cb1.mp3",
+  "Clementine has the cobweb and the moonbeam! Take her back to Moth in her hideout.": "narrator/75e9e76ccc70.mp3",
+  "A moonbeam! Cool and glowing, like a tiny moon.": "narrator/1e004227695f.mp3",
+  "Take Princess Clementine to see Queen Julia in the throne room.": "narrator/d9e4aa50a8c0.mp3",
+  "Queen Julia needs rainbow drops. Take Princess Clementine to Unicorn Island to find them!": "narrator/55ca8c98d6db.mp3",
+  "My darling Clementine! There is going to be a grand ball, and my princess needs the most fabulous train in the kingdom. A rainbow ribbon train! Come and see me in the throne room. Love, Mommy.": "narrator/5c263cffba63.mp3",
+  "Now the silkiest ribbon in the kingdom! Take Princess Clementine to the village market.": "narrator/402b56342ece.mp3",
+  "Clementine has the rainbow drops and the ribbon! Take her back to Queen Julia in the throne room.": "narrator/a01c59551172.mp3",
+  "Rainbow drops from the unicorns' waterfall! They twinkle every colour.": "narrator/8cd5ab760ac2.mp3",
+  "The silkiest ribbon in the whole market!": "narrator/069e3dc47b68.mp3",
+  "Take Princess Clementine to see Mochi in the kitchen garden.": "narrator/f0e593fac972.mp3",
+  "Dear Clementine. Mmm. I have a clementine hat. You should have one too. A crown of clementine blossoms. Come to the garden. From Mochi.": "narrator/ad60be93e78a.mp3",
+  "Mochi needs clementine blossoms. Take Princess Clementine to Bramblemoon Forest to find them!": "narrator/8e503afde131.mp3",
+  "Now golden thread to tie them with! Take Princess Clementine to the inn in the village. Mum has left some out.": "narrator/b2762986cfb4.mp3",
+  "Clementine has the blossoms and the thread! Take her back to Mochi in the kitchen garden.": "narrator/2ad8c6b3e017.mp3",
+  "Clementine blossoms! They smell like sunshine.": "narrator/c2d50ed656fb.mp3",
+  "A reel of golden thread, from Mum at the inn.": "narrator/425fc08532f1.mp3"
  },
  "isla": {
   "I can make snowflakes!": "isla/6e1cf9f4c11d.mp3",
@@ -1476,7 +1504,12 @@
   "The sea cliffs. Okay.": "mochi/b3fc6425e28b.mp3",
   "Mmm. Soft. Nap here.": "mochi/80436d98a896.mp3",
   "Mmm. Cloud. Like a big pillow.": "mochi/f85695d082cd.mp3",
-  "The cloud kingdom. Okay.": "mochi/1aad5695bd3c.mp3"
+  "The cloud kingdom. Okay.": "mochi/1aad5695bd3c.mp3",
+  "Blossoms. Forest. Thread. Inn. Mmm.": "mochi/afae8caae58f.mp3",
+  "Mmm. Clementine. I have a clementine hat. You should have one too.": "mochi/0fd6146527cb.mp3",
+  "A crown. Of clementine blossoms. Blossoms are in the forest. Thread is at the inn. Mmm. Go.": "mochi/09869584f0b5.mp3",
+  "Mmm. Done. A clementine crown. Now we match.": "mochi/db2f21f8304c.mp3",
+  "We are twins. Mmm. Very handsome. Both of us.": "mochi/d3ee8ab81fed.mp3"
  },
  "stardust": {
   "Neigh! I'm Stardust!": "stardust/2089f71f5266.mp3",
@@ -2342,7 +2375,12 @@
   "Darling, a sky castle! Finally, somewhere fabulous enough for me.": "julia/314614f0529d.mp3",
   "The clouds match my hair today, sweetie. Brilliant.": "julia/8d141f544306.mp3",
   "The cloud kingdom? Make way!": "julia/6e1f736a6288.mp3",
-  "The cloud kingdom. Time for an entrance.": "julia/4efb69687776.mp3"
+  "The cloud kingdom. Time for an entrance.": "julia/4efb69687776.mp3",
+  "Darling! There is a ball coming, and my princess needs a train. A rainbow ribbon train! Absolutely fabulous.": "julia/153ac1dcc316.mp3",
+  "Rainbow drops from Unicorn Island, darling, and ribbon from the village market. Chop chop!": "julia/a0e5eefe32b6.mp3",
+  "Bring me rainbow drops from Unicorn Island, sweetie, and the silkiest ribbon from the village market. Mommy will do the rest.": "julia/6759be93ff18.mp3",
+  "Turn around, sweetie. Ta-da! A rainbow ribbon train. You will be the star of the ball!": "julia/f7d46b98f170.mp3",
+  "Fabulous, darling. Simply fabulous. Just like your mother.": "julia/da1bdd3e317a.mp3"
  },
  "clementine": {
   "Let's go on an adventure!": "clementine/8337f8b0ea39.mp3",
@@ -2695,7 +2733,16 @@
   "A castle in the clouds! It is mine now. I am the boss of the sky.": "clementine/730551935b57.mp3",
   "Boo! Did I scare the clouds? They are so bouncy!": "clementine/45f02eb35c32.mp3",
   "To the cloud kingdom! Follow me!": "clementine/2ed46c9f2929.mp3",
-  "Race you to the cloud kingdom!": "clementine/146d07aed4d5.mp3"
+  "Race you to the cloud kingdom!": "clementine/146d07aed4d5.mp3",
+  "Got it! Boss orders!": "clementine/2a027e7770b0.mp3",
+  "Ooh, sparkly! That is mine now.": "clementine/a4ace9f778c9.mp3",
+  "Into my pocket. I am the boss of finding things!": "clementine/92f1ad6f63c6.mp3",
+  "Thank you, Moth! Now I am spooky and sparkly!": "clementine/e6a606f929a6.mp3",
+  "My Moonlight Cape! I am the spookiest princess in the whole kingdom!": "clementine/80d7a7217852.mp3",
+  "My rainbow train! Look how it swishes, Mommy!": "clementine/850ad57e53c0.mp3",
+  "Thank you, Mommy! I am going to twirl all night!": "clementine/844f7fea68db.mp3",
+  "We match, Mochi! Clementine twins!": "clementine/7d4ddc0bdada.mp3",
+  "My blossom crown! Thank you, Mochi. You are the best capybara.": "clementine/9d961569e407.mp3"
  },
  "ghost": {
   "Boo! Hee hee! Did I scare you?": "ghost/e8452088765b.mp3",
@@ -3864,6 +3911,11 @@
   "There is a beanstalk in the forest that goes right up into the sky. Take me up it. For science. Obviously.": "moth/e47034047eeb.mp3",
   "Fine. It is wonderful up here. Do not tell anyone I said that.": "moth/fcae73f7ca96.mp3",
   "The cloud kingdom. Fine.": "moth/6f5b63161e36.mp3",
-  "If I must. The cloud kingdom.": "moth/97ed3e9852f6.mp3"
+  "If I must. The cloud kingdom.": "moth/97ed3e9852f6.mp3",
+  "You came. Good. I am making a cape. Out of moonlight. For a princess with a spooky side.": "moth/5be8fe9b52e9.mp3",
+  "The cobweb is in the dungeon. The moonbeam is on the crag. At night. Obviously.": "moth/5c5979920e86.mp3",
+  "Hmph. I need a silver cobweb from the dungeon, and a moonbeam from the crag. Bring them here. Do not tell anyone.": "moth/98b20e354961.mp3",
+  "Hold still. There. A Moonlight Cape. Very spooky. Very you.": "moth/48bd4917b099.mp3",
+  "It suits you. Do not make a big deal of it. Hmph.": "moth/8d9930c9fdc6.mp3"
  }
 }
