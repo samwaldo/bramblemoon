@@ -745,3 +745,6 @@ body:has(#portrait.on) #chips { left: 306px; max-width: calc(100vw - 316px); }
 @media (max-width: 560px) { body:has(#portrait.on) #chips { left: 156px; max-width: calc(100vw - 166px); } }
 @media (prefers-reduced-motion: reduce) { #chips { transition: none; } }
 @media (max-width: 560px) { .at-actions { gap: 6px; } .at-actions button { padding: 8px 12px; font-size: 14px; white-space: nowrap; } .at-actions .at-wear { padding: 8px 18px; font-size: 16px; } }   /* (the wardrobe's buttons on one line on a phone: version 137) */
+/* the hard pause (version 138): a little tag under the top bar while a menu holds the world still (the big menus cover it) */
+body.paused::after { content: '⏸ Paused'; position: fixed; left: 50%; top: calc(96px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 6; padding: 5px 14px; border-radius: 999px; background: rgba(31,58,92,.85); color: #fff3d6; border: 2px solid rgba(255,255,255,.6); font-weight: 800; font-size: 14px; pointer-events: none; }
+@media (max-width: 560px) { body.paused::after { top: calc(130px + env(safe-area-inset-top, 0px)); } }

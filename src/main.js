@@ -968,7 +968,7 @@ const RESIDENTS = {
   ghost: { def: { name: 'Boo the Ghost', short: 'Boo', color: '#d6ecff', c2: '#5d6fb8' }, anchor: V3() },
   bones: { def: { name: 'Mr. Bones', short: 'Mr. Bones', color: '#f4e9cf', c2: '#6d5a86' }, anchor: V3() },
 };
-function residentSay(id, text, pri = 2, onEnd) { const r = RESIDENTS[id]; return Speech.say({ id, def: r.def, anchor: r.anchor }, text, pri, onEnd); }
+function residentSay(id, text, pri = 2, onEnd, menu = false) { const r = RESIDENTS[id]; return Speech.say({ id, def: r.def, anchor: r.anchor }, text, pri, onEnd, menu); }
 const residentTalking = (id) => !!(Speech.cur && Speech.cur.who && Speech.cur.who.id === id);
 function buildThroneRoom() {
   const b = SB;
@@ -2754,8 +2754,16 @@ const Speech = {
     }
   },
   // item: { who (agent or 'narrator'), text, pri }
-  say(who, text, pri = 1, onEnd) {
-    const item = { who, text, pri, onEnd };
+  say(who, text, pri = 1, onEnd, menu = false) {
+    const item = { who, text, pri, onEnd, menu };
+    // (version 138) while a menu holds the world still, only the menu's own voices speak (the storybook reading, the
+    // Magic Mirror, the map); anything the world says is held, the newest few, and said when the menu closes
+    if (this.frozen && !menu && this.asking()) item.menu = menu = true;   // (a choice panel's question and choices are read aloud)
+    if (this.frozen && !menu) {
+      if (pri < 2 || this.held.some((q) => q.who === who && q.text === text)) { onEnd && onEnd(); return false; }
+      this.held.push(item); while (this.held.length > 3) { const d = this.held.shift(); d.onEnd && d.onEnd(); }
+      return true;
+    }
     // (version 96) the same line never waits twice, and a friend tapped again and again has only their newest line
     // waiting: the rest are dropped, instead of piling up and being said fifty times in a row
     const same = (q) => q.who === who && q.text === text;
@@ -2773,6 +2781,23 @@ const Speech = {
     this.queue.push(item); this.next(); return true;
   },
   narrate(text, pri = 2) { this.say('narrator', text, pri); },
+  // (version 138) the hard pause: what is being said stops where it is and waits, to be said again from the start
+  frozen: false, held: [],
+  asking() { const on = (id) => !!document.getElementById(id)?.classList.contains('on'); return on('moment') || on('gift'); },
+  freeze() {
+    if (this.frozen) return; this.frozen = true;
+    if (this.asking()) { if (this.cur) this.cur.menu = true; for (const q of this.queue) q.menu = true; return; }   // (it is the panel's own voice)
+    const c = this.cur; if (!c || c.menu) return;
+    this.cur = null; clearTimeout(c.timer); AudioSys.duck(false);
+    if (c.src) { try { c.src.stop(); } catch (e) { /* already stopped */ } }
+    if (this.ok) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+    UI.hideBubble(c.who); c.src = null; this.held.unshift(c);
+  },
+  thaw() {
+    if (!this.frozen) return; this.frozen = false;
+    this.queue.push(...this.held); this.held = [];
+    setTimeout(() => this.next(), 400);
+  },
   stopCurrent() {
     if (!this.cur) return; const c = this.cur; this.cur = null; clearTimeout(c.timer); this.holdUntil = performance.now() + 150;
     if (c.src) { try { c.src.stop(); } catch (e) { /* already stopped */ } }
@@ -2782,7 +2807,8 @@ const Speech = {
   next() {
     if (this.cur || !this.queue.length) return;
     if (this.holdUntil && performance.now() < this.holdUntil) { setTimeout(() => this.next(), this.holdUntil - performance.now() + 5); return; }
-    const it = this.cur = this.queue.shift();
+    const mi = this.frozen ? this.queue.findIndex((q) => q.menu) : 0; if (mi < 0) return;   // (frozen: only the menu's own lines)
+    const it = this.cur = this.queue.splice(mi, 1)[0];
     const speakText = it.text.replace(/\bz{2,}\b\.*/gi, '').replace(/\.\.\./g, ', ').trim();
     UI.showBubble(it.who, it.text);
     AudioSys.duck(true);
@@ -4431,7 +4457,7 @@ const UI = {
     if (STORYBOOK && ag('clementine').rig.files && ag('julia').rig.files) {
       Atelier.init({ toneMapping: renderer.toneMapping, material: storyMat, face: (id) => Portrait.face(ag(id)), scale: (id) => ag(id).rig.baseScale(),
         current: (id) => { const r = ag(id).rig; return { gown: r.outfit, hair: r.hair, wear: r.wear }; },
-        apply: wearLook, sound: (n) => AudioSys[n] && AudioSys[n](), say: (t) => residentSay('mirror', t, 2) });
+        apply: wearLook, sound: (n) => AudioSys[n] && AudioSys[n](), say: (t) => residentSay('mirror', t, 3, undefined, true) });   // (a menu's own voice: heard while the world is paused, version 138)
       $('wardBtn').onclick = () => { if (Game.started) Moments.start('wardrobe', null); };
     } else $('wardBtn').hidden = true;
     Todo.build();
@@ -4799,6 +4825,25 @@ function paintPortraitTextures(portraits) {
 }
 let T = 0, last = performance.now(), FRAMES = 0;
 const DEBUG = { speed: 1 };
+// The hard pause (version 138, Sam: "We need the world to pause - like a hard pause, everyone freezes in place no
+// dialogue no walking no time progress - when we're in menus, wardrobe, story books, map, places, anything that stops
+// the game to make choices"). While any of them is open the world isn't stepped at all (friends, the clock, critters,
+// water, sparkles, the camera), what is being said stops and waits, and the picture isn't redrawn; it all carries on
+// from the same moment when the last one closes. The menus' own voices (the storybook, the Magic Mirror) still speak.
+const Pause = {
+  on: false,
+  menus() {
+    if (!Game.started) return false;
+    const shown = (id) => { const e = document.getElementById(id); return !!e && !e.hidden; }, on = (id) => !!document.getElementById(id)?.classList.contains('on');
+    return !!(Pickers.open || WorldMap.open || Storybook.open || Atelier.open || shown('help') || shown('todo') || on('moment') || on('gift'));
+  },
+  check() {
+    const want = this.menus(); if (want === this.on) return want;
+    this.on = want; document.body.classList.toggle('paused', want);
+    if (want) Speech.freeze(); else Speech.thaw();
+    return want;
+  },
+};
 function step(dt) {
   T += dt;
   Day.update(dt);
@@ -4832,8 +4877,16 @@ function watchPerf(raw, fps = 60) {   // slow means well behind the pace the fra
 // then you're watching the friends potter about, and 20 once nobody has touched anything for a while (QUALITY).
 const Pace = { drawn: 0, touched: performance.now(), idle: false, fps: 60 };
 for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, () => { Pace.touched = performance.now(); }, { passive: true, capture: true });
+// (version 138) the help and the scroll of things to try hold the world still too, so a tap anywhere else puts them away
+// and play carries on, rather than leaving everyone frozen behind a panel at the side
+window.addEventListener('pointerdown', (e) => {
+  const h = document.getElementById('help'), t = document.getElementById('todo'); if (h.hidden && t.hidden) return;
+  if (e.target.closest && e.target.closest('#help, #todo, #helpBtn, #todoBtn')) return;
+  h.hidden = true; Todo.show(false);
+}, { capture: true });
 function frame(now) {
   requestAnimationFrame(frame);
+  if (Pause.check()) { last = now; return; }   // (the hard pause: nothing moves and the last picture stays on screen)
   const idle = now - Pace.touched > QUALITY.idleAfter * 1000 && !(Cam.follow && Cam.follow.mode === 'walk') && !View.busy;
   if (idle !== Pace.idle) { Pace.idle = idle; Perf.acc = Perf.n = 0; }
   const busy = now - Pace.touched < QUALITY.busyFor * 1000 || Ptr.down || View.busy || Atelier.open;
@@ -4869,6 +4922,7 @@ function onResize() {
   renderer.setSize(innerWidth, innerHeight);
   Post.setSize();
   drawStars();
+  if (Pause.on) Post.render(0);   // (resizing clears the picture: draw the still one again)
 }
 function showFatal(msg) {
   const card = document.querySelector('#start .card');
@@ -4909,7 +4963,7 @@ function start() {
       for (const id of ['gems', 'satchel']) { const e = el(id); if (e) row.appendChild(e); }
       col.appendChild(row); for (const id of ['errand', 'outing', 'hideseek']) { const e = el(id); if (e) col.appendChild(e); }
       document.body.appendChild(col); }
-    WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
+    WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.say('narrator', t, 3, undefined, true), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)
     { const wt = WorldMap.el && WorldMap.el.querySelector('.wm-title'); if (wt && Days.label()) wt.insertAdjacentHTML('beforeend', `<div class="wm-today">${Days.label()}</div>`); }
     Pickers.init({ AGENTS, face: (a) => Portrait.face(a), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started, wants: (id) => Outings.wants(id),
@@ -4927,7 +4981,7 @@ function start() {
     Photos.init({ snap: () => { Post.render(1 / 60); return renderer.domElement.toDataURL('image/jpeg', 0.85); }, sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       where: () => (WorldMap.spotHere() || {}).name || 'Bramblemoon', pose: () => { for (const a of AGENTS) if (viewOf(a.pos.x, a.pos.z) === View.place && a.verb !== 'sleep') a.doGreet(); } });   // (the snapshot camera, version 80; say cheese, 81)
     document.getElementById('photoBtn').innerHTML = ICON.camera; document.getElementById('photoBtn').onclick = () => Photos.cheese();
-    Storybook.init({ quiet: (on) => AudioSys.setQuiet(on), read: (who, t, onEnd) => Speech.say(who === 'narrator' ? 'narrator' : (AGENTS.find((a) => a.id === who) || 'narrator'), t, 3, onEnd), hush: () => Speech.stopCurrent(), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started });   // (bedtime stories, version 71)
+    Storybook.init({ quiet: (on) => AudioSys.setQuiet(on), read: (who, t, onEnd) => Speech.say(who === 'narrator' ? 'narrator' : (AGENTS.find((a) => a.id === who) || 'narrator'), t, 3, onEnd, true), hush: () => Speech.stopCurrent(), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started });   // (bedtime stories, version 71)
     document.getElementById('storyBtn').innerHTML = ICON.book; document.getElementById('storyBtn').onclick = () => Storybook.toggle();
     document.getElementById('mapBtn').innerHTML = ICON.map; document.getElementById('mapBtn').onclick = () => { if (Game.started) WorldMap.toggle(); };
     TexPack.applyNormals([scene]);
@@ -4941,7 +4995,7 @@ function start() {
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions, Outings, Progress };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Pause, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions, Outings, Progress };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {
