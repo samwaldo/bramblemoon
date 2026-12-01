@@ -75,7 +75,7 @@ import { QUESTS } from './content/quests.js';
 import { CRITTERS } from './content/critters.js';
 import { SPARKLE_MAKERS, WING_TEX, sparkleClash, storyDresser } from './engine/dressup.js';
 import { DRESSERS, GOWNS, SPARKLES, gownFiles } from './content/wardrobe.js';
-import { FLOWER_COLS, NATURE_MAT, WIND, bushGeo, butterfly, flowerGeos, scatterFlowers, scatterGrass, swaying, treeKinds, tuftGeo } from './engine/nature.js';
+import { FLOWER_COLS, NATURE_MAT, WIND, bushGeo, butterfly, flowerGeos, scatterFlowers, scatterGrass, tileInstances, swaying, treeKinds, tuftGeo } from './engine/nature.js';
 // =====================================================================
 //  MAP: grid of regions, doors, pathfinding, rooms and activity spots
 //  1 cell = 1 world unit. Castle occupies rows 0-22 (z -11.5..11.5),
@@ -1262,7 +1262,7 @@ function buildCourtyard() {
   // flower beds
   for (const [x, z] of [[3.7, 2.0], [3.7, 10.3], [-3.7, 10.3]]) {
     b.add(boxGeo(0.8, 0.35, 1.5), MAT.stoneCap, x, 0.175, z); b.add(boxGeo(0.66, 0.05, 1.36), MAT.plain(0x6b4a33), x, 0.36, z);
-    for (let i = 0; i < 7; i++) { const fx = x + rand(-0.25, 0.25), fz = z + rand(-0.55, 0.55); b.add(G.cylLo, MAT.leafDark, fx, 0.5, fz, 0, 0, 0, 0.02, 0.28, 0.02); b.add(G.sph, MAT.plain(pick([0xff6b8a, 0xffd35c, 0xb28dff, 0xff9f5a, 0xffffff])), fx, 0.66, fz, 0, 0, 0, 0.09, 0.07, 0.09); }
+    for (let i = 0; i < 7; i++) { const fx = x + rand(-0.25, 0.25), fz = z + rand(-0.55, 0.55); b.add(G.cylLo, MAT.leafDark, fx, 0.5, fz, 0, 0, 0, 0.02, 0.28, 0.02); b.add(G.ico, MAT.plain(pick([0xff6b8a, 0xffd35c, 0xb28dff, 0xff9f5a, 0xffffff])), fx, 0.66, fz, 0, 0, 0, 0.09, 0.07, 0.09); }
     blockAt(x, z);
   }
   // bench facing the fountain
@@ -1379,7 +1379,7 @@ function buildTeaTable() {
   b.add(boxGeo(L + 0.08, 0.26, W + 0.08), cloth, cx, H - 0.17, cz);
   for (const [sx, sz, len, rot] of [[0, W / 2 + 0.05, L, 0], [0, -W / 2 - 0.05, L, 0], [L / 2 + 0.05, 0, W, Math.PI / 2], [-L / 2 - 0.05, 0, W, Math.PI / 2]]) {
     const n = Math.round(len / 0.22);
-    for (let i = 0; i <= n; i++) { const t = -len / 2 + i * len / n; b.add(G.sphLo, lace, cx + sx + (rot ? 0 : t), H - 0.31, cz + sz + (rot ? t : 0), 0, 0, 0, 0.07, 0.06, 0.07); }
+    for (let i = 0; i <= n; i++) { const t = -len / 2 + i * len / n; b.add(G.ico, lace, cx + sx + (rot ? 0 : t), H - 0.31, cz + sz + (rot ? t : 0), 0, 0, 0, 0.07, 0.06, 0.07); }
   }
   b.add(boxGeo(L - 0.3, 0.006, 0.42), runner, cx, H + 0.003, cz);
   for (let i = -L / 2 + 0.15; i <= L / 2 - 0.1; i += 0.3) b.add(boxGeo(0.12, 0.008, 0.43), MAT.plain(0xf0c35a), cx + i, H + 0.007, cz);
@@ -1390,7 +1390,7 @@ function buildTeaTable() {
   for (const [px, pz] of posts) {
     b.add(cylGeo(0.05, 0.06, 2.7, 8), pole, cx + px, 1.35, cz + pz);
     b.add(G.sphLo, gold, cx + px, 2.75, cz + pz, 0, 0, 0, 0.09, 0.09, 0.09);
-    for (let i = 0; i < 14; i++) { const y = 0.4 + i * 0.16, a = i * 1.7; b.add(G.sphLo, i % 3 ? MAT.leafDark : MAT.plain(flowers[i % flowers.length], { roughness: 0.6 }), cx + px + Math.cos(a) * 0.07, y, cz + pz + Math.sin(a) * 0.07, 0, 0, 0, 0.055, 0.055, 0.055); }
+    for (let i = 0; i < 14; i++) { const y = 0.4 + i * 0.16, a = i * 1.7; b.add(G.ico, i % 3 ? MAT.leafDark : MAT.plain(flowers[i % flowers.length], { roughness: 0.6 }), cx + px + Math.cos(a) * 0.07, y, cz + pz + Math.sin(a) * 0.07, 0, 0, 0, 0.055, 0.055, 0.055); }
     blockCircle(cx + px, cz + pz, 0.3);
   }
   const flagCols = [0x2f8f8a, 0xf0c35a, 0xf2b8a2, 0xfff6ea, 0xc8a8ff];
@@ -1568,6 +1568,7 @@ function buildBeyond() {
       const im = new THREE.InstancedMesh(geo.index ? geo.toNonIndexed() : geo, hazeMat(mat), list.length);
       list.forEach(([x, z, s, ry], i) => { im.setMatrixAt(i, mtx.compose(V3(x, y * s, z), new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), ry), V3(s, s, s))); });
       im.castShadow = false; im.receiveShadow = false; im.userData.keep = true; im.userData.noAO = true; world.add(im);
+      tileInstances(im, 24);   // (in tiles, so those off screen are skipped: version 136)
     }
   });
 }

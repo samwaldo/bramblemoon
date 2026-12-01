@@ -95,6 +95,6 @@ First-generation, in order of how much it shows:
 
 - Nothing scary, nothing lost for good, no timers that punish. Gentle surprises and things to tap.
 - Every new thing has voices: friends say something when they arrive, find or make it.
-- Budget: a frame under a million triangles (about 920,000 now), textures at most 1024 pixels, phones first.
+- Budget: a frame under a million triangles (about 870,000 at the castle's usual zoom since version 136), textures at most 1024 pixels, phones first.
 - The storybook ink palette (teal, cream, amber) and Sam's style guide decide colours.
 - Sam decides what characters look like, anything bought, and Meshy beyond the standing budget.

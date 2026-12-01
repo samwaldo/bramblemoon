@@ -167,6 +167,26 @@ function butterfly(tex, color) {
 // the materials trees are drawn with, by the keys treeKinds names
 const NATURE_MAT = { trunk: MAT.trunk, leaf: MAT.leaf, leafDark: MAT.leafDark, blossom: MAT.blossom, petal: MAT.plain(0xfff4f0, { roughness: 0.7 }) };
 const FLOWER_COLS = LOOK.ink ? [0xf2b8a2, 0xf6d24a, 0xfff6ea, 0xc8a8ff, 0xe8857a, 0x8fc9d8, 0xff9fc4] : [0xff6b8a, 0xffd35c, 0xb28dff, 0xffffff, 0xff9f5a, 0x7ec8ff];
+// (version 136) cut an instanced mesh spread over a wide area into square tiles `size` across, each its own instanced
+// mesh with its own bounds, so the renderer skips the tiles that are off screen instead of drawing the lot every frame.
+// The original is replaced in its parent; returns the tiles.
+const _tm = new THREE.Matrix4(), _tc = new THREE.Color(), _tp = new THREE.Vector3();
+function tileInstances(im, size = 20) {
+  const parent = im.parent, n = im.count; if (!parent || n < 40) return [im];
+  const groups = new Map();
+  for (let i = 0; i < n; i++) { im.getMatrixAt(i, _tm); _tp.setFromMatrixPosition(_tm); const k = Math.floor(_tp.x / size) + ',' + Math.floor(_tp.z / size); let gl = groups.get(k); if (!gl) groups.set(k, gl = []); gl.push(i); }
+  if (groups.size < 2) return [im];
+  const tiles = [];
+  for (const idx of groups.values()) {
+    const t = new THREE.InstancedMesh(im.geometry, im.material, idx.length);
+    idx.forEach((i, j) => { im.getMatrixAt(i, _tm); t.setMatrixAt(j, _tm); if (im.instanceColor) { im.getColorAt(i, _tc); t.setColorAt(j, _tc); } });
+    t.castShadow = im.castShadow; t.receiveShadow = im.receiveShadow; t.renderOrder = im.renderOrder; Object.assign(t.userData, im.userData);
+    t.position.copy(im.position); t.quaternion.copy(im.quaternion); t.scale.copy(im.scale);
+    t.computeBoundingSphere(); parent.add(t); tiles.push(t);
+  }
+  parent.remove(im);
+  return tiles;
+}
 // flowers: fill(add) calls add(x, z, colour, tulip) for each; drawn as four instanced meshes (heads, middles, tulips, greens)
 function scatterFlowers(parent, fill) {
   const list = []; fill((x, z, c, tulip) => list.push([x, z, c, tulip]));
@@ -175,7 +195,7 @@ function scatterFlowers(parent, fill) {
   const mk = (geo, mat, items, colour) => {
     const im = new THREE.InstancedMesh(geo, mat, Math.max(1, items.length)); im.count = items.length; im.userData.noAO = true; im.castShadow = false;
     items.forEach(([x, z, c], i) => { const s = 1.15 + ((x * 7.3 + z * 3.1) % 1 + 1) % 1 * 0.45; im.setMatrixAt(i, xform(x, 0, z, 0, (x * 13.7 + z) % TAU, 0, s, s, s)); if (colour) im.setColorAt(i, new THREE.Color(colour(c))); });
-    parent.add(im); return im;
+    parent.add(im); tileInstances(im); return im;   // (in tiles: version 136)
   };
   mk(F.green, greenM, list);   // every flower has a stem and leaves
   mk(F.daisy, petals, dai, (c) => c);
@@ -189,7 +209,7 @@ function scatterGrass(parent, fill) {
   const im = new THREE.InstancedMesh(tuftGeo(), swaying(std({ roughness: 0.9, side: THREE.DoubleSide }), 0.07), list.length);
   im.userData.noAO = true; im.castShadow = false;
   list.forEach(([x, z], i) => { const s = 0.8 + ((x * 3.7 + z * 5.3) % 1 + 1) % 1 * 0.7; im.setMatrixAt(i, xform(x, 0, z, 0, (x * 11.1 + z * 7.7) % TAU, 0, s, s * (0.8 + (i % 5) * 0.1), s)); im.setColorAt(i, new THREE.Color(greens[i % greens.length])); });
-  parent.add(im); return im;
+  parent.add(im); tileInstances(im); return im;   // (in tiles: version 136)
 }
 
-export { FLOWER_COLS, NATURE_MAT, scatterFlowers, scatterGrass, WIND, bushGeo, butterfly, flowerGeos, fruitGeo, swaying, treeKinds, tuftGeo };
+export { FLOWER_COLS, NATURE_MAT, scatterFlowers, scatterGrass, tileInstances, WIND, bushGeo, butterfly, flowerGeos, fruitGeo, swaying, treeKinds, tuftGeo };
