@@ -34,6 +34,7 @@ html.ink {
 html.ink #veil { background: radial-gradient(circle at 50% 55%, #12414d, #03131a 75%); }
 html.ink #start { background: radial-gradient(ellipse at 50% 55%, rgba(8, 36, 44, .22), rgba(8, 36, 44, .78)); }
 html, body { height: 100%; }
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }   /* (no zooming the page: a double tap on the iPad zoomed in with no way back out, version 139) */
 body {
   margin: 0; overflow: hidden; background: var(--ink); color: var(--text);
   font-family: var(--ui); -webkit-user-select: none; user-select: none;

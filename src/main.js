@@ -4875,6 +4875,13 @@ function watchPerf(raw, fps = 60) {   // slow means well behind the pace the fra
 // Pacing: the picture is drawn at most 60 times a second however fast the screen refreshes (a 120 Hz screen would
 // otherwise double the work for nothing), and only while you are touching or moving the view; otherwise 30, since
 // then you're watching the friends potter about, and 20 once nobody has touched anything for a while (QUALITY).
+// (version 139, Sam: "When Clementine double clicks the title screen it zoomed in, couldn't zoom out and it was stuck. Don't
+// want to be able to change the zoom at all") the page itself never zooms: not by pinching (Safari's gesture events), not
+// by a double tap or a double click. The game's own view still zooms with its + and - buttons, the wheel and two fingers
+// on the castle.
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+{ let lastEnd = 0; document.addEventListener('touchend', (e) => { const now = performance.now(); if (now - lastEnd < 350 && !e.touches.length && !(e.target.closest && e.target.closest('input, textarea, select'))) e.preventDefault(); lastEnd = now; }, { passive: false }); }
 const Pace = { drawn: 0, touched: performance.now(), idle: false, fps: 60 };
 for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, () => { Pace.touched = performance.now(); }, { passive: true, capture: true });
 // (version 138) the help and the scroll of things to try hold the world still too, so a tap anywhere else puts them away
@@ -4994,6 +5001,14 @@ function start() {
     Post.init();
     Cam.update(0); updateWalls(10); drawStars(); applyLighting(Day.t);
     window.addEventListener('resize', onResize);
+    // (version 139) if the iPad takes the graphics card's memory back (it does when short of room), three.js asks for it
+    // again; when it comes back every picture is sent again, so nothing is left black, and the shadows redrawn
+    renderer.domElement.addEventListener('webglcontextlost', () => console.warn('graphics context lost'));
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      console.warn('graphics context restored');
+      scene.traverse((o) => { for (const m of [].concat(o.material || [])) for (const v of [...Object.values(m), ...Object.values(m.uniforms || {}).map((u) => u && u.value)]) if (v && v.isTexture && v.image && !v.isRenderTargetTexture) v.needsUpdate = true; });
+      renderer.shadowMap.needsUpdate = true; Post.setSize(); if (Pause.on) Post.render(0);
+    });
     Speech.init();
     window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Pause, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions, Outings, Progress };
     requestAnimationFrame((t) => { last = t; frame(t); });
