@@ -10,6 +10,7 @@ import { Batch, G, archWindowShape, boxGeo, cylGeo, extrudeXZ, mesh, shapeFromXZ
 import { MAT, std } from '../engine/materials.js';
 import { TEX, canvasTex, star5 } from '../engine/textures.js';
 import { AudioSys } from '../engine/audio.js';
+import { farCastle, moon, starField } from '../engine/backdrops.js';
 
 // What this file takes from the rest of the game until those parts are modules of their own. main.js fills these in
 // (installKits) before the world is built; they are only used inside functions.
@@ -236,6 +237,16 @@ function buildNest() {
   }
   mesh(G.sphLo, MAT.gold, 0, 0.12, 0, mob).scale.setScalar(0.07);
   onTick((t) => { if (g.visible) mob.rotation.y = t * 0.4; });
+  // ---- (version 135) outside: the Secret Tower stands at the top of the castle's north-east tower, so below and round it
+  // are the castle's own roofs and battlements, its other towers with their pointed roofs, and stars and a moon above ----
+  { const wallM = MAT.plain(0xf4ead8, { roughness: 0.8 }), roofB = MAT.plain(0x4d63c9, { roughness: 0.6 }), roofP = MAT.plain(0xd65a8a, { roughness: 0.6 }), gold = MAT.gold;
+    b.add(cylGeo(5.6, 6.2, 12, 10), wallM, 0, -11.3, 0);
+    for (const [x, z, y, h, rr, pink] of [[-14, 4, -12, 10, 1.6, 1], [10, -12, -14, 11, 1.8, 0], [-16, -14, -15, 12, 2.0, 0], [14, 10, -16, 10, 1.6, 1]]) {
+      b.add(cylGeo(rr, rr * 1.05, h, 12), wallM, x, y + h / 2, z); b.add(new THREE.ConeGeometry(rr + 0.5, rr * 2.6, 12), pink ? roofP : roofB, x, y + h + rr * 1.3, z); b.add(G.sphLo, gold, x, y + h + rr * 2.6 + 0.2, z, 0, 0, 0, 0.25, 0.25, 0.25); }
+    for (const [x0, z0, x1, z1] of [[-14, 4, -16, -14], [-16, -14, 10, -12], [-5, 6, -14, 4]]) { const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, len = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(x1 - x0, z1 - z0);
+      b.add(boxGeo(1.4, 3, len), wallM, mx, -12, mz, 0, ry, 0); for (let k = 0; k < Math.floor(len / 1.4); k++) { const t = (k + 0.5) / Math.floor(len / 1.4) - 0.5; b.add(boxGeo(1.4, 0.7, 0.7), wallM, mx + Math.sin(ry) * t * len, -10.15, mz + Math.cos(ry) * t * len, 0, ry, 0); } }
+    starField(g, X, 0, { n: 200, r: 50, y0: 3, y1: 30, seed: 7 });
+    moon(g, X - 20, 15, -28, 2.8); }
   b.pop(); b.build(g);
   // a warm pink light and a cool moonlight
   const light = (x, y, z, color, base, dist) => { const l = new THREE.PointLight(color, 0, dist, 1.5); l.position.set(X + x, y, z); g.add(l); LIGHTS.push({ l, base, day: 1, flicker: false, phase: 0 }); };

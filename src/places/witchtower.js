@@ -21,6 +21,7 @@ import { TEX } from '../engine/textures.js';
 import { AudioSys } from '../engine/audio.js';
 import { CRAG } from './crag.js';
 import { Potions } from '../features/potions.js';
+import { farCastle, groundDisc, moon, starField, treeClumps } from '../engine/backdrops.js';
 
 let FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot;
 function useKit(k) { ({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot } = k); }
@@ -158,6 +159,19 @@ function buildTower() {
   TOWER.posts.push([X + cbx, cbz, 0.5]);
   // the broom against the wall by the shelves
   { const [x, z] = at(160, A - 0.35); b.add(G.cylLo, MAT.wood, x, 0.85, z, 0.22, 0, 0.12, 0.04, 1.7, 0.04); b.add(G.cone, MAT.hay || MAT.wood, x + 0.05, 0.14, z + 0.18, 0, 0, 0.1, 0.2, 0.5, 0.2); }
+  // ---- (version 135) outside: the crag's grassy top round the tower's foot, with boulders, pines and its low wall; the
+  // castle far below; a moon and stars in the night sky, instead of the tower hanging in empty purple ----
+  { const yG = -5.4, rk = mulberry32(135), rockM = MAT.plain(0x8a94b8, { roughness: 0.9, flatShading: true }), rock2 = MAT.plain(0x9a88b8, { roughness: 0.9, flatShading: true });
+    groundDisc(b, 0, yG, 0, 13, 0x7fae86);
+    b.add(cylGeo(13.2, 10, 3.5, 24), rockM, 0, yG - 1.8, 0);
+    for (let k = 0; k < 26; k++) { const a = k / 26 * TAU, d = 11.6 + rk() * 1.2; b.add(boxGeo(1.0, 0.55, 0.45), MAT.stone, Math.cos(a) * d, yG + 0.27, Math.sin(a) * d, 0, -a + Math.PI / 2, 0); }
+    for (let k = 0; k < 14; k++) { const a = rk() * TAU, d = 7.5 + rk() * 4, s = 0.6 + rk() * 0.9; b.add(G.dodec, k % 2 ? rockM : rock2, Math.cos(a) * d, yG + s * 0.4, Math.sin(a) * d, rk(), rk() * 6, 0, s, s * 0.8, s); }
+    for (let k = 0; k < 7; k++) { const a = rk() * TAU, d = 8 + rk() * 3, s = 0.9 + rk() * 0.5; b.add(new THREE.ConeGeometry(0.9 * s, 2.8 * s, 7), MAT.plain(0x2f6e66, { roughness: 0.9 }), Math.cos(a) * d, yG + 1.6 * s, Math.sin(a) * d); b.add(cylGeo(0.12, 0.15, 0.6, 5), MAT.woodDark || MAT.wood, Math.cos(a) * d, yG + 0.3, Math.sin(a) * d); }
+    farCastle(b, 34, -26, 30, 1.3);
+    treeClumps(b, 30, 26, -26, { n: 16, r0: 10, r1: 22, seed: 13 });
+    groundDisc(b, 28, -26.2, 24, 34, 0x6f9a6a);
+    starField(g, X, 0, { n: 220, r: 55, y0: 4, y1: 34, seed: 11 });
+    moon(g, X - 22, 16, -30, 3.2); }
   b.pop(); b.build(g);
   const ballMat = std({ color: 0xc8b2ff, emissive: 0x7a4dff, emissiveIntensity: 0.7, roughness: 0.08, transparent: true, opacity: 0.85 });
   const ball = mesh(new THREE.SphereGeometry(0.27, 20, 14), ballMat, X + cbx, 1.02, cbz, g);
