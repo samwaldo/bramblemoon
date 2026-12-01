@@ -26,7 +26,7 @@ const CLOUDS = definePlace({
   veil: 'magic',
   light: { sun: 0xfff2e0, sunI: 1.45, sky: 0xcfe6ff, ground: 0x9f8fd8, hemiI: 0.9, amb: 0.22, exposure: 0.95, fog: 0x9fcaf4, env: 0.12,
     top: '#5fa6f0', bot: '#ffc0de', lift: [0.0, 0.0, 0.03], gain: [1.02, 0.99, 1.03], sat: 1.18, con: 1.12, vig: 0.3, bl: 0.3, bt: 0.92 },
-  button: { icon: 'tree', label: 'Cloud Kingdom', go: 'Climb the beanstalk to the Cloud Kingdom', back: 'Climb back down to the forest' },
+  button: { icon: 'cloud', label: 'Cloud Kingdom', go: 'Climb the beanstalk to the Cloud Kingdom', back: 'Climb back down to the forest' },
   music: { bpm: 72, per: 8, root: 67, prog: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [4, 7, 11]], lead: 'flute', arp: 'harp', dens: 0.5 },
   narration: CLOUD_LINES.narrator,
   entrance: (x, z) => Math.hypot(x - STALK.x, z - STALK.z) < 1.3,
@@ -57,13 +57,20 @@ const paint = (() => { const m = new Map(); return (hex, o = {}) => { const k = 
 function beanstalk(b, x, z, h, r, seed) {
   const rr = mulberry32(seed), stalk = paint(C.stalk, { roughness: 0.6 }), leafM = paint(C.leaf, { roughness: 0.7, side: THREE.DoubleSide }), leaf2 = paint(C.leaf2, { roughness: 0.7, side: THREE.DoubleSide });
   const n = Math.round(h / 0.6), leafGeo = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(0.7, 0.5, 0, 1.6); s.quadraticCurveTo(-0.7, 0.5, 0, 0); const g = new THREE.ShapeGeometry(s, 6); g.rotateX(-Math.PI / 2 + 0.5); return g; })();
-  let px = x, pz = z;
-  for (let i = 0; i < n; i++) {
+  let px = x, pz = z; const strands = [[], []];
+  for (let i = 0; i <= n; i++) {
     const t = i / n, a = t * TAU * 2.2 + seed, k = r * (1 - t * 0.55), cx = x + Math.cos(a) * 0.35 * (1 + t), cz = z + Math.sin(a) * 0.35 * (1 + t), y = i * h / n;
-    for (const s of [0, 1]) { const sa = a + s * Math.PI; b.add(cylGeo(k * 0.55, k * 0.6, h / n + 0.08, 8), stalk, cx + Math.cos(sa) * k * 0.45, y + h / n / 2, cz + Math.sin(sa) * k * 0.45, Math.sin(a) * 0.08, 0, Math.cos(a) * 0.08); }
+    for (const s of [0, 1]) { const sa = a + s * Math.PI; strands[s].push(V3(cx + Math.cos(sa) * k * 0.45, y, cz + Math.sin(sa) * k * 0.45)); }
     if (i % 3 === 1) { const la = a + rr() * 2, s = 0.9 + rr() * 0.8 + (1 - t) * 0.6; b.add(leafGeo, i % 2 ? leafM : leaf2, cx, y, cz, 0, -la + Math.PI / 2, 0, s, s, s); }
     if (i % 5 === 2) { const ca = a + 1.5; b.add(new THREE.TorusGeometry(0.25, 0.05, 4, 10, Math.PI * 1.4), stalk, cx + Math.cos(ca) * k * 1.4, y, cz + Math.sin(ca) * k * 1.4, Math.PI / 2, 0, ca); }   // curly tendrils
     px = cx; pz = cz;
+  }
+  // (version 137) each of the two twisting strands is one smooth tube that narrows as it climbs, not short stepped
+  // cylinders, which read as a stack of green blocks
+  for (const pts of strands) {
+    const curve = new THREE.CatmullRomCurve3(pts), segs = pts.length * 2, rad = 10, tube = new THREE.TubeGeometry(curve, segs, r * 0.55, rad, false), pos = tube.attributes.position, c = new THREE.Vector3();
+    for (let j = 0; j <= segs; j++) { curve.getPointAt(j / segs, c); const f = 1 - (j / segs) * 0.6; for (let q = 0; q <= rad; q++) { const i = j * (rad + 1) + q; pos.setXYZ(i, c.x + (pos.getX(i) - c.x) * f, c.y + (pos.getY(i) - c.y) * f, c.z + (pos.getZ(i) - c.z) * f); } }
+    tube.computeVertexNormals(); b.add(tube, stalk, 0, 0, 0);
   }
   return [px, pz];
 }

@@ -273,7 +273,8 @@ function buildDungeon() {
   // ---- barrels and crates in the corner ----
   barrel(b, -7.1, 3.7); barrel(b, -6.3, 4.6, 0.85); crate(b, -7.2, 4.75, 0.6, 0.3); crate(b, -5.6, 4.95, 0.5, -0.2);
   // ---- a puddle that drips ----
-  const puddle = flatCircle(0.62, 0.012, std({ color: 0x3a4a80, roughness: 0.06, metalness: 0.3 }), X + 0.8, 3.7, g); puddle.scale.set(1, 1, 0.7);
+  // (see-through and paler since version 137: dark and metallic, it read as a hole in the floor)
+  const puddle = flatCircle(0.62, 0.012, std({ color: 0x8aa0d6, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.62, depthWrite: false }), X + 0.8, 3.7, g); puddle.scale.set(1, 1, 0.7); puddle.userData.noAO = true;
   let dripT = 1;
   b.build(g);
   // ---- Boo the ghost, floating around the middle of the room ----

@@ -4319,6 +4319,7 @@ const Portrait = {
       this.settled = true;
       for (const a of AGENTS) this.trayFace(a);
       paintPortraitTextures(this.faces);
+      if (Quests.chip) Quests.show(); if (Outings.chip) Outings.show();   // (the counters' faces, if they showed before the faces came: version 137)
     }).catch(noArt);
   },
   // 3D renders of the friends (renderPortraits). They take a second or so and a second WebGL context, so they are
@@ -4398,7 +4399,8 @@ const UI = {
       const b = document.createElement('button'); b.className = 'friend'; b.type = 'button'; b.id = 'friend-' + a.id;
       b.style.setProperty('--c1', a.def.color); b.style.setProperty('--c2', a.def.c2);
       b.setAttribute('aria-label', a.def.name);
-      b.innerHTML = `<span class="medal">${i < 9 ? `<span class="key">${i + 1}</span>` : ''}<span class="tick">✓</span></span><span class="nm">${a.def.tier ? a.def.name.replace(/^The (Village )?/, '') : a.def.short}</span>`;
+      const nm = a.def.tier ? a.def.name.replace(/^The /, '') : a.def.short;   // (long names a size smaller rather than cut short: version 137)
+      b.innerHTML = `<span class="medal">${i < 9 ? `<span class="key">${i + 1}</span>` : ''}<span class="tick">✓</span></span><span class="nm${nm.length > 9 ? ' long' : ''}">${nm}</span>`;
       faces.appendChild(b); this.friendEls[a.id] = b;
       b.addEventListener('pointerdown', (e) => { if (!Game.started || e.button !== 0) return; e.preventDefault(); Ptr.begin(e, 'tray', a); });
       b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.play(a); } });
@@ -4900,6 +4902,13 @@ function start() {
     if (Days.bigMoon) drawStars();
     Keepsakes.init({ PLACES, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (homes that grow, version 129)
     Present.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the daily present, version 87)
+    // the little counters down the left (gems and the satchel side by side, then the errand, the outing and hide and seek)
+    // in one column, so whichever show sit one under another with no gaps and never on top of each other (version 137)
+    { const col = document.createElement('div'), row = document.createElement('div'), el = (id) => document.getElementById(id);
+      col.id = 'chips'; row.className = 'chip-row';
+      for (const id of ['gems', 'satchel']) { const e = el(id); if (e) row.appendChild(e); }
+      col.appendChild(row); for (const id of ['errand', 'outing', 'hideseek']) { const e = el(id); if (e) col.appendChild(e); }
+      document.body.appendChild(col); }
     WorldMap.init({ AGENTS, FRIENDS, placeOf, hiding: (a) => HideSeek.who === a, View, Cam, onTick, face: (a) => Portrait.face(a), narrate: (t) => Speech.narrate(t, 3), sound: (n) => AudioSys[n] && AudioSys[n](), started: () => Game.started,
       visit: (a) => { UI.select(a); Cam.focusOn(a); } });   // (the world map, version 64)
     { const wt = WorldMap.el && WorldMap.el.querySelector('.wm-title'); if (wt && Days.label()) wt.insertAdjacentHTML('beforeend', `<div class="wm-today">${Days.label()}</div>`); }

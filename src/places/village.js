@@ -103,10 +103,10 @@ function readKit() {
 // castle's walls do, so they are added to the place's `walls`.
 function building(name, lx, lz, ry, s, colours = {}) {
   const grp = new THREE.Group(); grp.position.set(VILLAGE.x + lx, 0, VILLAGE.z + lz); VILLAGE.group.add(grp);
-  const b = new Batch(), k = KIT[name];
+  const b = new Batch(), k = KIT[name], roofs = new Set();
   if (k) {
     b.push(0, 0, 0, ry, s);
-    for (const [geo, mat] of k.parts) b.add(geo, mat === 'Windows' ? glass : paint(colours[mat] ?? PAINT[mat] ?? 0xff00ff));
+    for (const [geo, mat] of k.parts) { const m = mat === 'Windows' ? glass : paint(colours[mat] ?? PAINT[mat] ?? 0xff00ff); if (/^Roof/.test(mat)) roofs.add(m); b.add(geo, m); }
     b.pop();
   } else {   // the kit did not load (the page was opened from disk): a plain house with a pointed roof
     const w = 5.5, h = 3.6;
@@ -118,7 +118,10 @@ function building(name, lx, lz, ry, s, colours = {}) {
   }
   b.build(grp);
   const size = k ? k.size.map((v) => v * s) : [5.5, 6, 4.4], r = Math.hypot(lx, lz - SQ.z) || 1;
-  VILLAGE.walls.push({ group: grp, n: V3(lx / r, 0, (lz - SQ.z) / r), k: 1, deco: [] });
+  // (the roof goes while the house is lowered, so a house in the way reads as a cut-away, like the castle's rooms, not a
+  // roof squashed flat on the grass: version 137)
+  const deco = []; grp.traverse((o) => { if (o.isMesh && roofs.has(o.material)) deco.push(o); });
+  VILLAGE.walls.push({ group: grp, n: V3(lx / r, 0, (lz - SQ.z) / r), k: 1, deco });
   VILLAGE.posts.push([VILLAGE.x + lx, VILLAGE.z + lz, Math.max(size[0], size[2]) * 0.56]);
   return { grp, size };
 }

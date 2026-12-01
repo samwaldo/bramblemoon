@@ -113,7 +113,7 @@ const Outings = {
     for (const q of K.AGENTS) { const el = document.getElementById('friend-' + q.id); if (el) el.classList.toggle('wants-out', !!a && q === a); }
     c.hidden = !a || !K.playing(); c.classList.toggle('on', !!a && K.playing());
     if (!a) return;
-    const face = K.face ? `<img alt="" src="${K.face(a)}">` : '';
+    const f = K.face && K.face(a), face = f ? `<img alt="" src="${f}">` : '';   // (no picture rather than a broken one while the faces load: version 137)
     c.querySelector('.er-ico').innerHTML = `${face}${s.asked ? o.icon : '🗺️'}`;
     const pal = o.with && this.agent(o.with);
     c.querySelector('.er-t').textContent = s.asked ? `Take ${label(a)}${pal ? ' and ' + label(pal) : ''} to ${K.name(o.room)}${o.tod != null ? ' at ' + TOD[o.tod] : ''}` : `${Label(a)} wants to go somewhere`;

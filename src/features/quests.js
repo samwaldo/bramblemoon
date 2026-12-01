@@ -208,7 +208,7 @@ const Quests = {
     const st = this.state(), q = this.quest(st.active), off = this.quest(st.offer), g = this.agent((q || off || {}).giver);
     for (const a of K.AGENTS) { const b = document.getElementById('friend-' + a.id); if (b) b.classList.toggle('wants-help', !!off && a === g); }   // (the "!" on their face in the bar too)
     c.classList.toggle('on', !!((q || off) && g));
-    const face = (a) => (a && K.face ? `<img alt="" src="${K.face(a)}">` : '');
+    const face = (a) => { const f = a && K.face && K.face(a); return f ? `<img alt="" src="${f}">` : ''; };   // (no picture rather than a broken one while the faces load: version 137)
     if (off && g) { c.querySelector('.er-ico').innerHTML = `${face(g)}💬`; c.querySelector('.er-t').textContent = `${Label(g)} wants to talk to you`; }
     else if (q && g) { c.querySelector('.er-ico').innerHTML = `${face(g)}${q.emoji}`; c.querySelector('.er-t').textContent = st.pocket ? `Give the ${q.name} to ${label(g)}` : `Find ${label(g)}'s ${q.name}`; }
   },

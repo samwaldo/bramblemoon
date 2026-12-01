@@ -255,7 +255,9 @@ const Atelier = {
     const w = this.canvas.clientWidth || 300, ht = this.canvas.clientHeight || 450;
     if (this.canvas.width !== Math.round(w * this.renderer.getPixelRatio()) || this.canvas.height !== Math.round(ht * this.renderer.getPixelRatio())) this.renderer.setSize(w, ht, false);
     this.cam.aspect = w / ht;
-    const span = h * (1.18 - 0.78 * k), dist = span / (2 * Math.tan(this.cam.fov * Math.PI / 360)) / Math.min(1, this.cam.aspect * 1.4), y = h * (0.5 + 0.34 * k);
+    // (room over her head for her name, worked out from how tall the stage is, so it never sits on her crown: version 137)
+    const f = Math.min(0.24, 64 / ht) * (1 - k), base = h * (1.18 - 0.78 * k);
+    const span = base / (1 - f), dist = span / (2 * Math.tan(this.cam.fov * Math.PI / 360)) / Math.min(1, this.cam.aspect * 1.4), y = h * (0.5 + 0.34 * k) - base / 2 + span / 2;
     this.cam.position.set(0, y + h * 0.06, dist); this.cam.lookAt(0, y, 0); this.cam.updateProjectionMatrix();
   },
   stub: { pose: {}, def: { speed: 1 }, mode: 'idle' },

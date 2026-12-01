@@ -40,7 +40,8 @@ const SavePanel = {
     const el = this.sec && this.sec.querySelector('.sv-sum'); if (!el) return;
     const n = (k) => (Progress.get(k, []) || []).length, q = Progress.get('quests', {}) || {};
     const at = Progress.get('savedAt', null) || (Progress.load().savedAt);
-    const bits = [`💎 ${n('gems')} gems`, `🗺️ ${n('explored')} places explored`, `🤝 ${(q.done || []).length} errands done`, `🧪 ${n('potions')} potions`, `🌟 ${n('wishGranted')} wishes come true`, `📖 ${n('stories')} stories read`];
+    const pl = (k, one, many) => `${k} ${k === 1 ? one : many}`;   // ("1 place", not "1 places": version 137)
+    const bits = [`💎 ${pl(n('gems'), 'gem', 'gems')}`, `🗺️ ${pl(n('explored'), 'place', 'places')} explored`, `🤝 ${pl((q.done || []).length, 'errand', 'errands')} done`, `🧪 ${pl(n('potions'), 'potion', 'potions')}`, `🌟 ${pl(n('wishGranted'), 'wish', 'wishes')} come true`, `📖 ${pl(n('stories'), 'story', 'stories')} read`];
     el.textContent = bits.join(' · ') + (at ? ` · last saved ${new Date(at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : '');
   },
   keys() { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (MINE.test(k)) out[k] = localStorage.getItem(k); } return out; },
