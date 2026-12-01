@@ -41,6 +41,10 @@ const ICON = {
   roof: svg('<path d="M2.5 11.5 12 4l9.5 7.5M5 10v9.5h14V10"/><path d="M10 19.5v-5h4v5"/>'),
   eye: svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
   teapot: svg('<path d="M6 10.5h10v3.5a5 5 0 0 1-10 0z"/><path d="M16 11.5c2.4-.3 3.6 1 3.2 2.6-.4 1.4-1.8 2-3.6 1.6M6 12 3.5 9.5M9 10.5c0-1.4 1.3-2.5 2.9-2.5s3.1 1.1 3.1 2.5M12 6.5v1.5M5 21h12"/>'),
+  cloud: svg('<path d="M7 19h10.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.6 9.7 4.65 4.65 0 0 0 7 19z"/><path d="M12 8.6V3.5l3 1.3-3 1.3"/>'),   // the Cloud Kingdom (version 137)
+  crag: svg('<path d="M2.5 20.5 9 9.5l3.2 5L15 11l6.5 9.5z"/><path d="M15 11V5.5l2.6 1.2L15 7.9"/>'),   // the witch's crag (version 137)
+  lighthouse: svg('<path d="M9.5 8.5h5l1.5 12h-8z"/><path d="M10 8.5V6h4v2.5M12 3.5V6M9 13.5l6.3-1.3M8.6 17.5l7-1.4"/><path d="M3.5 5.5 9 6.8M20.5 5.5 15 6.8"/>'),   // the Sea Cliffs (version 137)
+  rainbow: svg('<path d="M2.5 18.5a9.5 9.5 0 0 1 19 0"/><path d="M6 18.5a6 6 0 0 1 12 0"/><path d="M9.5 18.5a2.5 2.5 0 0 1 5 0"/>'),   // Unicorn Island (version 137)
   tree: svg('<path d="M12 21v-6"/><path d="M12 15c-4.5 0-7-2.2-7-5.2C5 6.5 8 3 12 3s7 3.5 7 6.8c0 3-2.5 5.2-7 5.2z"/><path d="M9 21h6"/>'),   // the forest (version 65)
   camera: svg('<path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>'),   // the snapshot camera (version 80)
   book: svg('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>'),   // bedtime stories (version 71)

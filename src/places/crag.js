@@ -63,7 +63,7 @@ const CRAG = definePlace({
   area: inCrag,
   ground: groundAt,
   walk: cragWalk,
-  button: { icon: 'tower', label: "Witch's Crag", go: "Climb the witch's crag", back: 'Go back to the castle', group: 'castle' },
+  button: { icon: 'crag', label: "Witch's Crag", go: "Climb the witch's crag", back: 'Go back to the castle', group: 'castle' },
   narration: CRAG_LINES.narrator,
   overlay(mat) {
     // the path and the top, lit up

@@ -2,7 +2,7 @@
 
 // ---------- rooms ----------
 const ROOMS = {
-  crag: { name: "Witch's Crag", icon: 'tower', label: [-42, 12.4, -32.5] },   // the big rocky hill outside the north-west corner of the outer wall (version 117, a place: src/places/crag.js)
+  crag: { name: "Witch's Crag", icon: 'crag', label: [-42, 12.4, -32.5] },   // the big rocky hill outside the north-west corner of the outer wall (version 117, a place: src/places/crag.js)
   tower: { name: "Witch's Tower", icon: 'tower', label: [-42, 26, -33] },   // at the top of the witch's crag (a place: src/places/witchtower.js); its label floats over the tower's roof (PLACES.tower.doorLabel)
   library: { name: 'Library', icon: 'book', label: [-12.5, 3.4, -7.0] },   // the castle's north-west corner (version 117: a room of shelves; the round tower it had is up on the witch's crag now)
   throne: { name: 'Throne Room', icon: 'crown', label: [0, 3.6, -7.0] },
@@ -29,13 +29,13 @@ const ROOMS = {
   lake: { name: 'Lake', icon: 'boat', label: [60, 3.0, 2] },   // beyond the outer wall to the north-east (version 50)
   dream: { name: 'Dream Room', icon: 'dress', label: [17.8, 7.6, -12.3] },   // through the Secret Tower's wardrobe (version 52): its label floats over the Secret Tower's door in the castle
   forest: { name: 'Forest', icon: 'tree', label: [-23.6, 4.6, 48.4] },   // through the leafy arch on the west path (version 65)
-  island: { name: 'Unicorn Island', icon: 'horseshoe', label: [71.4, 5.6, 6.6] },   // up the rainbow on the lake's far shore (version 66)
+  island: { name: 'Unicorn Island', icon: 'rainbow', label: [71.4, 5.6, 6.6] },   // up the rainbow on the lake's far shore (version 66)
   ice: { name: 'Ice Kingdom', icon: 'crown', label: [-36.4, 5.0, 48.6] },   // through the frosty arch at the far end of the west path (version 67)
   caves: { name: 'Caves', icon: 'pot', label: [54.6, 5.0, -11.4] },   // the mine entrance north of the lake (version 68)
   icehall: { name: 'Ice Palace', icon: 'crown', label: [-36.4, 5.6, 48.6] },   // inside the Ice Kingdom's palace (version 78): its label floats over the palace door there (PLACES.icehall.doorLabel)
   lagoon: { name: 'Mermaid Lagoon', icon: 'boat', label: [71.4, 5.6, 6.6] },   // under the sea by Unicorn Island (version 88): its label floats over the bubbling pool there (PLACES.lagoon.doorLabel)
-  clouds: { name: 'Cloud Kingdom', icon: 'tree', label: [608.4, 7.5, -1.2] },   // up the beanstalk in the forest (version 133): its label floats over the beanstalk there
-  cliffs: { name: 'Sea Cliffs', icon: 'tower', label: [52.5, 4.6, 93] },   // down the village's south lane (version 127): its label floats over the gate there (PLACES.cliffs.doorLabel)
+  clouds: { name: 'Cloud Kingdom', icon: 'cloud', label: [608.4, 7.5, -1.2] },   // up the beanstalk in the forest (version 133): its label floats over the beanstalk there
+  cliffs: { name: 'Sea Cliffs', icon: 'lighthouse', label: [52.5, 4.6, 93] },   // down the village's south lane (version 127): its label floats over the gate there (PLACES.cliffs.doorLabel)
   nest: { name: 'Secret Tower', icon: 'bat', label: [17.8, 7.6, -12.3] },   // up in the north-east tower; in the tower, over its middle   // over the stairwell; in the dungeon, over its middle
 };
 const ROOM_IDS = Object.keys(ROOMS);

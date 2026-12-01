@@ -26,7 +26,7 @@ const VIL = { x: 52, z: 69.5 };   // the village's middle (src/places/village.js
 const GATE = { x: VIL.x + 0.5, z: VIL.z + 23.5 };   // the signpost at the end of its south lane
 const CLIFFS = definePlace({
   id: 'cliffs', name: 'The Sea Cliffs', parent: 'village', floor: 0, key: 'y', x: 1500,   // (its own plot at the end, so no other place moves)
-  button: { icon: 'tower', label: 'Sea Cliffs', go: 'Go down the lane to the sea cliffs', back: 'Go back to the village' },
+  button: { icon: 'lighthouse', label: 'Sea Cliffs', go: 'Go down the lane to the sea cliffs', back: 'Go back to the village' },
   music: { bpm: 80, per: 8, root: 62, prog: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], lead: 'flute', arp: 'harp', dens: 0.45 },
   narration: CLIFF_LINES.narrator,
   entrance: (x, z) => Math.hypot(x - GATE.x, z - GATE.z) < 1.4,

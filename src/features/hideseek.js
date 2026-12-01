@@ -34,9 +34,11 @@ const HideSeek = {
     this.who = a; this.room = room;
     K.send(a, room);
     K.narrate(fill(pick(HIDE_LINES.start), a)); AudioSys.whoosh && AudioSys.whoosh();
-    this.chip.querySelector('img').src = K.face(a); this.chip.querySelector('span').textContent = `Find ${a.def.short}!`;
+    this.setFace(a); this.chip.querySelector('span').textContent = `Find ${a.def.short}!`;
     this.chip.classList.add('on');
   },
+  // (the faces may not have arrived in the first moments after the gate opens: try again until they have, version 137)
+  setFace(a, n = 0) { const img = this.chip.querySelector('img'), f = K.face(a); if (f) img.src = f; else { img.removeAttribute('src'); if (n < 10) setTimeout(() => { if (this.who === a) this.setFace(a, n + 1); }, 1000); } },
   hint() { if (!this.who) return; AudioSys.select && AudioSys.select(); K.narrate(fill(pick(HIDE_LINES.hint), this.who, this.room)); },
   hello(a) {
     if (!this.who || a !== this.who) return false;

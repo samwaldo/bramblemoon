@@ -147,7 +147,7 @@ function buildHall() {
     for (const sd of [-1, 1]) { b.add(cylGeo(0.22, 0.26, 3.6, 8), glass(C.ice2, 0.25), th[0] + sd * 2.0, 1.8, th[1] - 1.4); b.add(new THREE.ConeGeometry(0.3, 0.8, 6), paint(C.ice, { roughness: 0.2 }), th[0] + sd * 2.0, 3.9, th[1] - 1.4); }
     b.add(new THREE.OctahedronGeometry(0.45, 0), glass(0xffffff, 0.9), th[0], 5.9, th[1] - 1.4);
     // the carpet runner, from the way in to the throne
-    const run = new THREE.CatmullRomCurve3([V3(7.0, 0, 7.0), V3(4.4, 0, 4.6), V3(2.6, 0, 2.8), V3(1.0, 0, 0.2), V3(0.2, 0, -2.4), V3(0, 0, -3.6)]), rp = run.getSpacedPoints(30);
+    const run = new THREE.CatmullRomCurve3([V3(7.0, 0, 7.0), V3(4.4, 0, 4.6), V3(3.0, 0, 2.6), V3(2.4, 0, 0.4), V3(1.8, 0, -1.8), V3(0.6, 0, -3.2), V3(0, 0, -3.8)]), rp = run.getSpacedPoints(34);   // (round the fountain, not under it: version 137)
     for (let k = 0; k < rp.length - 1; k++) { const p0 = rp[k], p1 = rp[k + 1], ry = Math.atan2(p1.x - p0.x, p1.z - p0.z), L = p0.distanceTo(p1) + 0.04; const c = new THREE.PlaneGeometry(1.3, L); c.rotateX(-Math.PI / 2); b.add(c, blue, (p0.x + p1.x) / 2, 0.016, (p0.z + p1.z) / 2, 0, ry, 0); for (const sd of [-1, 1]) { const e = new THREE.PlaneGeometry(0.08, L); e.rotateX(-Math.PI / 2); b.add(e, silver, (p0.x + p1.x) / 2 + Math.cos(ry) * 0.66 * sd, 0.02, (p0.z + p1.z) / 2 - Math.sin(ry) * 0.66 * sd, 0, ry, 0); } }
     // banners on the buttresses, and ice statues in niches either side
     for (let i = 1; i < 9; i += 2) { const a = Math.PI * (0.78 + i * 0.118), x = Math.cos(a) * (R - 0.15), z = Math.sin(a) * (R - 0.15), ry = faceTo(x, z, 0, 0);
@@ -181,8 +181,7 @@ function buildHall() {
     for (const sd of [-1, 1]) { gb.add(cylGeo(0.28, 0.34, 3.6, 8), glass(C.ice2, 0.3), sd * 1.5, 1.8, 0); gb.add(new THREE.ConeGeometry(0.4, 0.9, 8), paint(C.ice, { roughness: 0.2 }), sd * 1.5, 4.05, 0); }
     for (const sd of [-1, 1]) gb.add(new THREE.OctahedronGeometry(0.3, 0), glass(0xffffff, 1.0), sd * 1.5, 4.8, 0);   // (the palace's own snowflake door shows between them)
     for (let k = 0; k < 3; k++) gb.add(boxGeo(3.4 - k * 0.3, 0.12, 0.5), paint(0xf6faff, { roughness: 0.6 }), 0, 0.09 - k * 0.04 + 0.003 * k, 0.45 + k * 0.45);
-    gb.build(gg, { cast: false });
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xbfe8ff, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); glow.position.set(0, 1.9, -0.6); glow.scale.set(4.2, 4.8, 1); gg.add(glow); }
+    gb.build(gg, { cast: false }); }   // (version 137: no glow sprite before the door any more: on the snow it showed as a pale box)
   const out = mesh(boxGeo(3, 3, 2), HIT_MAT, X + 7.6, 1.5, 7.6, g, { cast: false, receive: false });
   addProp(out, 'iceHallOut', () => View.go('ice'));
   const door = mesh(boxGeo(2.2, 3.4, 1.2), HIT_MAT, ICE.x + DOOR[0] - 0.5, 3.5, DOOR[1] - 0.5, ICE.group, { cast: false, receive: false }); door.rotation.y = Math.PI / 4;
