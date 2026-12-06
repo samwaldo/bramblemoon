@@ -33,14 +33,15 @@ const GOWNS = [
 const gownFiles = (id) => Object.fromEntries(GOWNS.filter((g) => id in g.tags).map((g) => [g.key, `storybook/${id}${g.tags[id]}`]));
 
 // Hair dyes: key, the tint (a colour, or 'rainbow' for bands from crown to tips), the swatch's CSS and its name.
-// Everyone's own colour comes first (DRESSERS[id].hair), then these.
+// Everyone's own colour comes first (DRESSERS[id].hair), then these (less their own: Julia's hair is already black).
 const DYES = [
   ['gold', 0xf2c14e, '#f2c14e', 'Sunshine gold'], ['ginger', 0xd9662b, '#d9662b', 'Fox ginger'], ['pink', 0xf28ab2, '#f28ab2', 'Bubblegum pink'],
   ['blue', 0x4fa3e0, '#4fa3e0', 'Mermaid blue'], ['lilac', 0xa98be0, '#a98be0', 'Lilac'],
+  ['black', 0x241f2c, '#1d1a24', 'Glossy black'],   // (version 141, Sam: "let Clementine choose black hair")
   ['rainbow', 'rainbow', 'conic-gradient(#e8452e, #f2a93a, #f6d24a, #58b377, #4f8fe0, #7a68d0, #ee7fa8, #e8452e)', 'Rainbow'],
 ];
 // [key, tint or null for her own, css, name] for one character
-const hairsFor = (id) => [[DRESSERS[id].hair[0], null, DRESSERS[id].hair[1], DRESSERS[id].hair[2]], ...DYES];
+const hairsFor = (id) => [[DRESSERS[id].hair[0], null, DRESSERS[id].hair[1], DRESSERS[id].hair[2]], ...DYES.filter((d) => d[0] !== DRESSERS[id].hair[0])];
 
 // The sparkly things, each built and hung on a bone by src/engine/dressup.js (`where` says which, so two things for
 // the same place are not worn together: picking one takes the other off).
