@@ -13,8 +13,8 @@ An isometric 3D dollhouse castle for Sam to drive while Clementine directs. Seve
 | Mochi (capybara, wears a clementine; Sam's stand-in) | The Caves and Mines, watching the mine cart | The lake, a warm bath | Throne Room, keeping the queen company (becomes a dragon) | His bedroom in the Royal Wing, asleep on his big cushion |
 | Stardust (unicorn) | Stable, eating | The pony paddock, prancing | Unicorn Island, with her cousins | Her bedroom in the Royal Wing, asleep in her nest of hay and stars |
 | Iris (rainbow fairy) | The kitchen garden, watering | Bramblemoon Forest, dancing in the fairy ring | Courtyard, sparkles | Her bedroom in the Royal Wing, asleep |
-| Queen Julia (queen bee, stand-in for Sam's wife) | Kitchen, coffee and a croissant | Long Gallery, admiring portraits | Throne Room, on the throne holding court | Her bedroom in the Royal Wing, asleep |
-| Princess Clementine (little princess with a spooky side, stand-in for Sam's daughter) | Kitchen, pancakes | Meadow, dancing | Throne Room, twirling at the ball | Her bedroom in the Royal Wing, asleep |
+| Queen Julia (queen bee) | Kitchen, coffee and a croissant | Long Gallery, admiring portraits | Throne Room, on the throne holding court | Her bedroom in the Royal Wing, asleep |
+| Princess Clementine (little princess with a spooky side) | Kitchen, pancakes | Meadow, dancing | Throne Room, twirling at the ball | Her bedroom in the Royal Wing, asleep |
 | Mum (innkeeper, the village; second tier) | Inn, stirring the soup | Castle kitchen, baking | Inn, stirring the soup | Inn, asleep |
 | The village girl (Mum's daughter; second tier) | Village square, playing | Meadow, dancing | Inn, supper | Inn, asleep |
 | The stable boy (keeper of the horses; second tier) | Village stable, brushing the horses | Village square, looking round | Village stable | Inn, asleep |
