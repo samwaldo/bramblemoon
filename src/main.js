@@ -155,6 +155,9 @@ function block(x0, z0, x1, z1) {   // mark cells whose centres fall inside the r
   }
 }
 function blockAt(x, z) { const r = toRow(z), c = toCol(x); if (inGrid(r, c)) blockedCell[cid(r, c)] = 1; }
+// (version 142) every cell a round thing of radius rad overlaps, even a little (blockCircle only takes the cells whose
+// middles it covers, so a pot standing where four cells meet blocked none of them and friends walked through it)
+function blockRound(x, z, rad) { for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) { const dx = Math.max(Math.abs(cellX(c) - x) - 0.5, 0), dz = Math.max(Math.abs(cellZ(r) - z) - 0.5, 0); if (Math.hypot(dx, dz) < rad) blockedCell[cid(r, c)] = 1; } }
 function blockCircle(x, z, rad) { for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) if (Math.hypot(cellX(c) - x, cellZ(r) - z) < rad) blockedCell[cid(r, c)] = 1; }
 
 // ---------- connectivity ----------
@@ -2455,20 +2458,21 @@ function tidyLook(a, { quiet = false } = {}) {
   const R = a.rig, home = DRESSERS[a.id];
   if (R.wearGown && home) R.wearGown(home.gown);
   if (R.setHair && R.hairHome && R.hair !== R.hairHome) R.setHair(R.hairHome);
+  if (R.setStyle && R.style !== R.styleHome) R.setStyle(R.styleHome);   // (her own curls back: version 142)
   if (R.wear && R.setAccessory) for (const k of [...R.wear]) R.setAccessory(k, false);
   a.outfitHold = false;
   Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a);
-  if (!quiet) { FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.0, 0)), 24); AudioSys.sparkle(); a.doGreet(); }
+  if (!quiet) { FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.0, 0)), 24); AudioSys.sparkle(); a.doGreet(); saveWorld(); }
 }
 // the world as you left it (version 116): the time, whether it is running, and what everyone is wearing
 function saveWorld() {
   if (!Game.started) return;
-  const looks = {}; for (const a of AGENTS) { const R = a.rig; if (R.wearGown && R.outfit != null) looks[a.id] = { gown: R.outfit, hair: R.hair, wear: [...(R.wear || [])] }; }
+  const looks = {}; for (const a of AGENTS) { const R = a.rig; if (R.wearGown && R.outfit != null) looks[a.id] = { gown: R.outfit, hair: R.hair, ...(R.setStyle ? { style: R.style } : {}), wear: [...(R.wear || [])] }; }
   Progress.set('world', { t: Day.t, playing: Day.playing, looks }, { quiet: true });
 }
 function restoreLook(a, l) {
   const R = a.rig;
-  try { if (l.gown != null) R.wearGown(l.gown); if (l.hair && R.setHair) R.setHair(l.hair); if (R.setAccessory) for (const key of Object.keys(SPARKLE_MAKERS)) R.setAccessory(key, (l.wear || []).includes(key)); } catch (e) { tidyLook(a, { quiet: true }); return; }
+  try { if (l.gown != null) R.wearGown(l.gown); if (l.hair && R.setHair) R.setHair(l.hair); if (R.setStyle) R.setStyle(l.style || R.styleHome); if (R.setAccessory) for (const key of Object.keys(SPARKLE_MAKERS)) R.setAccessory(key, (l.wear || []).includes(key)); } catch (e) { tidyLook(a, { quiet: true }); return; }
   a.outfitHold = true; Portrait.trayFace(a);
 }
 function everyoneHome() { AGENTS.forEach((a, i) => setTimeout(() => { tidyLook(a, { quiet: i > 0 }); sendHome(a, { quiet: true }); }, i * 250)); AudioSys.go(); Speech.narrate(pick(STYLE_LINES.home), 2); }
@@ -2476,11 +2480,12 @@ function everyoneHome() { AGENTS.forEach((a, i) => setTimeout(() => { tidyLook(a
 // burst of sparkles; it all stays on until the next morning (onSlotChange)
 function wearLook(id, d) {
   const a = ag(id), R = a.rig;
-  R.wearGown(d.gown); a.outfitHold = true; a.stay = true; R.setHair(d.hair);
+  R.wearGown(d.gown); a.outfitHold = true; a.stay = true; R.setHair(d.hair); if (R.setStyle) R.setStyle(d.style || R.styleHome);
   for (const key of Object.keys(SPARKLE_MAKERS)) R.setAccessory(key, d.wear.has(key));
   Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a);
   const p = a.root.position.clone(); FX.burst('sparkle', p.clone().add(V3(0, 1.0, 0)), 34); FX.burst(d.hair === 'rainbow' ? 'star' : 'heart', p.clone().add(V3(0, 1.6, 0)), 6);
   AudioSys.sparkle(); AudioSys.twirl(); a.doGreet();
+  saveWorld();
 }
 // (the dress-up driver is storyDresser in src/engine/dressup.js, version 47; its look comes from src/content/wardrobe.js)
 const trayFaceOf = (R) => { for (const a of AGENTS) if (a.rig === R) Portrait.trayFace(a); };
@@ -2641,6 +2646,19 @@ const FX = (() => {
   // ---- cookies that pop out of the oven ----
   const cookieMat = toon(0xd9a05a), chipMat = toon(0x4a2a1a);
   const flying = [];
+  // subtle expanding gold tap ring on the ground when sending friends to a spot
+  const tapRings = [];
+  const ringGeo = new THREE.RingGeometry(0.18, 0.34, 24); ringGeo.rotateX(-Math.PI / 2);
+  for (let i = 0; i < 3; i++) {
+    const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffe39a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    m.visible = false; m.renderOrder = 4; m.userData.noAO = true; scene.add(m);
+    tapRings.push({ m, life: 0, max: 0.55 });
+  }
+  let ringHead = 0;
+  function ring(p) {
+    const r = tapRings[ringHead]; ringHead = (ringHead + 1) % tapRings.length;
+    r.m.position.set(p.x, p.y, p.z); r.m.scale.setScalar(0.45); r.m.material.opacity = 0.85; r.m.visible = true; r.life = r.max;
+  }
   function cookie(p) {
     const g = new THREE.Group(); g.position.copy(p); scene.add(g);
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 16), cookieMat); g.add(c);
@@ -2684,6 +2702,7 @@ const FX = (() => {
     stepSys(glow, dt, t); stepSys(soft, dt, t);
     for (const z of zs) { if (z.life <= 0) continue; z.life -= dt; const k = 1 - z.life / 2.2; z.s.position.y += dt * 0.45; z.s.position.x = z.x0 + Math.sin(k * 6) * 0.15; z.s.scale.setScalar(0.25 + k * 0.35); z.s.material.opacity = Math.min(1, k * 5) * (1 - smoothstep(0.65, 1, k)); if (z.life <= 0) z.s.visible = false; }
     for (let i = flying.length - 1; i >= 0; i--) { const f = flying[i]; f.life -= dt; f.v.y -= 7 * dt; f.g.position.addScaledVector(f.v, dt); if (f.g.position.y < 0.05) { f.g.position.y = 0.05; f.v.set(0, 0, 0); } f.g.rotation.x += f.spin * dt * (f.v.y ? 1 : 0); if (f.life < 0.5) f.g.scale.setScalar(Math.max(0.01, f.life * 2)); if (f.life <= 0) { scene.remove(f.g); flying.splice(i, 1); } }
+    for (const r of tapRings) { if (r.life <= 0) continue; r.life -= dt; const k = 1 - Math.max(0, r.life) / r.max, e = 1 - (1 - k) * (1 - k); r.m.scale.setScalar(0.45 + e * 1.45); r.m.material.opacity = 0.85 * (1 - k) * (1 - k * 0.4); if (r.life <= 0) r.m.visible = false; }
     for (let i = streaks.length - 1; i >= 0; i--) { const s = streaks[i]; s.life -= dt; s.p.addScaledVector(s.v, dt); for (let k = 0; k < 3; k++) emit('trail', s.p.clone().add(V3(rand(-0.05, 0.05), rand(-0.05, 0.05), rand(-0.05, 0.05))), { color: 0xfff2c0, scale: 1.6 }); if (s.life <= 0) streaks.splice(i, 1); }
     batBoost = Math.max(0, batBoost - dt);
     const showBats = night > 0.55 || batBoost > 0;
@@ -2714,7 +2733,7 @@ const FX = (() => {
       emit('firefly', p);
     }
   }
-  return { emit, burst, update, zzz, cookie, shootingStar, batBurst };
+  return { emit, burst, ring, update, zzz, cookie, shootingStar, batBurst };
 })();
 
 // ---------- recorded voices (assets/voices/index.json maps each role's line text to a clip) ----------
@@ -2999,20 +3018,20 @@ class Agent {
     this.verb = v; this.verbT = 0; this.fxT = 0;
     if (v === 'rainbow') setRainbow('throne', 2);
   }
+  // does going on to waypoint wp cross the drawbridge (or the gate passage), which has to be down first?
+  crossesBridge(wp) {
+    const here = regionAt(this.pos.x, this.pos.z), there = regionAt(wp.p.x, wp.p.z);
+    // outside the walls: the bridge, the meadow, and the road beyond it (which is off the castle's floor plan)
+    const out = (r, p) => r === 'gate' || r === 'bridge' || r === 'meadow' || p.z > GZ0 + GH;   // (the gate passage too: wait in the courtyard, not under the portcullis)
+    const onPlot = placeOf(this.pos.x, this.pos.z) === 'castle' && placeOf(wp.p.x, wp.p.z) === 'castle';
+    return onPlot && (out(here, this.pos) !== out(there, wp.p) || here === 'bridge' || there === 'bridge');
+  }
   stepPath(dt) {
     if (this.pi >= this.path.length) { this.arrive(); return; }
     const wp = this.path[this.pi];
-    if (this.level === 0 && !wp.hop) {
-      const here = regionAt(this.pos.x, this.pos.z), there = regionAt(wp.p.x, wp.p.z);
-      // outside the walls: the bridge, the meadow, and the road beyond it (which is off the castle's floor plan)
-      const out = (r, p) => r === 'gate' || r === 'bridge' || r === 'meadow' || p.z > GZ0 + GH;   // (the gate passage too: wait in the courtyard, not under the portcullis)
-      const onPlot = placeOf(this.pos.x, this.pos.z) === 'castle' && placeOf(wp.p.x, wp.p.z) === 'castle';
-      if (onPlot && (out(here, this.pos) !== out(there, wp.p) || here === 'bridge' || there === 'bridge')) {
-        if (!bridgeOpen()) {
-          if (!BRIDGE.want) { setBridge(true); AudioSys.chain(3.2); }
-          this.mode = 'wait'; this.faceTarget = Math.atan2(wp.p.x - this.pos.x, wp.p.z - this.pos.z); return;
-        }
-      }
+    if (this.level === 0 && !wp.hop && this.crossesBridge(wp) && !bridgeOpen()) {
+      if (!BRIDGE.want) { setBridge(true); AudioSys.chain(3.2); }
+      this.mode = 'wait'; this.faceTarget = Math.atan2(wp.p.x - this.pos.x, wp.p.z - this.pos.z); return;
     }
     if (wp.warp) { this.pos.copy(wp.p); this.pi++; onWarp(this); return; }
     this.mode = 'walk';
@@ -3026,9 +3045,18 @@ class Agent {
       this.walkPh += dt * sp * 3;
       return;
     }
-    const d = wp.p.clone().sub(this.pos), dist = d.length(), step = sp * dt;
-    if (dist <= step) { this.pos.copy(wp.p); this.pi++; } else this.pos.addScaledVector(d, step / dist);
-    if (Math.hypot(d.x, d.z) > 0.03) this.faceTarget = Math.atan2(d.x, d.z);
+    // (version 142) reaching a corner of the route, the rest of this frame's step carries on along the next stretch,
+    // so a friend keeps an even pace instead of pausing for a moment at every corner (the camera shook with them)
+    let left = sp * dt, w = wp;
+    for (;;) {
+      const d = w.p.clone().sub(this.pos), dist = d.length();
+      if (Math.hypot(d.x, d.z) > 0.03) this.faceTarget = Math.atan2(d.x, d.z);
+      if (dist > left) { this.pos.addScaledVector(d, left / dist); break; }
+      this.pos.copy(w.p); this.pi++; left -= dist;
+      const nx = this.path[this.pi];
+      if (!nx || left < 1e-5 || nx.hop || nx.warp || !!nx.stair !== !!w.stair || !!nx.transit !== !!w.transit || (this.level === 0 && this.crossesBridge(nx) && !bridgeOpen())) break;
+      w = nx;
+    }
     this.walkPh += dt * sp * 4.0;
     this.level = this.pos.y > 2.4 ? 1 : 0;
     if (this.species === 'f' && Math.random() < dt * 14) FX.emit('trail', this.root.position.clone().add(V3(0, 0.75, 0)));
@@ -3466,10 +3494,16 @@ const Moments = {
     if (ti.mode === 'act' && ti.spot && ti.spot.pose === 'throne' && c.mode === 'act' && c.room === 'throne' && c.greetT <= 0) { this.start('throne'); return; }
   },
   async start(id, arg) {
-    if (this.cur) return; this.cur = id;
+    if (this.cur) {
+      if ((id === 'wardrobe' || id === 'dressWho') && (this.cur === 'wardrobe' || this.cur === 'dressWho') && !Atelier.open) this.cur = null;
+      else return;
+    }
+    const run = (this._run = (this._run || 0) + 1);
+    this.cur = id;
     Chat.busy = true; clearTimeout(Chat.safety); Speech.queue = [];
     this.wasPlaying = Day.playing; UI.setPlaying(false);   // the day waits while she decides
     try { await this[id](arg); } catch (e) { console.error(e); }
+    if (this._run !== run) return;
     this.hide(); this.cur = null; this.lastEnd = nowS(); if (id !== 'wardrobe' && id !== 'dressWho') this.cool = rand(150, 220); endChat(8);
     if (this.wasPlaying) UI.setPlaying(true);
   },
@@ -3556,21 +3590,28 @@ const Moments = {
   async wardrobe(who = 'clementine') {
     const tab = who && typeof who === 'object' ? who.tab : null; if (who && typeof who === 'object') who = who.who;   // (the Dream Room's stations open a page of their own, version 52)
     if (STORYBOOK) {   // the wardrobe screen (version 43): try everything on, then "Wear it!" (Atelier, kit.apply below)
+      const seq = (this._wardSeq = (this._wardSeq || 0) + 1);
       const r = await Atelier.show(who, { tab }); if (!r) return;
-      const W = MOMENT_LINES.wardrobe, c = ag(r.who); await wait(0.6);
-      await talk(r.who === 'julia' ? W.tadaJulia : W.tada);
-      if (r.wish) {   // the Magic Mirror's wish came true (version 49): a style star, and at three the star tiara
-        FX.burst('star', c.root.position.clone().add(V3(0, 1.4, 0)), 30); AudioSys.chime(3);
-        await talk(['mirror', pick(r.tiara ? WISH_LINES.tiara : WISH_LINES.met)]);
-        return;
-      }
-      // a friend nearby says something nice (version 47); in the Secret Tower the Magic Mirror may too
-      const fans = AGENTS.filter((a) => a !== c && LINES[a.id].compliment && a.mode !== 'walk' && !(a.mode === 'act' && a.verb === 'sleep') && viewOf(a.pos.x, a.pos.z) === viewOf(c.pos.x, c.pos.z) && a.pos.distanceTo(c.pos) < 9);
-      if (fans.length) {
-        const f = fans.find((a) => a.id === (r.who === 'julia' ? 'clementine' : 'julia')) || pick(fans);
-        f.lookAtAgent(c); f.doGreet(); await new Promise((res) => { if (sayLine(f, pickLine(f.id, LINES[f.id].compliment), 2, { onEnd: res }) === false) res(); });
-        FX.burst('heart', f.root.position.clone().add(V3(0, 1.6, 0)), 4);
-      } else if (c.room === 'nest' && Math.random() < 0.7) await talk(r.who === 'julia' ? W.mirrorJulia : W.mirror);
+      // Release Moments.cur right away so the player can re-open Wardrobe immediately if they want;
+      // the celebratory dialogue still plays cleanly unless they reopen Wardrobe.
+      (async () => {
+        const W = MOMENT_LINES.wardrobe, c = ag(r.who); await wait(0.6);
+        if (this._wardSeq !== seq || Atelier.open) return;
+        await talk(r.who === 'julia' ? W.tadaJulia : W.tada);
+        if (this._wardSeq !== seq || Atelier.open) return;
+        if (r.wish) {   // the Magic Mirror's wish came true (version 49): a style star, and at three the star tiara
+          FX.burst('star', c.root.position.clone().add(V3(0, 1.4, 0)), 30); AudioSys.chime(3);
+          await talk(['mirror', pick(r.tiara ? WISH_LINES.tiara : WISH_LINES.met)]);
+          return;
+        }
+        // a friend nearby says something nice (version 47); in the Secret Tower the Magic Mirror may too
+        const fans = AGENTS.filter((a) => a !== c && LINES[a.id].compliment && a.mode !== 'walk' && !(a.mode === 'act' && a.verb === 'sleep') && viewOf(a.pos.x, a.pos.z) === viewOf(c.pos.x, c.pos.z) && a.pos.distanceTo(c.pos) < 9);
+        if (fans.length) {
+          const f = fans.find((a) => a.id === (r.who === 'julia' ? 'clementine' : 'julia')) || pick(fans);
+          f.lookAtAgent(c); f.doGreet(); await new Promise((res) => { if (sayLine(f, pickLine(f.id, LINES[f.id].compliment), 2, { onEnd: res }) === false) res(); });
+          FX.burst('heart', f.root.position.clone().add(V3(0, 1.6, 0)), 4);
+        } else if (c.room === 'nest' && Math.random() < 0.7) await talk(r.who === 'julia' ? W.mirrorJulia : W.mirror);
+      })();
       return;
     }
     const W = MOMENT_LINES.wardrobe, c = ag(who), mom = who === 'julia', icons = ['🌅', '🌹', '🌙', '🦇', '🌈'];
@@ -3741,7 +3782,9 @@ function sendToPoint(group, p) {
   const [a, res, room] = first; AudioSys.go();
   if (res === 'same') sayLine(a, pickLine(a.id, LINES[a.id].here), 3);
   else if (Math.random() < 0.6) { sayLine(a, pickLine(a.id, LINES[a.id].go, (t) => fillLine(t, null, room)), 3); a.announceArrival = true; }
-  FX.emit('sparkle', V3(p.x, groundAt(p.x, p.z) + 0.1, p.z), { count: 10, color: 0xffe39a, spread: 0.35, upMul: 0.4 });
+  const gp = V3(p.x, groundAt(p.x, p.z) + 0.08, p.z);
+  FX.burst('sparkle', gp, 10, { color: 0xffe39a, spread: 0.35, upMul: 0.4 });
+  FX.ring(gp);
   return true;
 }
 // (version 128) getting about: a friend climbs into something that moves (the balloon, the boat, the mine cart, the
@@ -3900,11 +3943,24 @@ function applyLighting(t) {
   if (CLOUD_MAT.m) { CLOUD_MAT.m.color.lerpColors(CLOUD_DAY, CLOUD_NIGHT, n); CLOUD_MAT.m.emissiveIntensity = 0.25 * (1 - n); CLOUD_MAT.m.opacity = 0.95 - n * 0.35; }
   // an outdoor place (one with no lighting of its own) has the same sun, moved over to its own plot
   // In the castle's view the sun and its shadows follow the camera (version 45: the village is down the road, past
-  // the shadow map's reach from the castle), moving in steps of 4 so the shadows do not shimmer as it pans.
-  const px = View.place === 'castle' ? Math.round(Cam.goal.x / 4) * 4 : PLACES[View.place].x || 0, pz = View.place === 'castle' ? Math.round((Cam.goal.z - 3) / 4) * 4 : 0;
+  // the shadow map's reach from the castle). Version 142: it glides along with the camera and is then nudged onto the
+  // shadow map's own grid of texels, so shadows neither shimmer as the view pans nor jump (it used to move in steps
+  // of 4, which are not whole texels: every shadow hopped a little each time).
+  const px = View.place === 'castle' ? Cam.goal.x : PLACES[View.place].x || 0, pz = View.place === 'castle' ? Cam.goal.z - 3 : 0;
   sun.position.x += px; sun.position.z += pz; sun.target.position.set(px, 0, 3 + pz);
+  snapSun();
   if (PLACES[View.place].light) { placeLighting(PLACES[View.place]); return 1; }
   return n;
+}
+// nudge the sun (and its target) so the shadow camera sits on whole texels of the shadow map (version 142)
+const _sz = new THREE.Vector3(), _sx = new THREE.Vector3(), _sy = new THREE.Vector3();
+function snapSun() {
+  const cam = sun.shadow.camera, tx = (cam.right - cam.left) / sun.shadow.mapSize.x;
+  _sz.subVectors(sun.position, sun.target.position).normalize();
+  _sx.crossVectors(cam.up, _sz); if (_sx.lengthSq() < 1e-8) return; _sx.normalize(); _sy.crossVectors(_sz, _sx);
+  const a = sun.position.dot(_sx), b = sun.position.dot(_sy);
+  _sx.multiplyScalar(Math.round(a / tx) * tx - a); _sy.multiplyScalar(Math.round(b / tx) * tx - b);
+  sun.position.add(_sx).add(_sy); sun.target.position.add(_sx).add(_sy);
 }
 // A place with a `light` record on it (see src/engine/places.js) looks the same at any time of day: these are the same
 // settings the SKY table gives the castle, as one fixed set. The sun sits up and to the side of the place's plot.
@@ -3986,18 +4042,37 @@ const Cam = {
     this.goal.x = clamp(this.goal.x, x0, x1); this.goal.z = clamp(this.goal.z, z0, z1);
     this.goal.y = clamp(this.goal.y, 0, View.outside ? 7 : 4);
   },
+  // (version 142, no more shaking) Following a friend, the camera keeps them exactly where they are on the screen and
+  // only the distance it still has to catch up shrinks, so uneven frames (an iPad drops some) never jiggle them about;
+  // it used to chase a point that moved on by a different amount each frame. step() calls this after the friends
+  // have moved, so the camera sees where they are now. The picture is drawn from a camera nudged onto the screen's
+  // pixel grid, so the castle slides by whole pixels and its ink lines and textures don't crawl as it moves.
+  lag: V3(), _x: V3(), _y: V3(),
   update(dt) {
-    if (this.follow) {
-      const fp = this.follow.root.position;
-      if (viewOf(fp.x, fp.z) !== View.place) View.go(viewOf(fp.x, fp.z), this.follow); else this.goal.set(fp.x, fp.y, fp.z);
-    }
-    this.target.lerp(this.goal, 1 - Math.exp(-6 * dt));
+    const follow = this.follow && viewOf(this.follow.root.position.x, this.follow.root.position.z) === View.place;
+    if (this.follow && !follow) View.go(viewOf(this.follow.root.position.x, this.follow.root.position.z), this.follow);
+    if (follow) {
+      const fp = this.follow.root.position, k = Math.exp(-6 * dt), L = this.lag;
+      if (this._fw !== this.follow) L.set(this.target.x - fp.x, 0, this.target.z - fp.z);   // (just started following: glide over to them)
+      else {
+        L.multiplyScalar(k);
+        const jx = fp.x - this._fp.x, jz = fp.z - this._fp.z; if (jx * jx + jz * jz > 2.25) { L.x -= jx; L.z -= jz; }   // (they hopped a long way: glide after them)
+      }
+      if (L.lengthSq() > 1600) L.set(0, 0, 0);   // (another place: a cut, behind the curtain)
+      this._fw = this.follow; this._fp = (this._fp || V3()).copy(fp);
+      this.goal.set(fp.x, fp.y, fp.z);
+      this.target.set(fp.x + L.x, this.target.y + (fp.y - this.target.y) * (1 - k), fp.z + L.z);
+    } else { this._fw = null; this.target.lerp(this.goal, 1 - Math.exp(-6 * dt)); }
     this.view = damp(this.view, this.viewGoal, 7, dt);
     this.az = dampAngle(this.az, this.azT, 6, dt);
     const aspect = innerWidth / innerHeight, h = this.view, w = h * aspect, c = this.cam;
     c.left = -w / 2; c.right = w / 2; c.top = h / 2; c.bottom = -h / 2; c.updateProjectionMatrix();
     const d = V3(Math.cos(this.elev) * Math.sin(this.az), Math.sin(this.elev), Math.cos(this.elev) * Math.cos(this.az));
     c.position.copy(this.target).addScaledVector(d, 150); c.lookAt(this.target);
+    const px = h / renderer.domElement.height;   // (one pixel, in the world)
+    c.updateMatrixWorld(); this._x.setFromMatrixColumn(c.matrixWorld, 0); this._y.setFromMatrixColumn(c.matrixWorld, 1);
+    const sx = c.position.dot(this._x), sy = c.position.dot(this._y);
+    c.position.addScaledVector(this._x, Math.round(sx / px) * px - sx).addScaledVector(this._y, Math.round(sy / px) * px - sy); c.updateMatrixWorld();
     this.pxPerUnit = renderer.domElement.height / h;
     HAZE.uCenter.value.set(this.target.x, this.target.z);   // (the haze sits round wherever the camera looks, so the far north is clear when you go there: version 100)
   },
@@ -4008,25 +4083,29 @@ const Cam = {
 // which place the camera shows: 'castle' or any other place's id ('dungeon' down the stairwell, 'nest' up in the Secret Tower).
 // Only that floor is drawn; switching goes behind a dark curtain, like The Sims going up or down a floor.
 const View = {
-  place: 'castle', busy: false, visited: {}, outside: true,
+  place: 'castle', busy: false, visited: {}, outside: true, _queued: null,
   get down() { return this.place === 'dungeon'; },
-  go(place, focus = null) {
+  go(place, focus = null, after = null) {
     // a joined place (the village, version 45) is part of its parent's ground: be in that view and glide over
     if (PLACES[place] && PLACES[place].joined) {
       const host = viewOfPlace(place), glide = () => {
         const c = PLACES[place].camera; Cam.follow = focus || null; Cam.goal.set(...(focus ? [focus.pos.x, 0, focus.pos.z] : c.home)); Cam.viewGoal = Math.min(Cam.viewGoal, (c.max || 50) * 0.75); Cam.clampGoal();
         if (PLACES[place].narration && !this.visited[place]) { this.visited[place] = true; Speech.narrate(pick(PLACES[place].narration), 2); }
+        if (after) after();
       };
-      if (this.place !== host) { this.go(host, focus); setTimeout(glide, 400); } else glide();
+      if (this.place !== host || this.busy) this.go(host, focus, glide); else glide();
       return;
     }
-    if (this.busy || place === this.place) return;
+    if (this.busy) { this._queued = [place, focus, after]; return; }
+    if (place === this.place) { if (after) after(); return; }
     this.busy = true; const veil = document.getElementById('veil'), theme = PLACES[place].veil || PLACES[this.place].veil || '';   // (a place may have its own veil: the Dream Room's swirl, version 52)
     veil.className = theme; veil.classList.add('on'); if (theme === 'magic') AudioSys.twirl && AudioSys.twirl();
     if (PLACES[place].floor < PLACES[this.place].floor) AudioSys.descend(); else AudioSys.ascend();
     setTimeout(() => {
       this.set(place, focus); veil.classList.remove('on'); this.busy = false;
+      if (after) after();
       if (PLACES[place].narration && !this.visited[place]) { this.visited[place] = true; Speech.narrate(pick(PLACES[place].narration), 2); }
+      if (this._queued) { const q = this._queued; this._queued = null; this.go(...q); }
     }, theme ? 620 : 340);
   },
   set(place, focus = null) {
@@ -4043,6 +4122,7 @@ const View = {
     if (focus && viewOf(focus.pos.x, focus.pos.z) === place) { Cam.goal.copy(focus.pos); Cam.clampGoal(); Cam.viewGoal = Math.min(Cam.viewGoal, 17); }
     Cam.view = Cam.viewGoal; Cam.target.copy(Cam.goal); Cam.target.y += PLACES[place].floor < PLACES[from].floor ? 3 : -2;
     UI.setPlaceBtns();
+    if (Pause.on) Post.render(0);
   },
 };
 // ---------- sky backdrop, haze and soft reflections ----------
@@ -4401,7 +4481,7 @@ const Portrait = {
 };
 
 const UI = {
-  hoverRoom: null, selected: null, group: [], few: false, dragging: null, hoverAgent: null, labels: {}, bubbles: new Map(), friendEls: {}, statusT: 0, portraits: {},
+  hoverRoom: null, selected: null, group: [], few: false, dragging: null, hoverAgent: null, labels: {}, bubbles: new Map(), friendEls: {}, statusT: 0, portraits: {}, clockOpen: false, _phaseShown: -1,
   build() {
     document.getElementById('crest').innerHTML = `<span style="color:#f0c35a">${ICON.castle}</span><span class="nm">Bramblemoon Castle</span>`;
     const segs = document.querySelectorAll('.seg');
@@ -4414,7 +4494,7 @@ const UI = {
     // playing as them: the camera follows them until you drag the view, and they stay picked after you send them.
     const all = document.createElement('button'); all.className = 'friend all'; all.type = 'button'; all.id = 'friend-all';
     all.setAttribute('aria-label', 'Pick everyone');
-    all.innerHTML = `<span class="medal"><span class="key">0</span>${ICON.group}</span><span class="nm">Everyone</span>`;
+    all.innerHTML = `<span class="medal"><span class="key">0</span>${ICON.group}</span><span class="nm long">Everyone</span>`;
     all.addEventListener('pointerdown', (e) => { if (!Game.started || e.button !== 0) return; e.preventDefault(); Ptr.begin(e, 'all'); });
     all.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.selectAll(); } });
     const few = document.createElement('button'); few.className = 'friend few'; few.type = 'button'; few.id = 'friend-few';
@@ -4428,7 +4508,7 @@ const UI = {
       b.style.setProperty('--c1', a.def.color); b.style.setProperty('--c2', a.def.c2);
       b.setAttribute('aria-label', a.def.name);
       const nm = a.def.tier ? a.def.name.replace(/^The /, '') : a.def.short;   // (long names a size smaller rather than cut short: version 137)
-      b.innerHTML = `<span class="medal">${i < 9 ? `<span class="key">${i + 1}</span>` : ''}<span class="tick">✓</span></span><span class="nm${nm.length > 9 ? ' long' : ''}">${nm}</span>`;
+      b.innerHTML = `<span class="medal">${i < 9 ? `<span class="key">${i + 1}</span>` : ''}<span class="tick">✓</span></span><span class="nm${nm.length >= 8 ? ' long' : ''}">${nm}</span>`;
       faces.appendChild(b); this.friendEls[a.id] = b;
       b.addEventListener('pointerdown', (e) => { if (!Game.started || e.button !== 0) return; e.preventDefault(); Ptr.begin(e, 'tray', a); });
       b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.play(a); } });
@@ -4449,16 +4529,18 @@ const UI = {
     for (const a of AGENTS) { const t = document.createElement('div'); t.className = 'tag'; t.textContent = a.def.name; t.style.setProperty('--tc', a.def.color); overlay.appendChild(t); a.tagEl = t; }
     // buttons
     const $ = (id) => document.getElementById(id);
+    $('phaseBtn').onclick = (e) => { if (!Game.started) return; this.setClockOpen(!this.clockOpen, { focus: e.detail === 0 }); AudioSys.select(); };
     $('playBtn').onclick = () => this.setPlaying(!Day.playing);
     this.setPlaying(Day.playing);
+    this.syncPhase(true);
     $('soundBtn').onclick = () => this.setMuted(!AudioSys.muted);
-    $('helpBtn').onclick = () => { $('help').hidden = !$('help').hidden; if (!$('help').hidden) Todo.show(false); };
-    $('todoBtn').onclick = () => Todo.show($('todo').hidden);
+    $('helpBtn').onclick = () => { this.setClockOpen(false); $('help').hidden = !$('help').hidden; if (!$('help').hidden) Todo.show(false); };
+    $('todoBtn').onclick = () => { this.setClockOpen(false); Todo.show($('todo').hidden); };
     // the wardrobe (version 43): the tailoring screen, from anywhere (the storybook look's models only)
     $('wardBtn').innerHTML = ICON.dress;
     if (STORYBOOK && ag('clementine').rig.files && ag('julia').rig.files) {
       Atelier.init({ toneMapping: renderer.toneMapping, material: storyMat, face: (id) => Portrait.face(ag(id)), scale: (id) => ag(id).rig.baseScale(),
-        current: (id) => { const r = ag(id).rig; return { gown: r.outfit, hair: r.hair, wear: r.wear }; },
+        current: (id) => { const r = ag(id).rig; return { gown: r.outfit, hair: r.hair, style: r.style, wear: r.wear }; },
         apply: wearLook, sound: (n) => AudioSys[n] && AudioSys[n](), say: (t) => residentSay('mirror', t, 3, undefined, true) });   // (a menu's own voice: heard while the world is paused, version 138)
       $('wardBtn').onclick = () => { if (Game.started) Moments.start('wardrobe', null); };
     } else $('wardBtn').hidden = true;
@@ -4479,18 +4561,49 @@ const UI = {
     $('teaBtn').onclick = () => Tea.toggle();
     this.setTeaBtn();
     $('gateBtn').onclick = () => Game.start(); $('gateBtn').disabled = false; $('gateBtn').textContent = 'Open the gates';
-    // ribbon scrubbing
+    // ribbon scrubbing (inside the compact clock popover, version 145)
     const rib = $('ribbon');
-    const setFromX = (x) => { const r = rib.getBoundingClientRect(); Day.t = clamp((x - r.left) / r.width, 0, 0.9999) * 4; };
+    const setFromX = (x) => { const r = rib.getBoundingClientRect(); if (!r.width) return; Day.t = clamp((x - r.left) / r.width, 0, 0.9999) * 4; this.syncPhase(); };
     rib.addEventListener('pointerdown', (e) => { if (!Game.started) return; e.preventDefault(); rib.setPointerCapture(e.pointerId); Day.scrubbing = true; setFromX(e.clientX); });
     rib.addEventListener('pointermove', (e) => { if (Day.scrubbing) setFromX(e.clientX); });
-    const endScrub = () => { if (!Day.scrubbing) return; Day.scrubbing = false; const s = Math.floor(Day.t) % 4; if (s !== Day.slot) { Day.slot = s; onSlotChange(s, { scrub: true }); } };
+    const endScrub = () => { if (!Day.scrubbing) return; Day.scrubbing = false; const s = Math.floor(Day.t) % 4; if (s !== Day.slot) { Day.slot = s; onSlotChange(s, { scrub: true }); } this.syncPhase(true); };
     rib.addEventListener('pointerup', endScrub); rib.addEventListener('pointercancel', endScrub);
     rib.addEventListener('keydown', (e) => {
       if (!Game.started) return;
-      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!step) return;
-      e.preventDefault(); e.stopPropagation(); const s = (Day.slot + step + 4) % 4; Day.t = s + 0.08; Day.slot = s; onSlotChange(s, { scrub: true });
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.setClockOpen(false); $('phaseBtn').focus(); return; }
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault(); e.stopPropagation();
+      const s = e.key === 'Home' ? 0 : e.key === 'End' ? 3 : (Day.slot + step + 4) % 4;
+      Day.t = s + 0.08; Day.slot = s; onSlotChange(s, { scrub: true }); this.syncPhase(true);
     });
+  },
+  setClockOpen(on, { focus = false } = {}) {
+    on = !!on;
+    const pop = document.getElementById('clockPop'), clk = document.getElementById('clock'), btn = document.getElementById('phaseBtn');
+    if (!pop || !clk || !btn) return;
+    if (this.clockOpen === on && pop.hidden === !on) return;
+    this.clockOpen = on;
+    pop.hidden = !on;
+    clk.classList.toggle('open', on);
+    btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { this.syncPhase(true); if (focus) document.getElementById('ribbon')?.focus(); }
+  },
+  syncPhase(force = false) {
+    const s = Math.floor(Day.t) % 4, rib = document.getElementById('ribbon'), knob = document.getElementById('knob');
+    if (knob) knob.style.left = (Day.t / 4 * 100) + '%';
+    const gem = knob && knob.querySelector('.gem'); if (gem) gem.classList.toggle('moon', Day.night > 0.5 || s === 3);
+    if (rib) { rib.setAttribute('aria-valuenow', Day.t.toFixed(2)); rib.setAttribute('aria-valuetext', SLOT_NAMES[s]); }
+    document.querySelectorAll('.seg').forEach((el, i) => el.classList.toggle('on', i === s));
+    if (!force && this._phaseShown === s) return;
+    this._phaseShown = s;
+    const btn = document.getElementById('phaseBtn');
+    if (btn) {
+      btn.className = 'iconbtn phasebtn s' + s;
+      btn.innerHTML = `${ICON[SLOT_ICONS[s]]}<span class="phase-chev" aria-hidden="true"></span>`;
+      btn.setAttribute('aria-label', `${SLOT_NAMES[s]}. Change the time of day`);
+      btn.title = `${SLOT_NAMES[s]} — tap to change the time of day`;
+    }
   },
   setPlaying(p) {
     Day.playing = p; const b = document.getElementById('playBtn');
@@ -4571,6 +4684,24 @@ const UI = {
     b.classList.add('on'); clearTimeout(this.bannerT); this.bannerT = setTimeout(() => b.classList.remove('on'), 2400);
   },
   bubbleKey(who) { return who === 'narrator' ? 'narrator' : who.anchor ? 'at-' + who.id : who.id; },
+  placeBubble(b) {
+    const where = b.who === 'narrator' ? null : (b.who.anchor || b.who.pos);
+    b.el.style.visibility = where != null && viewOf(where.x, where.z) !== View.place ? 'hidden' : '';
+    let x, y;
+    if (b.who === 'narrator') { x = innerWidth / 2; y = 150; }
+    else {
+      let p;
+      if (b.who.anchor) p = b.who.anchor.clone();
+      else { const a = b.who; const lying = a.pose.lie > 0.5; p = a.root.position.clone(); p.y += lying ? 1.0 : a.rig.height * a.root.scale.y + 0.15; }
+      [x, y] = toScreen(p); y -= 8;
+    }
+    const bw = Math.min(250, Math.max(120, b.el.offsetWidth || 180));
+    const pad = Math.min(bw / 2 + 12, innerWidth / 2);
+    const bh = b.el.offsetHeight || 60;
+    x = clamp(x, pad, innerWidth - pad);
+    y = clamp(y, 92 + bh, innerHeight - 130);
+    b.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+  },
   showBubble(who, text) {
     const key = this.bubbleKey(who); let b = this.bubbles.get(key);
     if (!b) { const el = document.createElement('div'); el.className = 'bubble'; overlay.appendChild(el); b = { el, who }; this.bubbles.set(key, b); }
@@ -4578,6 +4709,7 @@ const UI = {
     const def = who === 'narrator' ? null : who.def;
     b.el.style.setProperty('--bc', def ? def.color : '#f0c35a'); b.el.style.setProperty('--bd', def ? def.c2 : '#9b6a22');
     b.el.innerHTML = `<span class="who">${def ? def.name : 'Storyteller'}</span>${text}`;
+    this.placeBubble(b);
     b.el.classList.add('show');
   },
   hideBubble(who, text) {
@@ -4587,10 +4719,8 @@ const UI = {
   },
   update(dt) {
     hoverPick();
-    // ribbon
-    document.getElementById('knob').style.left = (Day.t / 4 * 100) + '%';
-    const gem = document.querySelector('#knob .gem'); gem.classList.toggle('moon', Day.night > 0.5);
-    document.querySelectorAll('.seg').forEach((s, i) => s.classList.toggle('on', i === Day.slot));
+    // clock pill & ribbon
+    this.syncPhase();
     // room hover & overlays
     const showRooms = !!(this.selected || this.dragging);
     overlay.classList.toggle('show-rooms', showRooms);
@@ -4611,19 +4741,7 @@ const UI = {
     // bubbles
     for (const b of this.bubbles.values()) {
       if (!b.el.classList.contains('show') && b.el.style.opacity === '0') continue;
-      // someone talking in the castle while the camera is in the dungeon (or the other way round) is heard, not seen
-      const where = b.who === 'narrator' ? null : (b.who.anchor || b.who.pos);
-      b.el.style.visibility = where != null && viewOf(where.x, where.z) !== View.place ? 'hidden' : '';
-      let x, y;
-      if (b.who === 'narrator') { x = innerWidth / 2; y = 150; }
-      else {
-        let p;
-        if (b.who.anchor) p = b.who.anchor.clone();
-        else { const a = b.who; const lying = a.pose.lie > 0.5; p = a.root.position.clone(); p.y += lying ? 1.0 : a.rig.height * a.root.scale.y + 0.15; }
-        [x, y] = toScreen(p); y -= 8;
-      }
-      const bh = b.el.offsetHeight || 60; x = clamp(x, 140, innerWidth - 140); y = clamp(y, 104 + bh, innerHeight - 150);
-      b.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+      this.placeBubble(b);
     }
     // name tags
     for (const a of AGENTS) {
@@ -4743,7 +4861,7 @@ function initInput() {
     if (Ptr.kind === 'agent') { const a = Ptr.agent; if (UI.few) UI.select(a, true); else { UI.select(a); agentHello(a); } return; }
     // a thing to play with plays even while someone is picked (and they go to it); open ground lets go of them
     // (version 121) with a friend picked, a thing to play with sends them over to play with it
-    if (Ptr.kind === 'prop' && Ptr.prop) { if (UI.selected && !Ptr.prop.noSend && Ptr.prop.root && sendToProp(UI.group, Ptr.prop)) { const g = pickGround(x, y); if (g) FX.emit('sparkle', g.setY(g.y + 0.6), { count: 8, color: 0xffe39a, spread: 0.3, upMul: 0.5 }); } else Ptr.prop.onClick(); return; }
+    if (Ptr.kind === 'prop' && Ptr.prop) { if (UI.selected && !Ptr.prop.noSend && Ptr.prop.root && sendToProp(UI.group, Ptr.prop)) { const g = pickGround(x, y); if (g) { FX.burst('sparkle', g.clone().setY(g.y + 0.6), 8, { color: 0xffe39a, spread: 0.3, upMul: 0.5 }); FX.ring(g.clone().setY(g.y + 0.08)); } } else Ptr.prop.onClick(); return; }
     if (UI.selected) { if (!sendTo(targetUnder(x, y))) UI.deselect(); return; }
   });
   cv.addEventListener('dblclick', (e) => { const a = pickAgent(e.clientX, e.clientY); Cam.follow = a || null; if (a) UI.select(a); });
@@ -4762,7 +4880,7 @@ function initInput() {
     else if (k === 'q') Cam.rotate(-1); else if (k === 'e') Cam.rotate(1);
     else if (k === '+' || k === '=') Cam.zoomAt(0.8); else if (k === '-' || k === '_') Cam.zoomAt(1.25);
     else if (k === 'm') UI.setMuted(!AudioSys.muted);
-    else if (k === 'escape') { if (UI.few) UI.setFew(false); UI.deselect(); document.getElementById('help').hidden = true; Todo.show(false); }
+    else if (k === 'escape') { if (UI.clockOpen) { UI.setClockOpen(false); document.getElementById('phaseBtn')?.focus(); return; } if (UI.few) UI.setFew(false); UI.deselect(); document.getElementById('help').hidden = true; Todo.show(false); }
     else if (k === '0') UI.selectAll();
     else if (k >= '1' && k <= '9') { const a = BAR()[+k - 1]; if (a) UI.play(a); }
     else if (['arrowleft', 'a'].includes(k)) Cam.pan(90, 0); else if (['arrowright', 'd'].includes(k)) Cam.pan(-90, 0);
@@ -4791,7 +4909,7 @@ const Game = {
     // (version 116) back where you left off: the time of day and everyone's looks come back from the save; a first visit
     // starts in the morning with everyone in their own look
     const w = Progress.get('world', null);
-    setTimeout(() => { for (const a of AGENTS) if (DRESSERS[a.id] && a.rig.wearGown) { const l = w && w.looks && w.looks[a.id]; if (l) restoreLook(a, l); else tidyLook(a, { quiet: true }); } }, 1500);
+    for (const a of AGENTS) if (DRESSERS[a.id] && a.rig.wearGown) { const l = w && w.looks && w.looks[a.id]; if (l) restoreLook(a, l); else tidyLook(a, { quiet: true }); }
     setInterval(saveWorld, 20000); addEventListener('pagehide', saveWorld); document.addEventListener('visibilitychange', () => { if (document.hidden) saveWorld(); });
     if (w && typeof w.t === 'number') { Day.t = w.t % 4; Day.slot = (Math.floor(Day.t) + 3) % 4; if (w.playing === false) setTimeout(() => UI.setPlaying(false), 200); }   // (the slot just before, so arriving in this one fires its schedule)
     else Day.t = 0.0; // crossing into morning fires the morning schedule, narration and drawbridge
@@ -4837,12 +4955,12 @@ const Pause = {
   menus() {
     if (!Game.started) return false;
     const shown = (id) => { const e = document.getElementById(id); return !!e && !e.hidden; }, on = (id) => !!document.getElementById(id)?.classList.contains('on');
-    return !!(Pickers.open || WorldMap.open || Storybook.open || Atelier.open || shown('help') || shown('todo') || on('moment') || on('gift') || on('adv-letter'));
+    return !!(Pickers.open || WorldMap.open || Storybook.open || Atelier.open || shown('help') || shown('todo') || shown('cauldron') || on('moment') || on('gift') || on('adv-letter'));
   },
   check() {
     const want = this.menus(); if (want === this.on) return want;
     this.on = want; document.body.classList.toggle('paused', want);
-    if (want) Speech.freeze(); else Speech.thaw();
+    if (want) { UI.setClockOpen(false); Speech.freeze(); } else Speech.thaw();
     return want;
   },
 };
@@ -4850,9 +4968,9 @@ function step(dt) {
   T += dt;
   Day.update(dt);
   const n = applyLighting(Day.t);
-  Cam.update(dt);
-  updateWalls(dt);
   for (const a of AGENTS) a.update(dt, T);
+  Cam.update(dt);   // (after the friends move: version 142)
+  updateWalls(dt);
   ambientChatter(dt);
   dragonCheck(dt);
   Tea.update(dt, T);
@@ -4883,12 +5001,13 @@ function watchPerf(raw, fps = 60) {   // slow means well behind the pace the fra
 // on the castle.
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
 document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
-{ let lastEnd = 0; document.addEventListener('touchend', (e) => { const now = performance.now(); if (now - lastEnd < 350 && !e.touches.length && !(e.target.closest && e.target.closest('input, textarea, select'))) e.preventDefault(); lastEnd = now; }, { passive: false }); }
+{ let lastEnd = 0; document.addEventListener('touchend', (e) => { const now = performance.now(); if (now - lastEnd < 350 && !e.touches.length && !(e.target.closest && e.target.closest('button, a, [role="button"], [role="tab"], input, textarea, select, label, #ribbon'))) e.preventDefault(); lastEnd = now; }, { passive: false }); }
 const Pace = { drawn: 0, touched: performance.now(), idle: false, fps: 60 };
 for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) window.addEventListener(ev, () => { Pace.touched = performance.now(); }, { passive: true, capture: true });
 // (version 138) the help and the scroll of things to try hold the world still too, so a tap anywhere else puts them away
 // and play carries on, rather than leaving everyone frozen behind a panel at the side
 window.addEventListener('pointerdown', (e) => {
+  if (UI.clockOpen && !(e.target.closest && e.target.closest('#clock, #clockPop'))) UI.setClockOpen(false);
   const h = document.getElementById('help'), t = document.getElementById('todo'); if (h.hidden && t.hidden) return;
   if (e.target.closest && e.target.closest('#help, #todo, #helpBtn, #todoBtn')) return;
   h.hidden = true; Todo.show(false);
@@ -4906,7 +5025,7 @@ function frame(now) {
   const raw = Math.max(0, (now - last) / 1000); if (!idle) watchPerf(raw, fps);
   const dt = Math.min(0.05, raw) * DEBUG.speed; last = now; FRAMES++;
   step(dt);
-  renderer.shadowMap.needsUpdate = idle || (FRAMES & 1) === 0;   // shadows at about 30 a second either way
+  renderer.shadowMap.needsUpdate = (FRAMES & 1) === 0 || (fps <= 30 && !!Cam.follow);   // on alternate frames, as before; and 30 times a second while the camera follows a friend at the calm pace (at 15 their shadow lagged behind them: version 142)
   if (Meter.on) { renderer.info.autoReset = false; renderer.info.reset(); }
   Post.render(dt);
   if (Meter.on) Meter.tick(now);
@@ -4950,7 +5069,7 @@ function start() {
     Potions.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); }, AGENTS, setRainbow, Weather, View, Cam, toScreen, viewOf, kind: (a) => Kind.add(a) });   // (Moth's potions, version 109; wishes, version 112)
     Critters.init({ PLACES, Day, addProp, onTick, FX, AGENTS, viewOf, View });   // (bunnies, a hedgehog, an owl, a frog and a fox, version 60)
     Quests.init({ PLACES, AGENTS, addProp, onTick, FX, View, toScreen, viewOf, scene, walkTo: walkToPoint, play: (a) => { if (UI.selected !== a || UI.group.length !== 1) UI.select(a); Cam.focusOn(a); Cam.follow = a; },
-      wear: (a, key) => { const R = a.rig; if (R.setAccessory) { R.setAccessory(key, true); a.outfitHold = true; FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.4, 0)), 20); AudioSys.sparkle(); Portrait.trayFace(a); } }, playing: () => Game.started,
+      wear: (a, key) => { const R = a.rig; if (R.setAccessory) { R.setAccessory(key, true); a.outfitHold = true; FX.burst('sparkle', a.root.position.clone().add(V3(0, 1.4, 0)), 20); AudioSys.sparkle(); Portrait.trayFace(a); saveWorld(); } }, playing: () => Game.started,
       face: (a) => Portrait.face(a), wardrobe: () => { if (document.getElementById('wardBtn').onclick) Moments.start('wardrobe', null); }, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); } });   // (the little errands, version 63)
     Outings.init({ AGENTS, onTick, FX, toScreen, viewOf, View, Day, now: nowS, say: (a, t) => sayLine(a, t, 3), narrate: (t) => Speech.narrate(t, 2), greet: (a) => { a.greetT = 1.2; greetFX(a); },
       giftCard: (sp, a) => Quests.offerGift(sp, a, AGENTS.find((x) => x.id === 'clementine')),
@@ -4958,7 +5077,7 @@ function start() {
       name: (room) => { const n = (PLACES[room] && PLACES[room].name) || (ROOMS[room] && ROOMS[room].name) || room; return /^(The |Mermaid|Unicorn|Bramblemoon)/.test(n) ? n.replace(/^The /, 'the ') : 'the ' + n; } });   // (outings, version 124)
     HideSeek.init({ FRIENDS, send: (a, room) => commandTo(a, room, { quiet: true }), narrate: (t) => Speech.narrate(t, 3), FX, face: (a) => Portrait.face(a), greet: (a) => { a.greetT = 1.2; greetFX(a); }, started: () => Game.started });   // (hide and seek, version 91)
     document.getElementById('hideBtn').innerHTML = '<span class="emo" aria-hidden="true">🙈</span>'; document.getElementById('hideBtn').onclick = () => HideSeek.start();
-    Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2) });   // (the winter festival, version 90)
+    Seasons.init({ PLACES, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), blockRound, SPOTS, pointClear });   // (the winter festival, version 90)
     SavePanel.init({});   // (the save tick and the "Your save" section of the help panel, version 116)
     Birthday.init({ PLACES, AGENTS, addProp, onTick, FX, narrate: (t) => Speech.narrate(t, 2), say: (id, t) => { const a = AGENTS.find((x) => x.id === id); if (a) sayLine(a, t, 2); } });   // (birthdays, version 115)
     Days.init({ PLACES, AGENTS, onTick, FX, addProp, Weather, Day, spot, birthday: Birthday.who, narrate: (t) => Speech.narrate(t, 2), say: (a, t) => sayLine(a, t, 3) });   // (days that are different, version 126)
@@ -5018,7 +5137,7 @@ function start() {
       renderer.shadowMap.needsUpdate = true; Post.setSize(); if (Pause.on) Post.render(0);
     });
     Speech.init();
-    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Pause, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions, Outings, Adventures, Progress };
+    window.__castle = { walkable, toRow, toCol, regionAt, pointClear, standPoint, groundAt, DEBUG, sim(sec, h = 1 / 30, noRender = false) { for (let k = 0; k < sec / h; k++) step(h); if (!noRender) { renderer.shadowMap.needsUpdate = true; Post.render(h); } return renderer.info.render; }, get T() { return T; }, get frames() { return FRAMES; }, AGENTS, Day, Cam, UI, BRIDGE, Post, SKY, QUALITY, Pace, Perf, commandTo, SPOTS, FX, THREE, scene, renderer, onSlotChange, Speech, Voices, pickLine, AudioSys, Models, dragonCheck, View, DUNGEON, PROPS, TORCHES, Tea, TEA, Moments, Kind, NEST, Atelier, Pause, Portrait, TexPack, TEX, ROOFS, PLACES, LOOK, Weather, Treasure, Critters, Quests, FADERS, PROPS, SIDES, Pickers, WorldMap, Storybook, Photos, Present, Seasons, HideSeek, Potions, Outings, Adventures, Progress };
     requestAnimationFrame((t) => { last = t; frame(t); });
     loadStoryLater();   // the storybook gowns not worn yet arrive in the background
   } catch (err) {
@@ -5036,7 +5155,7 @@ function start() {
 // Hands each place file the parts of the game it uses that are still in this file (see useKit in src/places/*.js).
 // the camera glides to a spot on the castle's ground (from somewhere else: back to the castle first). The Places sheet
 // uses it for the rooms of the Royal Wing (version 95), the ballroom's grand ball too
-function lookAt(x, z, view) { const go = () => { Cam.follow = null; Cam.goal.set(x, 0, z); Cam.viewGoal = view; Cam.clampGoal(); }; if (View.place !== 'castle') { View.go('castle'); setTimeout(go, 450); } else go(); }
+function lookAt(x, z, view) { const go = () => { Cam.follow = null; Cam.goal.set(x, 0, z); Cam.viewGoal = view; Cam.clampGoal(); }; if (View.place !== 'castle') View.go('castle', null, go); else go(); }
 const WING_LOOKS = { ballroom: [0, -31.5, 22], wing: [0, -27.5, 30] };
 // (version 132) the mission board in Clementine's tower: what is waiting (an outing, then an errand), and what tapping it does
 const MISSIONS = {
@@ -5060,7 +5179,7 @@ function installKits() {
   useLagoonKit({ FX, HIT_MAT, View, addProp, onTick, pickLine, sayLine, spot });
   useDungeonKit({ Cam, FX, Glow, HIT_MAT, LIGHTS, RESIDENTS, SB, View, addCandles, addProp, addTorch, archFrameGeo, barrel, block, blockAt, crate, fillLine, flatCircle, onTick, pickLine, residentSay, residentTalking, sayLine, spot, world });
   // the Royal Wing and its ballroom (version 95)
-  const wingKit = { AGENTS, CUR, Day, FX, Glow, HIT_MAT, SB, SIDES, Speech, View, addBanner, addCandles, addLight, addProp, addTorch, addWindow, applySchedule, archFrameGeo, ballroomArrive, block, blockCircle, buildArmour, cornerTower, flatCircle, lookAt, onTick, pickLine, runnerGeo, sayLine, spot, stool, table, world };
+  const wingKit = { AGENTS, CUR, Day, FX, Glow, HIT_MAT, SB, SIDES, Speech, View, addBanner, addCandles, addLight, addProp, addTorch, addWindow, applySchedule, archFrameGeo, ballroomArrive, block, blockCircle, blockRound, buildArmour, cornerTower, flatCircle, lookAt, onTick, pickLine, runnerGeo, sayLine, spot, stool, table, world };
   useBallroomKit(wingKit); useWingKit(wingKit);
   useVillageKit({ FX, Glow, HIT_MAT, View, WINDOW_MATS, addProp, flatCircle, onTick, pickLine, sayLine, spot });
   useInnKit({ FX, Glow, HIT_MAT, LIGHTS, View, addProp, addWindow, flatCircle, onTick, pickLine, sayLine, spot });

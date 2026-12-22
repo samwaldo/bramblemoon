@@ -154,7 +154,7 @@ function buildBallroom() {
     b.add(cylGeo(0.34, 0.26, 0.5, 12), MAT.gold, x, 0.25, z); b.add(G.cylLo, MAT.trunk, x, 0.85, z, 0, 0, 0, 0.05, 0.8, 0.05);
     b.add(G.ico, MAT.leaf, x, 1.5, z, 0, 0, 0, 0.55, 0.5, 0.55);
     for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, e = 0.5 + (i % 3) * 0.35; b.add(G.sphLo, MAT.blossom, x + Math.cos(a) * 0.45 * Math.sin(e + 0.6), 1.5 + Math.cos(e + 0.6) * 0.42, z + Math.sin(a) * 0.45 * Math.sin(e + 0.6), 0, 0, 0, 0.11, 0.11, 0.11); }
-    K.blockCircle(x, BZ + z, 0.45);
+    K.blockRound(x, BZ + z, 0.45);   // (version 142: blockRound, so the pots' own cells are kept clear)
   }
   // ---- a velvet bench under the windows, west of the balcony doors ----
   const bx = -3.4, bz = -6.0;

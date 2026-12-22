@@ -38,11 +38,8 @@
 <header id="topbar">
   <div id="crest" title="Bramblemoon Castle"></div>
   <div id="clock">
+    <button class="iconbtn phasebtn s0" id="phaseBtn" type="button" aria-expanded="false" aria-controls="clockPop" aria-label="Morning. Change the time of day" title="Change the time of day"></button>
     <button class="iconbtn timebtn" id="playBtn" type="button" aria-pressed="false" title="Stop the clock here. Everyone keeps playing."></button>
-    <div id="ribbon" role="slider" aria-label="Time of day" aria-valuemin="0" aria-valuemax="4" tabindex="0">
-      <div class="seg s0"></div><div class="seg s1"></div><div class="seg s2"></div><div class="seg s3"></div>
-      <div id="knob"><div class="gem"></div></div>
-    </div>
   </div>
   <div id="rightBtns">
     <button class="iconbtn" id="storyBtn" type="button" aria-label="Bedtime stories" title="Bedtime stories"></button>
@@ -53,6 +50,13 @@
     <button class="iconbtn" id="helpBtn" type="button" aria-label="How to play"></button>
   </div>
 </header>
+
+<div id="clockPop" class="clock-pop" hidden>
+  <div id="ribbon" role="slider" aria-label="Time of day" aria-valuemin="0" aria-valuemax="4" aria-valuetext="Morning" tabindex="0">
+    <div class="seg s0"></div><div class="seg s1"></div><div class="seg s2"></div><div class="seg s3"></div>
+    <div id="knob"><div class="gem"></div></div>
+  </div>
+</div>
 
 <nav id="camctl" aria-label="Camera">
   <button class="iconbtn" id="rotL" type="button" aria-label="Turn the castle left"></button>
@@ -84,7 +88,7 @@
     <dt>Everyone, or a few</dt><dd>Everyone picks the whole cast, the village friends too. Turn on A few, then click faces to make a group, or to take someone out of Everyone</dd>
     <dt>Send them</dt><dd>Click a room's name to send them to do what they do there. Click anywhere on the floor (or drag a face there) and they walk to that very spot; click a bed, a seat or the stove and they use it; click a toy or a thing to play with and they go and play with it. They stay there, whatever the time, until you press Home on their card</dd>
     <dt>Go somewhere</dt><dd>The Places button shows every place to visit, and who is there</dd>
-    <dt>Change the time</dt><dd>Slide along the sky bar at the top</dd>
+    <dt>Change the time</dt><dd>Tap the sun or moon at the top, then slide along the sky bar</dd>
     <dt>Look around</dt><dd>Drag or two-finger scroll to move, pinch to zoom</dd>
     <dt>Turn the castle</dt><dd>Arrow buttons, or Q and E</dd>
     <dt>Visit the dungeon</dt><dd>Pick it in Places, or click the stairs in the Throne Room floor, or press G</dd>

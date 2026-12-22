@@ -82,17 +82,33 @@ const viewOf = (x, z) => { let p = PLACES[placeOf(x, z)]; while (p.joined) p = P
 const viewOfPlace = (id) => { let p = PLACES[id]; while (p && p.joined) p = PLACES[p.parent || 'castle']; return p ? p.id : 'castle'; };
 
 // ---------- walking about inside a place ----------
-// A place's floor is open apart from a few round obstacles (posts): go straight, or by way of one open point.
+// A place's floor is open apart from a few round obstacles (posts): go straight, or by way of one open point. A post is
+// as big as the thing itself, so a way past keeps BODY clear of it as well (version 142: friends' middles went round the
+// bed or the market stall while their arms and skirts went through it).
+const BODY = 0.25;
 function segPointDist(ax, az, bx, bz, px, pz) {
   const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = l2 ? clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0, 1) : 0;
   return Math.hypot(ax + dx * t - px, az + dz * t - pz);
 }
 function openFloorWalk(a, b, place) {
-  const clear = (p, q) => place.posts.every(([x, z, r]) => segPointDist(p.x, p.z, q.x, q.z, x, z) > r);
+  // (a spot inside a post's margin, like a stool at the inn's table, is reached as long as the way gets no nearer the post than
+  // the spot itself: straight in, never across the table)
+  const clear = (p, q) => place.posts.every(([x, z, r]) => segPointDist(p.x, p.z, q.x, q.z, x, z) > Math.min(r + BODY, Math.hypot(p.x - x, p.z - z) - 0.05, Math.hypot(q.x - x, q.z - z) - 0.05));
   if (clear(a, b)) return [{ p: b.clone() }];
   let via = place.hub, best = 1e9;
   for (const w of [place.hub, ...place.wander]) { const d = a.distanceTo(w) + w.distanceTo(b); if (d < best && clear(a, w) && clear(w, b)) { best = d; via = w; } }
-  return [{ p: via.clone() }, { p: b.clone() }];
+  if (best < 1e9) return [{ p: via.clone() }, { p: b.clone() }];
+  // (version 142) no one open point sees both ends: the shortest way through several of them, if there is one
+  const N = [a, place.hub, ...place.wander, b], n = N.length, dist = new Array(n).fill(1e9), prev = new Array(n).fill(-1), done = new Array(n).fill(false);
+  dist[0] = 0;
+  for (;;) {
+    let u = -1; for (let i = 0; i < n; i++) if (!done[i] && dist[i] < 1e9 && (u < 0 || dist[i] < dist[u])) u = i;
+    if (u < 0 || u === n - 1) break; done[u] = true;
+    for (let v = 1; v < n; v++) if (!done[v] && v !== u) { const d = dist[u] + N[u].distanceTo(N[v]); if (d < dist[v] && clear(N[u], N[v])) { dist[v] = d; prev[v] = u; } }
+  }
+  if (prev[n - 1] < 0) return [{ p: place.hub.clone() }, { p: b.clone() }];   // (no way round at all: by the middle, as before)
+  const out = []; for (let v = n - 1; v > 0; v = prev[v]) out.unshift({ p: N[v].clone() });
+  return out;
 }
 // somewhere to stand when every named spot in the place is busy; `taken(point)` says whether someone is already there
 function openFloorWander(place, room, taken) {

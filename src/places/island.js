@@ -178,6 +178,7 @@ function buildIsland() {
     const a = -0.95 + i * 0.38, x = -5.4 + Math.cos(a) * 3.0 + 3.0, z = 3.2 + Math.sin(a) * 3.0, h = 0.95 + i * 0.16;
     const m = MAT.plain(c, { emissive: c, emissiveIntensity: 0.3, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.92 });
     const cr = new THREE.Group(); cr.position.set(X + x, 0, z); cr.userData.keep = true; g.add(cr);
+    posts.push([X + x, z, 0.3]);   // (version 142: walk round the crystals, not through them)
     mesh(body, m, 0, 0, 0, cr, { cast: false }).scale.set(1, h, 1);
     mesh(crystalGeo, m, 0, h, 0, cr, { cast: false });
     mesh(G.sphLo, paint(C.rock), 0, 0.05, 0, cr).scale.set(0.38, 0.14, 0.38);

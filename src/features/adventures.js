@@ -126,12 +126,18 @@ const Adventures = {
   },
   collect(rec) {
     const s = this.state(), ad = this.cur(); if (!ad || ad !== rec.ad || s.step !== rec.i || !rec.g.visible) return;
-    rec.g.visible = false; s.got = [...new Set([...(s.got || []), rec.st.item])]; Progress.set('adventure', s);
+    rec.g.visible = false; s.got = [...new Set([...(s.got || []), rec.st.item])]; s.step++; Progress.set('adventure', s);
     const p = rec.g.position.clone().add(_v.set(0, 0.7, 0));
     K.FX.burst('star', p, 18, { color: 0xffe39a }); K.FX.burst('sparkle', p, 14); AudioSys.chime && AudioSys.chime(1);
     const c = this.clem(); if (c) { K.greet(c); K.say(c, pick(L.got)); }
-    setTimeout(() => K.narrate(L[ad.id].found[rec.st.item]), 1800);
-    setTimeout(() => this.next(), 3200);
+    this.show(); this.pop();
+    setTimeout(() => K.narrate(L[ad.id].found[rec.st.item]), 1600);
+    setTimeout(() => {
+      const now = this.state();
+      if (!now || now.id !== ad.id) return;
+      if (now.step >= ad.steps.length) this.finish(ad);
+      else this.startStep();
+    }, 2800);
   },
   // she has come to the friend: at the start they ask for what they need; at the end they make the prize
   arrive(ad, st) {
@@ -149,7 +155,10 @@ const Adventures = {
     if (g) { K.say(g, L[ad.id].done[0]); setTimeout(() => K.say(g, L[ad.id].done[1]), 300); K.kind(g); setTimeout(() => { g.stay = false; }, 20000); }   // (then back to their own day)
     if (c) { const top = c.root.position.clone().add(_v.set(0, c.rig.height * c.root.scale.y + 0.4, 0)); K.FX.burst('heart', top, 12); K.FX.burst('star', top, 26, { color: 0xffe39a, spread: 1.4 }); setTimeout(() => K.say(c, pick(L[ad.id].thanks)), 600); }
     AudioSys.chime && AudioSys.chime(3);
-    if (sp) setTimeout(() => K.giftCard(sp, g), 5000);
+    if (sp) {
+      const present = () => { if (K.busy()) setTimeout(present, 400); else K.giftCard(sp, g); };
+      setTimeout(present, 5000);
+    }
     setTimeout(() => K.narrate(pick(L.yay)), 2400);
     if (ADVENTURES.some((a) => !this.done().includes(a.id))) setTimeout(() => K.narrate(pick(L.next)), 14000);
     this.show(); this.pop();
@@ -165,7 +174,7 @@ const Adventures = {
       if (want) {
         rec.em.position.y = 0.8 + Math.sin(t * 2 + rec.phase) * 0.12; rec.glow.material.opacity = 0.6 + Math.sin(t * 3 + rec.phase) * 0.25;
         rec.beam.material.opacity = 0.3 + Math.sin(t * 1.6 + rec.phase) * 0.08; rec.ring.scale.setScalar(1 + Math.sin(t * 2.4) * 0.12);
-        if ((rec.spark -= dt) < 0) { rec.spark = 0.35; K.FX.emit && K.FX.emit('sparkle', rec.g.position.clone().add(_v.set(0, 0.4, 0)), { count: 3, color: 0xffe39a, spread: 0.4, upMul: 1.2 }); }
+        if ((rec.spark -= dt) < 0) { rec.spark = 0.35; K.FX.burst('sparkle', rec.g.position.clone().add(_v.set(0, 0.4, 0)), 3, { color: 0xffe39a, spread: 0.4, upMul: 1.2 }); }
       }
     }
     if (!ad || s.step < 0 || this.busyStep || (this.checkT -= dt) > 0) return;

@@ -7,7 +7,7 @@
 // (black hair needs a lower brightness reference: see hairDye in src/engine/dressup.js).
 // (`gown`: her own gown, which "Tidy up" puts back on: version 92)
 const DRESSERS = {
-  clementine: { name: 'Princess Clementine', gown: 0, height: 1.5, armHang: 0.42, stride: 0.75, hair: ['brown', '#5a3b22', 'Chestnut brown'], lift: null },
+  clementine: { name: 'Princess Clementine', gown: 0, height: 1.5, armHang: 0.42, stride: 0.75, hair: ['brown', '#5a3b22', 'Chestnut brown'], lift: null, styles: true },
   julia: { name: 'Queen Julia', gown: 4, height: 2.05, armHang: 0.16, stride: 0.6, hair: ['black', '#1d1a24', 'Glossy black'], lift: [0.012, 0.65, 1.5] },
 };
 
@@ -42,6 +42,12 @@ const DYES = [
 ];
 // [key, tint or null for her own, css, name] for one character
 const hairsFor = (id) => [[DRESSERS[id].hair[0], null, DRESSERS[id].hair[1], DRESSERS[id].hair[2]], ...DYES.filter((d) => d[0] !== DRESSERS[id].hair[0])];
+
+// How the hair is done (version 142, Sam: "straight hair for Clementine, any colour"): key, name, and a little
+// picture for its card. Everyone's own style comes first; only those with `styles: true` in DRESSERS can change it
+// (Julia's hair is already straight). The straight style is built from the gown being worn (src/engine/straighthair.js).
+const STYLES = [['curls', 'Her own curls'], ['straight', 'Straight']];
+const stylesFor = (id) => (DRESSERS[id] && DRESSERS[id].styles ? STYLES : STYLES.slice(0, 1));
 
 // The sparkly things, each built and hung on a bone by src/engine/dressup.js (`where` says which, so two things for
 // the same place are not worn together: picking one takes the other off).
@@ -132,4 +138,4 @@ const WISHES = [
 // does an outfit ({ gown, hair, wear: Set }) meet a wish?
 const wishMet = (w, d) => !!w && w.any.some((c) => (!c.gown || c.gown.includes(d.gown)) && (!c.hair || c.hair.includes(d.hair)) && (!c.wear || c.wear.every((k) => d.wear.has(k))) && (!c.count || d.wear.size >= c.count));
 
-export { DRESSERS, DYES, GOWNS, SPARKLES, WISHES, gownFiles, hairsFor, wishMet };
+export { DRESSERS, DYES, GOWNS, SPARKLES, STYLES, WISHES, gownFiles, hairsFor, stylesFor, wishMet };

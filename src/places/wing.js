@@ -93,15 +93,15 @@ function buildHall() {
   const b = K.SB;
   b.add(K.runnerGeo(2.0, 4.6), MAT.carpet, -6.5, 0.03, -21.9);
   b.add(K.runnerGeo(2.4, 6.6), MAT.carpet, -3.3, 0.032, -23.1, 0, Math.PI / 2, 0);
-  // the feasting table, east of the carpet, with benches, bowls of fruit and candles
-  K.table(b, 5, -22.0, 7.0, 1.2, 0.8, 0, MAT.wood);
-  b.add(boxGeo(7.1, 0.02, 1.25), MAT.cloth(0xb32450), 5, 0.82, -22.0);
-  for (const dz of [-1.0, 1.0]) b.add(boxGeo(6.4, 0.12, 0.4), MAT.woodDark, 5, 0.45, -22.0 + dz);
-  for (const dz of [-1.0, 1.0]) for (const dx of [-2.9, 2.9]) b.add(boxGeo(0.12, 0.42, 0.34), MAT.woodDark, 5 + dx, 0.21, -22.0 + dz);
+  // the feasting table, east of the carpet, with benches, bowls of fruit and candles (set clear of the fireplace corner)
+  K.table(b, 6.1, -22.0, 4.4, 1.1, 0.8, 0, MAT.wood);
+  b.add(boxGeo(4.5, 0.02, 1.15), MAT.cloth(0xb32450), 6.1, 0.82, -22.0);
+  for (const dz of [-0.9, 0.9]) b.add(boxGeo(3.8, 0.12, 0.36), MAT.woodDark, 6.1, 0.45, -22.0 + dz);
+  for (const dz of [-0.9, 0.9]) for (const dx of [-1.6, 1.6]) b.add(boxGeo(0.12, 0.42, 0.3), MAT.woodDark, 6.1 + dx, 0.21, -22.0 + dz);
   const fruit = [MAT.plain(0xe0443a, { roughness: 0.5 }), MAT.plain(0xf2c14e, { roughness: 0.5 }), MAT.plain(0x7a68d0, { roughness: 0.5 })];
-  for (const x of [2.6, 7.4]) { b.add(cylGeo(0.32, 0.2, 0.14, 12), MAT.gold, x, 0.9, -22.0); for (let k = 0; k < 5; k++) b.add(G.sphLo, fruit[k % 3], x + Math.cos(k * 1.3) * 0.15, 1.0 + (k > 2 ? 0.08 : 0), -22.0 + Math.sin(k * 1.3) * 0.15, 0, 0, 0, 0.1, 0.1, 0.1); }
-  K.addCandles(K.world, 5, 0.83, -22.0, 3, 0.3);
-  K.block(1.4, -22.7, 8.6, -21.3);
+  for (const x of [4.6, 7.6]) { b.add(cylGeo(0.32, 0.2, 0.14, 12), MAT.gold, x, 0.9, -22.0); for (let k = 0; k < 5; k++) b.add(G.sphLo, fruit[k % 3], x + Math.cos(k * 1.3) * 0.15, 1.0 + (k > 2 ? 0.08 : 0), -22.0 + Math.sin(k * 1.3) * 0.15, 0, 0, 0, 0.1, 0.1, 0.1); }
+  K.addCandles(K.world, 6.1, 0.83, -22.0, 3, 0.3);
+  K.block(4.0, -23.2, 8.2, -20.8);
   // the fireplace in the middle of the south wall, with a fire in it
   b.add(boxGeo(2.6, 1.9, 0.6), MAT.brick, 0.6, 0.95, -19.95); b.add(boxGeo(3.0, 0.2, 0.75), MAT.stoneCap, 0.6, 1.95, -20.0);
   b.add(boxGeo(1.5, 1.0, 0.1), MAT.soot, 0.6, 0.5, -20.27);
@@ -110,7 +110,7 @@ function buildHall() {
   K.addLight(0.6, 1.2, -20.9, 0xffa860, 6, 8, 0.15);
   K.block(-0.8, -20.6, 2.0, -19.6);
   // suits of armour either side of the ballroom doors
-  for (const x of [-3.4, 3.4]) { K.buildArmour(x, -24.0, 0); K.block(x - 0.4, -24.3, x + 0.4, -23.7); }
+  for (const x of [-2.8, 2.8]) { K.buildArmour(x, -24.0, 0); K.block(x - 0.35, -24.3, x + 0.35, -23.7); }
   // banners in the friends' colours along the south wall, torches and windows
   const tex = [bannerTex('#ff8fb8', '#ffffff', 'crown'), bannerTex('#8fc6ff', '#ffffff', 'flake'), bannerTex('#c49bff', '#f3c653', 'moon'), bannerTex('#ffd35c', '#e2557a', 'star')];
   [-8.6, -3.6, 4.8, 8.6].forEach((x, i) => banner('S', -19.5, x, tex[i], 3.1, 0.75, 1.4));
@@ -118,7 +118,7 @@ function buildHall() {
   K.Glow.add(V3(0, 2.6, -22), 0xffd08a, 1.4, 0.25);
   // spots
   const sp = (x, z, o) => K.spot('hall', x, z, o);
-  for (const [x, dz] of [[3.0, -1], [5.0, -1], [7.0, -1], [4.0, 1], [6.0, 1]]) sp(x, -22.0 + dz * 1.35, { face: dz < 0 ? Math.PI : 0, verbs: ['eat', 'drink', 'idle'], sp: 'hfq' });
+  for (const [x, dz] of [[4.6, -1], [6.1, -1], [7.6, -1], [5.1, 1], [7.1, 1]]) sp(x, -22.0 + dz * 1.65, { face: dz < 0 ? Math.PI : 0, verbs: ['eat', 'drink', 'idle'], sp: 'hfq' });
   sp(0.6, -21.3, { face: Math.PI, verbs: ['look', 'idle', 'nap'], sp: 'hfq' });   // warming by the fire
   sp(-6.5, -22.6, { face: Math.PI, verbs: ['idle', 'dance', 'look'], sp: 'hfq' });
   sp(-2.2, -23.1, { face: Math.PI, verbs: ['dance', 'magic', 'idle'], sp: 'hfq' });

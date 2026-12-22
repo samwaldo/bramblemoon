@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- A test bench for Clementine's hair styles (version 142): one character in one gown, lit like the game, on a plain
+     background, for close pictures from any side without loading the world. Driven by tools/shoot_hair.mjs. Not part
+     of the game (netlify.toml does not publish tools/). -->
+<html><head><meta charset="utf-8"><title>Hair lab</title><base href="../">
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+<style>html,body{margin:0;background:#cfe3dc;overflow:hidden}</style></head>
+<body><div id="view"></div>
+<script type="module">
+import * as THREE from 'three';
+import { renderer, scene } from './src/engine/renderer.js';
+import { Models } from './src/engine/assets.js';
+import { celMat } from './src/engine/materials.js';
+import { storyDresser } from './src/engine/dressup.js';
+import { gownFiles } from './src/content/wardrobe.js';
+renderer.setPixelRatio(1); renderer.setClearColor(0xcfe3dc, 1); renderer.shadowMap.autoUpdate = true;
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0x6a8a80, 1.6));
+const sun = new THREE.DirectionalLight(0xfff1d8, 2.2); sun.position.set(3, 6, 4); scene.add(sun);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
+let R = null;
+window.lab = {
+  async load(who = 'clementine') {
+    const files = gownFiles(who); await Models.load([files[0]]);
+    R = storyDresser(who, { material: (map) => celMat({ map }) }); R.setOutfit(0); scene.add(R.root); return true;
+  },
+  async dress({ gown = 0, hair = null, style = 'curls', wear = [] } = {}) {
+    const f = gownFiles('clementine')[gown]; await Models.load([f]); R.setOutfit(gown); R.refresh();
+    if (hair) R.setHair(hair); R.setStyle(style); for (const k of Object.keys(R.wear ? {} : {})) R.setAccessory(k, false);
+    for (const k of wear) R.setAccessory(k, true);
+    await new Promise((r) => setTimeout(r, 300));
+    return true;
+  },
+  // pose: 'idle' | 'walk' (t seconds into the clip) | 'sit'
+  pose(kind = 'idle', t = 0, headY = 0) {
+    const ag = { pose: kind === 'sit' ? { sink: 0.3 } : {}, def: { speed: 1 } };
+    R.head.rotation.set(0, headY, 0); R.armL.rotation.set(0, 0, 0); R.armR.rotation.set(0, 0, 0);
+    if (kind === 'bind') { R.root.traverse((o) => { if (o.isSkinnedMesh && o.visible) o.skeleton.pose(); }); return; }
+    if (kind === 'walk') { R.meshyPose(ag, 'idle', 0); R.meshyPose(ag, 'walk', 0); R.meshyPose(ag, 'walk', t); } else R.meshyPose(ag, 'idle', 1 / 60);
+  },
+  shot(az, elev = 0.2, zoom = 0.55, yk = 0.82, w = 360, h = 420) {
+    renderer.setSize(w, h, false);
+    const H = R.height, cy = H * yk, span = H * zoom;
+    cam.left = -span * w / h / 2; cam.right = span * w / h / 2; cam.top = span / 2; cam.bottom = -span / 2; cam.updateProjectionMatrix();
+    cam.position.set(Math.sin(az) * Math.cos(elev) * 10, cy + Math.sin(elev) * 10, Math.cos(az) * Math.cos(elev) * 10); cam.lookAt(0, cy, 0);
+    renderer.render(scene, cam); return renderer.domElement.toDataURL('image/png');
+  },
+};
+// for looking at one part alone: lab.only('locks') hides the model, lab.only('model') the locks
+lab.only = (what) => { R.root.traverse((o) => { if (o.isSkinnedMesh) o.visible = what === 'locks' ? o.name === 'straight-locks' : what === 'model' ? o.name !== 'straight-locks' : true; }); };
+window.labReady = true;
+</script></body></html>

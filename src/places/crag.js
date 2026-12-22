@@ -151,15 +151,18 @@ function buildCrag() {
   }
 
   // ---- rocks: crags along the banks between the turns of the path, a crown round the top, boulders at the foot ----
-  const rocks = [], add = (geo) => geo && rocks.push(geo);
+  // (version 143) a rock that pokes into the path at a friend's height is left out: friends coming up to the top walked
+  // through the boulders round the last turn. (The seeds count every rock made, so the others stay as they were.)
+  const intoPath = (geo) => { const P = geo.attributes.position; for (let i = 0; i < P.count; i += 2) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), np = nearPath(x, z), py = PATH[np.i].y; if (np.d < 0.65 && y > py + 0.15 && y < py + 1.3) return true; } return false; };
+  let made = 0; const rocks = [], add = (geo) => { if (!geo) return; made++; if (!intoPath(geo)) rocks.push(geo); };
   const bankRho = (a) => { const t = (a - A0) / (TURNS * TAU); return lerp(RHO0, RHO1, t) - (RHO0 - RHO1) / TURNS / 2; };   // halfway between this turn and the next one in
   for (let a = A0 + 0.35; a < A1 - 0.6; a += 0.34 + r() * 0.2) {
     const rho = bankRho(a) + (r() - 0.5) * 1.2; if (rho < RP + 1.2) continue;
     const p = at(a, rho), y = groundAt(p.x, p.z), big = r() < 0.3;
-    add(rock(big ? 'rocks/namaqualand_cliff_01' : 'rocks/namaqualand_boulder_03', p.x, y - (big ? 2.2 : 0.9), p.z, big ? 0.55 + r() * 0.2 : 1.2 + r() * 0.7, -a + Math.PI / 2 + (r() - 0.5) * 0.5, 0.25, 900 + rocks.length));
+    add(rock(big ? 'rocks/namaqualand_cliff_01' : 'rocks/namaqualand_boulder_03', p.x, y - (big ? 2.2 : 0.9), p.z, big ? 0.55 + r() * 0.2 : 1.2 + r() * 0.7, -a + Math.PI / 2 + (r() - 0.5) * 0.5, 0.25, 900 + made));
   }
   for (let a = A1 + 0.55; a < A1 + TAU - 0.55; a += 0.7 + r() * 0.3) {   // the crown: rocks round the rim of the top, leaving the way in open
-    const p = at(a, RP + 0.6); add(rock('rocks/namaqualand_boulder_03', p.x, HT - 1.5, p.z, 1.1 + r() * 0.7, -a + Math.PI / 2 + r(), 0.3, 950 + rocks.length));
+    const p = at(a, RP + 0.6); add(rock('rocks/namaqualand_boulder_03', p.x, HT - 1.5, p.z, 1.1 + r() * 0.7, -a + Math.PI / 2 + r(), 0.3, 950 + made));
   }
   for (let i = 0; i < 6; i++) {   // boulders and stones round the foot
     const a = r() * TAU, rho = RB - 0.6 + r() * 1.6, p = at(a, rho); if (nearPath(p.x, p.z).d < 2.5 || Math.abs(((a - A0) % TAU + TAU) % TAU) < 0.25) continue;

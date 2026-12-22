@@ -4,7 +4,7 @@
 // a pot of soup on the hook, a bar with barrels and mugs, round tables with stools, a rug and two armchairs by the fire,
 // and two beds in a nook at the back. Built in code, coloured from the style guide's palette.
 import * as THREE from 'three';
-import { TAU, V3, faceTo, mulberry32 } from '../engine/util.js';
+import { TAU, V3, clamp, faceTo, mulberry32 } from '../engine/util.js';
 import { definePlace } from '../engine/places.js';
 import { INN_LINES } from '../content/lines.js';
 import { Batch, G, boxGeo, cylGeo, mesh } from '../engine/geometry.js';
@@ -151,7 +151,7 @@ function buildInn() {
     b.add(cylGeo(0.75, 0.75, 0.08, 18), MAT.wood, tx, 0.82, tz); b.add(cylGeo(0.12, 0.2, 0.78, 10), MAT.woodDark, tx, 0.39, tz); b.add(cylGeo(0.42, 0.42, 0.05, 14), MAT.woodDark, tx, 0.025, tz);
     b.add(cylGeo(0.09, 0.08, 0.18, 10), cream, tx + 0.18, 0.95, tz - 0.1); b.add(cylGeo(0.2, 0.2, 0.025, 14), cream, tx - 0.2, 0.87, tz + 0.12);   // a jug and a plate
     for (const [sx, sz] of stools(tx, tz)) b.add(cylGeo(0.24, 0.2, 0.42, 12), MAT.wood, sx, 0.21, sz);
-    INN.posts.push([X + tx, tz, 0.95]);
+    INN.posts.push([X + tx, tz, 1.35]);   // (the table and its stools: version 142)
   }
 
   // ---- the sleeping nook at the back, behind a curtain: two beds with patchwork quilts ----
@@ -196,14 +196,20 @@ function buildInn() {
 
   // ---- where friends can go ----
   INN.hub = IP(-0.4, 0, 0.6);
-  INN.wander = [IP(-0.6, 0, 3.6), IP(3.6, 0, 0.2), IP(-5.0, 0, 2.6), IP(-0.2, 0, -3.4), IP(3.4, 0, -3.6), IP(-4.6, 0, -0.2)];
+  INN.wander = [IP(-0.6, 0, 3.6), IP(1.4, 0, 4.4), IP(3.6, 0, 0.2), IP(-5.0, 0, 2.6), IP(-0.2, 0, -3.4), IP(3.4, 0, -3.6), IP(-4.6, 0, -0.2)];
   // by the fire: in the armchairs, on the rug, and a warm spot for the four-legged
   spot('inn', X + fx - 1.8, fz + 2.2, { y: 0.45, face: 0.7 + Math.PI, verbs: ['sit', 'nap', 'read'], sp: 'hf', approach: [X + fx - 1.5, fz + 3.1], hop: 0.3, pose: 'stool' });
   spot('inn', X + fx + 1.8, fz + 2.2, { y: 0.45, face: -0.7 + Math.PI, verbs: ['sit', 'nap', 'read'], sp: 'hf', approach: [X + fx + 1.5, fz + 3.1], hop: 0.3, pose: 'stool' });
   spot('inn', X + fx, fz + 2.4, { face: Math.PI, verbs: ['sleep', 'idle', 'eat'], sp: 'q' });
   spot('inn', X + fx - 0.6, fz + 3.0, { face: Math.PI, verbs: ['look', 'magic', 'idle', 'sing'], sp: 'hf' });
-  // stools round the tables
-  for (const [tx, tz] of TABLES) for (const [sx, sz] of stools(tx, tz)) spot('inn', X + sx, sz, { y: 0.42, face: faceTo(sx, sz, tx, tz), verbs: ['eat', 'sit'], sp: 'hf', hop: 0.3, pose: 'stool' });
+  // stools round the tables (outward approach keeps friends walking around the table instead of through it)
+  for (const [tx, tz] of TABLES) {
+    stools(tx, tz).forEach(([sx, sz], i) => {
+      const a = i / 3 * TAU + 0.4;
+      const ax = clamp(tx + Math.sin(a) * 1.68, -hw + 0.8, hw - 0.8), az = clamp(tz + Math.cos(a) * 1.68, -hd + 0.8, hd - 0.8);
+      spot('inn', X + sx, sz, { y: 0.42, face: faceTo(sx, sz, tx, tz), verbs: ['eat', 'sit'], sp: 'hf', approach: [X + ax, az], hop: 0.3, pose: 'stool' });
+    });
+  }
   // at the bar, the soup pot, and in the beds
   for (const z of [-3.4, -1.6, 0.2]) spot('inn', X + bx - 0.95, z, { face: Math.PI / 2, verbs: ['eat', 'look', 'idle', 'drink'], sp: 'hqf' });
   spot('inn', X + fx + 0.9, fz + 1.05, { face: Math.PI + 0.4, verbs: ['stir', 'brew', 'bake'], sp: 'h', owner: 'mum' });
