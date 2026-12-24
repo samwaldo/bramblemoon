@@ -2473,7 +2473,7 @@ function saveWorld() {
 function restoreLook(a, l) {
   const R = a.rig;
   try { if (l.gown != null) R.wearGown(l.gown); if (l.hair && R.setHair) R.setHair(l.hair); if (R.setStyle) R.setStyle(l.style || R.styleHome); if (R.setAccessory) for (const key of Object.keys(SPARKLE_MAKERS)) R.setAccessory(key, (l.wear || []).includes(key)); } catch (e) { tidyLook(a, { quiet: true }); return; }
-  a.outfitHold = true; Portrait.trayFace(a);
+  a.outfitHold = true; Portrait.trayFace(a); if (Portrait.cur === a) Portrait.show(a);
 }
 function everyoneHome() { AGENTS.forEach((a, i) => setTimeout(() => { tidyLook(a, { quiet: i > 0 }); sendHome(a, { quiet: true }); }, i * 250)); AudioSys.go(); Speech.narrate(pick(STYLE_LINES.home), 2); }
 // What "Wear it!" in the wardrobe does: the gown, hair and sparkly things go on at once, wherever she is, with a
@@ -3579,7 +3579,7 @@ const Moments = {
   async dressWho() {
     if (STORYBOOK) { await this.wardrobe(null); return; }   // the wardrobe screen chooses who (version 43)
     const W = MOMENT_LINES.wardrobe, img = (k) => { const f = Portrait.faces[k] || Portrait.painted[k]; return f ? `<img src="${f}" alt="">` : '👗'; };
-    const who = await this.ask(W.who, [{ key: 'clementine', icon: img('clementine-' + ag('clementine').rig.outfit), line: W.whoClem }, { key: 'julia', icon: img('julia'), line: W.whoJulia }], { read: false });
+    const who = await this.ask(W.who, [{ key: 'clementine', icon: img('clementine-' + ag('clementine').rig.outfit), line: W.whoClem }, { key: 'julia', icon: img('julia-' + ag('julia').rig.outfit), line: W.whoJulia }], { read: false });
     const a = ag(who), sp = who === 'julia' ? NEST.wardrobeJulia : NEST.wardrobe;
     if (a.spot === sp && a.mode === 'act') { setTimeout(() => Moments.start('wardrobe', who), 300); return; }
     a.manualHold = Day.secondsLeftInSlot() < 20 ? 2 : 1; a.goTo('nest', { verb: 'look', spot: sp });
@@ -4414,16 +4414,18 @@ const Portrait = {
     this.el = document.getElementById('portrait');
     const noArt = () => { this.settled = true; this.useRenders(); };
     if (location.protocol === 'file:') { noArt(); return; }
+    // The offline helper serves old pictures first. Request the matching sets together on the first visit after v145.
+    const url = (key, file) => 'assets/portraits/' + file + (DRESSERS[key.split('-')[0]] ? '?v=146' : '');
     // the big paintings: only the addresses are kept here; each picture is downloaded the first time its card shows
     fetch('assets/portraits/index.json').then((r) => (r.ok ? r.json() : {})).then((m) => {
-      for (const [key, file] of Object.entries(m || {})) this.painted[key] = 'assets/portraits/' + file;
+      for (const [key, file] of Object.entries(m || {})) this.painted[key] = url(key, file);
       if (this.cur) this.show(this.cur);
     }).catch(() => { /* no painted portraits yet */ });
     // round crops of the painted portraits (made by tools/avatars.py): the friends tray, the picture cards, the drag
     // ghost and the paintings in the Long Gallery all use them
     fetch('assets/portraits/faces/index.json').then((r) => (r.ok ? r.json() : null)).then((m) => {
       if (!m || !Object.keys(m).length) { noArt(); return; }
-      for (const [key, file] of Object.entries(m)) this.faces[key] = 'assets/portraits/' + file;
+      for (const [key, file] of Object.entries(m)) this.faces[key] = url(key, file);
       this.settled = true;
       for (const a of AGENTS) this.trayFace(a);
       paintPortraitTextures(this.faces);
@@ -4446,9 +4448,10 @@ const Portrait = {
     if (this.cur) this.show(this.cur);
   },
   // a small picture of a friend's face: the painted one (in the gown she's wearing, if she changes gowns), else a 3D render
-  face(a) { return (a.rig.setOutfit && this.faces[`${a.id}-${a.rig.outfit}`]) || this.faces[a.id] || this.render(a.id); },
+  art(a, table) { return table[`${a.id}-${a.rig.outfit}`] || table[a.id]; },
+  face(a) { return this.art(a, this.faces) || this.render(a.id); },
   trayFace(a) {   // the tray shows the painted face (Clementine's follows her gown), else the 3D render
-    const art = (a.rig.setOutfit && this.faces[`${a.id}-${a.rig.outfit}`]) || this.faces[a.id], b = UI.friendEls[a.id];
+    const art = this.art(a, this.faces), b = UI.friendEls[a.id];
     if (!art || !b) return;
     let img = b.querySelector('.medal img');
     if (!img) { img = document.createElement('img'); img.alt = ''; b.querySelector('.medal').appendChild(img); }
@@ -4456,7 +4459,7 @@ const Portrait = {
   },
   show(a) {
     this.cur = a; const el = this.el; if (!el) return;
-    const art = (a.rig.setOutfit && this.painted[`${a.id}-${a.rig.outfit}`]) || this.painted[a.id];
+    const art = this.art(a, this.painted);
     const img = el.querySelector('img'); img.src = art || this.render(a.id, true); img.classList.toggle('painted', !!art);
     el.style.setProperty('--p1', a.def.color); el.style.setProperty('--p2', a.def.c2);
     el.querySelector('.pn').textContent = a.def.name; el.querySelector('.pt').textContent = a.def.title || '';
