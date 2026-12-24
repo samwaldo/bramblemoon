@@ -92,7 +92,7 @@ const WorldMap = {
     if (s.place) { K.View.go(s.place); return; }
     // a corner of the castle's own ground: be in the castle's view, then glide over
     const glide = () => { K.Cam.follow = null; K.Cam.goal.set(s.look[0], 0, s.look[1]); K.Cam.viewGoal = s.view || 20; };
-    if (K.View.place !== 'castle') { K.View.go('castle'); setTimeout(glide, 450); } else glide();
+    if (K.View.place !== 'castle') K.View.go('castle', null, glide); else glide();
   },
 };
 

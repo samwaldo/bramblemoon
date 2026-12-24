@@ -17,7 +17,8 @@ import * as THREE from 'three';
 import { Models } from '../engine/assets.js';
 import { meshyRig } from '../engine/meshy.js';
 import { SPARKLE_MAKERS, hairDye, setDye, sparkleClash } from '../engine/dressup.js';
-import { DRESSERS, GOWNS, SPARKLES, WISHES, gownFiles, hairsFor, wishMet } from '../content/wardrobe.js';
+import { straightHair } from '../engine/straighthair.js';
+import { DRESSERS, GOWNS, SPARKLES, WISHES, gownFiles, hairsFor, stylesFor, wishMet } from '../content/wardrobe.js';
 import { WISH_LINES } from '../content/lines.js';
 import { TREASURES } from '../content/treasures.js';
 import { QUESTS } from '../content/quests.js';
@@ -29,7 +30,18 @@ let K = null;
 const $ = (s, el = document) => el.querySelector(s);
 const LOOKS_KEY = 'bramblemoon.looks', MAX_LOOKS = 8;
 const gownOf = (k) => GOWNS.find((g) => g.key === k);
+// Saved snapshots are transparent. Keep the scene out of the save so older looks get it too.
+const backdrop = (k) => `url(assets/portraits/scenes/${gownOf(k)?.scene || 'throne'}.webp) center / cover`;
 const hairName = (id, key) => (hairsFor(id).find((h) => h[0] === key) || [])[3] || key;
+// (version 142) a little picture for a hair style's card: a round face with her hair done that way, in the colour chosen
+const styleIcon = (style, css) => {
+  const gid = 'at-rainbow-' + (++styleIcon.n), fill = /gradient/.test(css) ? `url(#${gid})` : css;
+  const hair = style === 'straight'
+    ? 'M8 40 C7 22 9 8 20 7 C31 8 33 22 32 40 L28 40 L28 22 C26 15 14 15 12 22 L12 40 Z'
+    : 'M7 38 C3 34 8 31 5 27 C2 23 7 20 6 16 C5 10 12 6 16 7 C19 4 25 5 26 8 C31 8 35 13 34 17 C37 21 32 24 35 28 C38 32 33 34 34 38 C30 41 29 36 28 33 L28 22 C26 15 14 15 12 22 L12 33 C11 37 9 41 7 38 Z';
+  return `<svg class="at-style-ico" viewBox="0 0 40 42" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8452e"/><stop offset=".35" stop-color="#f6d24a"/><stop offset=".65" stop-color="#58b377"/><stop offset="1" stop-color="#7a68d0"/></linearGradient></defs><circle cx="20" cy="23" r="9" fill="#f6d9c4"/><path d="${hair}" fill="${fill}" stroke="rgba(40,30,30,.55)" stroke-width="1"/></svg>`;
+};
+styleIcon.n = 0;
 const Looks = {
   all() { try { return JSON.parse(localStorage.getItem(LOOKS_KEY) || '{}'); } catch (e) { return {}; } },
   of(id) { return this.all()[id] || []; },
@@ -40,7 +52,12 @@ const Looks = {
 // The Magic Mirror's wish (version 49): one at a time, kept in this browser with the style stars earned. A new wish
 // comes after each one is met, never one already met until all have been.
 const Wishes = {   // (kept in the one save since version 57, src/engine/progress.js)
-  get() { return { ...Progress.get('wish', {}) }; },
+  get() {
+    const raw = Progress.get('wish', {});
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out = {}; for (const [k, v] of Object.entries(raw)) if (!/^\d+$/.test(k)) out[k] = v;
+    return out;
+  },
   put(v) { Progress.set('wish', v); },
   now() { const s = this.get(); return WISHES.find((w) => w.key === s.key) || this.next(s); },
   next(s) {
@@ -70,7 +87,7 @@ const lockText = (sp) => sp.stars ? [`${sp.name}: ${sp.stars} ⭐`, `Earn ${sp.s
   : [`${sp.name}: find all the gems`, 'Find all the treasure gems hidden round the world'];
 
 const Atelier = {
-  open: false, who: null, draft: null, tab: 'gowns', resolve: null,
+  open: false, who: null, draft: null, tab: 'gowns', resolve: null, _raf: 0, _saveToken: 0,
   init(kit) { K = kit; this.kit = kit; },
   // open the wardrobe, for one character or with the choice of who; resolves with the draft worn, or null if closed
   show(who = null, { tab = null } = {}) {
@@ -81,7 +98,8 @@ const Atelier = {
     this.pick(who || this.who || Object.keys(DRESSERS)[0]);
     this.whoRow.hidden = !!who;
     const w = Wishes.now(); if (!Wishes.said() && K.say) setTimeout(() => this.open && K.say(WISH_LINES.ask[w.key]), 600);   // (each wish is spoken once; tap the wish to hear it again)
-    requestAnimationFrame(() => this.loop());
+    if (this._raf) cancelAnimationFrame(this._raf);
+    this._raf = requestAnimationFrame(() => this.loop());
     return new Promise((res) => { this.resolve = res; });
   },
   // the round faces for choosing who: the paintings load after the game starts, so try again until they are there
@@ -92,7 +110,9 @@ const Atelier = {
   },
   close(result = null) {
     if (!this.open) return;
-    this.open = false; this.el.hidden = true; document.body.classList.remove('atelier-on');
+    this.open = false; this._saveToken++;
+    if (this._raf) { cancelAnimationFrame(this._raf); this._raf = 0; }
+    this.el.hidden = true; document.body.classList.remove('atelier-on');
     const r = this.resolve; this.resolve = null; if (r) r(result);
     setTimeout(() => { if (!this.open) this.release(); }, 0);
   },
@@ -109,7 +129,7 @@ const Atelier = {
   // choose whose turn it is: the draft starts as what she is wearing now
   pick(who) {
     this.who = who; const c = K.current(who);
-    this.draft = { gown: c.gown, hair: c.hair, wear: new Set(c.wear) };
+    this.draft = { gown: c.gown, hair: c.hair, style: c.style || stylesFor(who)[0][0], wear: new Set(c.wear) };
     for (const b of this.whoRow.children) b.classList.toggle('on', b.dataset.who === who);
     this.name.textContent = DRESSERS[who].name;
     this.fill(); this.refreshPreview();
@@ -141,7 +161,7 @@ const Atelier = {
     $('.at-surprise', el).onclick = () => { K.sound('sparkle'); this.surprise(); };
     $('.at-wear', el).onclick = () => {
       const d = this.draft, w = Wishes.now(), met = wishMet(w, d), stars = met ? Wishes.win() : Wishes.stars();
-      this.close({ who: this.who, gown: d.gown, hair: d.hair, wear: new Set(d.wear), wish: met ? w.key : null, stars, tiara: met && stars === 3 }); K.apply(this.who, d);
+      this.close({ who: this.who, gown: d.gown, hair: d.hair, style: d.style, wear: new Set(d.wear), wish: met ? w.key : null, stars, tiara: met && stars === 3 }); K.apply(this.who, d);
     };
     for (const b of el.querySelectorAll('.at-turn button')) b.onclick = () => { this.spinTo += +b.dataset.turn * Math.PI / 2; };
     // drag the preview to turn her
@@ -161,7 +181,7 @@ const Atelier = {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'at-card' + (on ? ' on' : '') + (cls ? ' ' + cls : ''); b.title = title;
       b.innerHTML = html; b.onclick = () => { K.sound('select'); click(); this.fill(); this.refreshPreview(); }; g.appendChild(b); return b;
     };
-    const pic = (k) => `<img alt="" loading="lazy" src="assets/wardrobe/${this.who}-${k}.webp">`;
+    const pic = (k) => `<img alt="" style="background:${backdrop(k)}" loading="lazy" src="assets/wardrobe/${this.who}-${k}.webp">`;
     const noPic = (b, emoji) => { const img = $('img', b); if (img) img.onerror = () => img.replaceWith(Object.assign(document.createElement('span'), { className: 'at-emoji', textContent: emoji })); };
     if (this.tab === 'gowns') {
       for (const gw of GOWNS) {
@@ -169,6 +189,9 @@ const Atelier = {
         noPic(card(d.gown === gw.key, `${pic(gw.key)}<span>${gw.name}</span>`, gw.name, () => { if (d.gown !== gw.key) this.twirl(); d.gown = gw.key; }), gw.emoji);
       }
     } else if (this.tab === 'hair') {
+      // (version 142) how it is done first, her curls or straight, whatever its colour; then the colours
+      const styles = stylesFor(this.who), css = (hairsFor(this.who).find((h) => h[0] === d.hair) || hairsFor(this.who)[0])[2];
+      if (styles.length > 1) for (const [key, name] of styles) card(d.style === key, `${styleIcon(key, css)}<span>${name}</span>`, name, () => { if (d.style !== key) this.burst(key === 'straight' ? '💫' : '🌀'); d.style = key; }, 'at-style');
       for (const [key, , css, name] of hairsFor(this.who)) card(d.hair === key, `<span class="at-swatch" style="background:${css}"></span><span>${name}</span>`, name, () => { if (d.hair !== key) this.burst('✨'); d.hair = key; });
     } else if (this.tab === 'things') {
       for (const s of SPARKLES) {
@@ -181,8 +204,8 @@ const Atelier = {
       // saved looks: the first card keeps the one being tried on; the others put a saved one back on (✕ forgets it)
       card(false, '<span class="at-emoji">＋</span><span>Save this look</span>', 'Save this look', () => this.saveLook(), 'at-save');
       Looks.of(this.who).forEach((L, i) => {
-        const b = card(false, `${L.img ? `<img alt="" src="${L.img}">` : `<span class="at-emoji">${gownOf(L.gown)?.emoji || '👗'}</span>`}<span>${L.name}</span>`, L.name, () => {
-          if (d.gown !== L.gown) this.twirl(); d.gown = L.gown; d.hair = L.hair; d.wear = new Set(L.wear); this.tab = 'gowns';
+        const b = card(false, `${L.img ? `<img alt="" style="background:${backdrop(L.gown)}" src="${L.img}">` : `<span class="at-emoji">${gownOf(L.gown)?.emoji || '👗'}</span>`}<span>${L.name}</span>`, L.name, () => {
+          if (d.gown !== L.gown) this.twirl(); d.gown = L.gown; d.hair = L.hair; d.style = L.style || stylesFor(this.who)[0][0]; d.wear = new Set(L.wear); this.tab = 'gowns';
         });
         const x = document.createElement('span'); x.className = 'at-forget'; x.textContent = '✕'; x.title = 'Forget this look';
         x.onclick = (e) => { e.stopPropagation(); K.sound('select'); Looks.forget(this.who, i); this.fill(); }; b.appendChild(x);
@@ -198,15 +221,18 @@ const Atelier = {
     if (met && !el.classList.contains('met') && this.wasShown === w.key) { this.burst('⭐'); K.sound('chime'); }
     el.classList.toggle('met', met); this.wasShown = w.key;
   },
-  // a name for a look, from its gown, hair and first sparkle ("Pink-haired Pop-star dress with Fairy wings")
+  // a name for a look, from its gown, hair and first sparkle ("Pink-haired Pop-star dress with Fairy wings", "Pink
+  // straight-haired Rose gown")
   lookName(d, who = this.who) {
-    const g = gownOf(d.gown), own = hairsFor(who)[0][0], s = SPARKLES.find((x) => d.wear.has(x.key));
-    return `${d.hair !== own ? hairName(who, d.hair).split(' ').pop() + '-haired ' : ''}${g ? g.name : 'Look'}${s ? ' with ' + s.name.toLowerCase() : ''}`;
+    const g = gownOf(d.gown), own = hairsFor(who)[0][0], s = SPARKLES.find((x) => d.wear.has(x.key)), straight = d.style === 'straight';
+    const colour = d.hair !== own ? hairName(who, d.hair).split(' ').pop() : '', hair = straight ? `${colour ? colour + ' s' : 'S'}traight-haired ` : colour ? colour + '-haired ' : '';
+    return `${hair}${g ? (hair ? g.name.toLowerCase() : g.name) : 'Look'}${s ? ' with ' + s.name.toLowerCase() : ''}`.replace(/^./, (c) => c.toUpperCase());
   },
   async saveLook() {
-    const who = this.who, d = { gown: this.draft.gown, hair: this.draft.hair, wear: new Set(this.draft.wear) };   // (a copy: the picture takes a moment)
-    const img = await this.snapshot(who, d.gown, 120, 180, d).catch(() => null);
-    Looks.save(who, { gown: d.gown, hair: d.hair, wear: [...d.wear], name: this.lookName(d, who), img });
+    const tok = ++this._saveToken, who = this.who, d = { gown: this.draft.gown, hair: this.draft.hair, style: this.draft.style, wear: new Set(this.draft.wear) };   // (a copy: the picture takes a moment)
+    const img = await this.snapshot(who, d.gown, 120, 180, d, () => !this.open || this._saveToken !== tok).catch(() => null);
+    Looks.save(who, { gown: d.gown, hair: d.hair, style: d.style, wear: [...d.wear], name: this.lookName(d, who), img });
+    if (!this.open || this._saveToken !== tok) return;
     this.burst('💾'); this.refreshPreview(); this.fill();
   },
   // a look at random: any gown, her own hair half the time, and up to two sparkly things that do not clash
@@ -214,6 +240,7 @@ const Atelier = {
     const d = this.draft, files = gownFiles(this.who), keys = GOWNS.map((g) => g.key).filter((k) => k in files && k !== d.gown), hairs = hairsFor(this.who);
     d.gown = keys[(Math.random() * keys.length) | 0];
     d.hair = Math.random() < 0.5 ? hairs[0][0] : hairs[1 + ((Math.random() * (hairs.length - 1)) | 0)][0];
+    const styles = stylesFor(this.who); d.style = styles[Math.random() < 0.5 ? 0 : styles.length - 1][0];
     d.wear = new Set();
     for (let i = 0, n = (Math.random() * 3) | 0; i < n; i++) { const open = SPARKLES.filter((x) => !locked(x)), s = open[(Math.random() * open.length) | 0]; for (const k of sparkleClash(s.key)) d.wear.delete(k); d.wear.add(s.key); }
     this.twirl(); this.burst('🎲'); this.fill(); this.refreshPreview();
@@ -249,16 +276,26 @@ const Atelier = {
     const id = who + ':' + k; if (this.rigs.has(id)) return this.rigs.get(id);
     const D = DRESSERS[who], file = gownFiles(who)[k]; if (!Models.has(file)) return null;
     const sc = K.scale(who), r = meshyRig(Models.gltf[file], { armHang: D.armHang, material: K.material, height: 1.6, scale: sc ? sc * 1.6 / D.height : null });
-    const U = hairDye(r.skins[0], `assets/models/${file}-hair.webp`, D.lift || undefined);
-    const acc = {}; for (const [key, make] of Object.entries(SPARKLE_MAKERS)) { const g = make(r); g.visible = false; acc[key] = g; }
-    const e = { r, U, acc }; this.rigs.set(id, e); return e;
+    const U = hairDye(r.skins[0], `assets/models/${file}-hair.webp`, D.lift || undefined, D.hair[1]);
+    const S = stylesFor(who).length > 1 ? straightHair(r, U, `assets/models/${file}-hair.webp`, K.material) : null;   // (version 142)
+    const e = { r, U, acc: {}, S }; this.rigs.set(id, e); return e;
   },
-  dress(e, d) { setDye(e.U, d.hair, hairsFor(this.who)); for (const [key, g] of Object.entries(e.acc)) g.visible = d.wear.has(key); },
+  dress(e, d) {
+    setDye(e.U, d.hair, hairsFor(this.who));
+    if (e.S) e.S.set(d.style === 'straight');
+    for (const key of d.wear) if (!e.acc[key] && SPARKLE_MAKERS[key]) e.acc[key] = SPARKLE_MAKERS[key](e.r);
+    for (const [key, g] of Object.entries(e.acc)) g.visible = d.wear.has(key);
+  },
   refreshPreview() {
     const d = this.draft, who = this.who, file = gownFiles(who)[d.gown];
+    this.canvas.parentElement.style.background = backdrop(d.gown);
     if (!Models.has(file)) {   // a gown nobody has worn yet is fetched now
-      this.wait.hidden = false; const want = [who, d.gown];
-      Models.load([file]).then(() => { if (this.open && this.who === want[0] && this.draft.gown === want[1]) this.refreshPreview(); });
+      this.wait.textContent = 'Fetching the gown…'; this.wait.hidden = false; const want = [who, d.gown];
+      Models.load([file]).then(() => {
+        if (!this.open || this.who !== want[0] || this.draft.gown !== want[1]) return;
+        if (Models.has(file)) this.refreshPreview();
+        else this.wait.textContent = 'Could not fetch this gown';
+      });
       return;
     }
     this.wait.hidden = true; this.setup();
@@ -271,15 +308,16 @@ const Atelier = {
     const w = this.canvas.clientWidth || 300, ht = this.canvas.clientHeight || 450;
     if (this.canvas.width !== Math.round(w * this.renderer.getPixelRatio()) || this.canvas.height !== Math.round(ht * this.renderer.getPixelRatio())) this.renderer.setSize(w, ht, false);
     this.cam.aspect = w / ht;
-    // (room over her head for her name, worked out from how tall the stage is, so it never sits on her crown: version 137)
-    const f = Math.min(0.24, 64 / ht) * (1 - k), base = h * (1.18 - 0.78 * k);
+    // (room over her head for her name, kept on the Hair tab too so her name never sits across her tiara: version 144)
+    const f = Math.min(0.26, (ht < 320 ? 48 : 64) / ht) * (1 - 0.35 * k), base = h * (1.18 - 0.78 * k);
     const span = base / (1 - f), dist = span / (2 * Math.tan(this.cam.fov * Math.PI / 360)) / Math.min(1, this.cam.aspect * 1.4), y = h * (0.5 + 0.34 * k) - base / 2 + span / 2;
     this.cam.position.set(0, y + h * 0.06, dist); this.cam.lookAt(0, y, 0); this.cam.updateProjectionMatrix();
   },
   stub: { pose: {}, def: { speed: 1 }, mode: 'idle' },
   loop() {
+    this._raf = 0;
     if (!this.open) return;
-    requestAnimationFrame(() => this.loop());
+    this._raf = requestAnimationFrame(() => this.loop());
     const e = this.cur; if (!e || !this.renderer) return;
     const t = performance.now() / 1000;
     this.spin += (this.spinTo - this.spin) * 0.09;
@@ -295,13 +333,17 @@ const Atelier = {
   },
   // a picture of one character in one gown (and, given a draft, its hair and sparkles), facing a little to the side:
   // the gown cards (tools/shoot_wardrobe.mjs) and saved looks
-  async snapshot(who, k, w = 240, h = 360, look = null) {
-    this.build(); this.setup();
-    const D = DRESSERS[who]; await Models.load([gownFiles(who)[k]]);
+  async snapshot(who, k, w = 240, h = 360, look = null, abort = null) {
+    this.build();
+    await Models.load([gownFiles(who)[k]]);
+    if (abort && abort()) return null;
+    this.setup();
     const prevWho = this.who; this.who = who;
     const e = this.rigFor(who, k); if (!e) { this.who = prevWho; return null; }
     this.stage.clear(); this.stage.add(e.r.root);
-    this.dress(e, look || { hair: hairsFor(who)[0][0], wear: new Set() });
+    this.dress(e, look || { hair: hairsFor(who)[0][0], style: 'curls', wear: new Set() });
+    if (e.S && look && look.style === 'straight') await e.S.whenReady();   // (the straight style is made the first time it is worn: wait for it)
+    if ((abort && abort()) || !this.renderer) { this.who = prevWho; return null; }
     const rot = e.r.root.rotation.y; e.r.root.rotation.y = 0.35; e.r.head.rotation.set(0, 0, 0); e.r.meshyPose(this.stub, 'idle', 1 / 60);
     const c = this.canvas, was = [c.style.width, c.style.height]; c.style.width = w + 'px'; c.style.height = h + 'px';
     const pr = this.renderer.getPixelRatio(); this.renderer.setPixelRatio(1); this.renderer.setSize(w, h, false); this.cam.aspect = w / h;

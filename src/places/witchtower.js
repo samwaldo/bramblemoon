@@ -129,7 +129,7 @@ function buildTower() {
       b.add(boxGeo(1.5, 0.05, 0.38), MAT.wood, 0, 0.22 + s * 0.5, 0.04);
       let px = -0.68; while (px < 0.62) {
         if (r() < 0.3) { const pc = [0x7dffb0, 0xff6bd6, 0x8fd0ff, 0xffd36b][(r() * 4) | 0]; b.add(G.sphLo, MAT.plain(pc, { emissive: pc, emissiveIntensity: 0.7, roughness: 0.2 }), px + 0.08, 0.36 + s * 0.5, 0.08, 0, 0, 0, 0.08, 0.11, 0.08); px += 0.2; continue; }
-        const w = 0.07 + r() * 0.06, h = 0.26 + r() * 0.14; b.add(boxGeo(w, h, 0.28), MAT.plain([0x7b3fa0, 0x3f7ba0, 0xa03f5a, 0x4fa06a, 0xc9a24a][(r() * 5) | 0]), px + w / 2, 0.25 + s * 0.5 + h / 2, 0.06); px += w + 0.012;
+        const w = 0.07 + r() * 0.06, h = Math.min(0.26 + r() * 0.14, 2.5 - (0.25 + s * 0.5)); b.add(boxGeo(w, h, 0.28), MAT.plain([0x7b3fa0, 0x3f7ba0, 0xa03f5a, 0x4fa06a, 0xc9a24a][(r() * 5) | 0]), px + w / 2, 0.25 + s * 0.5 + h / 2, 0.06); px += w + 0.012;
       }
     }
     b.pop();

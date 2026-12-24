@@ -91,7 +91,7 @@ function buildDream() {
     b.add(cylGeo(0.22, 0.26, 4.4, 10), paint(C.white, { roughness: 0.4 }), x, 2.2, z);
     b.add(cylGeo(0.36, 0.3, 0.24, 10), gold, x, 4.5, z); b.add(cylGeo(0.34, 0.38, 0.2, 10), gold, x, 0.1, z);
     b.add(G.sphLo, gold, x, 4.78, z, 0, 0, 0, 0.16, 0.16, 0.16);
-    pillars.push([x, z]);
+    pillars.push([x, z]); DREAM.posts.push([X + x, z, 0.3]);
   }
   for (let i = 0; i < pillars.length - 1; i++) {   // a swag of fabric from one pillar top to the next
     const [x0, z0] = pillars[i], [x1, z1] = pillars[i + 1], mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, len = Math.hypot(x1 - x0, z1 - z0);

@@ -316,7 +316,7 @@ const MOMENT_LINES = {
     g10: ['narrator', 'The riding clothes.'],
     g11: ['narrator', 'The cosy nightgown.'],
     askHairJulia: ['julia', 'And my hair, darling? What colour today?'],
-    hair_black: ['narrator', 'Her own glossy black.'],
+    hair_black: ['narrator', 'Glossy black.'],
     askHair: ['clementine', 'And what colour should my hair be?'],
     hair_brown: ['narrator', 'Her own chestnut brown.'],
     hair_gold: ['narrator', 'Sunshine gold.'],

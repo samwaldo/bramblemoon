@@ -1,6 +1,6 @@
 # Bramblemoon Castle
 
-An isometric 3D dollhouse castle in the kingdom of Bramblemoon (the game was first called Starbramble Castle). Seven friends (Princess Tindra, Nocturna, Mochi, Stardust, Iris, Queen Julia and Princess Clementine) follow a daily routine, and you can send any of them to any room. There is no score and no way to lose.
+An isometric 3D dollhouse castle in the kingdom of Bramblemoon (the game was first called Starbramble Castle). Eleven friends live there: seven in the castle (Princess Clementine, Queen Julia, Mochi, Princess Tindra, Nocturna, Stardust and Iris) and four in the village and beyond (Moth, Mum, the village girl and the stable boy). They follow a daily routine, and you can send any of them anywhere in the kingdom: the village, the forest, the Ice Kingdom, the caves, Unicorn Island and more. There are bedtime stories, a wardrobe, potions, errands and a journal that remembers what you found. There is no score and no way to lose.
 
 ## Play it
 

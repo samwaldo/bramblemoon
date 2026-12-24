@@ -2,7 +2,8 @@
 // festival tree stands in the castle courtyard, hung with twinkling lights in every colour and a glowing star on top
 // (tap it and the lights dance and sparkles fly), and the storyteller says so when the gates open. `?season=winter` in
 // the address shows it at any time of year (for testing). Built from shapes, about 2,000 triangles, in the castle's group.
-// main.js calls Seasons.init(kit) once the world is built: { PLACES, addProp, onTick, FX, narrate(text) }, and
+// main.js calls Seasons.init(kit) once the world is built: { PLACES, addProp, onTick, FX, narrate(text), blockRound, SPOTS,
+// pointClear }, and
 // Seasons.announce() when the gates open.
 import * as THREE from 'three';
 import { SEASON_LINES } from '../content/lines.js';
@@ -24,6 +25,17 @@ const Seasons = {
   announce() { if (this.winter) setTimeout(() => K.narrate(pick(SEASON_LINES.winter)), 2500); },
   buildTree() {
     const g = new THREE.Group(); g.position.set(TREE_AT[0], 0, TREE_AT[1]); g.userData.keep = true; K.PLACES.castle.group.add(g);
+    // (version 142) friends walk round it, not through its branches, and the two places to stand that it was put on
+    // top of move out from under it while it is up
+    if (K.blockRound) K.blockRound(TREE_AT[0], TREE_AT[1], 1.4);
+    for (const s of K.SPOTS || []) {
+      if (s.room !== 'court' || Math.hypot(s.pos.x - TREE_AT[0], s.pos.z - TREE_AT[1]) > 2.0 || s.hop) continue;
+      const a0 = Math.atan2(s.pos.z - TREE_AT[1], s.pos.x - TREE_AT[0]);
+      for (const k of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
+        const x = TREE_AT[0] + Math.cos(a0 + k) * 2.4, z = TREE_AT[1] + Math.sin(a0 + k) * 2.4; if (!K.pointClear(x, z)) continue;
+        s.pos.set(x, s.pos.y, z); if (s.approach) s.approach.set(x, s.approach.y, z); s.face = Math.atan2(TREE_AT[0] - x, TREE_AT[1] - z); break;
+      }
+    }
     const green = new THREE.MeshStandardMaterial({ color: 0x2f7a5a, roughness: 0.8 }), snow = new THREE.MeshStandardMaterial({ color: 0xf6faff, roughness: 1 });
     const add = (geo, mat, x, y, z, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; g.add(m); return m; };
     add(new THREE.CylinderGeometry(0.16, 0.2, 0.6, 8), new THREE.MeshStandardMaterial({ color: 0x7a5232, roughness: 0.9 }), 0, 0.3, 0);

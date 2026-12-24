@@ -250,6 +250,7 @@ function buildVillage() {
   const tub = (x, z) => {
     const k = tubs++;
     b.add(cylGeo(0.42, 0.34, 0.4, 10), MAT.wood, x, 0.2, z); b.add(cylGeo(0.4, 0.4, 0.06, 10), MAT.earth, x, 0.4, z);
+    VILLAGE.posts.push([X + x, Z + z, 0.45]);   // (version 142: round the tubs, not through them)
     for (let j = 0; j < 6; j++) {
       const a = j / 6 * TAU + k;
       b.add(G.sphLo, paint(petals[(j % 2 ? k : k + 3) % petals.length]), x + Math.cos(a) * 0.24, 0.56 + (j % 2) * 0.08, z + Math.sin(a) * 0.24, 0, 0, 0, 0.13, 0.13, 0.13);
@@ -290,9 +291,11 @@ function buildVillage() {
   }
   b.build(g);
   for (const w of woods) w.build(g);
+  // keep walking routes clear of the benches outside the inn (added after scattering flowers/trees so their layout stays identical)
+  for (const sx of BENCH) for (const dx of [-0.5, 0.5]) VILLAGE.posts.push([X + sx + dx, Z + innZ + 0.75, 0.48]);
 
   // ---- the way in: down the road from the castle, in past the inn to the edge of the square ----
-  VILLAGE.portal = { outside: WAY.out, castleSide: WAY.road, arrive: VP(8.2, 0, -24), placeSide: [VP(8.2, 0, -15)], foot: VP(5.6, 0, -6.6) };
+  VILLAGE.portal = { outside: WAY.out, castleSide: WAY.road, arrive: VP(8.2, 0, -24), placeSide: [VP(8.2, 0, -14.2), VP(6.8, 0, -9.2), VP(5.0, 0, -5.2)], foot: VP(5.0, 0, -5.2) };
   // clicking the road north takes the camera back up to the castle
   const back = mesh(boxGeo(4, 0.5, 9), HIT_MAT, X + 8.2, 0.25, Z - 22, g, { cast: false, receive: false });
   addProp(back, 'roadHome', () => View.go('castle'));

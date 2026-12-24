@@ -7,7 +7,7 @@
 // (black hair needs a lower brightness reference: see hairDye in src/engine/dressup.js).
 // (`gown`: her own gown, which "Tidy up" puts back on: version 92)
 const DRESSERS = {
-  clementine: { name: 'Princess Clementine', gown: 0, height: 1.5, armHang: 0.42, stride: 0.75, hair: ['brown', '#5a3b22', 'Chestnut brown'], lift: null },
+  clementine: { name: 'Princess Clementine', gown: 0, height: 1.5, armHang: 0.42, stride: 0.75, hair: ['brown', '#5a3b22', 'Chestnut brown'], lift: null, styles: true },
   julia: { name: 'Queen Julia', gown: 4, height: 2.05, armHang: 0.16, stride: 0.6, hair: ['black', '#1d1a24', 'Glossy black'], lift: [0.012, 0.65, 1.5] },
 };
 
@@ -17,30 +17,37 @@ const DRESSERS = {
 const GOWNS = [
   { key: 0, name: 'Sunrise gown', emoji: '🌅', kind: 'ball', tags: { clementine: '', julia: '-gold' } },
   { key: 1, name: 'Rose gown', emoji: '🌹', kind: 'ball', tags: { clementine: '-crimson', julia: '-crimson' } },
-  { key: 2, name: 'Starry gown', emoji: '🌙', kind: 'ball', tags: { clementine: '-violet', julia: '-violet' } },
-  { key: 3, name: 'Spooky gown', emoji: '🦇', kind: 'spooky', tags: { clementine: '-fairy', julia: '-fairy' } },
+  { key: 2, scene: 'stars', name: 'Starry gown', emoji: '🌙', kind: 'ball', tags: { clementine: '-violet', julia: '-violet' } },
+  { key: 3, scene: 'moon', name: 'Spooky gown', emoji: '🦇', kind: 'spooky', tags: { clementine: '-fairy', julia: '-fairy' } },
   { key: 4, name: 'Rainbow gown', emoji: '🌈', kind: 'ball', tags: { clementine: '-rainbow', julia: '' } },
   { key: 5, name: 'Sea-queen gown', emoji: '🐚', kind: 'ball', tags: { clementine: '-sea', julia: '-sea' } },
   { key: 6, name: 'Queen-bee gown', emoji: '🐝', kind: 'ball', tags: { clementine: '-bee', julia: '-bee' } },
   { key: 7, name: 'Sunset-rose gown', emoji: '🌷', kind: 'ball', tags: { clementine: '-rose', julia: '-rose' } },
-  { key: 8, name: 'Starlight ball gown', emoji: '⭐', kind: 'ball', tags: { clementine: '-star', julia: '-star' } },
-  { key: 9, name: 'Pop-star dress', emoji: '🎤', kind: 'party', tags: { clementine: '-pop', julia: '-pop' } },
-  { key: 10, name: 'Riding clothes', emoji: '🐴', kind: 'outdoor', tags: { clementine: '-ride', julia: '-ride' } },
-  { key: 11, name: 'Cosy nightgown', emoji: '🛌', kind: 'bed', tags: { clementine: '-night', julia: '-night' } },
+  { key: 8, scene: 'stars', name: 'Starlight ball gown', emoji: '⭐', kind: 'ball', tags: { clementine: '-star', julia: '-star' } },
+  { key: 9, scene: 'stage', name: 'Pop-star dress', emoji: '🎤', kind: 'party', tags: { clementine: '-pop', julia: '-pop' } },
+  { key: 10, scene: 'hills', name: 'Riding clothes', emoji: '🐴', kind: 'outdoor', tags: { clementine: '-ride', julia: '-ride' } },
+  { key: 11, scene: 'bedtime', name: 'Cosy nightgown', emoji: '🛌', kind: 'bed', tags: { clementine: '-night', julia: '-night' } },
   { key: 12, name: 'Snow-queen gown', emoji: '❄️', kind: 'ball', tags: { clementine: '-snow', julia: '-snow' } },   // (version 73, for the Ice Kingdom)
   { key: 13, name: 'Unicorn gown', emoji: '🦄', kind: 'ball', tags: { clementine: '-unicorn', julia: '-unicorn' } },   // (version 74, for Unicorn Island)
 ];
 const gownFiles = (id) => Object.fromEntries(GOWNS.filter((g) => id in g.tags).map((g) => [g.key, `storybook/${id}${g.tags[id]}`]));
 
 // Hair dyes: key, the tint (a colour, or 'rainbow' for bands from crown to tips), the swatch's CSS and its name.
-// Everyone's own colour comes first (DRESSERS[id].hair), then these.
+// Everyone's own colour comes first (DRESSERS[id].hair), then these (less their own: Julia's hair is already black).
 const DYES = [
   ['gold', 0xf2c14e, '#f2c14e', 'Sunshine gold'], ['ginger', 0xd9662b, '#d9662b', 'Fox ginger'], ['pink', 0xf28ab2, '#f28ab2', 'Bubblegum pink'],
   ['blue', 0x4fa3e0, '#4fa3e0', 'Mermaid blue'], ['lilac', 0xa98be0, '#a98be0', 'Lilac'],
+  ['black', 0x241f2c, '#1d1a24', 'Glossy black'],   // (version 141, Sam: "let Clementine choose black hair")
   ['rainbow', 'rainbow', 'conic-gradient(#e8452e, #f2a93a, #f6d24a, #58b377, #4f8fe0, #7a68d0, #ee7fa8, #e8452e)', 'Rainbow'],
 ];
 // [key, tint or null for her own, css, name] for one character
-const hairsFor = (id) => [[DRESSERS[id].hair[0], null, DRESSERS[id].hair[1], DRESSERS[id].hair[2]], ...DYES];
+const hairsFor = (id) => [[DRESSERS[id].hair[0], null, DRESSERS[id].hair[1], DRESSERS[id].hair[2]], ...DYES.filter((d) => d[0] !== DRESSERS[id].hair[0])];
+
+// How the hair is done (version 142, Sam: "straight hair for Clementine, any colour"): key, name, and a little
+// picture for its card. Everyone's own style comes first; only those with `styles: true` in DRESSERS can change it
+// (Julia's hair is already straight). The straight style is built from the gown being worn (src/engine/straighthair.js).
+const STYLES = [['curls', 'Her own curls'], ['straight', 'Straight']];
+const stylesFor = (id) => (DRESSERS[id] && DRESSERS[id].styles ? STYLES : STYLES.slice(0, 1));
 
 // The sparkly things, each built and hung on a bone by src/engine/dressup.js (`where` says which, so two things for
 // the same place are not worn together: picking one takes the other off).
@@ -131,4 +138,4 @@ const WISHES = [
 // does an outfit ({ gown, hair, wear: Set }) meet a wish?
 const wishMet = (w, d) => !!w && w.any.some((c) => (!c.gown || c.gown.includes(d.gown)) && (!c.hair || c.hair.includes(d.hair)) && (!c.wear || c.wear.every((k) => d.wear.has(k))) && (!c.count || d.wear.size >= c.count));
 
-export { DRESSERS, DYES, GOWNS, SPARKLES, WISHES, gownFiles, hairsFor, wishMet };
+export { DRESSERS, DYES, GOWNS, SPARKLES, STYLES, WISHES, gownFiles, hairsFor, stylesFor, wishMet };

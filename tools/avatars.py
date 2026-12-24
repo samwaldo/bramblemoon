@@ -9,32 +9,8 @@ SRC = os.path.join(ROOT, 'assets', 'portraits')
 OUT = os.path.join(SRC, 'faces')
 SIZE = 256
 CROPS = {   # the storybook portraits of version 39
-    'clementine-0': (385, 365, 480),
-    'clementine-4': (385, 365, 480),
-    'clementine-5': (385, 365, 480),
-    'clementine-6': (385, 365, 480),
-    'clementine-7': (385, 365, 480),
-    'clementine-8': (385, 365, 480),
-    'clementine-9': (385, 365, 480),
-    'clementine-10': (385, 365, 480),
-    'clementine-11': (385, 365, 480),
-    'clementine-1': (385, 365, 480),
-    'clementine-2': (385, 365, 480),
-    'clementine-3': (385, 365, 480),
     'iris': (330, 390, 500),
     'isla': (300, 395, 480),
-    'julia': (335, 262, 400),
-    'julia-0': (335, 262, 400),
-    'julia-1': (335, 262, 400),
-    'julia-2': (335, 262, 400),
-    'julia-3': (335, 262, 400),
-    'julia-5': (335, 262, 400),
-    'julia-6': (335, 232, 290),
-    'julia-7': (335, 170, 210),
-    'julia-8': (335, 232, 275),
-    'julia-9': (335, 285, 320),
-    'julia-10': (335, 262, 315),
-    'julia-11': (335, 245, 290),
     'mochi': (375, 450, 520),
     'nocturna': (350, 330, 400),
     'stardust': (345, 400, 500),
@@ -44,16 +20,23 @@ CROPS = {   # the storybook portraits of version 39
     'moth': (330, 470, 460),
 }
 
+# Use the very same window onto each pair's scene, including Julia's unnumbered rainbow original.
+for k in range(14):
+    crop = (350, 300, 520) if k < 6 else (340, 266, 480)
+    CROPS['clementine-' + str(k)] = CROPS['julia' if k == 4 else 'julia-' + str(k)] = crop
+
 os.makedirs(OUT, exist_ok=True)
 index = json.load(open(os.path.join(SRC, 'index.json')))
 faces = {}
 for key, (cx, cy, side) in CROPS.items():
     im = Image.open(os.path.join(SRC, index[key])).convert('RGB')
     h = side / 2
-    box = tuple(int(round(v)) for v in (cx - h, cy - h, cx + h, cy + h))
-    im.crop(box).resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(OUT, key + '.webp'), 'WEBP', quality=88)
+    box = tuple(round(v * im.width / 667) for v in (cx - h, cy - h, cx + h, cy + h))
+    opts = {'lossless': True} if key.startswith(('julia', 'clementine')) else {'quality': 88}
+    im.crop(box).resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(OUT, key + '.webp'), 'WEBP', **opts)
     faces[key] = 'faces/' + key + '.webp'
 faces['clementine'] = faces['clementine-0']
+faces['julia-4'] = faces['julia']
 json.dump(faces, open(os.path.join(OUT, 'index.json'), 'w'), indent=1)
 print('wrote', len(CROPS), 'avatars')
 

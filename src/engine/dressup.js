@@ -8,8 +8,9 @@ import { MAT, glowMat } from './materials.js';
 import { mesh, boxGeo } from './geometry.js';
 import { canvasTex } from './textures.js';
 import { meshyOutfits } from './meshy.js';
+import { HAIR_GLSL, straightHair } from './straighthair.js';
 import { Models, sourcedProp } from './assets.js';
-import { DRESSERS, SPARKLES, gownFiles, hairsFor } from '../content/wardrobe.js';
+import { DRESSERS, SPARKLES, gownFiles, hairsFor, stylesFor } from '../content/wardrobe.js';
 
 // the fairy wings' picture (Iris's wings use it too)
 const WING_TEX = canvasTex(128, 256, (g, w, h) => {
@@ -370,28 +371,25 @@ const SPARKLE_MAKERS = {
 // (the original brightness scales the new colour), and the rainbow runs in bands from the crown down. `lift` is the
 // hair's usual brightness and how far the shade may go below and above it: black hair (Julia) is far darker than
 // brown, so a dye needs a lower reference to come out as bright.
-function hairDye(skin, maskUrl, lift = [0.03, 0.3, 1.8]) {
+function hairDye(skin, maskUrl, lift = [0.03, 0.3, 1.8], base = '#5a3b22') {
   const mat = skin.material, tex = new THREE.TextureLoader().load(maskUrl); tex.flipY = false;   // the glTF texture's way up
   skin.geometry.computeBoundingBox(); const bb = skin.geometry.boundingBox;
   const U = { hairMask: { value: tex }, hairTint: { value: new THREE.Color() }, hairOn: { value: 0 }, hairRainbow: { value: 0 }, hairSpan: { value: new THREE.Vector2(bb.min.y, bb.max.y) },
-    hairLift: { value: new THREE.Vector3(...lift) } };
+    hairLift: { value: new THREE.Vector3(...lift) },
+    // (version 142) straight hair: on or off, her own colour, and the head's middle and size (src/engine/straighthair.js)
+    hairStraight: { value: 0 }, hairBase: { value: new THREE.Color(base) }, hairC: { value: new THREE.Vector3() }, hairR: { value: 0.15 } };
   const prev = mat.onBeforeCompile;
   mat.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(mat, sh, r);
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = 'varying float vHairY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHairY = position.y;');
-    sh.fragmentShader = 'uniform sampler2D hairMask; uniform vec3 hairTint; uniform float hairOn; uniform float hairRainbow; uniform vec2 hairSpan; uniform vec3 hairLift; varying float vHairY;\n' +
+    sh.vertexShader = 'varying float vHairY; varying vec3 vBindPos; attribute vec2 aStraight; varying vec2 vStraight; attribute vec4 aFabric; varying vec4 vFabric;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHairY = position.y; vBindPos = position; vStraight = aStraight; vFabric = aFabric;');
+    sh.fragmentShader = 'uniform sampler2D hairMask; uniform float hairStraight; varying float vHairY; varying vec3 vBindPos; varying vec2 vStraight; varying vec4 vFabric;\n' + HAIR_GLSL +
       sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      { float m = texture2D(hairMask, vMapUv).r * hairOn;
-        if (m > 0.001) {
-          float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-          vec3 tint = hairTint;
-          if (hairRainbow > 0.5) {
-            float h = fract((hairSpan.y - vHairY) / (hairSpan.y - hairSpan.x) * 1.8);
-            tint = pow(clamp(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0) * 0.8 + 0.15, vec3(2.2));
-          }
-          diffuseColor.rgb = mix(diffuseColor.rgb, tint * clamp(l / hairLift.x, hairLift.y, hairLift.z), m);
-        } }`);
+      { float fab = clamp(vFabric.a, 0.0, 1.0) * hairStraight, sw = vStraight.x * hairStraight * (1.0 - fab);
+        if (sw > 0.001) diffuseColor.rgb = mix(diffuseColor.rgb, strandColour(vBindPos, 1.0 - vStraight.y), sw);
+        float m = texture2D(hairMask, vMapUv).r * hairOn * (1.0 - fab);
+        if (m > 0.001) diffuseColor.rgb = mix(diffuseColor.rgb, dyeHair(diffuseColor.rgb, vHairY), m);
+        if (fab > 0.001) diffuseColor.rgb = mix(diffuseColor.rgb, vFabric.rgb, fab); }`);
   };
   mat.customProgramCacheKey = () => 'hair-dye';
   mat.needsUpdate = true;
@@ -407,15 +405,28 @@ function setDye(U, key, list) {
 // (tools/models/hair_mask.py) and the sparkly things hung on its bones. Hair and things carry over when the gown
 // changes. `material` makes the character's material from a texture; `onGown(rig)` runs when a gown arrives late.
 function storyDresser(id, { material, onGown = null } = {}) {
-  const D = DRESSERS[id], files = gownFiles(id), hairs = hairsFor(id), lift = D.lift || undefined;
-  const st = { hair: hairs[0][0], wear: new Set() }, dyes = [], worn = [];
+  const D = DRESSERS[id], files = gownFiles(id), hairs = hairsFor(id), lift = D.lift || undefined, styles = stylesFor(id);
+  const st = { hair: hairs[0][0], style: styles[0][0], wear: new Set() }, dyes = [], rigs = [], straights = [];
+  const ensureAcc = (r, key) => {
+    if (!r._acc) r._acc = {};
+    if (!r._acc[key] && SPARKLE_MAKERS[key]) r._acc[key] = SPARKLE_MAKERS[key](r);
+    return r._acc[key] || null;
+  };
   const R = meshyOutfits(files, { height: D.height, armHang: D.armHang, stride: D.stride, material }, (r, k) => {
-    const U = hairDye(r.skins[0], `assets/models/${files[k]}-hair.webp`, lift); dyes.push(U); setDye(U, st.hair, hairs);
-    for (const [key, make] of Object.entries(SPARKLE_MAKERS)) { const g = make(r); g.visible = st.wear.has(key); worn.push([key, g]); }
+    const U = hairDye(r.skins[0], `assets/models/${files[k]}-hair.webp`, lift, D.hair[1]); dyes.push(U); setDye(U, st.hair, hairs);
+    r._acc = {}; rigs.push(r);
+    for (const key of st.wear) { const g = ensureAcc(r, key); if (g) g.visible = true; }
+    if (styles.length > 1) { const S = straightHair(r, U, `assets/models/${files[k]}-hair.webp`, material || ((map) => new THREE.MeshStandardMaterial({ map, roughness: 0.62 }))); straights.push(S); S.set(st.style === 'straight'); }
   });
   R.hair = R.hairHome = hairs[0][0]; R.hairs = hairs; R.wear = st.wear; R.files = files; R.dresser = id;
   R.setHair = (key) => { st.hair = R.hair = key; for (const U of dyes) setDye(U, key, hairs); };
-  R.setAccessory = (key, on) => { if (on) st.wear.add(key); else st.wear.delete(key); for (const [k, g] of worn) if (k === key) g.visible = on; };
+  // (version 142) how her hair is done, whatever its colour: her own curls, or straight (src/engine/straighthair.js)
+  R.style = R.styleHome = styles[0][0]; R.styles = styles;
+  R.setStyle = (key) => { if (!styles.some((s) => s[0] === key)) key = styles[0][0]; st.style = R.style = key; for (const S of straights) S.set(key === 'straight'); };
+  R.setAccessory = (key, on) => {
+    if (on) st.wear.add(key); else st.wear.delete(key);
+    for (const r of rigs) { const g = on ? ensureAcc(r, key) : (r._acc && r._acc[key]); if (g) g.visible = !!on; }
+  };
   // put a gown on, fetching it first if nobody has worn it yet (until it arrives the old one stays on)
   R.wearGown = (k) => { R.setOutfit(k); if (!Models.has(files[k])) Models.load([files[k]]).then(() => { R.refresh(); if (onGown) onGown(R); }); };
   // the fairy wings flutter and the balloon bobs
@@ -424,8 +435,9 @@ function storyDresser(id, { material, onGown = null } = {}) {
     pose(agent, v, dt);
     if (!st.wear.size) return;
     const t = performance.now() / 1000;
-    if (st.wear.has('wings')) { const f = v === 'walk' || v === 'dance' ? 14 : 4; for (const [k, g] of worn) if (k === 'wings') for (const w of g.children) w.rotation.y = w.userData.sx * (0.35 + Math.sin(t * f) * 0.3); }
-    if (st.wear.has('balloon')) for (const [k, g] of worn) if (k === 'balloon' && g.userData.bob) g.userData.bob(t);
+    const r = R.outfits[R.shown]; if (!r || !r._acc) return;
+    if (st.wear.has('wings') && r._acc.wings) { const f = v === 'walk' || v === 'dance' ? 14 : 4; for (const w of r._acc.wings.children) w.rotation.y = w.userData.sx * (0.35 + Math.sin(t * f) * 0.3); }
+    if (st.wear.has('balloon') && r._acc.balloon && r._acc.balloon.userData.bob) r._acc.balloon.userData.bob(t);
   };
   return R;
 }

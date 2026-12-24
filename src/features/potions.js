@@ -31,11 +31,18 @@ const Potions = {
   book() { return new Set(Progress.get('potions', [])); },
   count() { const s = this.satchel(); return Object.values(s).reduce((a, b) => a + b, 0); },
   dragonOn() { return this.effects.dragon > 0; },
-  // ---- wishes (version 112) ----
-  wish() { const w = Progress.get('wish', null); return w && WISHES.find((x) => x.who === w) || null; },
+  // ---- wishes (version 112; own save key since v144 so it never collides with the Magic Mirror's 'wish') ----
+  wish() {
+    let w = Progress.get('potionWish', null);
+    if (!w) {
+      const legacy = Progress.get('wish', null);
+      if (typeof legacy === 'string' && WISHES.some((x) => x.who === legacy)) { w = legacy; Progress.set('potionWish', w, { quiet: true }); Progress.set('wish', {}, { quiet: true }); }
+    }
+    return (w && WISHES.find((x) => x.who === w)) || null;
+  },
   newWish() {
-    const last = Progress.get('wish', null), ready = WISHES.filter((w) => w.who !== last && K.AGENTS.some((a) => a.id === w.who));
-    if (ready.length) Progress.set('wish', pick(ready).who);
+    const last = Progress.get('potionWish', null), ready = WISHES.filter((w) => w.who !== last && K.AGENTS.some((a) => a.id === w.who));
+    if (ready.length) Progress.set('potionWish', pick(ready).who, { quiet: true });
   },
   hello(a) {
     const w = this.wish(); if (!w || a.id !== w.who) return false;
@@ -44,7 +51,7 @@ const Potions = {
   },
   grant(potId) {
     const w = this.wish(); if (!w || w.potion !== potId) return;
-    Progress.set('wish', null); this.wishWait = 75;
+    Progress.set('potionWish', null); this.wishWait = 75;
     Progress.update('wishGranted', (o) => [...new Set([...(o || []), w.who])], []);   // (for the sticker book: version 113)
     const a = K.AGENTS.find((x) => x.id === w.who);
     setTimeout(() => { K.narrate(POTION_LINES.granted[0]); K.say(w.who, pick(POTION_LINES.wish[w.who].thanks)); if (a) { K.FX.burst('heart', a.root.position.clone().add(V3(0, 1.6, 0)), 8); if (K.kind) K.kind(a); } }, 4200);
@@ -123,6 +130,7 @@ const Potions = {
       <div class="cd-shelf"></div><h3>Moth's spell book</h3><div class="cd-book"></div></div>`;
     p.querySelector('.cd-x').onclick = () => this.close();
     p.addEventListener('pointerdown', (e) => { if (e.target === p) this.close(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !p.hidden) { e.stopPropagation(); this.close(); } }, true);
     document.body.appendChild(p);
   },
   open() {
