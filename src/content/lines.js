@@ -24,7 +24,7 @@ const LINES = {
   },
   mochi: {
     chat: ['{name}... snack?', 'Mmm. {name}. Nice {tod}.', '{name}. You are my friend.'],
-    hello: ['Hello. I am Mochi.', 'Mmm... do you have a snack?', 'I love warm baths.', 'This is my clementine hat.'],
+    hello: ['Hello. I am Mochi.', 'Mmm... do you have a snack?', 'I love warm baths.', 'This is my clementine hat.', 'Mmm. Warm sun. Good nap.', 'I am not slow. I am relaxed.', 'My hat is a clementine. Do not eat it. I tried.', 'Mmm. Have you met my friend? She is a princess.'],
     sleepy: ['Zzz...', 'Mmm... cozy...'],
     go: ['Mmm. Okay. Going.', 'The {room}. Okay.', 'Slowly, slowly.'],
     here: ['I am already here. Mmm.'],
@@ -57,7 +57,7 @@ const LINES = {
 };
 LINES.julia = {
   chat: ['{name}, you look fabulous. Almost as fabulous as me.', 'Walk with me, {name}. We have a castle to run.', '{name}, I have a plan, and it is brilliant.'],
-  hello: ["Hello, darling. I'm Queen Julia.", 'The queen bee has arrived.', 'Everything under control? Good. I am in charge.', 'Oh, hello! Lucky you.'],
+  hello: ["Hello, darling. I'm Queen Julia.", 'The queen bee has arrived.', 'Everything under control? Good. I am in charge.', 'Oh, hello! Lucky you.', "Has anyone seen my princess? She's always off on an adventure.", 'Sweetie, a queen never runs. Unless there is cake.', 'I have forty gowns, darling. Forty-one, if you count the sparkly one.'],
   sleepy: ['Beauty sleep, sweetie. Do not disturb.', 'Zzz...'],
   go: ['The {room}? Make way!', 'On my way, darling.', 'The {room}. Time for an entrance.'],
   here: ["I'm already here, sweetie. Keep up."],
@@ -68,7 +68,7 @@ LINES.julia = {
 };
 LINES.clementine = {
   chat: ['{name}, wanna play princesses?', '{name}! Look at my dress!', '{name}, I am the boss of this castle. Okay?'],
-  hello: ["Hi! I'm Princess Clementine!", 'Do you like my dress? I have four!', "I'm a princess. And a little bit spooky.", "Let's go on an adventure!"],
+  hello: ["Hi! I'm Princess Clementine!", 'Do you like my dress? I have four!', "I'm a princess. And a little bit spooky.", "Let's go on an adventure!", "I have a cape made of moonlight. It's very spooky.", "I'm the boss of this castle. Mommy says I'm the boss of bedtime too. Not true.", 'Want to see my twirl? I can twirl a hundred times!', "Shh. I'm being a spooky princess. Boo!", "When I grow up I'm going to be a queen. And a witch. Both!"],
   sleepy: ['Five more minutes...', 'Zzz...'],
   go: ['To the {room}! Follow me!', 'Race you to the {room}!', 'Okay! Coming!'],
   here: ["I'm already here, silly!"],
@@ -80,7 +80,7 @@ LINES.clementine = {
 LINES.mum = {
   chat: ['{name}, have you had your supper?', 'Sit yourself down, {name}. You look worn out.', '{name}, wipe your feet, love.'],
   hello: ["Welcome to the inn, love! There's soup on the stove.", 'Wipe your feet, dear. Those cobbles are muddy.', "Have you seen my girl? She's never where I left her.",
-    'Busy, busy! The whole village is hungry today.', "A song, a story and a bowl of soup. That's what an inn is for.", 'The castle folk always bring the best stories.'],
+    'Busy, busy! The whole village is hungry today.', "A song, a story and a bowl of soup. That's what an inn is for.", 'The castle folk always bring the best stories.', "Kettle's on, love. There's always room for one more at the inn.", 'Mind the step, dear. And mind my pies!', 'Have you eaten? You look peaky. Here, take a bun.', 'That girl of mine has gone exploring again. Bless her.'],
   sleepy: ['Mmm... the bread can wait till morning...', 'Zzz...'],
   go: ['Off to the {room}, then.', 'The {room}? Right you are.', 'Coming, love!'],
   here: ["I'm right here, love."],
@@ -91,7 +91,7 @@ LINES.mum = {
 LINES.girl = {
   chat: ['{name}, wanna explore?', '{name}, have you ever seen a dragon? Up close?', '{name}, I found a secret path!'],
   hello: ["Hi! Did you come from the castle? What's it like inside?", "I'm going to be an explorer. Or a baker. Maybe both!", 'Mum says I ask too many questions. Is that a question?',
-    'Do you think the bell tower has bats? I think it has bats.', 'I found a shiny pebble. It might be magic. Probably not. Maybe!', "One day I'll go to the forest. Not today. But one day."],
+    'Do you think the bell tower has bats? I think it has bats.', 'I found a shiny pebble. It might be magic. Probably not. Maybe!', "One day I'll go to the forest. Not today. But one day.", "Did you know there's a secret tunnel under the castle? Probably.", "I found a shell shaped like a heart. It's for my best friend!", "I'm going to climb the bell tower one day. When Mum isn't looking.", "Clementine is my best friend. She's a real princess!"],
   sleepy: ['Just one more story...', 'Zzz...'],
   go: ['To the {room}! Race you!', 'Ooh, the {room}! Coming!', 'Okay, okay! Coming!'],
   here: ["I'm already here! Look!"],
@@ -102,7 +102,7 @@ LINES.girl = {
 LINES.stableboy = {
   chat: ['{name}, the horses like you.', '{name}, do you want to brush a pony?', '{name}... um. Hello again.'],
   hello: ['Oh! Hello. Sorry, I was talking to the horses.', "Shh. The foal is sleeping. Isn't she tiny?", 'The horses like it when you hum to them. Hmm hmm hmm.',
-    "I'm not scared of anything. Except geese.", 'I brushed every horse today. Twice.', 'Mochi can visit the stable any time. The horses like him.'],
+    "I'm not scared of anything. Except geese.", 'I brushed every horse today. Twice.', 'Mochi can visit the stable any time. The horses like him.', "The ponies like the princess best. Don't tell the queen.", 'Clover chased a goose today. The goose won.', "Um. Hello. Do you want to pat a pony? They're very gentle.", "I'm saving up for a saddle with stars on it."],
   sleepy: ['Shh... the horses are dreaming...', 'Zzz...'],
   go: ['The {room}? Okay.', 'Um, coming!', 'To the {room}, then.'],
   here: ["I'm, um, here already."],
@@ -114,7 +114,7 @@ LINES.moth = {
   chat: ['{name}. Do you believe in spells?', 'Hmm. {name}, you may stay. For now.', "{name}, don't touch my hat."],
   hello: ['I am a witch. A young one. It still counts.', "I wasn't watching you. I was watching the moon.", 'My cat is around here somewhere.',
     'Oh. It is you.', 'Shh. The moon is listening.', 'I was practising. You did not see anything.', 'My hat is not too big. My head is too small.',
-    'Want to see a spell? Later. Maybe.', 'Nocturna says I am her best student. Her only student.', 'Boo. Did I scare you? No? Hmph.'],
+    'Want to see a spell? Later. Maybe.', 'Nocturna says I am her best student. Her only student.', 'Boo. Did I scare you? No? Hmph.', 'Do not touch the cauldron. It bites. Sometimes.', 'I made a potion that turns things purple. Do not ask how I know.', 'Clementine is the only princess I like. Do not tell her.'],
   // her real name, said rarely: only at home in her hideout or at night (Sam, version 43)
   name: ["Tansy. That's my real name. Shh."],
   sleepy: ['I am not tired. I am resting my eyes.', 'Zzz...'],
@@ -183,6 +183,39 @@ const PAIRS = {
   'stardust>nocturna': ['Nocturna! Do some magic!', 'Very well. Behold... sparkles!'],
   'iris>mochi': ['Mochi! Can I sit on your head?', 'Mmm. Okay. Next to the clementine.'],
   'mochi>iris': ['Hello, tiny friend.', 'Hi hi, Mochi!'],
+};
+// (version 147) more little conversations among Sam's own cast, so the same two friends meeting don't always say the
+// same thing: greet() picks one of these or the pair's line above. Same keys as PAIRS: who speaks first > who answers.
+const MORE_PAIRS = {
+  'clementine>julia': [['Mommy, can I be queen for a day?', 'Only if I can be the princess, sweetie.'], ['Mommy! I found a spooky spider!', 'Lovely, darling. Keep it far away from Mommy.'], ['Mommy, will you brush my hair?', 'Of course, sweetie. One hundred strokes, like a real queen.']],
+  'julia>clementine': [['Sweetie, who is the most fabulous princess in the kingdom?', 'Me! Because I am the boss!'], ['Darling, did you eat all the cake again?', 'No! It was Mochi. Probably.'], ['Clementine, sweetie, give Mommy a big hug.', 'The biggest hug in Bramblemoon!']],
+  'clementine>mochi': [['Mochi! Want to play hide and seek?', 'Mmm. I will hide here. Lying down.'], ['Mochi, are you a dragon today?', 'Not yet. After snack.'], ['Mochi, I love you!', 'Mmm. Love you too. Do you have a snack?']],
+  'mochi>clementine': [['Clementine. Bath time?', 'No bath! I am the boss of baths!'], ['Clementine. You are my best friend.', 'And you are my best capybara!']],
+  'clementine>moth': [['Moth, can I help you make a potion?', 'Fine. Do not touch the purple one.'], ['Moth! Do you want to be my spooky best friend?', 'I do not have best friends. ...Maybe one.']],
+  'moth>clementine': [['Princess. You have cake on your crown.', 'That is a decoration!'], ['Clementine. Want to see something spooky?', 'Yes! Yes! Show me!']],
+  'clementine>mum': [['Mum, can I have a cookie?', 'Just one, love. Well. Maybe two.'], ['Mum, your inn smells like cake!', 'That is because there is cake, love!']],
+  'mum>clementine': [['Hello, my little princess! Hungry?', 'Always! I am the boss of eating!'], ['Clementine, love, you have mud on your gown.', 'It is a spooky gown. Mud is spooky.']],
+  'clementine>girl': [['Let us go on an adventure!', 'Yes! Where to? Everywhere!'], ['Want to be in my royal club?', 'Yes! Can the password be cupcake?']],
+  'girl>clementine': [['Race you to the well!', 'I am faster! Because I am the boss!'], ['Can I try on your crown?', 'Only for one minute. Okay, two.']],
+  'clementine>stableboy': [['Can I ride a pony, please?', 'Um. Okay. Hold on tight, Princess.'], ['What is your pony called?', 'Clover. She likes apples. And you.']],
+  'stableboy>clementine': [['Princess. The ponies say hello.', 'Hello, ponies! I am the boss of ponies!'], ['Um. Do you want to brush a pony?', 'Yes! The fluffiest one!']],
+  'julia>mochi': [['Mochi, darling, that hat is so last season.', 'Mmm. It is a clementine. It is always in season.']],
+  'mochi>julia': [['Fancy lady. Do you have a snack?', 'For you, Mochi? Always, sweetie.']],
+  'julia>mum': [['Mum, darling, you must teach me to bake.', 'Of course, Your Majesty. Roll up those sparkly sleeves!']],
+  'mum>julia': [['Your Majesty, the inn is full for the ball tonight!', 'Fabulous, darling. Save me the best table.']],
+  'mum>girl': [['Did you wash your hands, love?', 'Yes! Well. One of them.'], ['Come here, sweetheart. Let me fix your hair.', 'Mum! I am too busy exploring!']],
+  'girl>mum': [['Mum! Can I stay up late tonight?', 'Just this once, love. It is a special night.'], ['Mum, I found a frog!', 'Lovely, dear. Not in the kitchen, please.']],
+  'girl>stableboy': [['Can I feed the ponies?', 'Okay. Flat hand. Like this.'], ['Are you shy?', 'Um. A little. Not with ponies.']],
+  'stableboy>girl': [['Want to see the new foal?', 'Yes! Yes! Is it tiny?']],
+  'moth>girl': [['You. Small one. Want to see a trick?', 'Yes! Do magic, Moth!']],
+  'girl>moth': [['Moth, are you a real witch?', 'Obviously. Do not tell anyone.']],
+  'moth>mum': [['Mum. Your pie is... adequate.', 'Thank you, Moth. Have another slice, love.']],
+  'mum>moth': [['Moth, love, have you eaten today?', 'Witches do not need to eat. ...Is that pie?']],
+  'mochi>mum': [['Mum. Snack, please.', 'Here you are, Mochi. A carrot, just for you.']],
+  'mum>mochi': [['Mochi! Out of the bread basket!', 'Mmm. It is warm in here.']],
+  'mochi>girl': [['Small friend. Pat my head.', 'You are so soft, Mochi!']],
+  'stableboy>julia': [['Your Majesty. Um. Your carriage is ready.', 'Thank you, darling. You are such a sweetie.']],
+  'julia>stableboy': [['Darling boy, is my pony brushed?', 'Yes, Your Majesty. Twice.']],
 };
 // anyone may say these about a friend who is asleep
 const SLEEPING_LINES = ['Shh... {name} is sleeping.', 'Night night, {name}.', 'Sweet dreams, {name}.'];
@@ -1105,10 +1138,10 @@ const DAY_LINES = {
     rain: 'It is a rainy day! Puddles everywhere, and the frogs are very happy about it.',
   },
   fan: {
-    market: ['Market day, my lambs! Fresh buns, and mind your pennies.', 'Off to the market, love. I want the best apples before they go.'],
-    ball: ['Tonight, darling, we dance. I have the perfect gown. Of course I do.', 'A ball! Brilliant. Everyone will be looking at me, sweetie.'],
-    moon: ['Full moon. The tower likes it. So do I. Shh.', 'The bats are out tonight. They are my friends. Do not make it weird.'],
-    rain: ['Puddles! I am the boss of splashing!', 'Rain, rain, I am the boss of you! Splash!'],
+    market: ['Market day, my lambs! Fresh buns, and mind your pennies.', 'Off to the market, love. I want the best apples before they go.', "The cheese stall is my favourite, love. Don't tell the baker.", 'Mind your pockets, dears, and save some room for a bun!'],
+    ball: ['Tonight, darling, we dance. I have the perfect gown. Of course I do.', 'A ball! Brilliant. Everyone will be looking at me, sweetie.', 'Sweetie, the ball is tonight. Mommy needs three hours to get ready.', 'I shall dance every dance, darling. Even the silly ones.', 'A crown, a gown and a twirl. That is all a queen needs, sweetie.'],
+    moon: ['Full moon. The tower likes it. So do I. Shh.', 'The bats are out tonight. They are my friends. Do not make it weird.', 'The moon is full. Good for spells. Better for staring at.', "Full moon. Even my cat is excited. She's pretending not to be.", 'On full moon nights the bats sing. Quietly. Listen.'],
+    rain: ['Puddles! I am the boss of splashing!', 'Rain, rain, I am the boss of you! Splash!', 'Splash! I am the boss of puddles!', 'Mommy, I need my wellies! No, my spooky wellies!', 'Rain is just the sky having a bath. I love baths!'],
   },
   treat: {
     buns: 'A warm sticky bun from the market! Yum.',
@@ -1151,7 +1184,7 @@ const RIDE_LINES = {
 const KEEPSAKE_LINES = { new: ['Something new has gone on a memory shelf at home, to remember the day by. Go and have a look!'] };
 
 // (version 132) the mission board in Clementine's tower, when nobody wants anything just now
-const MISSION_LINES = { none: ['Nothing on the mission board just now. Why not go exploring? Tap Places and pick somewhere new!', 'The mission board is empty for now. Somebody will want something soon. Shall we go for a walk?'] };
+const MISSION_LINES = { none: ['Nothing on the mission board just now. Why not go exploring? Tap Places and pick somewhere new!', 'The mission board is empty for now. Somebody will want something soon. Shall we go for a walk?', 'Nothing on the board yet. Shall we visit Mochi? He is probably napping somewhere sunny.', 'The board is empty. Why not take Clementine to see somebody new?', 'No missions just now. Somebody might have a letter for the princess soon!'] };
 
 // (version 133) the Cloud Kingdom, up the beanstalk in the forest (src/places/clouds.js)
 const CLOUD_LINES = {
@@ -1202,6 +1235,33 @@ const ADVENTURE_LINES = {
     done: ['Turn around, sweetie. Ta-da! A rainbow ribbon train. You will be the star of the ball!', 'Fabulous, darling. Simply fabulous. Just like your mother.'],
     thanks: ['My rainbow train! Look how it swishes, Mommy!', 'Thank you, Mommy! I am going to twirl all night!'],
   },
+  bakingApron: {
+    letter: 'Dear Clementine. It is baking day at the inn, and every good baker needs an apron. I have sewn you one, with lace and little strawberries. Come and help me, love! From Mum.',
+    hint: ['Take Princess Clementine to see Mum at the inn in the village.', 'Mum needs strawberries. Take Princess Clementine to the kitchen garden to pick some!', 'Now a sack of flour! Take Princess Clementine to the village market.', 'Clementine has the strawberries and the flour! Take her back to Mum at the inn.'],
+    ask: ['There she is, my little baker! I have made you an apron, love. Just needs finishing.', 'We need strawberries from the kitchen garden, and flour from the market. Off you pop!'],
+    remind: ['Strawberries from the garden, love, and flour from the market. Then we bake!'],
+    found: { strawberries: 'Big red strawberries, warm from the sun!', flour: 'A little sack of flour, soft as snow.' },
+    done: ['Arms up! There. Your very own baking apron. Doesn\'t she look a picture?', 'Now, let\'s make the biggest strawberry cake in Bramblemoon!'],
+    thanks: ['My apron has strawberries on it! Thank you, Mum!', 'I am the boss baker now! Cake time!'],
+  },
+  friendBracelets: {
+    letter: 'Clementine! I want to make us friendship bracelets. One for you and one for me, so we are best friends forever. Meet me in the village! From your friend in the village.',
+    hint: ['Take Princess Clementine to the village to see the village girl.', 'The bracelets need shells. Take Princess Clementine to the Sea Cliffs to find some!', 'Now shiny beads! Take Princess Clementine to the Caves to find crystal beads.', 'Clementine has the shells and the beads! Take her back to the village girl in the village.'],
+    ask: ['You came! Let\'s make friendship bracelets. One for you, one for me!', 'We need tiny shells from the Sea Cliffs, and shiny beads from the Caves. Ready? Go!'],
+    remind: ['Shells from the Sea Cliffs, and beads from the Caves! Hurry, hurry!'],
+    found: { shells: 'Tiny pink shells, with the sea still in them!', beads: 'Crystal beads from the Caves, every colour of the rainbow!' },
+    done: ['Hold out your wrist! There. Now we match. Best friends forever!', 'Hee hee! Whenever you look at it, you have to think of me!'],
+    thanks: ['Best friends forever! Thank you!', 'Our bracelets match! I am never taking it off!'],
+  },
+  ponyRosette: {
+    letter: 'Dear Princess Clementine. The ponies voted, and you are their favourite princess. I made you a rosette, like the prize ponies get. It just needs finishing. Come to the paddock. From the stable boy.',
+    hint: ['Take Princess Clementine to see the stable boy in the paddock.', 'The ponies want an apple. Take Princess Clementine to the lake to find one!', 'Now a silver hair from a unicorn! Take Princess Clementine to Unicorn Island.', 'Clementine has the apple and the unicorn hair! Take her back to the stable boy in the paddock.'],
+    ask: ['Um. Hello, Princess. The ponies voted. You are their favourite.', 'I need an apple from the lake, for the ponies, and a silver unicorn hair, for the rosette. If that is okay.'],
+    remind: ['An apple from the lake, and a unicorn hair from the island. Please.'],
+    found: { apple: 'A shiny red apple. The ponies will love it!', unicornHair: 'A silver unicorn hair! It glitters like starlight.' },
+    done: ['There. A prize rosette. For the best princess. The ponies say so.', 'The ponies are very happy. So am I. Um. Thank you.'],
+    thanks: ['A real prize rosette! The ponies love me best!', 'Thank you! I will wear it when I ride!'],
+  },
   blossomCrown: {
     letter: 'Dear Clementine. Mmm. I have a clementine hat. You should have one too. A crown of clementine blossoms. Come to the garden. From Mochi.',
     hint: ['Take Princess Clementine to see Mochi in the kitchen garden.', 'Mochi needs clementine blossoms. Take Princess Clementine to Bramblemoon Forest to find them!', 'Now golden thread to tie them with! Take Princess Clementine to the inn in the village. Mum has left some out.', 'Clementine has the blossoms and the thread! Take her back to Mochi in the kitchen garden.'],
@@ -1214,4 +1274,4 @@ const ADVENTURE_LINES = {
 };
 const PLACE_LINES = { clouds: CLOUD_LINES, cliffs: CLIFF_LINES, crag: CRAG_LINES, tower: TOWER_LINES, dungeon: DUNGEON_LINES, nest: NEST_LINES, ballroom: BALLROOM_LINES, village: VILLAGE_LINES, inn: INN_LINES, hideout: HIDEOUT_LINES, garden: GARDEN_LINES, paddock: PADDOCK_LINES, lake: LAKE_LINES, dream: DREAM_LINES, forest: FOREST_LINES, island: ISLAND_LINES, ice: ICE_LINES, caves: CAVE_LINES, icehall: ICEHALL_LINES, lagoon: LAGOON_LINES };
 
-export { ADVENTURE_LINES, CLOUD_LINES, MISSION_LINES, KEEPSAKE_LINES, RIDE_LINES, CLIFF_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };
+export { MORE_PAIRS, ADVENTURE_LINES, CLOUD_LINES, MISSION_LINES, KEEPSAKE_LINES, RIDE_LINES, CLIFF_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, BIRTHDAY_LINES, CRAG_LINES, POTION_LINES, TOWER_LINES, STYLE_LINES, HIDE_LINES, SEASON_LINES, LAGOON_LINES, PRESENT_LINES, ICEHALL_LINES, CAVE_LINES, ICE_LINES, ISLAND_LINES, FOREST_LINES, MAP_LINES, QUEST_LINES, TREASURE_LINES, WEATHER_LINES, DREAM_LINES, LAKE_LINES, WISH_LINES, BALLROOM_LINES, GARDEN_LINES, PADDOCK_LINES, PLACE_LINES, HIDEOUT_LINES, INN_LINES,  DUNGEON_LINES, LINES, MOMENT_LINES, NARRATION, NEST_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, VILLAGE_LINES };

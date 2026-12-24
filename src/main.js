@@ -22,7 +22,7 @@ import { meshyOutfits, meshyRig } from './engine/meshy.js';
 import { ROOMS, ROOM_IDS, roomWord } from './content/rooms.js';
 import { FAVOURITE_LINES, MISSION_LINES } from './content/lines.js';
 import { DEFS } from './content/cast.js';
-import { LINES, MOMENT_LINES, NARRATION, WISH_LINES, PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, STYLE_LINES } from './content/lines.js';
+import { LINES, MOMENT_LINES, NARRATION, WISH_LINES, PAIRS, MORE_PAIRS, PORTRAIT_LINES, SLEEPING_LINES, SLOT_WORD, TEA_LINES, STYLE_LINES } from './content/lines.js';
 import { VERB_LABEL, resolveVerb } from './content/verbs.js';
 import { ICON } from './ui/icons.js';
 import { PLACES, PLACE_LIST, groundAt, openFloorWander, placeWalk, placeAt, placeChain, placeOf, portalIn, portalOut, viewOf, viewOfPlace } from './engine/places.js';
@@ -3681,7 +3681,7 @@ function greet(a, b, chat = false) {
   Chat.busy = true; Chat.safety = setTimeout(() => endChat(2), 14000);
   const now = nowS(); a.lastGreet[b.id] = now; b.lastGreet[a.id] = now;
   const asleep = b.verb === 'sleep' || b.verb === 'nap';
-  const pair = PAIRS[a.id + '>' + b.id];
+  const k = a.id + '>' + b.id, pairs = [...(PAIRS[k] ? [PAIRS[k]] : []), ...(MORE_PAIRS[k] || [])], pair = pairs.length ? pairs[(Math.random() * pairs.length) | 0] : null;   // (version 147: a choice of conversations)
   let l1, l2;
   if (asleep) { l1 = pickLine(a.id, SLEEPING_LINES, (t) => fillLine(t, b)); l2 = 'Zzz...'; }
   else if (pair && Math.random() < (chat ? 0.45 : 0.7)) [l1, l2] = pair;
