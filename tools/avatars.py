@@ -9,6 +9,7 @@ SRC = os.path.join(ROOT, 'assets', 'portraits')
 OUT = os.path.join(SRC, 'faces')
 SIZE = 256
 CROPS = {   # the storybook portraits of version 39
+    'alexander': (339, 307, 460),
     'iris': (330, 390, 500),
     'isla': (300, 395, 480),
     'mochi': (375, 450, 520),

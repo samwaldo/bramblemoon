@@ -125,7 +125,21 @@ LINES.moth = {
   verb: { tea: ['Moonflower honey in mine, please.', 'I suppose this is... nice.'], read: ['Page three hundred and twelve. Toad spells.', 'Shh. I am reading.'], look: ['This painting has secrets. I can tell.'], magic: ['Stars, turn.', 'Watch closely. Nocturna taught me this one.'], stargaze: ['That one is the Owl. That one is the Teacup.', 'The moon is my favourite.'], sleep: ['Goodnight, moon.'] },
 };
 
+LINES.alexander = {
+  hello: ['Clementine! Race you to the drawbridge!', 'I’m getting stronger. Yesterday I needed both hands for this sword.',
+    'When I’m king, I’ll ride out in front. Even if I’m a bit scared.', 'If there’s a war, we’ll defend the pass together.',
+    'My kingdom’s just over the hills. I’m here to visit Clementine.'],
+  chat: ['Shall we stand guard together?', 'Can you see the pass from here?'],
+  greet: ['Good day! Shall we explore?'], reply: ['I’d like that!'], sleepy: ['Five more minutes, please.'],
+  go: ['I’ll lead the way!', 'Right behind you!'], here: ['Already here!'],
+  compliment: ['You look ready for the royal ball!'],
+  verb: { tea: ['One for me and one for Clementine.'], look: ['There’s the drawbridge!'], dance: ['One, two, turn!'],
+    sleep: ['Goodnight, Bramblemoon.'], read: ['A map of the pass!'], eat: ['May I have another?'] },
+};
+
 const PAIRS = {
+  'alexander>clementine': ['Clementine! Race you to the drawbridge!', 'Ready, steady, go!'],
+  'clementine>alexander': ['Alexander! Did you bring your wooden sword?', 'Yes! Shall we guard the pass?'],
   // the second tier and the castle (version 38)
   'mum>nocturna': ['Nocturna, love, you have flour on your horns.', 'Mwa-ha... oh. Do I?'],
   'nocturna>mum': ['Your bread smells divine, Mum.', 'Thank you, dear. Hands off till it cools.'],
@@ -374,6 +388,7 @@ const TEA_LINES = {
     nocturna: ['Welcome to a most splendid tea party. Mwa-ha-ha!'],
   },
   cheers: {
+    alexander: ['To friends on both sides of the hills!'],
     clementine: ['Cheers, everybody! Clink!', 'Cups up! Cheers!'],
     julia: ['To the most fabulous castle in the world. Cheers!'],
     isla: ['Cheers! Clink clink!'],
@@ -1091,6 +1106,9 @@ const FAVOURITE_LINES = {
   'girl:play|prance': 'The village girl loves playing! That goes in the journal.',
   'girl:dance': 'The village girl loves dancing! That goes in the journal.',
   'girl:look': 'The village girl loves exploring! That goes in the journal.',
+  'alexander:look': 'Alexander loves keeping watch! That goes in the journal.',
+  'alexander:dance': 'Alexander loves dancing at the ball! That goes in the journal.',
+  'alexander:tea': 'Alexander loves tea parties! That goes in the journal.',
   'stableboy:brush': 'The stable boy loves brushing the ponies! That goes in the journal.',
   'stableboy:eat|tea': 'The stable boy loves apples! That goes in the journal.',
   'stableboy:look|sit': 'The stable boy loves quiet places! That goes in the journal.',
