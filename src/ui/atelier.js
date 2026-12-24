@@ -30,6 +30,8 @@ let K = null;
 const $ = (s, el = document) => el.querySelector(s);
 const LOOKS_KEY = 'bramblemoon.looks', MAX_LOOKS = 8;
 const gownOf = (k) => GOWNS.find((g) => g.key === k);
+// Saved snapshots are transparent. Keep the scene out of the save so older looks get it too.
+const backdrop = (k) => `url(assets/portraits/scenes/${gownOf(k)?.scene || 'throne'}.webp) center / cover`;
 const hairName = (id, key) => (hairsFor(id).find((h) => h[0] === key) || [])[3] || key;
 // (version 142) a little picture for a hair style's card: a round face with her hair done that way, in the colour chosen
 const styleIcon = (style, css) => {
@@ -179,7 +181,7 @@ const Atelier = {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'at-card' + (on ? ' on' : '') + (cls ? ' ' + cls : ''); b.title = title;
       b.innerHTML = html; b.onclick = () => { K.sound('select'); click(); this.fill(); this.refreshPreview(); }; g.appendChild(b); return b;
     };
-    const pic = (k) => `<img alt="" loading="lazy" src="assets/wardrobe/${this.who}-${k}.webp">`;
+    const pic = (k) => `<img alt="" style="background:${backdrop(k)}" loading="lazy" src="assets/wardrobe/${this.who}-${k}.webp">`;
     const noPic = (b, emoji) => { const img = $('img', b); if (img) img.onerror = () => img.replaceWith(Object.assign(document.createElement('span'), { className: 'at-emoji', textContent: emoji })); };
     if (this.tab === 'gowns') {
       for (const gw of GOWNS) {
@@ -202,7 +204,7 @@ const Atelier = {
       // saved looks: the first card keeps the one being tried on; the others put a saved one back on (✕ forgets it)
       card(false, '<span class="at-emoji">＋</span><span>Save this look</span>', 'Save this look', () => this.saveLook(), 'at-save');
       Looks.of(this.who).forEach((L, i) => {
-        const b = card(false, `${L.img ? `<img alt="" src="${L.img}">` : `<span class="at-emoji">${gownOf(L.gown)?.emoji || '👗'}</span>`}<span>${L.name}</span>`, L.name, () => {
+        const b = card(false, `${L.img ? `<img alt="" style="background:${backdrop(L.gown)}" src="${L.img}">` : `<span class="at-emoji">${gownOf(L.gown)?.emoji || '👗'}</span>`}<span>${L.name}</span>`, L.name, () => {
           if (d.gown !== L.gown) this.twirl(); d.gown = L.gown; d.hair = L.hair; d.style = L.style || stylesFor(this.who)[0][0]; d.wear = new Set(L.wear); this.tab = 'gowns';
         });
         const x = document.createElement('span'); x.className = 'at-forget'; x.textContent = '✕'; x.title = 'Forget this look';
@@ -286,6 +288,7 @@ const Atelier = {
   },
   refreshPreview() {
     const d = this.draft, who = this.who, file = gownFiles(who)[d.gown];
+    this.canvas.parentElement.style.background = backdrop(d.gown);
     if (!Models.has(file)) {   // a gown nobody has worn yet is fetched now
       this.wait.textContent = 'Fetching the gown…'; this.wait.hidden = false; const want = [who, d.gown];
       Models.load([file]).then(() => {

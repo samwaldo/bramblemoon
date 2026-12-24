@@ -17,16 +17,16 @@ const DRESSERS = {
 const GOWNS = [
   { key: 0, name: 'Sunrise gown', emoji: '🌅', kind: 'ball', tags: { clementine: '', julia: '-gold' } },
   { key: 1, name: 'Rose gown', emoji: '🌹', kind: 'ball', tags: { clementine: '-crimson', julia: '-crimson' } },
-  { key: 2, name: 'Starry gown', emoji: '🌙', kind: 'ball', tags: { clementine: '-violet', julia: '-violet' } },
-  { key: 3, name: 'Spooky gown', emoji: '🦇', kind: 'spooky', tags: { clementine: '-fairy', julia: '-fairy' } },
+  { key: 2, scene: 'stars', name: 'Starry gown', emoji: '🌙', kind: 'ball', tags: { clementine: '-violet', julia: '-violet' } },
+  { key: 3, scene: 'moon', name: 'Spooky gown', emoji: '🦇', kind: 'spooky', tags: { clementine: '-fairy', julia: '-fairy' } },
   { key: 4, name: 'Rainbow gown', emoji: '🌈', kind: 'ball', tags: { clementine: '-rainbow', julia: '' } },
   { key: 5, name: 'Sea-queen gown', emoji: '🐚', kind: 'ball', tags: { clementine: '-sea', julia: '-sea' } },
   { key: 6, name: 'Queen-bee gown', emoji: '🐝', kind: 'ball', tags: { clementine: '-bee', julia: '-bee' } },
   { key: 7, name: 'Sunset-rose gown', emoji: '🌷', kind: 'ball', tags: { clementine: '-rose', julia: '-rose' } },
-  { key: 8, name: 'Starlight ball gown', emoji: '⭐', kind: 'ball', tags: { clementine: '-star', julia: '-star' } },
-  { key: 9, name: 'Pop-star dress', emoji: '🎤', kind: 'party', tags: { clementine: '-pop', julia: '-pop' } },
-  { key: 10, name: 'Riding clothes', emoji: '🐴', kind: 'outdoor', tags: { clementine: '-ride', julia: '-ride' } },
-  { key: 11, name: 'Cosy nightgown', emoji: '🛌', kind: 'bed', tags: { clementine: '-night', julia: '-night' } },
+  { key: 8, scene: 'stars', name: 'Starlight ball gown', emoji: '⭐', kind: 'ball', tags: { clementine: '-star', julia: '-star' } },
+  { key: 9, scene: 'stage', name: 'Pop-star dress', emoji: '🎤', kind: 'party', tags: { clementine: '-pop', julia: '-pop' } },
+  { key: 10, scene: 'hills', name: 'Riding clothes', emoji: '🐴', kind: 'outdoor', tags: { clementine: '-ride', julia: '-ride' } },
+  { key: 11, scene: 'bedtime', name: 'Cosy nightgown', emoji: '🛌', kind: 'bed', tags: { clementine: '-night', julia: '-night' } },
   { key: 12, name: 'Snow-queen gown', emoji: '❄️', kind: 'ball', tags: { clementine: '-snow', julia: '-snow' } },   // (version 73, for the Ice Kingdom)
   { key: 13, name: 'Unicorn gown', emoji: '🦄', kind: 'ball', tags: { clementine: '-unicorn', julia: '-unicorn' } },   // (version 74, for Unicorn Island)
 ];
