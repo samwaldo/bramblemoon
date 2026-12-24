@@ -44,13 +44,13 @@ function headOf(r) {
 function bodyOf(r) {
   if (r._body) return r._body;
   const hp = r.at('Hips'), m = r.skins[0], pos = m.geometry.attributes.position, v = new THREE.Vector3(), N = 40, top = r.at('neck').y;
-  const backs = new Array(N).fill(0), rads = new Array(N).fill(0), bin = (y) => Math.max(0, Math.min(N - 1, Math.floor(y / top * N)));
+  const backs = new Array(N).fill(0), fronts = new Array(N).fill(0), rads = new Array(N).fill(0), bin = (y) => Math.max(0, Math.min(N - 1, Math.floor(y / top * N)));
   m.updateWorldMatrix(true, true); m.skeleton.update();
   for (let i = 0; i < pos.count; i += 2) { m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld); if (v.y < 0 || v.y > top) continue;
-    const dx = v.x - hp.x, dz = v.z - hp.z, b = bin(v.y); if (dz < 0) { rads[b] = Math.max(rads[b], Math.hypot(dx, dz)); if (Math.abs(dx) < 0.09) backs[b] = Math.max(backs[b], -dz); } }
+    const dx = v.x - hp.x, dz = v.z - hp.z, b = bin(v.y); if (dz < 0) { rads[b] = Math.max(rads[b], Math.hypot(dx, dz)); if (Math.abs(dx) < 0.09) backs[b] = Math.max(backs[b], -dz); } else if (Math.abs(dx) < 0.12) fronts[b] = Math.max(fronts[b], dz); }
   const smooth = (a) => a.map((x, i) => Math.max(x, a[i - 1] || 0, a[i + 1] || 0));
   const B = smooth(backs), RR = smooth(rads), at = (a) => (y) => a[bin(y)];
-  return (r._body = { cx: hp.x, cz: hp.z, back: at(B), rad: at(RR) });
+  return (r._body = { cx: hp.x, cz: hp.z, back: at(B), rad: at(RR), front: at(smooth(fronts)) });   // (front: version 147, for the apron)
 }
 // ---------- the errands' presents (version 96): each friend helped gives Clementine one of these ----------
 // a gold chain round the neck, for a pendant to hang on
@@ -148,6 +148,47 @@ const OUTING_MAKERS = {
       mesh(G_BALL, MAT.plain(0xf28a24, { roughness: 0.55 }), 0, 0, 0, o, { cast: false }).scale.setScalar(hr * 0.15);
       mesh(G_BALL, leaf, 0, hr * 0.14, 0, o, { cast: false }).scale.set(hr * 0.09, hr * 0.03, hr * 0.05); }
     return g;
+  },
+  // ---- (version 147) the next three adventures' prizes ----
+  bakingApron(r) {   // from Mum: a white apron edged in lace, dotted with little strawberries, tied with a pink bow at the back
+    const hp = r.at('Hips'), P = bodyOf(r), top = hp.y + 0.06, bot = Math.max(0.12, hp.y * 0.42), rows = 10, cols = 16, half = 0.85;
+    const g = r.attach('Hips', V3(P.cx, 0, P.cz)), pos = [], idx = [];
+    for (let j = 0; j <= rows; j++) { const y = top - (top - bot) * j / rows, k = j / rows, R = P.front(y) + 0.02 + k * 0.02, w = half * (0.75 + 0.25 * k);
+      for (let i = 0; i <= cols; i++) { const t = -w + 2 * w * i / cols; pos.push(Math.sin(t) * R, y, Math.cos(t) * R); } }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = j * (cols + 1) + i, b = a + cols + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    mesh(geo, MAT.plain(0xfffaf2, { roughness: 0.8, side: THREE.DoubleSide }), 0, 0, 0, g, { cast: false });
+    const hem = []; for (let i = 0; i <= cols; i++) { const q = (rows * (cols + 1) + i) * 3; hem.push(V3(pos[q], pos[q + 1], pos[q + 2])); }
+    const lace = MAT.plain(0xffd6e6, { roughness: 0.7 });
+    for (let i = 0; i < hem.length - 1; i++) { const m = hem[i].clone().lerp(hem[i + 1], 0.5); mesh(G_BALL, lace, m.x, m.y - 0.006, m.z + 0.004, g, { cast: false }).scale.set(0.018, 0.014, 0.006); }   // (scallops)
+    const red = MAT.plain(0xe23a4a, { roughness: 0.5 }), leaf = MAT.plain(0x58b377, { roughness: 0.7 });
+    for (const [u, v] of [[0.3, 0.35], [0.65, 0.3], [0.45, 0.62], [0.2, 0.75], [0.78, 0.7]]) { const j = Math.round(v * rows), i = Math.round(u * cols), q = (j * (cols + 1) + i) * 3;
+      const x = pos[q] * 1.04, y = pos[q + 1], z = pos[q + 2] * 1.04 + 0.004; mesh(G_BALL, red, x, y, z, g, { cast: false }).scale.set(0.013, 0.016, 0.008); mesh(G_BALL, leaf, x, y + 0.014, z, g, { cast: false }).scale.set(0.01, 0.005, 0.005); }
+    const pink = MAT.plain(0xee7fa8, { roughness: 0.5 }), bz = -P.back(top) - 0.03;
+    for (const sx of [1, -1]) { const loop = mesh(new THREE.ConeGeometry(0.04, 0.09, 8), pink, sx * 0.045, top, bz, g, { cast: false }); loop.rotation.z = sx * Math.PI / 2; loop.scale.z = 0.5; }
+    return g;
+  },
+  friendBracelets(r) {   // from the village girl: a bracelet of shells and rainbow beads on each wrist, one for her and one to match
+    const cols = [0xe8452e, 0xf2a93a, 0xf6d24a, 0x58b377, 0x4f8fe0, 0x7a68d0, 0xee7fa8], bead = new THREE.SphereGeometry(1, 8, 6), shell = MAT.plain(0xffe0ea, { roughness: 0.5 });
+    const [wl, wr] = ['LeftHand', 'RightHand'].map((side) => {
+      const w = r.attach(side, r.at(side).add(V3(0, 0.035, 0)));
+      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, m = i % 4 === 0 ? shell : MAT.plain(cols[i % cols.length], { roughness: 0.35 }); mesh(bead, m, Math.cos(a) * 0.034, 0, Math.sin(a) * 0.034, w, { cast: false }).scale.setScalar(i % 4 === 0 ? 0.011 : 0.0085); }
+      return w;
+    });
+    // (one thing on two wrists: showing or hiding the left one does both)
+    let vis = true; Object.defineProperty(wl, 'visible', { get: () => vis, set: (v) => { vis = v; wr.visible = v; }, configurable: true });
+    return wl;
+  },
+  ponyRosette(r) {   // from the stable boy: a blue prize rosette with a gold middle and two ribbon tails, on one side of her hair
+    return hairSides(r, (hr) => {
+      const d = new THREE.Group(), blue = MAT.plain(0x3f6fd0, { roughness: 0.55 }), white = MAT.plain(0xfffaf2, { roughness: 0.6 });
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; mesh(G_BALL, blue, Math.cos(a) * hr * 0.16, Math.sin(a) * hr * 0.16, 0, d, { cast: false }).scale.set(hr * 0.09, hr * 0.09, hr * 0.03); }
+      for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + 0.3; mesh(G_BALL, white, Math.cos(a) * hr * 0.09, Math.sin(a) * hr * 0.09, hr * 0.015, d, { cast: false }).scale.set(hr * 0.06, hr * 0.06, hr * 0.02); }
+      mesh(G_BALL, shine(0xf2c14e, 0.45), 0, 0, hr * 0.03, d, { cast: false }).scale.set(hr * 0.07, hr * 0.07, hr * 0.03);
+      for (const sx of [-1, 1]) { const tail = mesh(boxGeo(hr * 0.09, hr * 0.32, hr * 0.012), blue, sx * hr * 0.06, -hr * 0.3, -hr * 0.01, d, { cast: false }); tail.rotation.z = sx * 0.25; }
+      d.scale.setScalar(1.9); d.rotation.y -= 0.6;   // (big enough to see, and turned to face the front a little)
+      return d;
+    }, [1]);
   },
 };
 const GIFT_MAKERS = {

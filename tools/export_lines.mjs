@@ -10,11 +10,12 @@ import { QUESTS } from '../src/content/quests.js';
 import { OUTINGS } from '../src/content/outings.js';
 import { ADVENTURES } from '../src/content/adventures.js';
 import { STORIES } from '../src/content/stories.js';
-import { ADVENTURE_LINES, MISSION_LINES, KEEPSAKE_LINES, RIDE_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, BIRTHDAY_LINES, POTION_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES, SEASON_LINES, HIDE_LINES, STYLE_LINES } from '../src/content/lines.js';
+import { MORE_PAIRS, ADVENTURE_LINES, MISSION_LINES, KEEPSAKE_LINES, RIDE_LINES, DAY_LINES, FAVOURITE_LINES, OUTING_LINES, SLOT_WORD, LINES, PAIRS, SLEEPING_LINES, PORTRAIT_LINES, MOMENT_LINES, TEA_LINES, NARRATION, PLACE_LINES, WISH_LINES, WEATHER_LINES, BIRTHDAY_LINES, POTION_LINES, TREASURE_LINES, QUEST_LINES, MAP_LINES, PRESENT_LINES, SEASON_LINES, HIDE_LINES, STYLE_LINES } from '../src/content/lines.js';
 const roles = {};
 const add = (who, t) => { const r = roles[who] = roles[who] || { fixed: new Set(), templated: new Set() }; (/\{/.test(t) ? r.templated : r.fixed).add(t); };
 for (const [id, L] of Object.entries(LINES)) for (const [k, v] of Object.entries(L)) (k === 'verb' ? Object.values(v).flat() : v).forEach((t) => add(id, t));
 for (const [k, [a, b]] of Object.entries(PAIRS)) { const [x, y] = k.split('>'); add(x, a); add(y, b); }
+for (const [k, list] of Object.entries(MORE_PAIRS)) { const [x, y] = k.split('>'); for (const [a, b] of list) { add(x, a); add(y, b); } }   // (version 147)
 for (const id of Object.keys(LINES)) SLEEPING_LINES.forEach((t) => add(id, t));
 for (const [id, a] of Object.entries(PORTRAIT_LINES)) a.forEach((t) => add(id, t));
 NARRATION.flat().forEach((t) => add('narrator', t));

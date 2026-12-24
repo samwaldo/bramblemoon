@@ -31,6 +31,25 @@ const ADVENTURES = [
     { kind: 'find', room: 'inn', item: 'thread', emoji: '🧵', at: [3.6, 0, 0.2] },
     { kind: 'return', room: 'garden' },
   ] },
+  // (version 147: three more, from the rest of Sam's cast)
+  { id: 'bakingApron', title: 'The Baking Day Apron', giver: 'mum', gift: 'bakingApron', icon: '🧁', steps: [
+    { kind: 'visit', room: 'inn' },
+    { kind: 'find', room: 'garden', item: 'strawberries', emoji: '🍓', at: [-25.2, 0, 10.3] },
+    { kind: 'find', room: 'village', item: 'flour', emoji: '🌾', at: [45.8, 0, 70.3] },
+    { kind: 'return', room: 'inn' },
+  ] },
+  { id: 'friendBracelets', title: 'The Friendship Bracelets', giver: 'girl', gift: 'friendBracelets', icon: '💞', steps: [
+    { kind: 'visit', room: 'village' },
+    { kind: 'find', room: 'cliffs', item: 'shells', emoji: '🐚', at: [-4.6, 0, 0.8] },
+    { kind: 'find', room: 'caves', item: 'beads', emoji: '💎', at: [3.0, 0, 2.4] },
+    { kind: 'return', room: 'village' },
+  ] },
+  { id: 'ponyRosette', title: 'The Pony Rosette', giver: 'stableboy', gift: 'ponyRosette', icon: '🏅', steps: [
+    { kind: 'visit', room: 'paddock' },
+    { kind: 'find', room: 'lake', item: 'apple', emoji: '🍎', at: [50.4, 0, 9.6] },
+    { kind: 'find', room: 'island', item: 'unicornHair', emoji: '✨', at: [-3.6, 0, 4.8] },
+    { kind: 'return', room: 'paddock' },
+  ] },
 ];
 
 export { ADVENTURES };
