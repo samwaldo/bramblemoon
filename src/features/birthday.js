@@ -11,6 +11,7 @@ import { BIRTHDAY_LINES } from '../content/lines.js';
 import { AudioSys } from '../engine/audio.js';
 import { scene } from '../engine/renderer.js';
 
+const BIRTHDAYS_ENABLED = false; // Pause both scheduled birthdays and URL overrides.
 let K = null;
 const pick = (a) => a[(Math.random() * a.length) | 0];
 const CAST = ['clementine', 'julia', 'mochi', 'moth', 'mum', 'girl', 'stableboy'];
@@ -20,6 +21,7 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const Birthday = {
   who: null,
   init(kit) {
+    if (!BIRTHDAYS_ENABLED) return;
     K = kit;
     const q = /[?&]birthday=([a-z]+)/.exec(location.search), day = Math.floor(Date.now() / 864e5 - new Date().getTimezoneOffset() / 1440);
     this.who = q && CAST.includes(q[1]) ? q[1] : day % 3 === 0 ? CAST[Math.floor(day / 3) % CAST.length] : null;
