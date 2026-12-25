@@ -20,7 +20,7 @@ const Models = {
     loader.register((parser) => { const tl = new THREE.TextureLoader(parser.options.manager); tl.setCrossOrigin(parser.options.crossOrigin); parser.textureLoader = tl; return { name: 'bramble_plain_images' }; });
     // (version 139) a model already loaded, or on its way, isn't fetched again: each load made a second copy of its
     // picture on the graphics card (the wardrobe asked for gowns again and again)
-    await Promise.all(names.map((n) => this.gltf[n] ? null : (this.loading[n] = this.loading[n] || loader.loadAsync(`assets/models/${n}.glb`)
+    await Promise.all(names.map((n) => this.gltf[n] ? null : (this.loading[n] = this.loading[n] || loader.loadAsync(`assets/models/${n}.glb${n === 'alexander' ? '?rig=cloak1' : ''}`)
       .then((g) => { this.gltf[n] = g; })
       .catch((e) => console.warn('Using the built-in shapes for', n, e))
       .finally(() => { delete this.loading[n]; }))));

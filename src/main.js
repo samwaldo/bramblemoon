@@ -2351,15 +2351,9 @@ function ninModel(name, scale, onNode) {
   });
   return model;
 }
-// The visiting prince uses the same painted child rig in both looks. His boots swing from
-// hip pivots, so he can take a full stride and sit down on the tuffet at tea.
+// Both looks share the prince’s skinned cloak and embedded walking clip.
 function buildAlexander() {
-  const root = new THREE.Group(), model = ninModel('alexander', 0.95);
-  root.add(model);
-  const get = (n) => model.getObjectByName(n);
-  return { root, body: get('body'), head: get('head'), armL: get('arm_l'), armR: get('arm_r'), cape: get('cape'),
-    eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'), hips: [get('hip_l'), get('hip_r')],
-    height: 1.5, species: 'h', props: {}, headTilt: 0.16, headC: V3(0, 0.23, 0), bodyScale: 0.95, noOptimize: true };
+  return meshyRig(Models.gltf.alexander, { height: 1.5, armHang: 0.12, headTilt: 0.16, material: storyMat });
 }
 function buildClementineModel() {
   const groups = [], root = new THREE.Group();

@@ -18,6 +18,7 @@ const clearSpeech = () => page.evaluate(() => {
 });
 try {
   await page.waitForFunction(() => window.__castle.Portrait.faces.alexander && window.__castle.Portrait.painted.alexander, null, { timeout: 120000 });
+  assert.equal(await page.evaluate(async () => (await import('./src/features/birthday.js')).Birthday.who), null);
   const info = await page.evaluate(() => {
     const c = window.__castle;
     document.getElementById('gateBtn').click();
@@ -25,7 +26,7 @@ try {
     c.UI.setOutside(false); c.Moments.cool = 1e9; c.sim(.1, .05, true); c.UI.setPlaying(false);
     c.sim(55, .1, true);
     const rig = a.rig;
-    return { bed, room: a.room, height: rig.height, hips: rig.hips.length, wardrobe: !!rig.setOutfit,
+    return { bed, room: a.room, height: rig.height, skinned: rig.skins.length === 1 && rig.skins[0].isSkinnedMesh, wardrobe: !!rig.setOutfit,
       tea: !!c.TEA.seats.alexander, model: c.Models.has(a.id), look: c.LOOK.ink ? 'ink' : 'classic',
       cast: c.AGENTS.length, saved: c.Progress.get('world').looks.clementine.gown };
   });
@@ -33,17 +34,18 @@ try {
   assert.equal(info.bed, 'alexander');
   assert.equal(info.room, 'court');
   assert.equal(info.height, 1.5);
-  assert.ok(info.model && info.tea && !info.wardrobe && info.hips === 2 && info.saved === 2);
+  assert.ok(info.model && info.tea && !info.wardrobe && info.skinned && info.saved === 2);
   await page.waitForTimeout(1500);
   await page.evaluate(() => document.querySelector('#adv-letter.on .lt-later')?.click());
   await page.evaluate(() => window.__castle.Pause.check());
-  await clearSpeech();
   const recorded = await page.evaluate(async () => {
     const { AGENTS, AudioSys, Speech, Voices } = window.__castle;
     const who = AGENTS.find(a => a.id === 'clementine');
     const line = "Let's go on an adventure!";
     const url = Voices.url(who.id, line);
     const buf = await AudioSys.loadClip(url);
+    // Delayed narration can start while the recording is being fetched.
+    Speech.queue.length = 0; Speech.stopCurrent(); Speech.holdUntil = 0;
     Speech.say(who, line, 3);
     await Promise.resolve();
     return { url, duration: buf.duration, playing: Speech.cur?.src?.buffer === buf && AudioSys.ctx.state === 'running' };
@@ -76,7 +78,7 @@ try {
       c.sim(.05, .05, true);
       if (a.mode === 'walk') {
         steps++;
-        stride = Math.max(stride, Math.abs(a.rig.hips[0].rotation.x - a.rig.hips[1].rotation.x));
+        stride = Math.max(stride, a.rig.bones.LeftUpLeg.quaternion.angleTo(a.rig.bones.RightUpLeg.quaternion));
       }
       if (a.room === 'meadow' && a.mode === 'act') break;
     }
@@ -126,13 +128,21 @@ try {
       stops.push([a.room,a.mode,a.verb]);
     }
     c.Tea.start(['clementine','alexander']); c.sim(55,.1,true);
-    const tea = a.spot === c.TEA.seats.alexander;
+    const tea = a.spot === c.TEA.seats.alexander && a.rig.cup.visible && a.pose.sink > 0.2;
     c.UI.selectAll();
     return { stops, tea, included: c.UI.group.includes(a) };
   });
   console.log('Travel, tea and Everyone', rest);
   assert.deepEqual(rest.stops.map(s => s[0]), ['throne','inn','court']);
   assert.ok(rest.included && rest.tea);
+  if (out) {
+    await page.evaluate(() => {
+      const c = window.__castle, a = c.AGENTS.find(a => a.id === 'alexander');
+      c.Cam.focusOn(a); c.Cam.follow = a; c.Cam.target.copy(c.Cam.goal);
+      c.Cam.view = c.Cam.viewGoal = 7; c.sim(1, .05);
+    });
+    await shot(info.look + '-tea');
+  }
   const fallback = await page.evaluate(() => {
     const c = window.__castle, a = c.AGENTS.find(a => a.id === 'alexander');
     const s = c.Speech;
