@@ -11,6 +11,7 @@ const FAVOURITES = {
   moth: [['read', '📚', 'reading'], ['stargaze|look', '🔭', 'stargazing'], ['brew|magic', '🧪', 'potions']],
   mum: [['stir', '🍲', 'cooking soup'], ['bake', '🥧', 'baking'], ['sit|tea', '🫖', 'a cup of tea']],
   girl: [['play|prance', '🪁', 'playing'], ['dance', '🎶', 'dancing'], ['look', '🧭', 'exploring']],
+  alexander: [['look', '🔭', 'keeping watch'], ['dance', '💃', 'the royal ball'], ['tea', '🫖', 'tea parties']],
   stableboy: [['brush', '🐴', 'brushing the ponies'], ['eat|tea', '🍎', 'apples'], ['look|sit', '🌾', 'quiet places']],
 };
 

@@ -1370,7 +1370,7 @@ const TEA = { c: V3(-7, 0, 19.9), seats: {}, set: null, k: 0, lights: [], cups: 
 const TEA_SEATS = [
   ['clementine', -3.75, 0, 'E'],
   ['isla', -2.4, -1.15, 'S'], ['iris', -1.2, -1.15, 'S'], ['julia', 0, -1.15, 'S'], ['nocturna', 1.2, -1.15, 'S'], ['moth', 2.4, -1.15, 'S'],
-  ['mum', -2.4, 1.15, 'N'], ['girl', -1.2, 1.15, 'N'], ['mochi', 0, 1.4, 'N'], ['stableboy', 1.2, 1.15, 'N'],
+  ['mum', -2.4, 1.15, 'N'], ['girl', -1.2, 1.15, 'N'], ['mochi', 0, 1.4, 'N'], ['stableboy', 1.2, 1.15, 'N'], ['alexander', 2.4, 1.15, 'N'],
   ['stardust', 4.3, 0, 'W'],
 ];
 const TEA_DIR = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };   // which way a seat faces the table
@@ -2351,6 +2351,16 @@ function ninModel(name, scale, onNode) {
   });
   return model;
 }
+// The visiting prince uses the same painted child rig in both looks. His boots swing from
+// hip pivots, so he can take a full stride and sit down on the tuffet at tea.
+function buildAlexander() {
+  const root = new THREE.Group(), model = ninModel('alexander', 0.95);
+  root.add(model);
+  const get = (n) => model.getObjectByName(n);
+  return { root, body: get('body'), head: get('head'), armL: get('arm_l'), armR: get('arm_r'), cape: get('cape'),
+    eyes: [get('eye_l'), get('eye_r')], mouth: get('mouth'), hips: [get('hip_l'), get('hip_r')],
+    height: 1.5, species: 'h', props: {}, headTilt: 0.16, headC: V3(0, 0.23, 0), bodyScale: 0.95, noOptimize: true };
+}
 function buildClementineModel() {
   const groups = [], root = new THREE.Group();
   const model = ninModel('clementine', 0.9, (o) => { const m = /^(outfit|crown|sleeve_[lr])_(\d)$/.exec(o.name); if (m) groups.push([o, +m[2]]); });
@@ -2512,7 +2522,7 @@ function buildJuliaStory() {
   };
   return R;
 }
-const BUILDERS = { isla: buildIsla, nocturna: buildNocturna, mochi: buildMochi, stardust: buildStardust, iris: buildIris, julia: buildJulia, clementine: buildClementine,
+const BUILDERS = { alexander: buildAlexander, isla: buildIsla, nocturna: buildNocturna, mochi: buildMochi, stardust: buildStardust, iris: buildIris, julia: buildJulia, clementine: buildClementine,
   mum: () => buildFolk('mum'), girl: () => buildFolk('girl'), stableboy: () => buildFolk('stableboy'), moth: () => buildFolk('moth') };
 
 // ---------- portraits for the friends tray ----------
@@ -2535,7 +2545,7 @@ function renderPortraits() {
       julia: { off: V3(0.25, 0.22, 2.0), look: V3(0, 0.1, 0) },
       clementine: { off: V3(0.22, 0.1, 1.55), look: V3(0, -0.02, 0) },
     };
-    for (const id of Object.keys(BUILDERS)) {
+    for (const { id } of AGENTS) {
       const rig = BUILDERS[id](); sc.add(rig.root); rig.root.updateMatrixWorld(true);
       const hp = rig.head.getWorldPosition(new THREE.Vector3());
       if (rig.headC) hp.y += rig.headC.y * (rig.bodyScale || 1);
@@ -2765,6 +2775,7 @@ const Speech = {
     const used = new Set(); this.assigned = {};
     const people = [...DEFS.map((d) => [d.id, d.voice]), ['narrator', { prefer: ['Daniel', 'Google UK English Male', 'Arthur', 'Oliver', 'Samantha', 'Alex'], pitch: 1.0, rate: 0.95 }]];
     for (const [id, v] of people) {
+      if (v.recordedOnly) continue;
       let pickV = null;
       for (const p of v.prefer) { const c = this.voices.find((x) => x.name === p || x.name.startsWith(p + ' ') || x.name.startsWith(p)); if (c && !used.has(c.name)) { pickV = c; break; } }
       if (!pickV) for (const p of v.prefer) { const c = this.voices.find((x) => x.name.startsWith(p)); if (c) { pickV = c; break; } }
@@ -2857,7 +2868,7 @@ const Speech = {
   // The browser's own speech sounds robotic beside the recorded voices (Sam, version 42), so it is only used when
   // there are no recordings at all (the page opened from disk); a line that has no recording shows its bubble quietly.
   speakTTS(it, speakText, key, done, est) {
-    if (!this.ok || this.muted || !speakText || Voices.loaded) { clearTimeout(it.timer); it.timer = setTimeout(done, est * 1000); return; }
+    if (!this.ok || this.muted || !speakText || Voices.loaded || it.who.def?.voice?.recordedOnly) { clearTimeout(it.timer); it.timer = setTimeout(done, est * 1000); return; }
     try {
       const u = new SpeechSynthesisUtterance(speakText);
       const a = this.assigned[key] || {};
@@ -2869,7 +2880,7 @@ const Speech = {
   setMuted(m) { this.muted = m; if (m && this.ok) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } } if (m && this.cur && this.cur.src) { try { this.cur.src.stop(); } catch (e) { /* ignore */ } } },
 };
 const AGENTS = [];
-// the castle friends: the tray, the tea party, Everyone and the number keys (version 38: the second tier is in the More panel)
+// The seven castle friends are selected by default for tea. The tray and Everyone include visitors too.
 const FRIENDS = () => AGENTS.filter((a) => !a.def.tier);
 // everyone in the bar at the bottom, in its order (version 94: the village folk are in it too, no longer in a panel of
 // their own; Clementine first, as the one you play most)
@@ -3155,6 +3166,7 @@ class Agent {
         if (this.id === 'isla') { T.sink = k < 1.1 ? 0.14 * Math.sin(Math.min(1, k / 1.1) * Math.PI) : 0; T.aLz = 0.9; T.aRz = -0.9; T.hx = 0.15; }
         else if (this.id === 'nocturna') { T.spin = k < 0.9 ? 2.4 : 0; T.aLz = 1.4; T.aRz = -1.4; }
         else if (this.id === 'julia') { T.aLx = -0.35; T.aLz = 0.75; T.aRz = -2.3 + Math.sin(t * 9) * 0.25; T.hz = 0.18; T.brz = -0.06; }
+        else if (this.id === 'alexander') { T.brx = 0.22; T.hx = -0.12; T.aRz = -2.15 + Math.sin(t * 10) * 0.22; }
         else if (this.id === 'clementine') { T.spin = k < 0.9 ? 2.0 : 0; T.sink = k > 0.9 && k < 1.5 ? 0.1 : 0; T.aLz = 1.1; T.aRz = -1.1; }
         else { T.by = Math.abs(Math.sin(k * 6)) * 0.3; T.spin = k < 1.0 ? 2.2 : 0; T.aLz = 2.0; T.aRz = -2.0 + Math.sin(t * 12) * 0.3; }
         break;
@@ -3169,8 +3181,12 @@ class Agent {
     const hover = fairy ? 0.55 + Math.sin(t * 2.6 + this.seed) * 0.07 : 0;
     R.body.position.set(0, P.by - P.sink + hover * (1 - P.lie * 0.9) + P.lie * (fairy ? 0.1 : 0.34), P.lie * (fairy ? 0.1 : 0));
     R.body.rotation.set(P.brx - P.lie * Math.PI / 2, P.spin, P.brz);
-    R.head.rotation.set(P.hx + P.lie * 0.25, P.hy * (1 - P.lie), P.hz);
+    R.head.rotation.set(P.hx + P.lie * 0.25 - (R.headTilt || 0) * (1 - P.lie), P.hy * (1 - P.lie), P.hz);
     R.armL.rotation.set(P.aLx, 0, P.aLz); R.armR.rotation.set(P.aRx, 0, P.aRz);
+    if (R.hips) R.hips.forEach((hip, i) => {
+      const stride = v === 'walk' ? -Math.sin(this.walkPh + i * Math.PI) * 0.47 : 0;
+      hip.rotation.x = damp(hip.rotation.x, T.sink ? -1.25 : stride, 18, dt);
+    });
     if (R.feet) { const walking = v === 'walk' && !fairy; R.feet.forEach((f, i) => { f.position.z = (fairy ? 0.05 : 0.12) + (walking ? Math.sin(this.walkPh + i * Math.PI) * 0.07 : 0); }); }
     if (R.wings) { const fl = v === 'walk' || v === 'greet' ? 18 : 7; R.wings.forEach((g) => { g.rotation.y = g.userData.sx * (0.35 + Math.sin(t * fl + this.seed) * 0.45); }); }
     if (R.cape) R.cape.scale.set(1 + (v === 'walk' ? 0.08 : 0) + (v === 'greet' ? 0.25 : 0), 1, 1 + (v === 'greet' ? 0.3 : 0));
@@ -3858,7 +3874,9 @@ function applySchedule(slot, { stagger = true, force = false } = {}) {
     if (!force && a.manualHold > 0) { a.manualHold--; if (a.manualHold > 0) return; }
     a.manualHold = 0;
     const [room, verb] = Days.override(a, slot) || a.def.schedule[slot];   // (the day's own plans: version 126)
-    a.goTo(room, { verb, delay: stagger ? 1.6 + i * 0.7 + rand(0, 0.8) : rand(0, 0.4) });
+    const moving = a.goTo(room, { verb, delay: stagger ? 1.6 + i * 0.7 + rand(0, 0.8) : rand(0, 0.4) });
+    // The road between the inn and castle takes longer than a phase at walking pace.
+    if (moving === true && a.id === 'alexander' && (room === 'inn' || a.spot?.room === 'inn')) a.hurry = 1.9;
   });
 }
 function placeAtSchedule(slot) {
@@ -4066,7 +4084,11 @@ const Cam = {
     this.view = damp(this.view, this.viewGoal, 7, dt);
     this.az = dampAngle(this.az, this.azT, 6, dt);
     const aspect = innerWidth / innerHeight, h = this.view, w = h * aspect, c = this.cam;
-    c.left = -w / 2; c.right = w / 2; c.top = h / 2; c.bottom = -h / 2; c.updateProjectionMatrix();
+    // On an upright phone the portrait takes 170px on the left and the controls 110px on the right.
+    // Centre the friend in the remaining space and ease back to the middle on release.
+    this.inset = damp(this.inset || 0, follow && innerWidth <= 560 && Portrait.el?.classList.contains('on') ? 30 : 0, 9, dt);
+    const shift = Math.round(this.inset) * h / innerHeight;
+    c.left = -w / 2 - shift; c.right = w / 2 - shift; c.top = h / 2; c.bottom = -h / 2; c.updateProjectionMatrix();
     const d = V3(Math.cos(this.elev) * Math.sin(this.az), Math.sin(this.elev), Math.cos(this.elev) * Math.cos(this.az));
     c.position.copy(this.target).addScaledVector(d, 150); c.lookAt(this.target);
     const px = h / renderer.domElement.height;   // (one pixel, in the world)
@@ -4147,7 +4169,7 @@ const SkyBG = (() => {
   m.frustumCulled = false; m.renderOrder = -1e6; m.userData.noAO = true; scene.add(m);
   return {
     set(top, bot, starA) { mat.uniforms.uTop.value.copy(top); mat.uniforms.uBot.value.copy(bot); mat.uniforms.uStarA.value = starA; },
-    starsChanged() { stars.needsUpdate = true; },
+    starsChanged() { stars.dispose(); stars.needsUpdate = true; },   // a rotated phone needs new storage for the resized canvas
   };
 })();
 // light haze on the far side of the island (the camera always sits 150 units from its target)
@@ -4510,7 +4532,7 @@ const UI = {
       const b = document.createElement('button'); b.className = 'friend'; b.type = 'button'; b.id = 'friend-' + a.id;
       b.style.setProperty('--c1', a.def.color); b.style.setProperty('--c2', a.def.c2);
       b.setAttribute('aria-label', a.def.name);
-      const nm = a.def.tier ? a.def.name.replace(/^The /, '') : a.def.short;   // (long names a size smaller rather than cut short: version 137)
+      const nm = a.def.trayName || a.def.short;   // (long names a size smaller rather than cut short: version 137)
       b.innerHTML = `<span class="medal">${i < 9 ? `<span class="key">${i + 1}</span>` : ''}<span class="tick">✓</span></span><span class="nm${nm.length >= 8 ? ' long' : ''}">${nm}</span>`;
       faces.appendChild(b); this.friendEls[a.id] = b;
       b.addEventListener('pointerdown', (e) => { if (!Game.started || e.button !== 0) return; e.preventDefault(); Ptr.begin(e, 'tray', a); });
@@ -5122,7 +5144,10 @@ function start() {
     document.getElementById('storyBtn').innerHTML = ICON.book; document.getElementById('storyBtn').onclick = () => Storybook.toggle();
     document.getElementById('mapBtn').innerHTML = ICON.map; document.getElementById('mapBtn').onclick = () => { if (Game.started) WorldMap.toggle(); };
     TexPack.applyNormals([scene]);
-    DEFS.forEach((d) => AGENTS.push(new Agent(d)));
+    for (const d of DEFS) {
+      if (d.id === 'alexander' && !Models.has(d.id)) continue;   // no substitute figurine when the file is unavailable
+      AGENTS.push(new Agent(d));
+    }
     placeAtSchedule(3);
     for (const a of AGENTS) if (a.rig.setOutfit && a.rig.homeOutfit == null) a.rig.setOutfit(3);
     UI.build(); Portrait.init(); Kind.load();   // Portrait.init fetches the painted faces and hangs them in the Long Gallery
@@ -5150,7 +5175,7 @@ function start() {
 }
 (async () => {
   try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* fonts optional */ }
-  try { await Promise.race([Promise.all([Models.load(['mochi', 'mochi_dragon', 'fountain', ...(STORYBOOK ? STORY_FIRST : ['clementine', 'julia']), 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust', ...PLACE_LIST.flatMap((pl) => pl.models || []), ...new Set([...CRITTERS, ...QUESTS, ...SPARKLES.filter((sp) => sp.model)].map((c) => c.model))]), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
+  try { await Promise.race([Promise.all([Models.load(['alexander', 'mochi', 'mochi_dragon', 'fountain', ...(STORYBOOK ? STORY_FIRST : ['clementine', 'julia']), 'isla', USE_MESHY ? 'nocturna_meshy' : 'nocturna', 'iris', 'stardust', ...PLACE_LIST.flatMap((pl) => pl.models || []), ...new Set([...CRITTERS, ...QUESTS, ...SPARKLES.filter((sp) => sp.model)].map((c) => c.model))]), TexPack.load()]), new Promise((r) => setTimeout(r, 25000))]); } catch (e) { /* built-in shapes */ }
   start();
 })();
 

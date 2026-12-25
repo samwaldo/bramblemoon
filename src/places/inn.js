@@ -2,7 +2,7 @@
 // its parent is the village, so friends walk across the square to the door, and on the way back to the castle the
 // route planner takes them out through the village. A warm room of plaster and dark timber: a big stone fireplace with
 // a pot of soup on the hook, a bar with barrels and mugs, round tables with stools, a rug and two armchairs by the fire,
-// and two beds in a nook at the back. Built in code, coloured from the style guide's palette.
+// and four beds in a nook at the back. Built in code, coloured from the style guide's palette.
 import * as THREE from 'three';
 import { TAU, V3, clamp, faceTo, mulberry32 } from '../engine/util.js';
 import { definePlace } from '../engine/places.js';
@@ -154,9 +154,10 @@ function buildInn() {
     INN.posts.push([X + tx, tz, 1.35]);   // (the table and its stools: version 142)
   }
 
-  // ---- the sleeping nook at the back, behind a curtain: two beds with patchwork quilts ----
+  // ---- the sleeping nook at the back, behind a curtain: patchwork beds, including one for the visiting prince ----
   const bedX = -hw + 1.1;
-  for (const [bz, quilt] of [[-3.8, red], [-1.6, teal], [0.6, amber]]) {
+  const beds = [[-3.8, red, 'mum'], [-1.6, teal, 'girl'], [0.6, amber, 'stableboy'], [2.8, red, 'alexander']];
+  for (const [bz, quilt] of beds) {
     b.push(bedX, 0, bz);
     b.add(boxGeo(1.9, 0.42, 1.05), MAT.woodDark, 0, 0.21, 0); b.add(boxGeo(1.85, 0.16, 1.0), cream, 0, 0.48, 0); b.add(boxGeo(1.4, 0.06, 1.02), quilt, 0.22, 0.58, 0);
     b.add(boxGeo(0.12, 0.85, 1.1), MAT.woodDark, -0.95, 0.42, 0); b.add(boxGeo(0.42, 0.14, 0.7), cream, -0.65, 0.62, 0);
@@ -213,8 +214,8 @@ function buildInn() {
   // at the bar, the soup pot, and in the beds
   for (const z of [-3.4, -1.6, 0.2]) spot('inn', X + bx - 0.95, z, { face: Math.PI / 2, verbs: ['eat', 'look', 'idle', 'drink'], sp: 'hqf' });
   spot('inn', X + fx + 0.9, fz + 1.05, { face: Math.PI + 0.4, verbs: ['stir', 'brew', 'bake'], sp: 'h', owner: 'mum' });
-  // the beds are Mum's, her daughter's and the stable boy's (version 38); friends may nap in them by day
-  for (const [bz, owner] of [[-3.8, 'mum'], [-1.6, 'girl'], [0.6, 'stableboy']]) spot('inn', X + bedX, bz, { y: 0.6, face: Math.PI / 2, verbs: ['sleep', 'nap'], sp: 'hf', owner, approach: [X + bedX + 1.4, bz], hop: 0.45, pose: 'bed' });
+  // Friends may nap in the beds by day.
+  for (const [bz, , owner] of beds) spot('inn', X + bedX, bz, { y: 0.6, face: Math.PI / 2, verbs: ['sleep', 'nap'], sp: 'hf', owner, approach: [X + bedX + 1.4, bz], hop: 0.45, pose: 'bed' });
 }
 
 export { INN, useKit };
